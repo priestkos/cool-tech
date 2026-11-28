@@ -761,6 +761,20 @@
         "mode": "real-code",
         "note": "Uses real talking-marble@0.1.0 (MIT, published 2026-11-24T23:34:56Z); demo slug talking-marble-voice-lab (apps/talking-marble-voice-lab); merged in PR #109 (284b21a)."
       }
+    },
+    {
+      "id": "inkworks-drafting-lab",
+      "title": "Inkworks Drafting Lab (Inkworks kit 1.1.0 pin)",
+      "url": "https://github.com/Moh4696/inkworks-skill",
+      "date": "2026-11-28",
+      "sourceRefs": [
+        "https://github.com/Moh4696/inkworks-skill",
+        "https://x.com/exploraX_/status/2125594425560863113"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors Moh4696/inkworks-skill MIT code at commit 8769b7d4191088a94448294d7bd28ae84d34906c (committed 2026-11-25T13:53:29Z); demo slug inkworks-drafting-lab (apps/inkworks-drafting-lab); merged in PR #111 (568bc25e)."
+      }
     }
   ],
   "skipped": [
