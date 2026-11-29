@@ -1,1 +1,5 @@
-/** Bun test preload — no browser shim required for this lab's unit tests. */
+import { Window } from "happy-dom"
+
+const win = new Window()
+globalThis.DOMParser = win.DOMParser
+globalThis.XMLSerializer = win.XMLSerializer

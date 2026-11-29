@@ -52,9 +52,12 @@ describe("editor bundle", () => {
     expect(entry).toMatch(/edc4582b23b422d3c97ca1d371b9a778e1eca22e0457a972e5a580e622a14335\.wasm/)
   })
 
-  test("index.html has no Cloudflare beacon", () => {
+  test("index.html has no Cloudflare beacon script src", async () => {
     const html = readFileSync(join(root, "public/app/index.html"), "utf8")
-    expect(html).not.toContain("cloudflareinsights.com")
+    const { assertNoForbiddenInsightsScriptSrc } = await import(
+      "../../../scripts/insights-script-guard.mjs"
+    )
+    expect(() => assertNoForbiddenInsightsScriptSrc(html)).not.toThrow()
   })
 })
 

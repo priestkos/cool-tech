@@ -1,4 +1,5 @@
 import type { SvgPathStats } from "@/lib/svg-stats"
+import { sanitizeSvgMarkup } from "@/lib/svg-sanitize"
 
 type Props = {
   svgMarkup: string
@@ -6,6 +7,8 @@ type Props = {
 }
 
 export function PathPreview({ svgMarkup, stats }: Props) {
+  const safeSvg = sanitizeSvgMarkup(svgMarkup)
+
   return (
     <section aria-label="Curve-point paths view" className="space-y-3">
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
@@ -26,15 +29,16 @@ export function PathPreview({ svgMarkup, stats }: Props) {
           </dd>
         </div>
       </dl>
-      <div
-        className="min-h-48 rounded-xl border bg-white p-4 [&_svg]:max-h-64 [&_svg]:w-full"
-        dangerouslySetInnerHTML={{ __html: sanitizeInlineSvg(svgMarkup) }}
-      />
+      {safeSvg ? (
+        <div
+          className="min-h-48 rounded-xl border bg-white p-4 [&_svg]:max-h-64 [&_svg]:w-full"
+          dangerouslySetInnerHTML={{ __html: safeSvg }}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground" role="status">
+          SVG preview unavailable (invalid or empty markup).
+        </p>
+      )}
     </section>
   )
-}
-
-function sanitizeInlineSvg(svg: string): string {
-  if (!svg.trimStart().startsWith("<")) return ""
-  return svg.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
 }

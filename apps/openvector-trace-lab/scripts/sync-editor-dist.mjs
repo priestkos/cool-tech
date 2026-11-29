@@ -1,6 +1,7 @@
-import { copyFile, cp, mkdir, readFile, writeFile } from "node:fs/promises"
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { assertNoForbiddenInsightsScriptSrc } from "./insights-script-guard.mjs"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const appRoot = join(__dirname, "..")
@@ -13,9 +14,7 @@ await cp(source, dest, { recursive: true, force: true })
 const indexPath = join(dest, "index.html")
 let html = await readFile(indexPath, "utf8")
 html = html.replace(/\s*<script defer src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"[^>]*><\/script>\s*/i, "\n")
-if (html.includes("cloudflareinsights.com")) {
-  throw new Error("Cloudflare Insights beacon still present in editor index.html")
-}
+assertNoForbiddenInsightsScriptSrc(html)
 if (!html.includes("lab-host.js")) {
   html = html.replace(
     /<script type="module" src="openvector\.js"><\/script>/,
