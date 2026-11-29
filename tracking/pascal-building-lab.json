@@ -1,0 +1,26 @@
+{
+  "id": "pascal-building-lab",
+  "title": "Pascal Building Lab (@pascal-app/core 1.1.6)",
+  "url": "https://github.com/pascalorg/editor",
+  "date": "2026-11-29",
+  "sourceRefs": [
+    "https://github.com/pascalorg/editor",
+    "https://editor.pascal.app",
+    "https://x.com/Aurex_Labs23/status/2126327339646935095"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "packages": [
+      "@pascal-app/core@1.1.6",
+      "@pascal-app/viewer@1.1.6",
+      "@pascal-app/nodes@1.1.6"
+    ],
+    "publishedUtc": {
+      "@pascal-app/core@1.1.6": "2026-11-17T18:56:43.382Z",
+      "@pascal-app/viewer@1.1.6": "2026-11-17T18:56:56.178Z",
+      "@pascal-app/nodes@1.1.6": "2026-11-17T18:57:37.927Z"
+    },
+    "note": "Sai approved this on Nov 29 (\"Build both\"). Offline renderPlugin lab; @pascal-app/editor not used."
+  }
+}
