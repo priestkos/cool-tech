@@ -37,7 +37,7 @@
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.1.2",
     "fake-indexeddb": "6.2.7",
-    "happy-dom": "20.0.5",
+    "happy-dom": "21.0.4",
     "shadcn": "4.22.1",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
