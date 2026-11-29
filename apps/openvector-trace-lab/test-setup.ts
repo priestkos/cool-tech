@@ -1,0 +1,1 @@
+/** Bun test preload — no browser shim required for this lab's unit tests. */

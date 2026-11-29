@@ -1,0 +1,24 @@
+{
+  "id": "openvector-trace-lab",
+  "title": "OpenVector Trace Lab (v0.1.6 WASM editor)",
+  "url": "https://github.com/Microck/openvector",
+  "date": "2026-11-30",
+  "sourceRefs": [
+    "https://github.com/Microck/openvector",
+    "https://openvector.app/",
+    "https://x.com/JustMicrock/status/2126025102676349383",
+    "https://www.npmjs.com/package/openvector/v/0.1.6",
+    "https://github.com/Microck/openvector/releases/tag/v0.1.6"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "gitTag": "v0.1.6",
+    "gitCommit": "6c8bd169ea8f0fc247518f56fc9bc0c02261abe2",
+    "npmOpenvector": "0.1.6",
+    "publishedUtc": {
+      "openvector@0.1.6": "2026-11-26T19:08:47.045Z"
+    },
+    "note": "Sai approved this on Nov 28 10:57 AM IST (\"Schedule both\"). Official browser editor built from tag v0.1.6; npm 0.1.7 and main intentionally unused."
+  }
+}
