@@ -1,0 +1,22 @@
+{
+  "id": "procedural-gems-lab",
+  "title": "Procedural Gems Lab (procedural-gems 0.2.0)",
+  "url": "https://github.com/ZyFou/ProceduralGems",
+  "date": "2026-11-30",
+  "sourceRefs": [
+    "https://x.com/zy_fou/status/2126043200171512184",
+    "https://github.com/ZyFou/ProceduralGems",
+    "https://www.npmjs.com/package/procedural-gems/v/0.2.0",
+    "https://github.com/ZyFou/ProceduralGems/releases/tag/v0.2.0",
+    "https://gems.zyfod.dev"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "gitTag": "v0.2.0",
+    "gitCommit": "b807b933f6234dc627d2afb0e98cec563352b715",
+    "npmPackage": "procedural-gems@0.2.0",
+    "publishedUtc": "2026-11-26T20:03:06.702Z",
+    "note": "Sai approved this on Nov 27, 2026, 11:08 AM IST (\"Build both\"). Independent demo; not official."
+  }
+}
