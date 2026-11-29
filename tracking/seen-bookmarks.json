@@ -789,6 +789,52 @@
         "mode": "real-code",
         "note": "Uses real citygen@0.1.0 (MIT, published 2026-11-25T20:18:29Z); demo slug citygen-town-lab (apps/citygen-town-lab); merged in PR #113 (bd760471)."
       }
+    },
+    {
+      "id": "unkernel-shell-lab",
+      "title": "Unkernel Shell Lab (unkernel 0.2.0-261126-fd204d3)",
+      "url": "https://github.com/pithings/unkernel",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/pithings/unkernel",
+        "https://unkernel.dev",
+        "https://x.com/rauchg/status/2126416223592473046"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real unkernel@0.2.0-261126-fd204d3 (MIT AND GPL-2.0-only, published 2026-11-26T01:06:36.867Z); MIT applies to JS SDK/web, GPL-2.0 to shipped kernel wasm; demo slug unkernel-shell-lab (apps/unkernel-shell-lab); merged in PR #116 (e0fca6d6)."
+      }
+    },
+    {
+      "id": "pascal-building-lab",
+      "title": "Pascal Building Lab (@pascal-app/core 1.1.6)",
+      "url": "https://github.com/pascalorg/editor",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/pascalorg/editor",
+        "https://editor.pascal.app",
+        "https://x.com/Aurex_Labs23/status/2126327339646935095"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @pascal-app/core@1.1.6, @pascal-app/viewer@1.1.6, and @pascal-app/nodes@1.1.6 (MIT, published 2026-11-17T18:56:43.382Z / 2026-11-17T18:56:56.178Z / 2026-11-17T18:57:37.927Z); renderPlugin only, @pascal-app/editor not used; demo slug pascal-building-lab (apps/pascal-building-lab); merged in PR #117 (02b8104b)."
+      }
+    },
+    {
+      "id": "openbone-player-lab",
+      "title": "OpenBone Player Lab (@openbone/player 0.4.13)",
+      "url": "https://github.com/UXCentury/open-bone",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/UXCentury/open-bone",
+        "https://openbone.io/",
+        "https://www.npmjs.com/package/@openbone/player",
+        "https://github.com/UXCentury/open-bone/releases/tag/v0.4.13"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @openbone/player@0.4.13 (MIT, published 2026-11-26T16:21:42.965Z) plus @openbone/core@0.4.13, @openbone/runtime@0.4.13, @openbone/scripting@0.4.13, @openbone/render-webgl@0.4.13, and @openbone/render-canvas@0.4.13; @openbone/player/bundle and esbuild intentionally unused; demo slug openbone-player-lab (apps/openbone-player-lab); merged in PR #119 (6972f2c1)."
+      }
     }
   ],
   "skipped": [
