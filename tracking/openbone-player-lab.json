@@ -1,0 +1,33 @@
+{
+  "id": "openbone-player-lab",
+  "title": "OpenBone Player Lab (@openbone/player 0.4.13)",
+  "url": "https://github.com/UXCentury/open-bone",
+  "date": "2026-11-29",
+  "sourceRefs": [
+    "https://github.com/UXCentury/open-bone",
+    "https://openbone.io/",
+    "https://www.npmjs.com/package/@openbone/player",
+    "https://github.com/UXCentury/open-bone/releases/tag/v0.4.13"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "packages": [
+      "@openbone/player@0.4.13",
+      "@openbone/core@0.4.13",
+      "@openbone/runtime@0.4.13",
+      "@openbone/scripting@0.4.13",
+      "@openbone/render-webgl@0.4.13",
+      "@openbone/render-canvas@0.4.13"
+    ],
+    "publishedUtc": {
+      "@openbone/player@0.4.13": "2026-11-26T16:21:42.965Z",
+      "@openbone/core@0.4.13": "2026-11-26T16:20:03.650Z",
+      "@openbone/runtime@0.4.13": "2026-11-26T16:20:19.995Z",
+      "@openbone/scripting@0.4.13": "2026-11-26T16:21:34.624Z",
+      "@openbone/render-webgl@0.4.13": "2026-11-26T16:21:22.739Z",
+      "@openbone/render-canvas@0.4.13": "2026-11-26T16:20:26.058Z"
+    },
+    "note": "Sai approved this on Nov 28 10:57 AM IST (\"Schedule both\"). Offline player lab; @openbone/player/bundle and esbuild intentionally unused."
+  }
+}
