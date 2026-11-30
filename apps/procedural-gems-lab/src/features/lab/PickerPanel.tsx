@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
+import { parseSeedInput } from "./seed"
 import type { GemLabOptions } from "./types"
 
 type Props = {
@@ -117,7 +118,7 @@ export function PickerPanel({
               min={0}
               max={999_999_999}
               value={options.seed}
-              onChange={(e) => onPatch({ seed: Number.parseInt(e.target.value, 10) || 0 })}
+              onChange={(e) => onPatch({ seed: parseSeedInput(e.target.value) })}
               className="h-8"
             />
             <Button
