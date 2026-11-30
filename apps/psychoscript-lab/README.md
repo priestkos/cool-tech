@@ -27,6 +27,10 @@ bun run smoke        # Playwright desktop + mobile smoke (starts servers)
 - **Vite + React** editor, live tool-call log, pause/download `.psnap`, resume (parent), **resume via `Bun.spawn` child** (`scripts/resume-child.ts`), fork sunny vs rainy, corrupt-byte `SnapshotError`, escape probes, About panel.
 - No interpreter in the browser bundle; no runtime network or API keys.
 
+## Static host
+
+This lab does not run on the Cloudflare Pages site. `src/lib/api.ts` posts to root paths (`/api/run`, `/api/resume`, and the other `/api/*` routes). `bun run dev` is what serves them: `scripts/dev.ts` starts `server/index.ts` on `127.0.0.1:4177` (`PSYCHOSCRIPT_LAB_API_PORT`) and Vite proxies `/api` to that process. `bun run build` emits the React shell only. The app is in the `PENDING` list in `scripts/make-index.mjs` for that reason.
+
 ## Package provenance
 
 Obtained from npm registry pin **`psychoscript@0.3.0`** (published `2026-11-24T05:20:45.186Z`). Transitive: `acorn@8.15.0`. See `dependency-evidence.json`.

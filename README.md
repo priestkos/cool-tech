@@ -43,6 +43,12 @@ Some labs need more than the dev server:
 | `apps/reverb-voice-lab/` | WebGPU browser (recent Chrome, Edge, or Safari 26+). Weights are CC BY-NC 4.0. |
 | `apps/screen-relay-console/` | Node ≥22 for `screen-relay@0.1.0`. Mock PNG frames are the default. Live mode attaches to a local engine at `http://127.0.0.1:8080` after `npx screen-relay@0.1.0 install` and `screen-relay up -d`. |
 | `apps/polyfork-kit-lab/` | Offline catalog snapshot by default. Live mode is the only path that loads `.mjs` modules from `polyfork.dev`, and those modules are not committed. |
+| `apps/psychoscript-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:4177` (`PSYCHOSCRIPT_LAB_API_PORT`). Runs, snapshots, and escape probes post to `/api/*`. The static bundle has no interpreter. |
+| `apps/unkernel-shell-lab/` | `bun install` downloads and hash-checks `public/distros/alpine.erofs`. Dev and preview set COOP/COEP. The Pages tree does not. Optional Debian image: `FETCH_DEBIAN=1 bun run scripts/fetch-assets.ts`. |
+| `apps/openvector-trace-lab/` | Dev and preview set COOP/COEP and serve the WASM editor at `/app/`. The iframe and fixtures use root paths (`/app/`, `/fixtures/...`). Rebuilding the editor is a separate Rust/WASI toolchain; see the app README. |
+| `apps/pascal-building-lab/` | The 3D viewer needs a WebGPU browser. `bun run dev` is otherwise a normal Vite app. |
+| `apps/openbone-player-lab/` | Run `bun run fetch-assets` when `public/examples` is missing. Default renderer is WebGL; `renderer="canvas"` is the fallback. |
+| `apps/mirage-terminal-lab/` | `bun run preview` after `build` is the reliable UI. Raw `vite` dev can fail while prebundling unused optional peers. |
 
 ## Deploy
 
@@ -53,9 +59,15 @@ scripts/build-site.sh                 # -> site-dist/ (apps/<slug>/ + index.html
 npx wrangler pages deploy site-dist --project-name cool-tech
 ```
 
-`scripts/build-site.sh` installs and builds every app, copies each `dist/` into `site-dist/apps/<slug>/`, and records a per-app log in `../site-build-logs/` so a broken app fails visibly instead of shipping a blank page. `scripts/make-index.mjs` then writes the index from each app's own `<title>`.
+`scripts/build-site.sh` installs and builds every app, including ones that cannot run on this host. It copies each `dist/` into `site-dist/apps/<slug>/` and records a per-app log in `../site-build-logs/` so a broken app fails visibly instead of shipping a blank page. `scripts/make-index.mjs` then writes the index from each app's own `<title>`.
 
-Apps that call a server API this site does not host are listed under "Not yet deployed" on the index instead of being published half-working. That list lives in `scripts/make-index.mjs` — move an entry out of `PENDING` once its static build can stand alone.
+When `scripts.build` is exactly `tsc -b && vite build`, the site build runs `bun run build -- --base=/apps/<slug>/` and the extra arguments reach Vite. Every other build script is not run. The site build runs `bun x tsc -b` and `bun x vite build --base=/apps/<slug>/` instead, so a trailing command cannot take `--base`, and that trailing command does not run as part of the site build. `apps/pele-diagram-race/` is the case that forced this: its script ends in `node scripts/measure-bundles.mjs`.
+
+Public assets and iframes must not use root-absolute paths (`/fixtures/...`, `/app/`). Under `/apps/<slug>/` those URLs miss, and Pages responds with the site index. In bundled code use `` `${import.meta.env.BASE_URL}fixtures/...` `` (`BASE_URL` already ends with `/`). In a file copied from `public/`, resolve with `new URL("../file.json", import.meta.url)`. `apps/openvector-trace-lab/` still uses `/app/` and `/fixtures/...`, so those requests hit the site root on Pages.
+
+`scripts/make-index.mjs` keeps a `PENDING` list of apps whose page cannot work on a static host. Those directories are still copied into `site-dist`. The index leaves them off the live link list and explains why under "Not yet deployed". Move an entry out of `PENDING` once its static build can stand alone.
+
+Pages reads custom headers from `site-dist/_headers` only. Vite `server.headers` and `preview.headers` apply to `bun run dev` and `bun run preview`, not to the Pages tree. `apps/openvector-trace-lab/public/_headers` is copied to `site-dist/apps/openvector-trace-lab/_headers`, and its rules are written for `/app/*` at the site root, so they do not attach to `/apps/openvector-trace-lab/app/*`.
 
 ## Provenance
 
@@ -84,4 +96,4 @@ The demos below do not include the project's original code. A demo that does shi
 
 ## Not yet deployed
 
-Eleven apps build as static pages but cannot run on this static host yet; each one and its reason is listed on the [live index](https://priestkos-cool-tech.pages.dev/#not-yet-deployed). They split into apps that need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`) and apps that need a real process at runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`). No paid backend is enabled for any of them.
+Twelve apps build as static pages but cannot run on this static host. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#not-yet-deployed) shows that list after the next Pages deploy. They split into apps that need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`) and apps that need a real process at runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `psychoscript-lab`). No paid backend is enabled for any of them.

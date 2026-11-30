@@ -5,8 +5,11 @@
 #   npx wrangler pages deploy site-dist --project-name cool-tech
 #
 # Each app is built with --base=/apps/<slug>/ so its assets resolve under the
-# deployed path. Apps that need a server at runtime are skipped; see
-# scripts/make-index.mjs for the list and the reasons shown on the index page.
+# deployed path. Apps that need a server at runtime are still built.
+# scripts/make-index.mjs leaves them off the live index and lists why.
+# Only the exact script "tsc -b && vite build" receives --base via
+# `bun run build --`. Any other build script is replaced by tsc -b and
+# vite build --base=... so a trailing step cannot swallow --base.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

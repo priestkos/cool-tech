@@ -94,6 +94,13 @@ const PENDING = [
     reason:
       "Agent-folder editing and the trace/step panels are served by a Vite dev plugin (/lab/api/*). Only the mock-model chat would survive static hosting.",
   },
+  {
+    group: "process",
+    slug: "psychoscript-lab",
+    title: "Psychoscript Lab",
+    reason:
+      "The VM runs in a Bun server (server/index.ts on 127.0.0.1:4177, routes under /api). The static bundle has no interpreter, and the client calls those routes at the host root.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
