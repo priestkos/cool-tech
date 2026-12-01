@@ -40,13 +40,34 @@ const server = http.createServer((req, res) => {
   }
 
   const relPath = decodedUrl === '/' ? 'index.html' : decodedUrl.replace(/^\/+/, '');
-  const safePath = path.resolve(ROOT, relPath);
 
-  if (safePath !== ROOT && !safePath.startsWith(ROOT + path.sep)) {
+  if (path.isAbsolute(relPath)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('403 Forbidden');
     return;
   }
+
+  const segments = relPath.split(/[/\\]/);
+  if (segments.some((seg) => seg === '..')) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('403 Forbidden');
+    return;
+  }
+
+  const resolved = path.resolve(ROOT, relPath);
+  const relative = path.relative(ROOT, resolved);
+
+  if (
+    relative === '' ||
+    relative.startsWith('..') ||
+    path.isAbsolute(relative)
+  ) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('403 Forbidden');
+    return;
+  }
+
+  const safePath = resolved;
 
   fs.stat(safePath, (statErr, stats) => {
     if (statErr || !stats.isFile()) {
