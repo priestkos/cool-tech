@@ -101,6 +101,13 @@ const PENDING = [
     reason:
       "Knowledge search, graph APIs, and the vendored explorer need Bun.serve with libsql SQLite and vendored ONNX embeddings (megamemory@1.6.2); a static page has no database or /api/* backend.",
   },
+  {
+    group: "process",
+    slug: "psychoscript-lab",
+    title: "Psychoscript Lab",
+    reason:
+      "The psychoscript VM runs in server/index.ts (Bun.serve) behind POST /api/run, /api/resume, and related routes; child resume uses Bun.spawn. The static build has no in-browser interpreter.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
