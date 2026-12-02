@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --background: oklch(0.975 0.012 155);
+  --foreground: oklch(0.22 0.035 165);
+  --card: oklch(0.99 0.008 160 / 0.94);
+  --card-foreground: oklch(0.22 0.035 165);
+  --popover: oklch(0.99 0.008 160);
+  --popover-foreground: oklch(0.22 0.035 165);
+  --primary: oklch(0.48 0.14 192);
+  --primary-foreground: oklch(0.98 0.01 155);
+  --secondary: oklch(0.93 0.02 158);
+  --secondary-foreground: oklch(0.28 0.04 165);
+  --muted: oklch(0.94 0.016 158);
+  --muted-foreground: oklch(0.48 0.035 165);
+  --accent: oklch(0.9 0.028 170);
+  --accent-foreground: oklch(0.25 0.045 165);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.9 0.022 158);
+  --input: oklch(0.9 0.022 158);
+  --ring: oklch(0.52 0.11 165);
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply antialiased bg-background text-foreground;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}
+
+.excaliflow-frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: oklch(0.16 0.02 250);
+}

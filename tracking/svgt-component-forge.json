@@ -1,0 +1,20 @@
+{
+  "id": "svgt-component-forge",
+  "title": "Svgt Component Forge (@svgt/core 0.1.0)",
+  "url": "https://github.com/pheralb/svgt",
+  "date": "2026-12-02",
+  "sourceRefs": [
+    "https://github.com/pheralb/svgt",
+    "https://www.npmjs.com/package/@svgt/core",
+    "https://x.com/pheralb_/status/2127747809264709807",
+    "https://github.com/pheralb/svgt/commit/57c26ac50484d648c9e4069107eb6219fbb51688"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "npmPackage": "@svgt/core@0.1.0",
+    "publishedUtc": "2026-11-29T10:03:32.922Z",
+    "gitCommit": "57c26ac50484d648c9e4069107eb6219fbb51688",
+    "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both (schedule)\"). No git tag for 0.1.0; commit 57c26ac matches packages/core@0.1.0 at publish time (docs: core & cli, Nov 29 10:00 UTC)."
+  }
+}
