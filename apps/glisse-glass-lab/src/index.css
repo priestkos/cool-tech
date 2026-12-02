@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --background: oklch(0.18 0.04 280);
+  --foreground: oklch(0.95 0.01 280);
+  --card: oklch(0.22 0.04 280 / 0.72);
+  --card-foreground: oklch(0.95 0.01 280);
+  --popover: oklch(0.22 0.04 280);
+  --popover-foreground: oklch(0.95 0.01 280);
+  --primary: oklch(0.72 0.14 250);
+  --primary-foreground: oklch(0.15 0.03 280);
+  --secondary: oklch(0.28 0.04 280);
+  --secondary-foreground: oklch(0.92 0.02 280);
+  --muted: oklch(0.26 0.035 280);
+  --muted-foreground: oklch(0.72 0.04 280);
+  --accent: oklch(0.32 0.06 290);
+  --accent-foreground: oklch(0.95 0.02 280);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.38 0.05 280 / 0.55);
+  --input: oklch(0.38 0.05 280 / 0.55);
+  --ring: oklch(0.62 0.12 250);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply antialiased text-foreground;
+    background: transparent;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}
+
+@keyframes lab-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.backdrop-aurora {
+  background: linear-gradient(
+    120deg,
+    #0f172a,
+    #1e3a5f,
+    #4c1d95,
+    #be185d,
+    #0f172a
+  );
+  background-size: 400% 400%;
+  animation: lab-drift 18s ease infinite;
+}
+
+.backdrop-stripes {
+  background: repeating-linear-gradient(
+    -35deg,
+    #ff6b6b 0 18px,
+    #ffd93d 18px 36px,
+    #6bcb77 36px 54px,
+    #4d96ff 54px 72px,
+    #9b59b6 72px 90px
+  );
+}
+
+.lab-sidebar-frame {
+  --lg-sidebar-width: 220px;
+  height: 320px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.lab-specimen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
