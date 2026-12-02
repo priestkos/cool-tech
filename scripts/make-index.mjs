@@ -94,6 +94,13 @@ const PENDING = [
     reason:
       "Agent-folder editing and the trace/step panels are served by a Vite dev plugin (/lab/api/*). Only the mock-model chat would survive static hosting.",
   },
+  {
+    group: "process",
+    slug: "megamemory-graph-lab",
+    title: "MegaMemory Graph Lab",
+    reason:
+      "Knowledge search, graph APIs, and the vendored explorer need Bun.serve with libsql SQLite and vendored ONNX embeddings (megamemory@1.6.2); a static page has no database or /api/* backend.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
