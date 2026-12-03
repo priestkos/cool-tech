@@ -28,6 +28,7 @@ import { SilhouetteMetrics, ExtractedPalette } from '../engine/procedural3D/silh
 import { EnvironmentSpec, CINEMATIC_ENVIRONMENT_PRESETS } from '../types/environment';
 import { getRawStorage } from './storage';
 import { secureEnvironmentId } from '../utils/secureRandom';
+import { getReasonerConfig, type ReasonerConfig } from './reasonerConfigBuilder';
 
 // Legacy compatibility aliases
 export type PartGraph = SculptSpec;
@@ -192,60 +193,8 @@ export function saveReasonerSettings(settings: ReasonerSettings) {
   storage()?.setItem(REASONER_SETTINGS_KEY, JSON.stringify(settings));
 }
 
-/** Active provider + its settings, flattened (what the generator uses). */
-export function normalizeProviderApiKey(raw: string | undefined): string {
-  return (raw ?? '').trim();
-}
-
-export interface ReasonerConfig {
-  provider: ReasonerProvider;
-  info: ProviderInfo;
-  url: string;
-  model: string;
-  apiKey: string;
-}
-
-export function getReasonerConfig(): ReasonerConfig {
-  const s = getReasonerSettings();
-  return buildReasonerConfigFromSettings(s);
-}
-
-export function buildReasonerConfigFromSettings(
-  s: ReasonerSettings,
-  opts: {
-    openAiMode?: 'apikey' | 'browser';
-    openAiAuth?: { authenticated?: boolean; activeModel?: string | null } | null;
-  } = {}
-): ReasonerConfig {
-  const provider = s.provider && s.provider in PROVIDERS ? s.provider : 'ollama';
-  const p = s.providers?.[provider] || { baseUrl: '', model: '', apiKey: '' };
-  let url = (p.baseUrl || '').trim().replace(/\/+$/, '');
-  let model = (p.model || '').trim();
-  const openAiMode = opts.openAiMode ?? 'browser';
-  const auth = opts.openAiAuth;
-  if (provider === 'openai') {
-    if (openAiMode === 'browser' && auth?.authenticated) {
-      url = '/api/openai';
-      if (!model) model = auth.activeModel || 'gpt-4o';
-    } else if (openAiMode === 'browser') {
-      url = '/api/openai';
-      if (!model) model = auth?.activeModel || 'gpt-4o';
-    } else if (p.apiKey) {
-      url = !url || url === 'https://api.openai.com/v1' ? '/api/openai-proxy' : url;
-      if (!model) model = p.model || 'gpt-4o';
-    } else {
-      url = !url || url === 'https://api.openai.com/v1' ? '/api/openai-proxy' : url;
-      if (!model) model = p.model || 'gpt-4o';
-    }
-  }
-  return {
-    provider,
-    info: PROVIDERS[provider] || PROVIDERS.ollama,
-    url,
-    model,
-    apiKey: normalizeProviderApiKey(p.apiKey),
-  };
-}
+export type { ReasonerConfig } from './reasonerConfigBuilder';
+export { getReasonerConfig, buildReasonerConfigFromSettings } from './reasonerConfigBuilder';
 
 /** Patch the active (or given) provider's settings. */
 export function setReasonerConfig(cfg: { provider?: ReasonerProvider; url?: string; model?: string; apiKey?: string }) {

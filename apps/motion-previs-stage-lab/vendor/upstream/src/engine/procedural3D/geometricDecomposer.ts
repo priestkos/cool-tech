@@ -220,13 +220,13 @@ export function createLayeredFoodAssembly(_palette?: ProceduralPalette): Procedu
 
   // G. Scattered White Sesame Seeds on Bun Dome
   for (let s = 0; s < 18; s++) {
-    const sTheta = Math.random() * Math.PI * 2;
-    const sPhi = 0.2 + Math.random() * 0.7; // Upper dome
+    const sTheta = (s / 18) * Math.PI * 2;
+    const sPhi = 0.2 + ((s % 7) / 7) * 0.7; // Upper dome — deterministic placement (not security-sensitive PRNG)
     const sx = Math.sin(sPhi) * Math.cos(sTheta) * (r * 1.01);
     const sz = Math.sin(sPhi) * Math.sin(sTheta) * (r * 1.01);
     const sy = 0.56 + Math.cos(sPhi) * (r * 0.56);
     const seed = addEll(g, sesameMat, [sx, sy, sz], [0.03, 0.015, 0.02]);
-    seed.rotation.set(Math.random(), Math.random(), Math.random());
+    seed.rotation.set(s * 0.11, s * 0.17, s * 0.09);
   }
 
   return { group: g };

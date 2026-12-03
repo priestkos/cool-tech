@@ -22,7 +22,7 @@ import {
   SquarePen,
 } from 'lucide-react';
 import { Actor, TrajectoryKeyframe } from '../types/shotspec';
-import { mediaElementSrcOrFallback, registerTrustedBlobUrl, revokeTrustedBlobUrl } from '../utils/safeMediaUrl';
+import { MocapVideoPreview } from './MocapVideoPreview';
 import { EnvironmentSpec } from '../types/environment';
 import {
   importMocapFileBuffer,
@@ -409,7 +409,7 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
-  const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
+  const [showVideoPreview, setShowVideoPreview] = useState(false);
   const [videoResult, setVideoResult] = useState<VideoMocapExtractionResult | null>(null);
   const [fbxResult, setFbxResult] = useState<FbxMocapImportResult | null>(null);
   const [sceneResult, setSceneResult] = useState<ReconstructedSceneResult | null>(null);
@@ -418,15 +418,6 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
 
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const fbxInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (videoPreviewUrl && typeof URL.revokeObjectURL === 'function') {
-        revokeTrustedBlobUrl(videoPreviewUrl);
-        URL.revokeObjectURL(videoPreviewUrl);
-      }
-    };
-  }, [videoPreviewUrl]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -611,11 +602,7 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
     setProcessingStage('Initializing video decoder...');
     setProcessingPercent(8);
     try {
-      const objUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : '';
-      if (objUrl) {
-        registerTrustedBlobUrl(objUrl);
-        setVideoPreviewUrl(objUrl);
-      }
+      setShowVideoPreview(true);
 
       const extracted = await extractMocapFromVideoFile(file, {
         startPosition: startPos,
@@ -1058,13 +1045,10 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
                     : 'border-indigo-500/35 hover:border-cyan-400/60 bg-[#080c16]/90'
                 }`}
               >
-                {videoPreviewUrl ? (
+                {showVideoPreview && lastUploadedFile ? (
                   <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
-                    <video
-                      src={mediaElementSrcOrFallback(videoPreviewUrl, '')}
-                      controls
-                      muted
-                      playsInline
+                    <MocapVideoPreview
+                      file={lastUploadedFile}
                       className="w-full max-h-44 rounded-lg bg-black object-contain mx-auto border border-white/10"
                     />
                     <div className="flex items-center justify-between text-[11px] text-slate-300 px-1">

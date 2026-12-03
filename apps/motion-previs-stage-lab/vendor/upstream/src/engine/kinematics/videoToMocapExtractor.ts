@@ -22,7 +22,7 @@
  */
 
 import * as THREE from 'three';
-import { mediaElementSrcOrFallback, registerTrustedBlobUrl } from '../../utils/safeMediaUrl';
+import { registerTrustedBlobUrl, revokeTrustedBlobUrl } from '../../utils/safeMediaUrl';
 import { HumanoidBone, HUMANOID_BONES } from '../procedural3D/sculptSpec';
 import {
   ActorPose,
@@ -5032,18 +5032,9 @@ export async function extractMocapFromVideoFile(
     typeof document !== 'undefined' &&
     typeof document.createElement === 'function';
 
-  if (canUseBrowserVideo) {
-    let objectUrlToRevoke: string | null = null;
+  if (canUseBrowserVideo && typeof fileOrUrl !== 'string') {
     try {
-      const videoSrc =
-        typeof fileOrUrl === 'string'
-          ? fileOrUrl
-          : typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-            ? (objectUrlToRevoke = URL.createObjectURL(fileOrUrl))
-            : '';
-
-      if (videoSrc) {
-        const sampled = await sampleVideoFramesInBrowser(videoSrc, options);
+      const sampled = await sampleVideoFramesInBrowser(fileOrUrl, options);
         if (sampled && sampled.frames.length >= 2) {
           let nlfSmpl3dDetections: NlfSmpl3dFrameDetection[] = [];
           let nlfDiagnostic: string | undefined;
@@ -5100,25 +5091,15 @@ export async function extractMocapFromVideoFile(
           options.onProgress?.('Capture complete', 100);
           return result;
         }
-        throw new Error(
-          `Could not decode enough video frames from "${fileName}" (decoded ${sampled?.frames.length ?? 0} frames). Ensure the file is a valid H.264/WebM/MP4 video.`
-        );
-      }
-      throw new Error(`Unable to open video source for "${fileName}".`);
+      throw new Error(
+        `Could not decode enough video frames from "${fileName}" (decoded ${sampled?.frames.length ?? 0} frames). Ensure the file is a valid H.264/WebM/MP4 video.`
+      );
     } catch (err: any) {
       if (err?.isDurationLimitError) {
         throw err;
       }
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(`Video motion extraction failed for "${fileName}": ${msg}`);
-    } finally {
-      if (objectUrlToRevoke && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-        try {
-          URL.revokeObjectURL(objectUrlToRevoke);
-        } catch {
-          // ignore revoke errors
-        }
-      }
     }
   }
 
@@ -5146,7 +5127,7 @@ export async function extractMocapFromVideoFile(
  * enforces the strict 30-second video duration limit, and samples frames + contact sheet.
  */
 async function sampleVideoFramesInBrowser(
-  videoSrc: string,
+  videoBlob: Blob,
   options: VideoMocapExtractionOptions
 ): Promise<{
   frames: VideoFrameSample[];
@@ -5199,20 +5180,20 @@ async function sampleVideoFramesInBrowser(
     };
   });
 
-  if (videoSrc.trim().startsWith('blob:')) {
-    registerTrustedBlobUrl(videoSrc.trim());
-  }
-  const safeVideoSrc = mediaElementSrcOrFallback(videoSrc, '');
-  if (!safeVideoSrc) {
+  if (typeof URL.createObjectURL !== 'function') {
     if (mountedToBody && video.parentNode) {
       video.parentNode.removeChild(video);
     }
     return null;
   }
-  video.src = safeVideoSrc;
+  const objectUrl = URL.createObjectURL(videoBlob);
+  registerTrustedBlobUrl(objectUrl);
+  video.src = objectUrl;
   try {
     video.load();
   } catch {
+    revokeTrustedBlobUrl(objectUrl);
+    URL.revokeObjectURL(objectUrl);
     if (mountedToBody && video.parentNode) {
       video.parentNode.removeChild(video);
     }
@@ -5222,6 +5203,8 @@ async function sampleVideoFramesInBrowser(
   try {
     await loadReady;
   } catch {
+    revokeTrustedBlobUrl(objectUrl);
+    URL.revokeObjectURL(objectUrl);
     if (mountedToBody && video.parentNode) {
       video.parentNode.removeChild(video);
     }
@@ -5446,6 +5429,8 @@ async function sampleVideoFramesInBrowser(
     } catch {
       // ignore cleanup errors in headless DOM
     }
+    revokeTrustedBlobUrl(objectUrl);
+    URL.revokeObjectURL(objectUrl);
     if (mountedToBody && video.parentNode) {
       try {
         video.parentNode.removeChild(video);
