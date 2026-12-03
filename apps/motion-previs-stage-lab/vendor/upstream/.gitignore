@@ -1,0 +1,63 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / tooling artifacts
+*.tsbuildinfo
+coverage/
+
+# Dev probe outputs & internal notes
+scripts/**/out_*.json
+scripts/dev/*.cjs
+scripts/dev/*.ps1
+scripts/dev/*.txt
+scripts/*.ps1
+!scripts/setup-launcher-icon.ps1
+*.lnk
+test_gallery.html
+demo_scene_construction_*.mp4
+demo_full_pipeline_*.mp4
+demo_alley_pursuit_*.mp4
+alley_pursuit_*.mp4
+Shot_*.mp4
+scratch/
+docs/COMPETITION_REQUIREMENTS.md
+docs/archive/
+docs/character_rigging_and_sculpt_previs_blueprint.md
+docs/DECISIONS.md
+docs/RISK_REGISTER.md
+PROGRESS.md
+TASKS.md
+AGENTS.md
+.agents/
+
+# Local Studio Storage runtime directory & config
+studio_storage/
+studio-storage-config.json
+public/models/mediapipe/
+public/models/smpl_canonical.bin
+models/nlf/
+*.torchscript
+*.safetensors
+*.ckpt
+*.pth
+__pycache__/
+*.pyc
