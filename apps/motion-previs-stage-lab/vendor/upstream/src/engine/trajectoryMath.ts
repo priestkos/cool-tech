@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { secureRandomBase36 } from '../utils/secureRandom';
 import { Point2D, Point3D, TrajectoryKeyframe, CameraKeyframe, ActorPose } from '../types/shotspec';
 
 export interface TrajectoryData {
@@ -545,7 +546,7 @@ export function recordTrajectoryPositionAtTime(
     };
   } else {
     currentKeyframes.push({
-      id: `kf_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: `kf_${Date.now()}_${secureRandomBase36(4)}`,
       time: Number(clampedTime.toFixed(2)),
       position: newPosition,
     });
@@ -1019,7 +1020,7 @@ export function recordTrajectoryPoseAtTime(
     };
   } else {
     currentKeyframes.push({
-      id: `kf_pose_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: `kf_pose_${Date.now()}_${secureRandomBase36(4)}`,
       time: Number(clampedTime.toFixed(2)),
       position: currentPos,
       pose,

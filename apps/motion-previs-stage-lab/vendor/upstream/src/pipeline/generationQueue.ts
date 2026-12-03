@@ -4,6 +4,7 @@ import { defaultJobRunner, ActiveJobHandle, ExecuteJobOptions } from './jobRunne
 import { DirectorialSteeringPatch } from './revisionTypes';
 import { useHistoryStore } from '../stores/useHistoryStore';
 import { logger } from '../stores/useLogStore';
+import { secureRandomBase36, secureRandomInt } from '../utils/secureRandom';
 
 export interface QueueItem {
   id: string;
@@ -128,7 +129,7 @@ export class GenerationQueueManager {
     const initialSeed =
       typeof params.baseSeed === 'number' && Number.isFinite(params.baseSeed)
         ? params.baseSeed
-        : Math.floor(Math.random() * 1000000000);
+        : secureRandomInt(1_000_000_000);
 
     const newItems: QueueItem[] = [];
 
@@ -137,11 +138,11 @@ export class GenerationQueueManager {
       if (params.seedStrategy === 'sequential') {
         seed = initialSeed + i;
       } else {
-        seed = i === 0 && params.baseSeed ? initialSeed : Math.floor(Math.random() * 1000000000);
+        seed = i === 0 && params.baseSeed ? initialSeed : secureRandomInt(1_000_000_000);
       }
 
       const item: QueueItem = {
-        id: `q-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 6)}`,
+        id: `q-${Date.now()}-${i}-${secureRandomBase36(4)}`,
         shotId: params.shot.id,
         shotName: params.shot.name,
         shotSpec: params.shot,

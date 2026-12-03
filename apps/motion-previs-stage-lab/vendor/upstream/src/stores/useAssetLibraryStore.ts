@@ -3,6 +3,7 @@ import { SubjectKind } from '../types/shotspec';
 import { reasonObject, ObjectReasonerError } from '../services/objectReasoner';
 import { SculptSpec, registerSculptSpec, removeSculptSpec } from '../engine/procedural3D/sculptSpec';
 import { safeGetItem, safeSetItem } from '../services/storage';
+import { secureRandomInt } from '../utils/secureRandom';
 import {
   registerModelFile,
   getModelBlobUrl,
@@ -240,7 +241,7 @@ export const useAssetLibraryStore = create<AssetLibraryState>((set, get) => {
         const registered = await registerModelFile(file);
 
         const newAsset: Asset3DItem = {
-          id: `custom-glb-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          id: `custom-glb-${Date.now()}-${secureRandomInt(1000)}`,
           name: registered.name,
           nameAr: registered.name,
           category: 'custom',

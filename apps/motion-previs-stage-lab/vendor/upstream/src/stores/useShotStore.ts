@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { secureRandomBase36, secureRandomInt, secureRandomIntRange } from '../utils/secureRandom';
 import { ShotSpec, createDefaultShotSpec, CameraMovementType, FocalLength, CameraAngle, LightingStyle, LightingDirection, StageLight, Actor, ShotType, MovementSpeed, SubjectKind, ShotCreationMode, Point2D, Point3D, EnvironmentSpec, CINEMATIC_ENVIRONMENT_PRESETS, ActorPose, ActorGait } from '../types/shotspec';
 
 export const DEFAULT_LIGHT_POSITIONS: Record<LightingDirection, Point3D> = {
@@ -1622,7 +1623,7 @@ export const useShotStore = create<ShotState>((set, get) => {
             kfs[existingIdx] = { ...kfs[existingIdx], time: roundedTime, position: cleanPos };
           } else {
             kfs.push({
-              id: `cam_kf_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+              id: `cam_kf_${Date.now()}_${secureRandomBase36(4)}`,
               time: roundedTime,
               position: cleanPos,
             });
@@ -2133,7 +2134,7 @@ export const useShotStore = create<ShotState>((set, get) => {
             };
           } else {
             nextKfs.push({
-              id: `kf_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+              id: `kf_${Date.now()}_${secureRandomBase36(4)}`,
               time: clampedTime,
               position: cleanPos,
             });
@@ -2369,7 +2370,7 @@ export const useShotStore = create<ShotState>((set, get) => {
       } else {
         const curPos = interpolateTrajectoryPosition(target.trajectory, time, safeDuration);
         currentKeyframes.push({
-          id: `kf_rot_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          id: `kf_rot_${Date.now()}_${secureRandomBase36(4)}`,
           time: Number(time.toFixed(2)),
           position: curPos,
           rotation,
@@ -2905,8 +2906,8 @@ export const useShotStore = create<ShotState>((set, get) => {
                 ? 'parked along the road'
                 : 'positioned on set in the environment';
 
-      const spawnX = options?.startPosition?.x ?? (35 + Math.floor(Math.random() * 30));
-      const spawnY = options?.startPosition?.y ?? (35 + Math.floor(Math.random() * 30));
+      const spawnX = options?.startPosition?.x ?? secureRandomIntRange(35, 64);
+      const spawnY = options?.startPosition?.y ?? secureRandomIntRange(35, 64);
       const spawnZ = Math.max(0, options?.startPosition?.z ?? 0); // Always grounded at or above floor (z >= 0)
       const combinedText = `${defaultName} ${defaultToken}`;
       const hasPropSignalInText =
@@ -2942,7 +2943,7 @@ export const useShotStore = create<ShotState>((set, get) => {
           : undefined);
 
       const newActor: Actor = {
-        id: `actor-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        id: `actor-${Date.now()}-${secureRandomInt(1000)}`,
         name: defaultName,
         kind: hasPropSignalInText && (resolvedKind === 'human' || resolvedKind === 'character') ? 'prop' : kind,
         token: defaultToken,

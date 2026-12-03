@@ -3,6 +3,7 @@ import { ShotSpec } from '../types/shotspec';
 import { templateRegistry } from './templateRegistry';
 import { bindTemplate, BindValues } from './templateBinder';
 import { compilePromptForShot } from '../engine/promptCompiler';
+import { secureRandomInt } from '../utils/secureRandom';
 
 export interface PackageManifest {
   studio: string;
@@ -117,7 +118,7 @@ export function exportOfflinePackageForShot(params: {
       profile,
       prompt: promptText,
       negative: shot.negativePrompt || '',
-      seed: shot.seed ?? Math.floor(Math.random() * 1000000),
+      seed: shot.seed ?? secureRandomInt(1_000_000),
       durationSeconds: shot.durationSeconds,
       frameRate: shot.frameRate,
       aspectRatio: shot.aspectRatio,

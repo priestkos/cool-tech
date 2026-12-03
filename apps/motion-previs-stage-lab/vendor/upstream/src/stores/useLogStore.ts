@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { secureRandomBase36 } from '../utils/secureRandom';
 
 export type LogCategory = 'ACTION' | 'COMFY_API' | 'WEBSOCKET' | 'WORKFLOW' | 'SYSTEM' | 'ERROR';
 export type LogLevel = 'info' | 'warn' | 'error' | 'success';
@@ -56,7 +57,7 @@ export const useLogStore = create<LogState>((set, get) => ({
     const timeStr = `${d.toTimeString().split(' ')[0]}.${String(now % 1000).padStart(3, '0')}`;
 
     const entry: LogEntry = {
-      id: `log-${now}-${Math.random().toString(36).substring(2, 6)}`,
+      id: `log-${now}-${secureRandomBase36(4)}`,
       timestamp: now,
       timeStr,
       category,

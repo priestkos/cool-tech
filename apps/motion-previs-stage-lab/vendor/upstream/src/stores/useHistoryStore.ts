@@ -3,6 +3,7 @@ import { ShotSpec } from '../types/shotspec';
 import { logger } from './useLogStore';
 import { ShotRevisionV2, MotionFidelityAnalysis } from '../pipeline/revisionTypes';
 import { safeGetItem, safeSetItem } from '../services/storage';
+import { secureRandomBase36 } from '../utils/secureRandom';
 
 export type ShotRevision = ShotRevisionV2;
 
@@ -123,7 +124,7 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
     const versionNumber = existing.filter((r) => r.shotId === params.shot.id).length + 1;
 
     const revision: ShotRevision = {
-      id: `rev-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      id: `rev-${Date.now()}-${secureRandomBase36(4)}`,
       shotId: params.shot.id,
       version: versionNumber,
       createdAt: Date.now(),

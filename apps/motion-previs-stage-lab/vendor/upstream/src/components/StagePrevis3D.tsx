@@ -13,6 +13,7 @@ import {
 } from '../engine/trajectoryMath';
 import { preloadGltfModels } from '../engine/gltfModelLoader';
 import { registerModelFile } from '../services/modelStorage';
+import { secureRandomUnit } from '../utils/secureRandom';
 import { renderOfflinePrevisPasses } from '../engine/offlinePrevisRenderer';
 import {
   preloadMannequinModel,
@@ -1503,7 +1504,7 @@ export const StagePrevis3D: React.FC<StagePrevis3DProps> = ({
           0.16 * Math.sin(timeSec * 13.7) +
           0.11 * Math.sin(timeSec * 23.3) +
           0.07 * Math.cos(timeSec * 7.1) +
-          0.04 * (Math.random() - 0.5);
+          0.04 * (secureRandomUnit() - 0.5);
         hearthLightRef.current.intensity = 4.5 * Math.max(0.45, flicker);
       }
 
@@ -1528,9 +1529,9 @@ export const StagePrevis3D: React.FC<StagePrevis3DProps> = ({
             v.life += dt;
             if (v.life >= v.maxLife) {
               v.life = 0;
-              arr[i * 3] = origin.x + (Math.random() - 0.5) * 1.5;
-              arr[i * 3 + 1] = origin.y + 0.15 + Math.random() * 0.3;
-              arr[i * 3 + 2] = origin.z + (Math.random() - 0.5) * 0.8;
+              arr[i * 3] = origin.x + (secureRandomUnit() - 0.5) * 1.5;
+              arr[i * 3 + 1] = origin.y + 0.15 + secureRandomUnit() * 0.3;
+              arr[i * 3 + 2] = origin.z + (secureRandomUnit() - 0.5) * 0.8;
             } else {
               const curlX = Math.sin(now * 0.003 + i) * 0.25;
               const curlZ = Math.cos(now * 0.003 + i) * 0.25;
@@ -1852,32 +1853,32 @@ export const StagePrevis3D: React.FC<StagePrevis3DProps> = ({
 
       for (let i = 0; i < particleCount; i++) {
         const isSmoke = i < 45; // 45 smoke motes, 35 ember sparks
-        const px = hearthPos.x + (Math.random() - 0.5) * 1.6;
-        const py = hearthPos.y + 0.2 + Math.random() * 3.5;
-        const pz = hearthPos.z + (Math.random() - 0.5) * 0.9;
+        const px = hearthPos.x + (secureRandomUnit() - 0.5) * 1.6;
+        const py = hearthPos.y + 0.2 + secureRandomUnit() * 3.5;
+        const pz = hearthPos.z + (secureRandomUnit() - 0.5) * 0.9;
 
         pPos[i * 3] = px;
         pPos[i * 3 + 1] = py;
         pPos[i * 3 + 2] = pz;
 
         if (isSmoke) {
-          pColors[i * 3] = 0.42 + Math.random() * 0.12;
-          pColors[i * 3 + 1] = 0.32 + Math.random() * 0.10;
-          pColors[i * 3 + 2] = 0.25 + Math.random() * 0.08;
-          pSizes[i] = 16 + Math.random() * 14;
+          pColors[i * 3] = 0.42 + secureRandomUnit() * 0.12;
+          pColors[i * 3 + 1] = 0.32 + secureRandomUnit() * 0.10;
+          pColors[i * 3 + 2] = 0.25 + secureRandomUnit() * 0.08;
+          pSizes[i] = 16 + secureRandomUnit() * 14;
         } else {
           pColors[i * 3] = 1.0;
-          pColors[i * 3 + 1] = 0.45 + Math.random() * 0.35;
+          pColors[i * 3 + 1] = 0.45 + secureRandomUnit() * 0.35;
           pColors[i * 3 + 2] = 0.05;
-          pSizes[i] = 7 + Math.random() * 6;
+          pSizes[i] = 7 + secureRandomUnit() * 6;
         }
 
         pVelocities.push({
-          x: (Math.random() - 0.5) * 0.35,
-          y: 0.7 + Math.random() * 1.2,
-          z: (Math.random() - 0.5) * 0.35,
-          life: Math.random() * 2.5,
-          maxLife: 2.2 + Math.random() * 2.0,
+          x: (secureRandomUnit() - 0.5) * 0.35,
+          y: 0.7 + secureRandomUnit() * 1.2,
+          z: (secureRandomUnit() - 0.5) * 0.35,
+          life: secureRandomUnit() * 2.5,
+          maxLife: 2.2 + secureRandomUnit() * 2.0,
           isSmoke,
         });
       }

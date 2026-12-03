@@ -7,6 +7,7 @@ import { useQueueStore } from '../stores/useQueueStore';
 import { ShotRevisionV2 } from '../pipeline/revisionTypes';
 import { getAdapter } from '../adapters';
 import { getReasonerConfig } from '../services/objectReasoner';
+import { secureRandomIntRange } from '../utils/secureRandom';
 import { directPromptWithAI, refinePromptWithAIChat } from '../services/aiPromptDirector';
 import { analyzeShotPovVisibility } from '../engine/povVisibilityEngine';
 import { formatReadableEnginePrompt, isCustomPromptCoherentWithShot } from '../engine/promptCompiler';
@@ -2814,7 +2815,7 @@ export const PrevisExportDeck: React.FC<PrevisExportDeckProps> = ({ onBackToPrev
                   </span>
                   <button
                     type="button"
-                    onClick={() => setComfySeed(Math.floor(Math.random() * 900000000000000) + 100000000000000)}
+                    onClick={() => setComfySeed(secureRandomIntRange(100_000_000_000_000, 999_999_999_999_999))}
                     className="text-indigo-300 hover:text-white underline"
                   >
                     Random

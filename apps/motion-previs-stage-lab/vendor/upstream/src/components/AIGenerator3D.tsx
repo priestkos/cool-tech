@@ -25,6 +25,7 @@ import { BundledWorkflowsModal } from './BundledWorkflowsModal';
 import { useShotStore } from '../stores/useShotStore';
 import { useAssetLibraryStore } from '../stores/useAssetLibraryStore';
 import { useComfyStore } from '../stores/useComfyStore';
+import { secureRandomIntRange } from '../utils/secureRandom';
 import { loadGltfModel } from '../engine/gltfModelLoader';
 import {
   autoRigGltfScene,
@@ -1617,7 +1618,7 @@ export const AIGenerator3D: React.FC<AIGenerator3DProps> = ({
                     <span>Seed</span>
                     <button
                       type="button"
-                      onClick={() => setSeed(Math.floor(Math.random() * 999999) + 1)}
+                      onClick={() => setSeed(secureRandomIntRange(1, 999_999))}
                       className="text-cyan-300 hover:text-white cursor-pointer"
                       title="Randomize seed"
                     >

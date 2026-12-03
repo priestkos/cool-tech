@@ -1,6 +1,7 @@
 import { ShotSpec } from '../types/shotspec';
 import { ModelCapabilityAdapter, ModelCapabilities, CompiledPromptBundle, ComfyWorkflowGraph, ValidationReport } from './types';
 import { compilePromptForShot } from '../engine/promptCompiler';
+import { secureRandomInt } from '../utils/secureRandom';
 
 export class LTXVideoAdapter implements ModelCapabilityAdapter {
   readonly id = 'ltx-2.5';
@@ -131,7 +132,7 @@ export class LTXVideoAdapter implements ModelCapabilityAdapter {
     // Number of frames = duration * fps (e.g. 4s * 24fps = 97 frames in LTX frame format: 8k + 1)
     const rawFrames = Math.round(shot.durationSeconds * shot.frameRate);
     const frameCount = Math.floor(rawFrames / 8) * 8 + 1; // LTX requires 8n + 1 frames
-    const seed = shot.seed ?? Math.floor(Math.random() * 1000000000);
+    const seed = shot.seed ?? secureRandomInt(1_000_000_000);
 
     const workflow: ComfyWorkflowGraph = {
       // 1. Model Loader
