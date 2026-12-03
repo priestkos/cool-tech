@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "app": "directed-lighting-lab",
+    "auditedAtUtc": "2026-12-03T05:30:00Z",
+    "cutoffUtc": "2026-11-30T05:30:00.000Z",
+    "minimumReleaseAgeSeconds": 259200,
+    "lockfile": "bun.lock",
+    "lockfileAgeAudit": "lockfile-age-audit.json"
+  },
+  "directDependencies": [
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "note": "Peer of vendored directed-lighting@41f8a54"
+    },
+    {
+      "name": "three-mesh-bvh",
+      "version": "0.9.18",
+      "license": "MIT",
+      "note": "Optional peer for hybrid RT"
+    },
+    {
+      "name": "directed-lighting",
+      "version": "file:vendor/directed-lighting",
+      "gitCommit": "41f8a54e0c8e8f7abe83224946d979c5e20f8009",
+      "license": "MIT"
+    }
+  ]
+}
