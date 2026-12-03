@@ -1,0 +1,28 @@
+{
+  "auditedAtUtc": "2026-12-03T05:27:15.508Z",
+  "cutoffUtc": "2026-11-30T05:30:00.000Z",
+  "packageCount": 294,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "downgrades": [
+    {
+      "package": "three",
+      "upstream": "0.186.1",
+      "lab": "0.177.0",
+      "reason": "72h publish-age rule at lab build time"
+    },
+    {
+      "package": "@mediapipe/tasks-vision",
+      "upstream": "1.2.2",
+      "lab": "0.10.20",
+      "reason": "1.x line too new for cutoff; 0.10.x satisfies age gate"
+    },
+    {
+      "package": "lucide-react",
+      "upstream": "1.16.0",
+      "lab": "0.544.0",
+      "reason": "pinned to last 0.x release before cutoff"
+    }
+  ],
+  "ineligible": []
+}
