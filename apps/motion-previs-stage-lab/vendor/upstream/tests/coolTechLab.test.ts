@@ -29,4 +29,41 @@ describe('cool-tech motion-previs-stage-lab', () => {
     expect(mock.mode).toBe('cool-tech-mock-comfyui');
     expect(mock.shotSpec.id).toBe(shot.id);
   });
+
+  it('truncates mock render prompts to 500 characters and keeps the shot object', () => {
+    const shot = createDefaultShotSpec();
+    const longPrompt = 'a'.repeat(600);
+    const long = buildMockRenderPayload({
+      engine: 'ltx-2.5',
+      shotSpec: shot,
+      templateId: 'lab-template',
+      prompt: longPrompt,
+    });
+    expect(long.promptExcerpt).toHaveLength(500);
+    expect(long.promptExcerpt).toBe(longPrompt.slice(0, 500));
+    expect(long.mode).toBe('cool-tech-mock-comfyui');
+    expect(long.shotSpec).toBe(shot);
+
+    const exactPrompt = 'b'.repeat(500);
+    const exact = buildMockRenderPayload({
+      engine: 'ltx-2.5',
+      shotSpec: shot,
+      templateId: 'lab-template',
+      prompt: exactPrompt,
+    });
+    expect(exact.promptExcerpt).toHaveLength(500);
+    expect(exact.promptExcerpt).toBe(exactPrompt);
+    expect(exact.mode).toBe('cool-tech-mock-comfyui');
+    expect(exact.shotSpec).toBe(shot);
+
+    const empty = buildMockRenderPayload({
+      engine: 'ltx-2.5',
+      shotSpec: shot,
+      templateId: 'lab-template',
+      prompt: '',
+    });
+    expect(empty.promptExcerpt).toBe('');
+    expect(empty.mode).toBe('cool-tech-mock-comfyui');
+    expect(empty.shotSpec).toBe(shot);
+  });
 });
