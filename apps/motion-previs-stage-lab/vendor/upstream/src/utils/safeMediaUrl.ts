@@ -12,6 +12,12 @@ export function sanitizeMediaElementSrc(raw: string | undefined | null): string 
     return trimmed;
   }
 
+  if (typeof window === 'undefined') {
+  if (/^https?:\/\//i.test(trimmed)) {
+      return '';
+    }
+  }
+
   const base =
     typeof window !== 'undefined' && window.location?.href
       ? window.location.href
