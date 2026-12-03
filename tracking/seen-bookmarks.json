@@ -944,6 +944,26 @@
         "gitCommit": "57c26ac50484d648c9e4069107eb6219fbb51688",
         "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both (schedule)\"). No git tag for 0.1.0; commit 57c26ac matches packages/core@0.1.0 at publish time. Static-hostable. Demo slug svgt-component-forge (apps/svgt-component-forge); merged in PR #128 (49ab34d5)."
       }
+    },
+    {
+      "id": "glisse-glass-lab",
+      "title": "Glisse Glass Lab (glisse 1.0.0)",
+      "url": "https://github.com/0kzh/glisse",
+      "date": "2026-12-03",
+      "sourceRefs": [
+        "https://github.com/0kzh/glisse",
+        "https://www.npmjs.com/package/glisse",
+        "https://x.com/kelvinzhg/status/2127449712064172086",
+        "a56bd8f49dec447f72f0501c46eca2394a301ef7"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "npmPackage": "glisse@1.0.0",
+        "publishedUtc": "2026-11-29T21:41:09.683Z",
+        "gitCommit": "a56bd8f49dec447f72f0501c46eca2394a301ef7",
+        "note": "Sai approved this on Dec 1, 2026, about 6:21 PM IST (\"Approve main\"). Pin 1.0.0 only; 1.0.1 and 1.0.2 were not approved and were still under 72 hours at launch. Static-hostable Vite client build. Demo slug glisse-glass-lab (apps/glisse-glass-lab); merged in PR #130 (280c79de)."
+      }
     }
   ],
   "skipped": [
