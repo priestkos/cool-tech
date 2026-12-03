@@ -3,6 +3,7 @@ import { ComfySystemStats } from '../stores/useComfyStore';
 import { logger } from '../stores/useLogStore';
 import { sha256Hex } from '../pipeline/hash';
 import { isCoolTechLab } from '../lab/coolTechLab';
+import { secureRandomBase36 } from '../utils/secureRandom';
 
 export interface ElectronComfyBridge {
   isElectron?: boolean;
@@ -158,7 +159,7 @@ export class ComfyClient {
       this.wsUrl = this.targetServerUrl.replace(/^http/, 'ws') + '/ws';
     }
 
-    this.clientId = `cmpvs_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    this.clientId = `cmpvs_${Date.now()}_${secureRandomBase36(7)}`;
   }
 
   getClientId(): string {

@@ -22,7 +22,7 @@
  */
 
 import * as THREE from 'three';
-import { sanitizeMediaElementSrc } from '../../utils/safeMediaUrl';
+import { mediaElementSrcOrFallback, registerTrustedBlobUrl } from '../../utils/safeMediaUrl';
 import { HumanoidBone, HUMANOID_BONES } from '../procedural3D/sculptSpec';
 import {
   ActorPose,
@@ -5199,7 +5199,10 @@ async function sampleVideoFramesInBrowser(
     };
   });
 
-  const safeVideoSrc = sanitizeMediaElementSrc(videoSrc);
+  if (videoSrc.trim().startsWith('blob:')) {
+    registerTrustedBlobUrl(videoSrc.trim());
+  }
+  const safeVideoSrc = mediaElementSrcOrFallback(videoSrc, '');
   if (!safeVideoSrc) {
     if (mountedToBody && video.parentNode) {
       video.parentNode.removeChild(video);

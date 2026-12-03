@@ -12,7 +12,7 @@ import {
   listReasonerModels,
   reasonObject,
   ObjectReasonerError,
-  normalizeProviderApiKey,
+  buildReasonerConfigFromSettings,
 } from '../services/objectReasoner';
 import {
   OpenAiAuthStatus,
@@ -69,35 +69,8 @@ const toConfig = (
   auth?: OpenAiAuthStatus | null,
   _useAdvanced = false,
   openAiMode: 'apikey' | 'browser' = 'browser'
-): ReasonerConfig => {
-  const provider = s.provider && s.provider in PROVIDERS ? s.provider : 'ollama';
-  const p = s.providers?.[provider] || { baseUrl: '', model: '', apiKey: '' };
-  let url = (p.baseUrl || '').trim().replace(/\/+$/, '');
-  let model = (p.model || '').trim();
-  if (provider === 'openai') {
-    if (openAiMode === 'browser' && auth?.authenticated) {
-      url = '/api/openai';
-      if (!model) model = auth.activeModel || 'gpt-5.6-sol';
-    } else if (openAiMode === 'browser') {
-      url = '/api/openai';
-      if (!model) model = auth?.activeModel || 'gpt-5.6-sol';
-    } else if (p.apiKey) {
-      // In web app, route through proxy to prevent browser CORS block
-      url = !url || url === 'https://api.openai.com/v1' ? '/api/openai-proxy' : url;
-      if (!model) model = p.model || 'gpt-4o';
-    } else {
-      url = !url || url === 'https://api.openai.com/v1' ? '/api/openai-proxy' : url;
-      if (!model) model = p.model || 'gpt-4o';
-    }
-  }
-  return {
-    provider,
-    info: PROVIDERS[provider] || PROVIDERS.ollama,
-    url,
-    model,
-    apiKey: normalizeProviderApiKey(p.apiKey),
-  };
-};
+): ReasonerConfig =>
+  buildReasonerConfigFromSettings(s, { openAiMode, openAiAuth: auth });
 
 const errMsg = (e: unknown) => (e instanceof ObjectReasonerError ? e.message : (e as Error)?.message ?? String(e));
 

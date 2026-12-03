@@ -14,6 +14,7 @@ import {
   fetchModelBufferFromStudioStorage,
 } from './studioStorageClient';
 import { resolveLocalApiUrl } from './localApiBase';
+import { secureRandomBase36 } from '../utils/secureRandom';
 
 const DB_NAME = 'comfy_director_3d_models_v1';
 const STORE_NAME = 'models';
@@ -356,7 +357,7 @@ export async function registerModelFile(file: File): Promise<{
   const fileBytes = file.size;
   const sizeMB = (fileBytes / (1024 * 1024)).toFixed(1);
   const cleanName = file.name.replace(/\.(glb|gltf)$/i, '');
-  const modelId = `model-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const modelId = `model-${Date.now()}-${secureRandomBase36(8)}`;
 
   let buffer: ArrayBuffer;
   if (typeof file.arrayBuffer === 'function') {

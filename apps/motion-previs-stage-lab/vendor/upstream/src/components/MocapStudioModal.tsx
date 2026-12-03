@@ -22,7 +22,7 @@ import {
   SquarePen,
 } from 'lucide-react';
 import { Actor, TrajectoryKeyframe } from '../types/shotspec';
-import { sanitizeMediaElementSrc } from '../utils/safeMediaUrl';
+import { mediaElementSrcOrFallback, registerTrustedBlobUrl, revokeTrustedBlobUrl } from '../utils/safeMediaUrl';
 import { EnvironmentSpec } from '../types/environment';
 import {
   importMocapFileBuffer,
@@ -422,6 +422,7 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
   useEffect(() => {
     return () => {
       if (videoPreviewUrl && typeof URL.revokeObjectURL === 'function') {
+        revokeTrustedBlobUrl(videoPreviewUrl);
         URL.revokeObjectURL(videoPreviewUrl);
       }
     };
@@ -611,7 +612,10 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
     setProcessingPercent(8);
     try {
       const objUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : '';
-      if (objUrl) setVideoPreviewUrl(objUrl);
+      if (objUrl) {
+        registerTrustedBlobUrl(objUrl);
+        setVideoPreviewUrl(objUrl);
+      }
 
       const extracted = await extractMocapFromVideoFile(file, {
         startPosition: startPos,
@@ -1057,7 +1061,7 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
                 {videoPreviewUrl ? (
                   <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
                     <video
-                      src={sanitizeMediaElementSrc(videoPreviewUrl)}
+                      src={mediaElementSrcOrFallback(videoPreviewUrl, '')}
                       controls
                       muted
                       playsInline

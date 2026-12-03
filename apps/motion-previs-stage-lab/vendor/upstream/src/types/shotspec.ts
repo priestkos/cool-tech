@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export * from './environment';
 import { EnvironmentSpecSchema, CINEMATIC_ENVIRONMENT_PRESETS } from './environment';
+import { secureRandomBase36 } from '../utils/secureRandom';
 
 export const FocalLengthSchema = z.enum(['12mm', '14mm', '18mm', '24mm', '35mm', '40mm', '50mm', '70mm', '85mm', '100mm', '135mm', '200mm']);
 export type FocalLength = z.infer<typeof FocalLengthSchema>;
@@ -384,7 +385,7 @@ export type ShotSpec = z.infer<typeof ShotSpecSchema>;
  */
 export function createDefaultShotSpec(partial?: Partial<ShotSpec>): ShotSpec {
   const base: ShotSpec = {
-    id: `shot-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+    id: `shot-${Date.now()}-${secureRandomBase36(7)}`,
     name: 'Untitled Shot 01',
     version: 1,
     timestamp: Date.now(),
