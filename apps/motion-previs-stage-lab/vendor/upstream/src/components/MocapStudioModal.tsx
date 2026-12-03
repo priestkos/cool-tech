@@ -22,6 +22,7 @@ import {
   SquarePen,
 } from 'lucide-react';
 import { Actor, TrajectoryKeyframe } from '../types/shotspec';
+import { sanitizeMediaElementSrc } from '../utils/safeMediaUrl';
 import { EnvironmentSpec } from '../types/environment';
 import {
   importMocapFileBuffer,
@@ -1056,7 +1057,7 @@ export const MocapStudioModal: React.FC<MocapStudioModalProps> = ({
                 {videoPreviewUrl ? (
                   <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
                     <video
-                      src={videoPreviewUrl}
+                      src={sanitizeMediaElementSrc(videoPreviewUrl)}
                       controls
                       muted
                       playsInline

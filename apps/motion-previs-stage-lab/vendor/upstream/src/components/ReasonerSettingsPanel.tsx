@@ -12,6 +12,7 @@ import {
   listReasonerModels,
   reasonObject,
   ObjectReasonerError,
+  normalizeProviderApiKey,
 } from '../services/objectReasoner';
 import {
   OpenAiAuthStatus,
@@ -94,7 +95,7 @@ const toConfig = (
     info: PROVIDERS[provider] || PROVIDERS.ollama,
     url,
     model,
-    apiKey: (p.apiKey || '').trim(),
+    apiKey: normalizeProviderApiKey(p.apiKey),
   };
 };
 

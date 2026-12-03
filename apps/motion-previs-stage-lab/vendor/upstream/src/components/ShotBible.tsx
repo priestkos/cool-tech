@@ -11,6 +11,7 @@ import {
   STORAGE_KEYS,
 } from '../services/storage';
 import { saveProjectToStudioStorage } from '../services/studioStorageClient';
+import { sanitizeMediaElementSrc } from '../utils/safeMediaUrl';
 import {
   ChevronDown,
   ChevronRight,
@@ -1797,7 +1798,7 @@ export const ShotBible: React.FC<ShotBibleProps> = ({
                           isSelected ? 'border-[#6658F5]/60' : 'border-[#273247]'
                         }`}>
                           <img
-                            src={shotItem.thumbnail}
+                            src={sanitizeMediaElementSrc(shotItem.thumbnail) || '/logo.png'}
                             alt={shotItem.code}
                             className="h-full w-full object-cover"
                             onError={(e) => {

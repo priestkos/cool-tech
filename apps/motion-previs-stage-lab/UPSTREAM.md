@@ -18,6 +18,12 @@
 
 Copied from the pinned commit on 2026-12-03. Lab-only patches live under `vendor/upstream/src/lab/` (static hosting, mocked ComfyUI, no runtime network).
 
+Security hardening (CodeQL, minimal diffs):
+
+- `vendor/upstream/src/utils/safeMediaUrl.ts` — same-origin/blob/data only for `<img>` / `<video>` `src`
+- `vendor/upstream/src/utils/secureRandom.ts` — `crypto.getRandomValues` for environment ids in `objectReasoner.ts`
+- `modelStorage.ts` — logging avoids user-controlled format strings
+
 ## Asset library note
 
 The upstream studio ships **200+ procedural/catalog assets** in code plus downloadable GLBs. This lab includes the full vendored `public/models/` pack (10 reference GLBs/FBXs). No external CDN model fetches at runtime.

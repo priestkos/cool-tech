@@ -27,6 +27,7 @@ import { isHumanoidPrompt, synthesizeRecipeFromImage } from '../engine/procedura
 import { SilhouetteMetrics, ExtractedPalette } from '../engine/procedural3D/silhouette';
 import { EnvironmentSpec, CINEMATIC_ENVIRONMENT_PRESETS } from '../types/environment';
 import { getRawStorage } from './storage';
+import { secureEnvironmentId } from '../utils/secureRandom';
 
 // Legacy compatibility aliases
 export type PartGraph = SculptSpec;
@@ -192,6 +193,10 @@ export function saveReasonerSettings(settings: ReasonerSettings) {
 }
 
 /** Active provider + its settings, flattened (what the generator uses). */
+export function normalizeProviderApiKey(raw: string | undefined): string {
+  return (raw ?? '').trim();
+}
+
 export function getReasonerConfig() {
   const s = getReasonerSettings();
   const provider = s.provider && s.provider in PROVIDERS ? s.provider : 'ollama';
@@ -201,7 +206,7 @@ export function getReasonerConfig() {
     info: PROVIDERS[provider] || PROVIDERS.ollama,
     url: (p.baseUrl || '').trim().replace(/\/+$/, ''),
     model: (p.model || '').trim(),
-    apiKey: (p.apiKey || '').trim(),
+    apiKey: normalizeProviderApiKey(p.apiKey),
   };
 }
 
@@ -1231,7 +1236,7 @@ export async function reasonEnvironment(
   ];
 
   const env: EnvironmentSpec = {
-    id: `env-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    id: secureEnvironmentId('env'),
     name: typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim() : prompt,
     nameAr: typeof raw?.nameAr === 'string' && raw.nameAr.trim() ? raw.nameAr.trim() : prompt,
     category: validCategories.includes(raw?.category) ? raw.category : 'custom',

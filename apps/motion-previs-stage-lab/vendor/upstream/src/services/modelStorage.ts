@@ -253,7 +253,10 @@ export async function getModelBuffer(idOrUrl: string): Promise<ArrayBuffer | nul
         return buf;
       }
     } catch (e) {
-      console.warn(`Failed to fetch model from ${idOrUrl}:`, e);
+      console.warn('Failed to fetch model from remote source', {
+        source: typeof idOrUrl === 'string' ? idOrUrl.slice(0, 200) : 'unknown',
+        error: e,
+      });
     }
   }
 
