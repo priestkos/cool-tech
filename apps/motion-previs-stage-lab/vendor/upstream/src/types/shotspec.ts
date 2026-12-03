@@ -312,6 +312,7 @@ export const ShotSpecSchema = z.object({
     {
       id: 'actor-1',
       name: 'Lead Subject',
+      kind: 'human',
       token: 'a lone traveler in a weathered jacket',
       actionDescription: 'turns head slowly toward the camera with focused gaze',
       trajectory: {

@@ -50,7 +50,7 @@ export const FieldTargetSchema = z
     /** Always write this constant, ignoring the runtime value. */
     fixed: z.unknown().optional(),
     /** Map a runtime value (stringified) onto a template literal, e.g. '16:9' -> '16:9 (Widescreen)'. */
-    map: z.record(z.unknown()).optional(),
+    map: z.record(z.string(), z.unknown()).optional(),
     /** Timeline patcher id (`name@version`) applied to a JSON-string input. */
     patch: z.string().regex(/^[a-z0-9]+\.[A-Za-z0-9]+@[0-9]+$/).optional(),
   })
@@ -61,6 +61,12 @@ export const FieldTargetSchema = z
 export type FieldTarget = z.infer<typeof FieldTargetSchema>;
 
 const FieldSpecSchema = z.union([FieldTargetSchema, z.array(FieldTargetSchema).min(1)]);
+
+const BindableFieldsSchema = z.object(
+  Object.fromEntries(BINDABLE_FIELDS.map((field) => [field, FieldSpecSchema.optional()])) as {
+    [K in BindableField]: z.ZodOptional<typeof FieldSpecSchema>;
+  },
+);
 
 export const ProfileOverrideSchema = z
   .object({ node: NodeIdSchema, input: z.string().min(1), value: z.unknown() })
@@ -75,8 +81,8 @@ export const BindingSchema = z
     api: z.string().regex(/\.api\.json$/),
     modes: z.array(z.enum(['t2v', 'i2v', 'control'])).min(1),
     /** Fingerprint: every node the binding relies on, with its expected class_type. */
-    nodes: z.record(NodeIdSchema, z.string().min(1)),
-    fields: z.record(z.enum(BINDABLE_FIELDS), FieldSpecSchema),
+    nodes: z.record(z.string(), z.string().min(1)),
+    fields: BindableFieldsSchema,
     profiles: z.object({
       draft: z.array(ProfileOverrideSchema),
       final: z.array(ProfileOverrideSchema),

@@ -1,5 +1,5 @@
 {
-  "lockfileVersion": 2,
+  "lockfileVersion": 3,
   "configVersion": 1,
   "workspaces": {
     "": {
@@ -28,6 +28,26 @@
         "vite": "8.3.5",
       },
     },
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.11",
+    "@opentelemetry/core": "2.12.1",
+    "@ts-morph/common": {
+      "minimatch": "11.0.8",
+    },
+    "body-parser": "2.4.0",
+    "cross-spawn": "7.1.0",
+    "fast-uri": "3.1.9",
+    "fflate": "0.8.3",
+    "hono": "4.13.23",
+    "katex": "0.18.2",
+    "node-forge": "1.4.4",
+    "protobufjs": "7.6.3",
+    "sharp": "0.35.6",
+    "systeminformation": "5.33.16",
+    "tinypool": "2.2.0",
+    "ws": "8.23.1",
+    "zod": "4.6.7",
   },
   "packages": {
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.2", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A=="],
