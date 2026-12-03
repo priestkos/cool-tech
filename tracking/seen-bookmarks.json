@@ -1000,6 +1000,24 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 3, 2026, 10:51 AM IST (\"Build both\"); runner-up to Directed Lighting. Real frontend vendored at apps/motion-previs-stage-lab/vendor/upstream from commit 953c80f, with a mocked ComfyUI render; CodeQL XSS/randomness alerts fixed in the vendored copy. Static-hostable. Demo slug motion-previs-stage-lab (apps/motion-previs-stage-lab); merged in PR #134 (0a352fd7)."
       }
+    },
+    {
+      "id": "directed-ocean-lab",
+      "title": "Directed Ocean Lab",
+      "url": "https://github.com/directed-games/directed-ocean",
+      "date": "2026-12-04",
+      "sourceRefs": [
+        "https://github.com/directed-games/directed-ocean",
+        "https://x.com/jgrebski/status/2127524438006530380",
+        "d667dafa296478fa00912642ff32e2e1ddb115b9"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "d667dafa296478fa00912642ff32e2e1ddb115b9",
+        "committedUtc": "2026-11-30T21:24:38Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both\", scheduled until the pin was 3 days old). Real zero-dependency code vendored unmodified at apps/directed-ocean-lab/vendor/directed-ocean from commit d667daf; WebGPU with WebGL2 fallback. Static-hostable. Demo slug directed-ocean-lab (apps/directed-ocean-lab); merged in PR #137 (9353b017)."
+      }
     }
   ],
   "skipped": [
