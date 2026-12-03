@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "app": "directed-ocean-lab",
+    "auditedAtUtc": "2026-12-03T21:40:00Z",
+    "cutoffUtc": "2026-11-30T05:30:00.000Z",
+    "minimumReleaseAgeSeconds": 259200,
+    "lockfile": "bun.lock",
+    "lockfileAgeAudit": "lockfile-age-audit.json"
+  },
+  "directDependencies": [
+    {
+      "name": "directed-ocean",
+      "version": "file:vendor/directed-ocean",
+      "gitCommit": "d667dafa296478fa00912642ff32e2e1ddb115b9",
+      "license": "MIT"
+    }
+  ]
+}
