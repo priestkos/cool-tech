@@ -4,7 +4,7 @@ import {
   ReasonerSettings,
   type ProviderInfo,
   getReasonerSettings,
-} from './objectReasoner';
+} from './reasonerSettingsStorage';
 
 export interface ReasonerConfig {
   provider: ReasonerProvider;

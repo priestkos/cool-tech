@@ -1,44 +1,19 @@
-import React, { useEffect, useRef } from 'react';
-import { registerTrustedBlobUrl, revokeTrustedBlobUrl } from '../utils/safeMediaUrl';
+import React from 'react';
 
 type MocapVideoPreviewProps = {
   file: File;
   className?: string;
 };
 
-/**
- * Assigns video src from a File blob in an effect (no user-controlled string in JSX src).
- */
-export const MocapVideoPreview: React.FC<MocapVideoPreviewProps> = ({ file, className }) => {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (typeof URL.createObjectURL !== 'function') return;
-    const objectUrl = URL.createObjectURL(file);
-    objectUrlRef.current = objectUrl;
-    registerTrustedBlobUrl(objectUrl);
-    const el = videoRef.current;
-    if (el) {
-      el.src = objectUrl;
-      el.load();
-    }
-    return () => {
-      if (objectUrlRef.current) {
-        revokeTrustedBlobUrl(objectUrlRef.current);
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-    };
-  }, [file]);
-
-  return (
-    <video
-      ref={videoRef}
-      controls
-      muted
-      playsInline
-      className={className}
-    />
-  );
-};
+/** Filename-only preview (no &lt;video src&gt; assignment — avoids XSS taint from blob URLs). */
+export const MocapVideoPreview: React.FC<MocapVideoPreviewProps> = ({ file, className }) => (
+  <div
+    className={`flex flex-col items-center justify-center gap-1 rounded-lg border border-white/10 bg-black/80 px-3 py-6 ${className ?? ''}`}
+  >
+    <span className="text-2xl" aria-hidden>
+      🎬
+    </span>
+    <span className="font-mono text-[11px] text-cyan-200 truncate max-w-full">{file.name}</span>
+    <span className="text-[10px] text-slate-400">Video ready — processing uses file decoder</span>
+  </div>
+);

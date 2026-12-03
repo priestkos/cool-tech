@@ -26,93 +26,40 @@ import {
 import { isHumanoidPrompt, synthesizeRecipeFromImage } from '../engine/procedural3D/imageToRecipe';
 import { SilhouetteMetrics, ExtractedPalette } from '../engine/procedural3D/silhouette';
 import { EnvironmentSpec, CINEMATIC_ENVIRONMENT_PRESETS } from '../types/environment';
-import { getRawStorage } from './storage';
 import { secureEnvironmentId } from '../utils/secureRandom';
 import { getReasonerConfig, type ReasonerConfig } from './reasonerConfigBuilder';
+import {
+  type ReasonerProvider,
+  type ProviderInfo,
+  GEMINI_BASE_URL,
+  getReasonerSettings,
+  saveReasonerSettings,
+} from './reasonerSettingsStorage';
 
 // Legacy compatibility aliases
 export type PartGraph = SculptSpec;
 export const sanitizePartGraph = sanitizeSculptSpec;
 
-/* ------------------------------------------------------------------------------------------ */
-/* Provider settings                                                                           */
-/* ------------------------------------------------------------------------------------------ */
-
-export type ReasonerProvider = 'ollama' | 'lmstudio' | 'llamacpp' | 'openai' | 'gemini';
-
-export interface ProviderSettings {
-  baseUrl: string;
-  model: string;
-  apiKey: string;
-}
-
-export interface ReasonerSettings {
-  provider: ReasonerProvider;
-  providers: Record<ReasonerProvider, ProviderSettings>;
-}
-
-export interface ProviderInfo {
-  id: ReasonerProvider;
-  label: string;
-  /** Wire protocol used to talk to the provider. */
-  protocol: 'ollama' | 'openai' | 'gemini';
-  local: boolean;
-  needsKey: boolean;
-  hint: string;
-}
-
-export const PROVIDERS: Record<ReasonerProvider, ProviderInfo> = {
-  ollama: {
-    id: 'ollama',
-    label: 'Ollama',
-    protocol: 'ollama',
-    local: true,
-    needsKey: false,
-    hint: 'Local open-weights models. Note: use a model with vision (e.g. Gemma 4 or Qwen 3.5). Start with: ollama serve',
-  },
-  lmstudio: {
-    id: 'lmstudio',
-    label: 'LM Studio',
-    protocol: 'openai',
-    local: true,
-    needsKey: false,
-    hint: 'Local open-weights models via LM Studio Developer Server (default http://127.0.0.1:1234/v1). Enable Local Server in LM Studio.',
-  },
-  llamacpp: {
-    id: 'llamacpp',
-    label: 'llama.cpp',
-    protocol: 'openai',
-    local: true,
-    needsKey: false,
-    hint: 'Start: llama-server -m model.gguf --mmproj mmproj.gguf --port 8080 -c 16384. Note: use a model with vision (e.g. Gemma 4 or Qwen 3.5).',
-  },
-  openai: {
-    id: 'openai',
-    label: 'OpenAI-compatible',
-    protocol: 'openai',
-    local: false,
-    needsKey: false,
-    hint: 'Sign in directly with your ChatGPT account in the browser, or connect any OpenAI-compatible API endpoint.',
-  },
-  gemini: {
-    id: 'gemini',
-    label: 'Gemini',
-    protocol: 'gemini',
-    local: false,
-    needsKey: true,
-    hint: 'Free-tier API key from aistudio.google.com/apikey (rate-limited; prompts leave this machine).',
-  },
-};
-
-/** Base-URL presets for the OpenAI-compatible provider. */
-export const OPENAI_COMPATIBLE_PRESETS: { label: string; baseUrl: string }[] = [
-  { label: 'OpenAI (Browser Sign-In)', baseUrl: '/api/openai' },
-  { label: 'OpenAI (Official API)', baseUrl: 'https://api.openai.com/v1' },
-  { label: 'LM Studio', baseUrl: 'http://127.0.0.1:1234/v1' },
-  { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' },
-  { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1' },
-  { label: 'vLLM', baseUrl: 'http://127.0.0.1:8000/v1' },
-];
+export type {
+  ReasonerProvider,
+  ProviderSettings,
+  ReasonerSettings,
+  ProviderInfo,
+} from './reasonerSettingsStorage';
+export {
+  PROVIDERS,
+  OPENAI_COMPATIBLE_PRESETS,
+  REASONER_SETTINGS_KEY,
+  OLLAMA_URL_KEY,
+  OLLAMA_MODEL_KEY,
+  DEFAULT_OLLAMA_URL,
+  DEFAULT_REASONER_MODEL,
+  GEMINI_BASE_URL,
+  DEFAULT_GEMINI_MODEL,
+  defaultReasonerSettings,
+  getReasonerSettings,
+  saveReasonerSettings,
+} from './reasonerSettingsStorage';
 
 export const OPENAI_MODEL_PRESETS: { id: string; label: string }[] = [
   { id: 'gpt-5.6-sol', label: 'gpt-5.6-sol (Flagship Reasoning)' },
@@ -123,16 +70,6 @@ export const OPENAI_MODEL_PRESETS: { id: string; label: string }[] = [
   { id: 'o3-mini', label: 'o3-mini' },
 ];
 
-export const REASONER_SETTINGS_KEY = 'aids.objectReasoner.settings.v2';
-/** Legacy (Ollama-only) keys, migrated on first read. */
-export const OLLAMA_URL_KEY = 'aids.objectReasoner.url';
-export const OLLAMA_MODEL_KEY = 'aids.objectReasoner.model';
-export const DEFAULT_OLLAMA_URL = 'http://127.0.0.1:11434';
-/** ~6.6 GB at Q4: leaves room for LTX in ComfyUI on a 24 GB card. Override in settings. */
-export const DEFAULT_REASONER_MODEL = 'qwen3.5:9b-q4_K_M';
-export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
-
 export const GEMINI_MODEL_PRESETS: { id: string; label: string; desc: string }[] = [
   { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash', desc: 'Fast Multimodal (Recommended · Free tier)' },
   { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite', desc: 'Ultra-fast lightweight (Free tier)' },
@@ -140,58 +77,6 @@ export const GEMINI_MODEL_PRESETS: { id: string; label: string; desc: string }[]
   { id: 'gemini-flash-latest', label: 'gemini-flash-latest', desc: 'Always latest flash model' },
   { id: 'gemini-pro-latest', label: 'gemini-pro-latest', desc: 'Always latest pro model' },
 ];
-
-export function defaultReasonerSettings(): ReasonerSettings {
-  return {
-    provider: 'ollama',
-    providers: {
-      ollama: { baseUrl: DEFAULT_OLLAMA_URL, model: DEFAULT_REASONER_MODEL, apiKey: '' },
-      // LM Studio serves whichever GGUF/MLX model is loaded on port 1234 (or auto-loads if a model ID is specified).
-      lmstudio: { baseUrl: 'http://127.0.0.1:1234/v1', model: 'local', apiKey: '' },
-      // llama-server serves whatever GGUF it was started with; the model field is informational.
-      llamacpp: { baseUrl: 'http://127.0.0.1:8080/v1', model: 'local', apiKey: '' },
-      openai: { baseUrl: OPENAI_COMPATIBLE_PRESETS[0].baseUrl, model: 'gpt-5.6-sol', apiKey: '' },
-      gemini: { baseUrl: GEMINI_BASE_URL, model: DEFAULT_GEMINI_MODEL, apiKey: '' },
-    },
-  };
-}
-
-const storage = (): Storage | null => getRawStorage();
-
-export function getReasonerSettings(): ReasonerSettings {
-  const defaults = defaultReasonerSettings();
-  const ls = storage();
-  if (!ls) return defaults;
-  try {
-    const raw = ls.getItem(REASONER_SETTINGS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<ReasonerSettings>;
-      const provider = parsed.provider && parsed.provider in PROVIDERS ? parsed.provider : defaults.provider;
-      const providers = { ...defaults.providers };
-      for (const id of Object.keys(PROVIDERS) as ReasonerProvider[]) {
-        providers[id] = { ...defaults.providers[id], ...(parsed.providers?.[id] ?? {}) };
-      }
-      // Migrate deprecated models (Gemini 1.5/2.0 series retired by Google) to gemini-2.5-flash
-      const deprecatedGeminiModels = ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash', 'gemini-1.5-pro'];
-      if (!providers.gemini.model || deprecatedGeminiModels.includes(providers.gemini.model)) {
-        providers.gemini.model = DEFAULT_GEMINI_MODEL;
-      }
-      return { provider, providers };
-    }
-  } catch {
-    /* corrupt settings: fall back to defaults */
-  }
-  // Migrate the Phase-36 Ollama-only keys.
-  const legacyUrl = ls.getItem(OLLAMA_URL_KEY);
-  const legacyModel = ls.getItem(OLLAMA_MODEL_KEY);
-  if (legacyUrl) defaults.providers.ollama.baseUrl = legacyUrl;
-  if (legacyModel) defaults.providers.ollama.model = legacyModel;
-  return defaults;
-}
-
-export function saveReasonerSettings(settings: ReasonerSettings) {
-  storage()?.setItem(REASONER_SETTINGS_KEY, JSON.stringify(settings));
-}
 
 export type { ReasonerConfig } from './reasonerConfigBuilder';
 export { getReasonerConfig, buildReasonerConfigFromSettings } from './reasonerConfigBuilder';
