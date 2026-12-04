@@ -1,0 +1,35 @@
+{
+  "preparedAtIst": "2026-11-18T09:45:00+05:30",
+  "cutoffUtc": "2026-11-15T04:15:00Z",
+  "cutoffIst": "2026-11-15T09:45:00+05:30",
+  "minimumReleaseAgeSeconds": 259200,
+  "decision": "real-code-ui-sdk-npm-0.1.0-beta.2",
+  "directDependencies": {
+    "toolchain": "create-vite@9.3.3, react@19.3.1, vite@8.3.5, shadcn@4.22.1, tailwindcss@4.3.3 — all predate cutoff",
+    "@ui-sdk/core": {
+      "version": "0.1.0-beta.2",
+      "publishedUtc": "2026-11-13T13:05:20.558Z",
+      "license": "Apache-2.0"
+    },
+    "@ui-sdk/react": {
+      "version": "0.1.0-beta.2",
+      "publishedUtc": "2026-11-13T13:04:27.623Z",
+      "license": "Apache-2.0"
+    },
+    "@ui-sdk/web": {
+      "version": "0.1.0-beta.2",
+      "publishedUtc": "2026-11-13T13:05:27.702Z",
+      "license": "Apache-2.0"
+    }
+  },
+  "ineligibleNewer": "@ui-sdk/* beta.3+ published on or after 2026-11-15T07:14:50Z",
+  "lockfile": {
+    "path": "bun.lock",
+    "note": "Install with bunfig.toml minimumReleaseAge=259200"
+  },
+  "shadcnRegistryPin": {
+    "repo": "shadcn-ui/ui",
+    "commit": "8a3536678a528cc012b9e62484290e79d0be410f",
+    "committedUtc": "2026-11-04T07:50:45Z"
+  }
+}

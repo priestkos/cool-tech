@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "app": "threert-scene-lab",
+    "auditedAtUtc": "2026-11-18T09:15:00Z",
+    "cutoffUtc": "2026-11-15T04:15:00Z",
+    "cutoffIst": "2026-11-15T09:45:00+05:30",
+    "minimumReleaseAgeSeconds": 259200,
+    "lockfile": "bun.lock",
+    "decision": "Remake uses @threert/scene@0.1.1 + proven cool-tech toolchain; three@0.187.0 for browser preview."
+  },
+  "directDependencies": [
+    {
+      "name": "@threert/scene",
+      "version": "0.1.1",
+      "published": "2026-11-13T00:35:32.034Z",
+      "eligible": true,
+      "license": "MIT",
+      "repoCommit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "published": "2026-10-30T08:09:24.504Z",
+      "eligible": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@types/three",
+      "version": "0.187.0",
+      "published": "2026-10-30T18:05:26.397Z",
+      "eligible": true,
+      "license": "MIT"
+    },
+    {
+      "name": "vite",
+      "version": "8.3.5",
+      "published": "2026-10-21T06:38:54.907Z",
+      "eligible": true,
+      "license": "MIT",
+      "note": "vite@8.3.8 intentionally not used (younger than cutoff)"
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "published": "2026-10-14T16:47:15.290Z",
+      "eligible": true,
+      "license": "MIT"
+    },
+    {
+      "name": "shadcn",
+      "version": "4.22.1",
+      "published": "2026-10-18T18:12:18.511Z",
+      "eligible": true,
+      "license": "MIT",
+      "registrySourcePin": "shadcn-ui/ui@8a3536678a528cc012b9e62484290e79d0be410f"
+    }
+  ],
+  "threertUpstream": {
+    "mode": "real-code",
+    "packagesInstalled": ["@threert/scene@0.1.1"],
+    "website": "https://threert.dev",
+    "repo": "https://github.com/meshy-dev/ThreeRT",
+    "commit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060"
+  }
+}

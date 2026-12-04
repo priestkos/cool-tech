@@ -1,0 +1,18 @@
+{
+  "id": "motion-previs-stage-lab",
+  "title": "Motion Previs Stage Lab (ComfyUI Motion Previs Studio)",
+  "url": "https://github.com/navarisun1982/comfyui-motion-previs-studio",
+  "date": "2026-12-03",
+  "sourceRefs": [
+    "https://github.com/navarisun1982/comfyui-motion-previs-studio",
+    "https://github.com/navarisun1982/comfyui-motion-previs-studio/commit/953c80ff057b7a98cafd16fe93fe2a6798bb65cd",
+    "https://x.com/cutetoxicguy/status/2127334322491572376"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "953c80ff057b7a98cafd16fe93fe2a6798bb65cd",
+    "committedUtc": "2026-11-16T00:05:27Z",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 3, 2026, 10:51 AM IST (Build both); runner-up to Directed Lighting. Vendored frontend at apps/motion-previs-stage-lab/vendor/upstream with static lab mocks."
+  }
+}

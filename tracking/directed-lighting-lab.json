@@ -1,0 +1,18 @@
+{
+  "id": "directed-lighting-lab",
+  "title": "Directed Lighting Lab",
+  "url": "https://github.com/directed-games/directed-lighting",
+  "date": "2026-12-03",
+  "sourceRefs": [
+    "https://github.com/directed-games/directed-lighting",
+    "https://x.com/jgrebski/status/2127539192783581379",
+    "41f8a54e0c8e8f7abe83224946d979c5e20f8009"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "41f8a54e0c8e8f7abe83224946d979c5e20f8009",
+    "committedUtc": "2026-11-28T12:19:38Z",
+    "license": "MIT",
+    "note": "Vendored at apps/directed-lighting-lab/vendor/directed-lighting. Sai approved build on 2026-12-03 10:51 AM IST (Build both)."
+  }
+}

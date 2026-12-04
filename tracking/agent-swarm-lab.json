@@ -1,0 +1,22 @@
+{
+  "id": "agent-swarm-effect",
+  "title": "Agent Swarm Lab (agent-swarm-effect playground)",
+  "url": "https://github.com/zadescoxp/agent-swarm-effect",
+  "date": "2026-11-18",
+  "sourceRefs": [
+    "https://zadescoxp.github.io/agent-swarm-effect/",
+    "https://www.npmjs.com/package/agent-swarm-effect",
+    "https://github.com/zadescoxp/agent-swarm-effect/tree/v0.1.2"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "pinnedPackage": "agent-swarm-effect",
+    "pinnedVersion": "0.1.2",
+    "pinnedTag": "v0.1.2",
+    "pinnedCommitSha": "547224afd5cbda6b87ff7bb17808b9718165908c",
+    "npmPublishedUtc": "2026-11-08T08:20:16.216Z",
+    "license": "MIT",
+    "launchCutoffApproxIst": "2026-11-15T09:45:00+05:30",
+    "note": "Installed from npm at 0.1.2; clean-room modules removed Nov 18 remake."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "inkworks-drafting-lab",
+  "title": "Inkworks Drafting Lab (Inkworks kit 1.1.0 pin)",
+  "url": "https://github.com/Moh4696/inkworks-skill",
+  "date": "2026-11-28",
+  "sourceRefs": [
+    "https://github.com/Moh4696/inkworks-skill",
+    "https://x.com/exploraX_/status/2125594425560863113"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "commit": "8769b7d4191088a94448294d7bd28ae84d34906c",
+    "committerDateUtc": "2026-11-25T13:53:29Z",
+    "note": "Sai approved this on Nov 26 (\"Build both (schedule)\")"
+  }
+}

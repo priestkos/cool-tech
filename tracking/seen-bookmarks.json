@@ -1,0 +1,1098 @@
+{
+  "proposed": [],
+  "built": [
+    {
+      "id": "react-bits-sound-lab",
+      "title": "Sound Lab by React Bits",
+      "url": "https://reactbits.dev/tools",
+      "date": "2026-10-19"
+    },
+    {
+      "id": "openui-1-0",
+      "title": "OpenUI 1.0 (agents respond with UI)",
+      "url": "https://x.com/DataChaz/status/2111434406783279520",
+      "date": "2026-10-19"
+    },
+    {
+      "id": "topographic",
+      "title": "topographic (WebGL terrain)",
+      "url": "https://github.com/yahyabedirhan/topographic",
+      "date": "2026-10-20"
+    },
+    {
+      "id": "pele",
+      "title": "Pele (fast Mermaid renderer by Obsidian)",
+      "url": "https://github.com/obsidianmd/pele",
+      "date": "2026-10-21"
+    },
+    {
+      "id": "drawio-react",
+      "title": "@drawio/react (draw.io editor as a React component)",
+      "url": "https://x.com/drawio/status/2112936953737797882",
+      "date": "2026-10-23"
+    },
+    {
+      "id": "cve-now",
+      "title": "cve.now (free deduplicated CVE feed for agents)",
+      "url": "https://x.com/i/trending/2113407075984585115",
+      "date": "2026-10-23"
+    },
+    {
+      "id": "gradients-sh",
+      "title": "gradients.sh (animated GPU gradients for React)",
+      "url": "https://x.com/leodev/status/2112514949167907029",
+      "date": "2026-10-22"
+    },
+    {
+      "id": "glass-icon-reveal",
+      "title": "glass-icon-reveal (liquid-glass logo reveal in WebGL)",
+      "url": "https://x.com/zanwei_guo/status/2113506406418780663",
+      "date": "2026-10-25"
+    },
+    {
+      "id": "audiocn",
+      "title": "audiocn (shadcn-based audio UI kit)",
+      "url": "https://x.com/orcdev/status/2114276275934355727",
+      "date": "2026-10-26"
+    },
+    {
+      "id": "hyperframes",
+      "title": "HyperFrames (HTML to MP4 for agents)",
+      "url": "https://x.com/GitRanks/status/2113295563768602750",
+      "date": "2026-10-26"
+    },
+    {
+      "id": "ai-sdk-web-fetch",
+      "title": "AI SDK Web Fetch Tool (@ai-sdk/tool-web-fetch)",
+      "url": "https://x.com/aisdk/status/2113669323483128111",
+      "date": "2026-10-25"
+    },
+    {
+      "id": "sandbox-runtime",
+      "title": "Anthropic sandbox-runtime (srt)",
+      "url": "https://x.com/RoundtableSpace/status/2114699842601558046",
+      "date": "2026-10-27"
+    },
+    {
+      "id": "bun-fmt",
+      "title": "bun fmt (Prettier-compatible formatter built into Bun v1.4.4)",
+      "url": "https://x.com/bunjavascript/status/2113213103660032209",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "devl-dev-components",
+      "title": "devl.dev open-source shadcn components (JSON Explorer, Liquid Slider, File Tree, Voice Note)",
+      "url": "https://x.com/SeanBrydon13/status/2114768649336869231",
+      "date": "2026-10-27"
+    },
+    {
+      "id": "sharingan",
+      "title": "Sharingan (animated WebGPU/DOM hero sections via the shadcn registry)",
+      "url": "https://x.com/DilaneKombou/status/2114333976978751849",
+      "date": "2026-10-28"
+    },
+    {
+      "id": "open-code-review",
+      "title": "Open Code Review (Alibaba's open-sourced AI code review CLI)",
+      "url": "https://x.com/thisdudelikesAI/status/2115010135588589932",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "dotty-botty",
+      "title": "Dotty (tiny animated SVG mascot for AI agents, dotty-botty)",
+      "url": "https://x.com/roybarberuk/status/2115056957933445564",
+      "date": "2026-10-29"
+    },
+    {
+      "id": "bklit",
+      "title": "Bklit (open-source React chart kit via the shadcn registry)",
+      "url": "https://x.com/uixmat/status/2115528918748774462",
+      "date": "2026-10-30"
+    },
+    {
+      "id": "copilotkit-genui",
+      "title": "CopilotKit Generative UI: Catalog and Surfaces (A2UI 1.0)",
+      "url": "https://x.com/CopilotKit/status/2115499466182799400",
+      "date": "2026-10-30"
+    },
+    {
+      "id": "design-agent",
+      "title": "LangChain Design Agent (Content Studio): on-brand slides, charts and motion as HTML from a chat brief",
+      "url": "https://x.com/MattClark220/status/2115479468152438816",
+      "date": "2026-10-31"
+    },
+    {
+      "id": "agent-desktop",
+      "title": "Vercel Labs agent-desktop: coding agents drive native desktop apps through the OS accessibility tree",
+      "url": "https://x.com/ctatedev/status/2116323148706771302",
+      "date": "2026-11-01"
+    },
+    {
+      "id": "stageshow",
+      "title": "Stageshow by Benji Taylor: an agent skill for polished faux product UI stills, animations and bento grids",
+      "url": "https://x.com/benjitaylor/status/2116593247854453244",
+      "date": "2026-11-01",
+      "sourceRefs": [
+        "https://github.com/benjitaylor/skills/tree/stageshow-v1.1.1/stageshow",
+        "https://github.com/benjitaylor/skills/commit/299140fafd08df55a9c234e610c3f64af3f45531",
+        "https://github.com/benjitaylor/skills/releases/tag/stageshow-v1.1.1"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "pinnedVersion": "stageshow-v1.1.1",
+        "pinnedCommit": "299140fafd08df55a9c234e610c3f64af3f45531",
+        "committedUtc": "2026-11-05T03:24:25Z",
+        "publishedUtc": "2026-11-05T03:34:27Z",
+        "license": "MIT (stageshow/LICENSE, Benji Taylor)",
+        "note": "Full kit vendored under apps/stageshow-moments/vendor/stageshow/kit; moments authored with Stage/Act API."
+      }
+    },
+    {
+      "id": "spark-radix",
+      "title": "Spark Radix (WebGPU Gaussian splat renderer for three.js)",
+      "url": "https://x.com/sparkjsdev/status/2115852543708536881",
+      "date": "2026-10-31"
+    },
+    {
+      "id": "reanimate",
+      "title": "Reanimate (Claude Code skill that clones animations frame by frame and compares until they match)",
+      "url": "https://x.com/niazmorshed_/status/2116006291852423247",
+      "date": "2026-10-30"
+    },
+    {
+      "id": "alembic-ornament-studio",
+      "title": "Alembic ornaments (seeded woodcut SVG ornaments and frames, @lauriparonen/alembic-ornaments)",
+      "url": "https://x.com/foodofthegods3/status/2116423919137632431",
+      "date": "2026-10-31"
+    },
+    {
+      "id": "stack-diagram-studio",
+      "title": "stack-diagram (agent skill that turns a one-sentence stack into an architecture diagram)",
+      "url": "https://x.com/caru_ini/status/2117422380935168035",
+      "date": "2026-11-03"
+    },
+    {
+      "id": "anatomy-machine-lab",
+      "title": "Anatomy (agent skill that turns how-does-X-work into an animated isometric machine)",
+      "url": "https://x.com/sumitdesk/status/2117563737968369925",
+      "date": "2026-11-03"
+    },
+    {
+      "id": "looseleaf-sketch-mode",
+      "title": "Looseleaf (shadcn/ui redrawn by hand on notebook paper, shadcn registry)",
+      "url": "https://x.com/kevin_t_ngo/status/2116929610122395995",
+      "date": "2026-11-01"
+    },
+    {
+      "id": "pixelfx",
+      "title": "pixelfx (244 code-driven pixel art game effects with palette recolor and sprite-sheet export)",
+      "url": "https://x.com/Mnilax/status/2117326790930907173",
+      "date": "2026-11-05"
+    },
+    {
+      "id": "glorpies",
+      "title": "glorpies (deterministic alien avatars from any string, with agent states)",
+      "url": "https://x.com/friednoodlz/status/2117254897506902154",
+      "date": "2026-11-05"
+    },
+    {
+      "id": "ncdai-wallet",
+      "title": "@ncdai/wallet (leather wallet with peek and pull-out cards, shadcn registry, Motion)",
+      "url": "https://x.com/iamncdai/status/2117279668240044542",
+      "date": "2026-11-02"
+    },
+    {
+      "id": "screenshot-to-tokens",
+      "title": "Screenshot to Tokens (screenshot \u2192 three-tier design tokens, CSS rewrite, pixel+WCAG verify; fixture lab)",
+      "url": "https://x.com/precogpunk/status/2117740495526834365",
+      "date": "2026-11-06"
+    },
+    {
+      "id": "vybbench",
+      "title": "VybBench (open AI image-edit design-fidelity bench: fonts, colors, non-destructive edits; scoreboard lab)",
+      "url": "https://x.com/anurahk/status/2118423168612528242",
+      "date": "2026-11-06"
+    },
+    {
+      "id": "bottle-studio",
+      "title": "bottle-studio (interactive 3D bottle product studio)",
+      "url": "https://github.com/amirmushichge/bottle-studio",
+      "date": "2026-11-07",
+      "demoMode": "real-code",
+      "sourceRefs": [
+        "https://github.com/amirmushichge/bottle-studio",
+        "https://amirmushichge.github.io/bottle-studio/",
+        "https://github.com/amirmushichge/bottle-studio/releases/tag/v1.0.0",
+        "apps/bottle-studio-lab/vendor/amirmushichge-bottle-studio/de876d4/index.html"
+      ],
+      "sourceCommit": "de876d4fb2bd3a37654647d4c585170237fe4123",
+      "sourceTag": "v1.0.0",
+      "upstreamLicense": "MIT",
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "pinnedCommitUtc": "2026-11-06T19:56:27Z",
+        "launchCutoffIst": "2026-11-15T09:45:00+05:30",
+        "note": "v1.0.0 and root commit are older than 72h before Nov 18 2026 launch; full index.html vendored with offline three@0.170.0."
+      }
+    },
+    {
+      "id": "ding-toast",
+      "title": "Ding Toast Lab (real @yusufceng1z/ding playground)",
+      "url": "https://github.com/YusufCeng1z/ding",
+      "date": "2026-11-07",
+      "sourceRefs": [
+        "https://github.com/YusufCeng1z/ding",
+        "https://www.npmjs.com/package/@yusufceng1z/ding",
+        "https://www.npmjs.com/package/@yusufceng1z/ding-react",
+        "https://ding.yusufcengiz.dev",
+        "https://21st.dev/@yusufceng1z/components/ding-toast"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "pinnedPackage": "@yusufceng1z/ding",
+        "pinnedVersion": "0.0.6",
+        "pinnedReactAdapter": "@yusufceng1z/ding-react@0.0.6",
+        "releaseTag": "v0.0.6",
+        "publishedUtc": "2026-11-14T10:44:28.446Z",
+        "alsoEligibleCommit": "d6acfa681c4bc86650cee7c2d32a6d93e008a7d6",
+        "license": "MIT",
+        "note": "Remake uses npm 0.0.6 (eligible vs 2026-11-15 09:45 IST cutoff). Replaced inspired-fixture-only local morph implementation."
+      }
+    },
+    {
+      "id": "astryx",
+      "title": "Astryx Agent UI Lab",
+      "url": "https://github.com/meta/astryx",
+      "date": "2026-11-08",
+      "sourceRefs": [
+        "https://www.npmjs.com/package/@astryxdesign/core/v/0.7.8",
+        "https://github.com/meta/astryx/releases/tag/v0.7.8"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-integration",
+        "pinnedVersion": "0.7.8",
+        "releaseAt": "2026-11-05T00:12:07+05:30",
+        "npmCorePublished": "2026-11-04T18:35:32.553Z",
+        "eligibleAtLaunchCutoff": true,
+        "note": "Side-by-side compare with vendored shadcn/ui; Astryx preview in isolated iframe document; lockfile age audit 407/407 eligible at cutoff."
+      }
+    },
+    {
+      "id": "soundcn",
+      "title": "soundcn Board (registry-integrated UI soundboard)",
+      "url": "https://github.com/kapishdima/soundcn",
+      "date": "2026-11-08",
+      "sourceRefs": [
+        "https://github.com/kapishdima/soundcn/tree/7cbfbb3f56e8548b81fb26410bdcea657447d087/registry/soundcn"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-registry-integration",
+        "pinnedCommit": "7cbfbb3f56e8548b81fb26410bdcea657447d087",
+        "pinnedCommitAt": "2026-06-09T14:03:07+05:30",
+        "cutoffIst": "2026-11-05T09:02:00+05:30",
+        "eligible": true,
+        "note": "Five Kenney CC0 sounds + useSound hook from immutable SHA; Blizzard assets excluded."
+      }
+    },
+    {
+      "id": "security-audit-skill",
+      "title": "Security Audit Explorer",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "date": "2026-11-09",
+      "sourceRefs": [
+        "https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+        "https://blog.cloudflare.com/build-your-own-vulnerability-harness"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-integration-vendored",
+        "pinnedCommit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+        "pinnedCommitAt": "2026-09-14T19:28:54Z",
+        "eligible": true,
+        "note": "Vendored MIT schema and validators from immutable SHA; offline explorer with example-data fixtures; lockfile age audit 396/396 eligible at cutoff."
+      }
+    },
+    {
+      "id": "agent-swarm-effect",
+      "title": "Agent Swarm Lab (agent-swarm-effect playground)",
+      "url": "https://github.com/zadescoxp/agent-swarm-effect",
+      "date": "2026-11-09",
+      "sourceRefs": [
+        "https://zadescoxp.github.io/agent-swarm-effect/",
+        "https://www.npmjs.com/package/agent-swarm-effect",
+        "https://github.com/zadescoxp/agent-swarm-effect/tree/v0.1.2",
+        "https://x.com/zadescoxp/status/2119338919544463556"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "pinnedPackage": "agent-swarm-effect",
+        "pinnedVersion": "0.1.2",
+        "pinnedTag": "v0.1.2",
+        "pinnedCommitSha": "547224afd5cbda6b87ff7bb17808b9718165908c",
+        "npmPublishedUtc": "2026-11-08T08:20:16.216Z",
+        "license": "MIT",
+        "launchCutoffApproxIst": "2026-11-15T09:45:00+05:30",
+        "note": "Installed from npm at 0.1.2; clean-room modules removed Nov 18 remake."
+      }
+    },
+    {
+      "id": "benchup",
+      "title": "BenchUp Board Lab (independent three.js board workflow)",
+      "url": "https://github.com/BenchUp3D/editor",
+      "date": "2026-11-10",
+      "sourceRefs": [
+        "https://benchup3d.github.io/editor/",
+        "https://benchup3d.github.io/editor/play/",
+        "https://github.com/BenchUp3D/editor/releases/tag/v0.6.4"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "clean-room-recreation-only",
+        "latestEligibleCommit": "290b1674477d3b7a0515b42a00f747fff0fd6ae1",
+        "latestEligibleCommitAt": "2026-11-07T05:28:07+05:30",
+        "releaseTag": "v0.6.4",
+        "releaseAt": "2026-11-07T05:40:32+05:30",
+        "eligible": true,
+        "note": "No BenchUp/KetchUp clone or WASM install; independent three.js MVP in apps/benchup-board-lab."
+      }
+    },
+    {
+      "id": "ui-sdk",
+      "title": "UI SDK Behavior Lab",
+      "url": "https://ui-sdk.dev",
+      "date": "2026-11-13",
+      "sourceRefs": [
+        "https://ui-sdk.dev",
+        "https://github.com/vercel-labs/ui",
+        "https://www.npmjs.com/package/@ui-sdk/core/v/0.1.0-beta.2",
+        "https://github.com/vercel-labs/ui/commit/220c1a0d7278872286a620a8e4ee4210ca46f9bd",
+        "https://x.com/vercel/status/2120950020249895314"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "Apache-2.0",
+        "pinnedPackages": {
+          "@ui-sdk/core": "0.1.0-beta.2",
+          "@ui-sdk/react": "0.1.0-beta.2",
+          "@ui-sdk/web": "0.1.0-beta.2"
+        },
+        "pinnedCommit": "220c1a0d7278872286a620a8e4ee4210ca46f9bd",
+        "publishedUtc": "2026-11-13T13:05:20.558Z",
+        "cutoffIst": "2026-11-15T09:45:00+05:30",
+        "note": "Demo installs eligible @ui-sdk/* 0.1.0-beta.2; behaviors tested via upstream APIs."
+      }
+    },
+    {
+      "id": "hyper-elements",
+      "title": "Hyper Elements Studio (multi-root render lab)",
+      "url": "https://hyperelements.dev/",
+      "date": "2026-11-13",
+      "sourceRefs": [
+        "https://github.com/hyper-elements/hyper-elements",
+        "https://github.com/hyper-elements/hyper-elements/releases/tag/v0.3.1",
+        "https://www.npmjs.com/package/@hyper-elements/react/v/0.3.1",
+        "https://x.com/unlayer/status/2120874197102575864"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-integration",
+        "pinnedVersion": "0.3.1",
+        "releaseTag": "v0.3.1",
+        "pinnedCommit": "571ec52fef7285f583e53123bae71594d886f88b",
+        "note": "Pinned @hyper-elements/react@0.3.1 with satori@0.33.5, @resvg/resvg-js@2.6.2, @react-pdf/renderer@4.9.0. No email-client emulator packages."
+      }
+    },
+    {
+      "id": "bobine",
+      "title": "Bobine Media Lab (bobinejs real-code player demo)",
+      "url": "https://bobine.fyi",
+      "date": "2026-11-14",
+      "sourceRefs": [
+        "https://bobine.fyi",
+        "https://github.com/SanyamPunia/bobine",
+        "https://www.npmjs.com/package/bobinejs",
+        "https://bobine.fyi/r/video-player.json",
+        "https://x.com/sanyampunia/status/2120796070540365928"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "pinnedPackage": "bobinejs@0.2.2",
+        "pinnedPublishedUtc": "2026-11-11T22:33:19.712Z",
+        "pinnedTagSha": "7065c1780ef9457c6e6b4fb43ac706c9a0183bc2",
+        "alternateEligibleCommit": "27f8ba10b519c654ebe2b07af9f77e017e7c8253",
+        "cutoffIst": "2026-11-15T09:45:00+05:30",
+        "note": "Remake Nov 2026: npm bobinejs@0.2.2 replaces clean-room players; hls.js peer lazy-loaded via bobinejs/hls."
+      }
+    },
+    {
+      "id": "polyfork",
+      "title": "Polyfork Kit Lab (parametric low-poly three.js kits)",
+      "url": "https://polyfork.dev",
+      "date": "2026-11-15",
+      "sourceRefs": [
+        "https://polyfork.dev",
+        "https://github.com/lucas-martinic/polyfork-catalog",
+        "https://x.com/songsong/status/2121055884294185400",
+        "https://polyfork.dev/licensing"
+      ],
+      "upstreamAgeAssessment": {
+        "catalogIndexPin": "2232f7df96e44517e4f9b2d08df1081a4a3780e7",
+        "polyforkCli": "0.1.1 (MIT, Nov 2 2026) referenced in UI only",
+        "runtimeCdnModules": "mutable; loaded only in Live Polyfork CDN mode; never committed",
+        "note": "Offline default uses snapshot + placeholders; three@0.187.0 and React/Vite pins match sibling demos vs launch-minus-72h cutoff.",
+        "mode": "eligible"
+      }
+    },
+    {
+      "id": "threert",
+      "title": "ThreeRT Scene Lab (@threert/scene)",
+      "url": "https://threert.dev",
+      "date": "2026-11-15",
+      "sourceRefs": [
+        "https://threert.dev",
+        "https://github.com/meshy-dev/ThreeRT",
+        "https://www.npmjs.com/package/@threert/scene/v/0.1.1",
+        "https://x.com/ThreeRT3D/status/2121238880808829385"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "pinnedPackage": "@threert/scene@0.1.1",
+        "publishedUtc": "2026-11-13T00:35:32.034Z",
+        "pinnedCommit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060",
+        "license": "MIT",
+        "note": "apps/threert-scene-lab builds scenes with @threert/scene 0.1.1; browser preview uses three.js raster path."
+      }
+    },
+    {
+      "id": "selfgraph",
+      "title": "SelfGraph Lab (versioned knowledge graph with provenance)",
+      "url": "https://github.com/hydra-db/selfgraph",
+      "date": "2026-11-16",
+      "sourceRefs": [
+        "https://github.com/hydra-db/selfgraph",
+        "https://x.com/hydra_db/status/2121641812804698511"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "eligible",
+        "note": "@hydradb/selfgraph 0.1.0 (Nov 9) pinned and used in tests for entityId parity; browser uses a lab in-memory store because the SDK needs Neo4j/Kuzu. 0.2.x deferred under the 3-day rule."
+      }
+    },
+    {
+      "id": "kitesurf",
+      "title": "Kitesurf CDP Lab (CDP playground for Cloudflare's agent browser)",
+      "url": "https://kitesurf.dev",
+      "date": "2026-11-16",
+      "sourceRefs": [
+        "https://kitesurf.dev",
+        "https://github.com/cloudflare/kitesurf",
+        "https://blog.cloudflare.com/kitesurf-open-source/",
+        "https://x.com/celso/status/2120994509551223020"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "clean-room",
+        "note": "No Kitesurf code included; lab-authored CDP fixtures by default, optional live connection to a user-run local Kitesurf at ws://127.0.0.1:8787."
+      }
+    },
+    {
+      "id": "opencrawl",
+      "title": "OpenCrawl Board Lab (shared context and message board for coding agents)",
+      "url": "https://getopencrawl.com",
+      "date": "2026-11-17",
+      "sourceRefs": [
+        "https://getopencrawl.com",
+        "https://github.com/getopencrawl/opencrawl-core",
+        "https://x.com/Shalin__Patel/status/2122388855374704774"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "clean-room",
+        "note": "No OpenCrawl code included; lab-authored fixture agent sessions, hand-written search index, topic board, @mentions and overlap timeline, fully offline."
+      }
+    },
+    {
+      "id": "allo",
+      "title": "Allo Type Lab (variable typeface axis, feature and UI-preset playground)",
+      "url": "https://allo.joshpuckett.me",
+      "date": "2026-11-17",
+      "sourceRefs": [
+        "https://allo.joshpuckett.me",
+        "https://github.com/joshpuckett/allo",
+        "https://x.com/joshpuckett/status/2122329345670988258"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real allo-font@1.0.0 (OFL-1.1, published 2026-11-15T20:13Z), fonts bundled locally; merged in PR #79."
+      }
+    },
+    {
+      "id": "zriz",
+      "title": "Zriz Crop Studio (iOS Photos-style headless React image cropper)",
+      "url": "https://zriz.dev",
+      "date": "2026-11-19",
+      "sourceRefs": [
+        "https://zriz.dev",
+        "https://github.com/pqoqubbw/zriz",
+        "https://x.com/pqoqubbw/status/2120196887156543507"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @zriz/react@0.2.1 and @zriz/core@0.2.1 (MIT, published 2026-11-11); merged in PR #80."
+      }
+    },
+    {
+      "id": "eve",
+      "title": "Eve Agent Lab (Vercel eve durable agents: approvals, crash resume, traces)",
+      "url": "https://eve.dev",
+      "date": "2026-11-19",
+      "sourceRefs": [
+        "https://eve.dev",
+        "https://github.com/vercel/eve",
+        "https://x.com/vercel/status/2122758127968027108"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real eve@1.0.0 (Apache-2.0, published 2026-11-15T22:08Z) with ai@7.0.172 and an offline mock model; merged in PR #81."
+      }
+    },
+    {
+      "id": "signudoc",
+      "title": "SignuDoc Seal Lab (offline PDF signing with hash-chained audit trail)",
+      "url": "https://github.com/NYLLON-SOFTWARE/SignuDoc",
+      "date": "2026-11-20",
+      "sourceRefs": [
+        "https://github.com/NYLLON-SOFTWARE/SignuDoc",
+        "https://x.com/kevinrose/status/2122394902168473975"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Adapts SignuDoc MIT code at commit 23add9893ac0a9747f3aeba5d112d89581c8abea (committed 2026-11-17T04:03:27Z); merged in PR #84."
+      }
+    },
+    {
+      "id": "screen-relay",
+      "title": "screen-relay Console (Vercel Labs desktop streaming and agent control)",
+      "url": "https://github.com/vercel-labs/screen-relay",
+      "date": "2026-11-20",
+      "sourceRefs": [
+        "https://github.com/vercel-labs/screen-relay",
+        "https://x.com/ctatedev/status/2123261550399995944"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real screen-relay@0.1.0 (Apache-2.0, published 2026-11-17T02:39Z) with mock frame mode when no engine is built; merged in PR #83."
+      }
+    },
+    {
+      "id": "frostwind",
+      "title": "Frostwind World Lab (real compiler biome frames)",
+      "url": "https://github.com/trinity-works/frostwind",
+      "date": "2026-11-22",
+      "sourceRefs": [
+        "https://github.com/trinity-works/frostwind",
+        "https://x.com/marnold_mch/status/2123416870808363492"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors Frostwind MIT code at commit 537ed51d215096df54ab45770f4f811481a2986b (committed 2026-11-19T09:21:43Z); merged in PR #86."
+      }
+    },
+    {
+      "id": "reverb-tts",
+      "title": "Reverb Voice Lab (runntime WebGPU voice cloning)",
+      "url": "https://huggingface.co/software-mansion/Reverb-TTS",
+      "date": "2026-11-22",
+      "sourceRefs": [
+        "https://www.npmjs.com/package/runntime/v/0.3.0",
+        "https://huggingface.co/software-mansion/Reverb-TTS/tree/9c0da9ddfd47619375ce8e5aeede4681fe32d24d",
+        "https://github.com/software-mansion/runntime"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real runntime@0.3.0 (MIT, published 2026-11-19T14:12:45Z) with Reverb-TTS weights pinned to HF revision 9c0da9ddfd47619375ce8e5aeede4681fe32d24d; merged in PR #88."
+      }
+    },
+    {
+      "id": "liquid-glass",
+      "title": "Liquid Glass Controls (real bilalgursen/liquid-glass lab)",
+      "url": "https://github.com/bilalgursen/liquid-glass",
+      "date": "2026-11-23",
+      "sourceRefs": [
+        "https://github.com/bilalgursen/liquid-glass",
+        "https://x.com/bilalgursen777/status/2124533364283552065"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors liquid-glass MIT code at commit d11b3f62407f8d5ec1573c8591e2047248c52cbf (committed 2026-11-19T12:46:57Z); merged in PR #90."
+      }
+    },
+    {
+      "id": "dissolve",
+      "title": "Dissolve Dust Lab (real dissolve-ui web grain engine)",
+      "url": "https://github.com/dissolve-ui/dissolve",
+      "date": "2026-11-23",
+      "sourceRefs": [
+        "https://github.com/dissolve-ui/dissolve",
+        "https://x.com/rsStats_/status/2124194035703398830"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real dissolve-ui@0.0.6 (MIT, published 2026-11-19T13:27:51Z) at commit 06eddec11725e5874eafce69e97d10cca0f7f882; merged in PR #91."
+      }
+    },
+    {
+      "id": "asog",
+      "title": "ASOG Player Lab (real Animated SOG three.js player)",
+      "url": "https://github.com/arrival-space/animated-sog",
+      "date": "2026-11-23",
+      "sourceRefs": [
+        "https://github.com/arrival-space/animated-sog",
+        "https://x.com/PixelBilly/status/2123790744183816344"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors arrival-space/animated-sog MIT code at commit 69e2de220813904f8ac9c4b69841b21468ca160c (committed 2026-11-20T11:55:02Z); demo slug asog-player-lab (apps/asog-player-lab); merged in PR #93 (96f5a0e)."
+      }
+    },
+    {
+      "id": "zen-sand-ui",
+      "title": "Zen Sand Garden (real Zen Sand UI custom elements)",
+      "url": "https://github.com/finktheartist/zen-sand-ui",
+      "date": "2026-11-23",
+      "sourceRefs": [
+        "https://github.com/finktheartist/zen-sand-ui",
+        "https://x.com/crtvTeknologist/status/2123815420016681109"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors finktheartist/zen-sand-ui MIT code at commit 8e9b289523e6fdcb19e8be9db5b7ea6a9ccc6c7b (committed 2026-11-20T16:21:59Z); demo slug zen-sand-garden (apps/zen-sand-garden); merged in PR #95 (e4d20e3)."
+      }
+    },
+    {
+      "id": "sprite-stacking",
+      "title": "Sprite Stack Studio (real danielwh2 sprite-stacking slicer + viewer)",
+      "url": "https://github.com/danielwh2/sprite-stacking",
+      "date": "2026-11-24",
+      "sourceRefs": [
+        "https://github.com/danielwh2/sprite-stacking",
+        "https://x.com/dwhitedesign/status/2123928042711958000"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors danielwh2/sprite-stacking MIT code at commit 6fecdfd0d6e5a0595f979550e05f4b1fcde550fe (committed 2026-11-21T01:28:57Z); demo slug sprite-stack-studio (apps/sprite-stack-studio); merged in PR #97 (d8ce2f39)."
+      }
+    },
+    {
+      "id": "koipond",
+      "title": "Koipond Lab (real @hxlfed/koipond React pond)",
+      "url": "https://github.com/Himanshu-Sangshetti/koipond",
+      "date": "2026-11-24",
+      "sourceRefs": [
+        "https://github.com/Himanshu-Sangshetti/koipond",
+        "https://x.com/himanshutwtxs/status/2124024110196138061"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @hxlfed/koipond@0.1.0 (MIT, published 2026-11-21T06:11:56Z); demo slug koipond-lab (apps/koipond-lab); merged in PR #100 (a93c179d)."
+      }
+    },
+    {
+      "id": "papercraft",
+      "title": "Papercraft Studio (real xikhar pop-up papercraft skill)",
+      "url": "https://github.com/xikhar/papercraft",
+      "date": "2026-11-24",
+      "sourceRefs": [
+        "https://github.com/xikhar/papercraft",
+        "https://x.com/xikhar/status/2124565795003105494"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors xikhar/papercraft MIT code at commit 57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5 (committed 2026-11-21T00:26:56Z); demo slug papercraft-studio (apps/papercraft-studio); merged in PR #99 (0a98b7d8)."
+      }
+    },
+    {
+      "id": "panelo",
+      "title": "Panelo Agent Dashboard (real raycanvas-ai/paneloui lab)",
+      "url": "https://github.com/raycanvas-ai/paneloui",
+      "date": "2026-11-25",
+      "sourceRefs": [
+        "https://github.com/raycanvas-ai/paneloui",
+        "https://x.com/shadcnlabs/status/2125221634101723255"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors raycanvas-ai/paneloui MIT code at commit 6517e2e7062f97501e46e73ba1e545f19ef556e2 (committed 2026-11-21T16:35:00Z) with @ui-sdk 0.1.0-beta.2; demo slug panelo-agent-dashboard (apps/panelo-agent-dashboard); merged in PR #103 (5fc460e)."
+      }
+    },
+    {
+      "id": "psychoscript-lab",
+      "title": "Psychoscript Lab (real psychoscript VM)",
+      "url": "https://github.com/anomalyco/psychoscript",
+      "date": "2026-11-27",
+      "sourceRefs": [
+        "https://github.com/anomalyco/psychoscript",
+        "https://x.com/opencode/status/2125702030832349374"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real psychoscript@0.3.0 (MIT, published 2026-11-24T05:20:45Z); demo slug psychoscript-lab (apps/psychoscript-lab); merged in PR #105 (9e2f42ef)."
+      }
+    },
+    {
+      "id": "mirage-terminal-lab",
+      "title": "Mirage Terminal Lab (browser Mirage 0.1.0)",
+      "url": "https://github.com/strukto-ai/mirage",
+      "date": "2026-11-27",
+      "sourceRefs": [
+        "https://github.com/strukto-ai/mirage",
+        "https://x.com/zechengzh/status/2125308941190250618"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @struktoai/mirage-browser@0.1.0 and @struktoai/mirage-core@0.1.0 (Apache-2.0, published 2026-11-24T13:53:37Z / 2026-11-24T13:56:25Z); demo slug mirage-terminal-lab (apps/mirage-terminal-lab); merged in PR #107 (d7e1b78)."
+      }
+    },
+    {
+      "id": "talking-marble-voice-lab",
+      "title": "Talking Marble Voice Lab (talking-marble 0.1.0)",
+      "url": "https://github.com/imjustinliao/Talking-Marble",
+      "date": "2026-11-28",
+      "sourceRefs": [
+        "https://github.com/imjustinliao/Talking-Marble",
+        "https://x.com/imjustinliao/status/2125359641312014787"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real talking-marble@0.1.0 (MIT, published 2026-11-24T23:34:56Z); demo slug talking-marble-voice-lab (apps/talking-marble-voice-lab); merged in PR #109 (284b21a)."
+      }
+    },
+    {
+      "id": "inkworks-drafting-lab",
+      "title": "Inkworks Drafting Lab (Inkworks kit 1.1.0 pin)",
+      "url": "https://github.com/Moh4696/inkworks-skill",
+      "date": "2026-11-28",
+      "sourceRefs": [
+        "https://github.com/Moh4696/inkworks-skill",
+        "https://x.com/exploraX_/status/2125594425560863113"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Vendors Moh4696/inkworks-skill MIT code at commit 8769b7d4191088a94448294d7bd28ae84d34906c (committed 2026-11-25T13:53:29Z); demo slug inkworks-drafting-lab (apps/inkworks-drafting-lab); merged in PR #111 (568bc25e)."
+      }
+    },
+    {
+      "id": "citygen-town-lab",
+      "title": "Citygen Town Lab (citygen 0.1.0)",
+      "url": "https://github.com/hxtnv/citygen",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/hxtnv/citygen",
+        "https://x.com/hxtnv44/status/2125687731535622460"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real citygen@0.1.0 (MIT, published 2026-11-25T20:18:29Z); demo slug citygen-town-lab (apps/citygen-town-lab); merged in PR #113 (bd760471)."
+      }
+    },
+    {
+      "id": "unkernel-shell-lab",
+      "title": "Unkernel Shell Lab (unkernel 0.2.0-261126-fd204d3)",
+      "url": "https://github.com/pithings/unkernel",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/pithings/unkernel",
+        "https://unkernel.dev",
+        "https://x.com/rauchg/status/2126416223592473046"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real unkernel@0.2.0-261126-fd204d3 (MIT AND GPL-2.0-only, published 2026-11-26T01:06:36.867Z); MIT applies to JS SDK/web, GPL-2.0 to shipped kernel wasm; demo slug unkernel-shell-lab (apps/unkernel-shell-lab); merged in PR #116 (e0fca6d6)."
+      }
+    },
+    {
+      "id": "pascal-building-lab",
+      "title": "Pascal Building Lab (@pascal-app/core 1.1.6)",
+      "url": "https://github.com/pascalorg/editor",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/pascalorg/editor",
+        "https://editor.pascal.app",
+        "https://x.com/Aurex_Labs23/status/2126327339646935095"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @pascal-app/core@1.1.6, @pascal-app/viewer@1.1.6, and @pascal-app/nodes@1.1.6 (MIT, published 2026-11-17T18:56:43.382Z / 2026-11-17T18:56:56.178Z / 2026-11-17T18:57:37.927Z); renderPlugin only, @pascal-app/editor not used; demo slug pascal-building-lab (apps/pascal-building-lab); merged in PR #117 (02b8104b)."
+      }
+    },
+    {
+      "id": "openbone-player-lab",
+      "title": "OpenBone Player Lab (@openbone/player 0.4.13)",
+      "url": "https://github.com/UXCentury/open-bone",
+      "date": "2026-11-29",
+      "sourceRefs": [
+        "https://github.com/UXCentury/open-bone",
+        "https://openbone.io/",
+        "https://www.npmjs.com/package/@openbone/player",
+        "https://github.com/UXCentury/open-bone/releases/tag/v0.4.13"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "note": "Uses real @openbone/player@0.4.13 (MIT, published 2026-11-26T16:21:42.965Z) plus @openbone/core@0.4.13, @openbone/runtime@0.4.13, @openbone/scripting@0.4.13, @openbone/render-webgl@0.4.13, and @openbone/render-canvas@0.4.13; @openbone/player/bundle and esbuild intentionally unused; demo slug openbone-player-lab (apps/openbone-player-lab); merged in PR #119 (6972f2c1)."
+      }
+    },
+    {
+      "id": "procedural-gems-lab",
+      "title": "Procedural Gems Lab (procedural-gems 0.2.0)",
+      "url": "https://github.com/ZyFou/ProceduralGems",
+      "date": "2026-11-30",
+      "sourceRefs": [
+        "https://x.com/zy_fou/status/2126043200171512184",
+        "https://github.com/ZyFou/ProceduralGems",
+        "https://www.npmjs.com/package/procedural-gems/v/0.2.0",
+        "https://github.com/ZyFou/ProceduralGems/releases/tag/v0.2.0",
+        "https://gems.zyfod.dev"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "gitTag": "v0.2.0",
+        "gitCommit": "b807b933f6234dc627d2afb0e98cec563352b715",
+        "npmPackage": "procedural-gems@0.2.0",
+        "publishedUtc": "2026-11-26T20:03:06.702Z",
+        "note": "Sai approved this on Nov 27, 2026, 11:08 AM IST (\"Build both\"). Independent demo; not official. Demo slug procedural-gems-lab (apps/procedural-gems-lab); merged in PR #122 (467654ec)."
+      }
+    },
+    {
+      "id": "openvector-trace-lab",
+      "title": "OpenVector Trace Lab (v0.1.6 WASM editor)",
+      "url": "https://github.com/Microck/openvector",
+      "date": "2026-11-30",
+      "sourceRefs": [
+        "https://github.com/Microck/openvector",
+        "https://openvector.app/",
+        "https://x.com/JustMicrock/status/2126025102676349383",
+        "https://www.npmjs.com/package/openvector/v/0.1.6",
+        "https://github.com/Microck/openvector/releases/tag/v0.1.6"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "gitTag": "v0.1.6",
+        "gitCommit": "6c8bd169ea8f0fc247518f56fc9bc0c02261abe2",
+        "npmOpenvector": "0.1.6",
+        "publishedUtc": {
+          "openvector@0.1.6": "2026-11-26T19:08:47.045Z"
+        },
+        "note": "Sai approved this on Nov 28 10:57 AM IST (\"Schedule both\"). Official browser editor built from tag v0.1.6; npm 0.1.7 and main intentionally unused. Demo slug openvector-trace-lab (apps/openvector-trace-lab); merged in PR #121 (34ad843e)."
+      }
+    },
+    {
+      "id": "excaliflow-flow-lab",
+      "title": "ExcaliFlow Flow Lab (awesome-llm-apps fba2c90c)",
+      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow",
+      "date": "2026-11-30",
+      "sourceRefs": [
+        "https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow",
+        "https://github.com/Shubhamsaboo/awesome-llm-apps/commit/fba2c90c568b3a61d8080be5cee38ed6908d8779",
+        "https://x.com/Saboo_Shubham_/status/2127146950957167067",
+        "https://x.com/Saboo_Shubham_/status/2110957935144960331"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "Apache-2.0",
+        "gitCommit": "fba2c90c568b3a61d8080be5cee38ed6908d8779",
+        "publishedUtc": {
+          "excaliflow-engine": "2026-10-17T16:56:08Z"
+        },
+        "note": "Sai approved this on Nov 30, 2026, 5:59 PM IST (\"Build both\"). Commit afec4664 (MCP App) intentionally unused. Demo slug excaliflow-flow-lab (apps/excaliflow-flow-lab); merged in PR #124 (6d1f6749)."
+      }
+    },
+    {
+      "id": "megamemory-graph-lab",
+      "title": "MegaMemory Graph Lab (megamemory@1.6.2)",
+      "url": "https://github.com/0xK3vin/MegaMemory",
+      "date": "2026-11-30",
+      "sourceRefs": [
+        "https://github.com/0xK3vin/MegaMemory",
+        "https://www.npmjs.com/package/megamemory/v/1.6.2",
+        "https://github.com/0xK3vin/MegaMemory/releases/tag/v1.6.2",
+        "https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9",
+        "https://x.com/tom_doerr/status/2127100947058905422"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "gitTag": "v1.6.2",
+        "gitCommit": "e0bb3c270d7fb4f6f280ae4685e0c538eb225d93",
+        "npmPackage": "megamemory@1.6.2",
+        "publishedUtc": "2026-05-03T00:23:00.759Z",
+        "note": "Sai approved this on Nov 30, 2026, 5:59 PM IST (\"Build both\"). Local/dev-only lab; not static-hostable. Independent demo; not official. Demo slug megamemory-graph-lab (apps/megamemory-graph-lab); merged in PR #125 (962adeb0)."
+      }
+    },
+    {
+      "id": "svgt-component-forge",
+      "title": "Svgt Component Forge (@svgt/core 0.1.0)",
+      "url": "https://github.com/pheralb/svgt",
+      "date": "2026-12-02",
+      "sourceRefs": [
+        "https://github.com/pheralb/svgt",
+        "https://www.npmjs.com/package/@svgt/core",
+        "https://x.com/pheralb_/status/2127747809264709807",
+        "https://github.com/pheralb/svgt/commit/57c26ac50484d648c9e4069107eb6219fbb51688"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "npmPackage": "@svgt/core@0.1.0",
+        "publishedUtc": "2026-11-29T10:03:32.922Z",
+        "gitCommit": "57c26ac50484d648c9e4069107eb6219fbb51688",
+        "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both (schedule)\"). No git tag for 0.1.0; commit 57c26ac matches packages/core@0.1.0 at publish time. Static-hostable. Demo slug svgt-component-forge (apps/svgt-component-forge); merged in PR #128 (49ab34d5)."
+      }
+    },
+    {
+      "id": "glisse-glass-lab",
+      "title": "Glisse Glass Lab (glisse 1.0.0)",
+      "url": "https://github.com/0kzh/glisse",
+      "date": "2026-12-03",
+      "sourceRefs": [
+        "https://github.com/0kzh/glisse",
+        "https://www.npmjs.com/package/glisse",
+        "https://x.com/kelvinzhg/status/2127449712064172086",
+        "a56bd8f49dec447f72f0501c46eca2394a301ef7"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "npmPackage": "glisse@1.0.0",
+        "publishedUtc": "2026-11-29T21:41:09.683Z",
+        "gitCommit": "a56bd8f49dec447f72f0501c46eca2394a301ef7",
+        "note": "Sai approved this on Dec 1, 2026, about 6:21 PM IST (\"Approve main\"). Pin 1.0.0 only; 1.0.1 and 1.0.2 were not approved and were still under 72 hours at launch. Static-hostable Vite client build. Demo slug glisse-glass-lab (apps/glisse-glass-lab); merged in PR #130 (280c79de)."
+      }
+    },
+    {
+      "id": "directed-lighting-lab",
+      "title": "Directed Lighting Lab",
+      "url": "https://github.com/directed-games/directed-lighting",
+      "date": "2026-12-03",
+      "sourceRefs": [
+        "https://github.com/directed-games/directed-lighting",
+        "https://x.com/jgrebski/status/2127539192783581379",
+        "41f8a54e0c8e8f7abe83224946d979c5e20f8009"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "41f8a54e0c8e8f7abe83224946d979c5e20f8009",
+        "committedUtc": "2026-11-28T12:19:38Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 3, 2026, 10:51 AM IST (\"Build both\"). Real code vendored at apps/directed-lighting-lab/vendor/directed-lighting from commit 41f8a54. Static-hostable; WebGPU required. Demo slug directed-lighting-lab (apps/directed-lighting-lab); merged in PR #132 (d5137f39)."
+      }
+    },
+    {
+      "id": "motion-previs-stage-lab",
+      "title": "Motion Previs Stage Lab (ComfyUI Motion Previs Studio)",
+      "url": "https://github.com/navarisun1982/comfyui-motion-previs-studio",
+      "date": "2026-12-03",
+      "sourceRefs": [
+        "https://github.com/navarisun1982/comfyui-motion-previs-studio",
+        "https://github.com/navarisun1982/comfyui-motion-previs-studio/commit/953c80ff057b7a98cafd16fe93fe2a6798bb65cd",
+        "https://x.com/cutetoxicguy/status/2127334322491572376"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "953c80ff057b7a98cafd16fe93fe2a6798bb65cd",
+        "committedUtc": "2026-11-16T00:05:27Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 3, 2026, 10:51 AM IST (\"Build both\"); runner-up to Directed Lighting. Real frontend vendored at apps/motion-previs-stage-lab/vendor/upstream from commit 953c80f, with a mocked ComfyUI render; CodeQL XSS/randomness alerts fixed in the vendored copy. Static-hostable. Demo slug motion-previs-stage-lab (apps/motion-previs-stage-lab); merged in PR #134 (0a352fd7)."
+      }
+    },
+    {
+      "id": "directed-ocean-lab",
+      "title": "Directed Ocean Lab",
+      "url": "https://github.com/directed-games/directed-ocean",
+      "date": "2026-12-04",
+      "sourceRefs": [
+        "https://github.com/directed-games/directed-ocean",
+        "https://x.com/jgrebski/status/2127524438006530380",
+        "d667dafa296478fa00912642ff32e2e1ddb115b9"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "d667dafa296478fa00912642ff32e2e1ddb115b9",
+        "committedUtc": "2026-11-30T21:24:38Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both\", scheduled until the pin was 3 days old). Real zero-dependency code vendored unmodified at apps/directed-ocean-lab/vendor/directed-ocean from commit d667daf; WebGPU with WebGL2 fallback. Static-hostable. Demo slug directed-ocean-lab (apps/directed-ocean-lab); merged in PR #137 (9353b017)."
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "id": "tsc-ts",
+      "title": "tsc-ts (Vercel Labs)",
+      "url": "https://x.com/ctatedev/status/2111272070768185787",
+      "date": "2026-10-20"
+    },
+    {
+      "id": "intent-ui-iap",
+      "title": "Intent UI: Intents and Persistence (IAP) RFC",
+      "url": "https://x.com/BraydenWilmoth/status/2119813513006993813",
+      "date": "2026-11-11",
+      "sourceRefs": [
+        "https://intent-ui.com",
+        "https://intent-ui.com/rfc"
+      ],
+      "note": "Seen in Nov 11 scout (main pick); owner chose Skip today. Seen but not built."
+    },
+    {
+      "id": "mintlify-agent-traffic",
+      "title": "Mintlify agent-traffic (AI agent and bot traffic classifier)",
+      "url": "https://x.com/mintlify/status/2120234021368254922",
+      "date": "2026-11-11",
+      "sourceRefs": [
+        "https://github.com/mintlify/agent-traffic",
+        "https://agent-traffic.mintlify.site"
+      ],
+      "note": "Seen in Nov 11 scout (runner-up); owner chose Skip today. Seen but not built."
+    },
+    {
+      "id": "shadcn-lint",
+      "title": "@shadcn/lint (Tailwind v4 design-system linter for coding agents)",
+      "url": "https://x.com/awe0_io/status/2119116454360658418",
+      "date": "2026-11-12",
+      "sourceRefs": [
+        "https://github.com/shadcn-ui/lint",
+        "https://x.com/VarunChopr17597/status/2120359834264523131"
+      ],
+      "note": "Seen in Nov 12 scout (main pick); owner chose Skip today. Seen but not built."
+    },
+    {
+      "id": "vlt-security-insights",
+      "title": "vlt Security Insights (dependency-graph selector queries)",
+      "url": "https://x.com/vltpkg/status/2120258033007653300",
+      "date": "2026-11-12",
+      "sourceRefs": [
+        "https://github.com/vltpkg/vltpkg",
+        "https://docs.vlt.sh/client/selectors/security-insights"
+      ],
+      "note": "Seen in Nov 12 scout (runner-up); owner chose Skip today. Seen but not built."
+    },
+    {
+      "id": "poppy",
+      "title": "Personal Agent Protocol (Poppy) v1.0 by Sierra",
+      "url": "https://x.com/SierraPlatform/status/2121296788766519431",
+      "date": "2026-11-14",
+      "sourceRefs": [
+        "https://personalagentprotocol.org/docs/1.0/spec",
+        "https://github.com/personal-agent-protocol/personal-agent-protocol",
+        "https://sierra.ai/blog/releasing-poppy"
+      ],
+      "note": "Seen in Nov 14 scout (main pick); owner chose the runner-up instead. Seen but not built."
+    },
+    {
+      "id": "mine-ui",
+      "title": "Mine UI (Minecraft-inspired shadcn registry kit) by @pushpak1300",
+      "url": "https://mineui.laravel.cloud",
+      "date": "2026-11-20",
+      "sourceRefs": [
+        "https://mineui.laravel.cloud",
+        "https://x.com/pushpak1300/status/2122422220844909015"
+      ],
+      "note": "Seen in Nov 18 scout; no license found and GitHub repo removed. Owner cancelled it on 2026-11-20. Seen but not built."
+    }
+  ]
+}

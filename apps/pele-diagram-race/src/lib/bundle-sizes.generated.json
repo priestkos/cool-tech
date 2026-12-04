@@ -1,0 +1,13 @@
+{
+  "pele": {
+    "label": "Vite chunks (1 files)",
+    "bytes": 664074,
+    "kind": "vite-chunk"
+  },
+  "mermaid": {
+    "label": "Vite chunks (1 files)",
+    "bytes": 4824603,
+    "kind": "vite-chunk"
+  },
+  "measuredAt": "2026-12-04T13:57:32.834Z"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "recreate-aaa-replay-lab",
+  "title": "Recreate-AAA Replay Lab",
+  "url": "https://github.com/Recreate-AAA/Recreate-AAA",
+  "date": "2026-12-04",
+  "sourceRefs": [
+    "https://github.com/Recreate-AAA/Recreate-AAA",
+    "https://x.com/CharlieDreemur/status/2127810010839163285",
+    "e3387c3ac60880a7c5ec480a71528c2d8990a8a0"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "e3387c3ac60880a7c5ec480a71528c2d8990a8a0",
+    "committedUtc": "2026-12-01T08:23:23Z",
+    "license": "Apache-2.0",
+    "note": "Vendored at apps/recreate-aaa-replay-lab/vendor/recreate-aaa. Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\")."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "motion-previs-stage-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p vendor/upstream/tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p vendor/upstream/tsconfig.json",
+    "test": "cd vendor/upstream && vitest run tests/shotspec.test.ts tests/trajectoryMath.test.ts tests/readyMadeMotions.test.ts tests/cameraMatrixExport.test.ts tests/coolTechLab.test.ts",
+    "test:upstream": "cd vendor/upstream && vitest run",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.20",
+    "clsx": "2.1.1",
+    "lucide-react": "0.544.0",
+    "mp4-muxer": "5.2.2",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "tailwind-merge": "3.3.1",
+    "three": "0.177.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.9.1",
+    "zod": "4.6.7",
+    "zustand": "5.0.8"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "22.18.8",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "@types/three": "0.177.0",
+    "@vitejs/plugin-react": "5.0.4",
+    "autoprefixer": "10.4.21",
+    "jsdom": "26.1.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "3.4.18",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.11",
+    "body-parser": "2.4.0",
+    "cross-spawn": "7.1.0",
+    "fast-uri": "3.1.9",
+    "hono": "4.13.23",
+    "node-forge": "1.4.4",
+    "systeminformation": "5.33.16",
+    "tinypool": "2.2.0",
+    "ws": "8.23.1",
+    "zod": "4.6.7",
+    "@ts-morph/common": {
+      "minimatch": "11.0.8"
+    },
+    "katex": "0.18.2",
+    "fflate": "0.8.3",
+    "protobufjs": "7.6.3",
+    "sharp": "0.35.6",
+    "@opentelemetry/core": "2.12.1"
+  }
+}
