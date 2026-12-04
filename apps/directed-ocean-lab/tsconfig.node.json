@@ -16,5 +16,5 @@
     "noFallthroughCasesInSwitch": true,
     "ignoreDeprecations": "6.0"
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "src/lib/vendor-static.ts"]
 }

@@ -1,14 +1,12 @@
 import { applySeaStatePreset } from "@/lib/apply-sea-preset"
+import { badgeForHost, badgeFromOceanFrame, type BackendBadge } from "@/lib/ocean-frame"
 import { SEA_STATE_PRESETS, type SeaStatePreset, VIEW_PRESETS } from "@/lib/presets"
 import { buildVendorOceanUrl, type ViewQuery } from "@/lib/vendor-url"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 const SEA_BY_ID = new Map(SEA_STATE_PRESETS.map((p) => [p.id, p] as const))
 
-export type BackendBadge =
-  | { state: "checking" }
-  | { state: "webgpu" | "webgl2"; label: string }
-  | { state: "unsupported"; label: string; detail: string }
+export type { BackendBadge } from "@/lib/ocean-frame"
 
 export function useOceanLab() {
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -33,27 +31,7 @@ export function useOceanLab() {
   }, [])
 
   useEffect(() => {
-    if (view.backend === "webgl2") {
-      if (!hostCaps.webgl2) {
-        setBackend({
-          state: "unsupported",
-          label: "WebGL2 unavailable",
-          detail: "This browser cannot create a WebGL2 context. The iframe may fail to render.",
-        })
-      } else {
-        setBackend({ state: "checking" })
-      }
-      return
-    }
-    if (!hostCaps.webgpu && !hostCaps.webgl2) {
-      setBackend({
-        state: "unsupported",
-        label: "No GPU backend",
-        detail: "Neither WebGPU nor WebGL2 is available in this browser.",
-      })
-    } else {
-      setBackend({ state: "checking" })
-    }
+    setBackend(badgeForHost(view.backend, hostCaps))
   }, [view.backend, hostCaps])
 
   const applyPreset = useCallback((preset: SeaStatePreset) => {
@@ -76,30 +54,8 @@ export function useOceanLab() {
     if (pollRef.current !== null) window.clearInterval(pollRef.current)
     pollRef.current = window.setInterval(() => {
       const frameDoc = iframeRef.current?.contentDocument
-      const canvas = frameDoc?.querySelector("canvas")
-      const reported = canvas?.dataset.backend
-      if (reported === "webgpu") {
-        setBackend({ state: "webgpu", label: "WebGPU" })
-        return
-      }
-      if (reported === "webgl2") {
-        setBackend({ state: "webgl2", label: "WebGL2" })
-        return
-      }
-      const status = frameDoc?.querySelector("#status") as HTMLElement | null
-      const statusText = status?.textContent?.trim() ?? ""
-      if (
-        status &&
-        !status.hidden &&
-        statusText &&
-        !/^Preparing wave field/i.test(statusText)
-      ) {
-        setBackend({
-          state: "unsupported",
-          label: "Renderer error",
-          detail: statusText,
-        })
-      }
+      const next = badgeFromOceanFrame(frameDoc)
+      if (next) setBackend(next)
     }, 400)
   }, [activePresetId])
 
