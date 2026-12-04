@@ -21,4 +21,39 @@ describe("insights-script-guard", () => {
       '<script defer src="https://static.cloudflareinsights.com/beacon.min.js"></script>'
     expect(() => assertNoForbiddenInsightsScriptSrc(html)).toThrow()
   })
+
+  test("cloudflareinsights.com is forbidden", () => {
+    expect(isForbiddenInsightsHostname("cloudflareinsights.com")).toBe(true)
+  })
+
+  test("www strip and case fold the apex host", () => {
+    expect(isForbiddenInsightsHostname("WWW.CloudflareInsights.com")).toBe(true)
+  })
+
+  test("a lookalike suffix is not the apex host", () => {
+    expect(isForbiddenInsightsHostname("evil.cloudflareinsights.com")).toBe(false)
+  })
+
+  test("a script tag with no src does not throw", () => {
+    expect(() => assertNoForbiddenInsightsScriptSrc("<script>console.log(1)</script>")).not.toThrow()
+  })
+
+  test("an unparseable script src throws", () => {
+    expect(() => assertNoForbiddenInsightsScriptSrc('<script src="http://["></script>')).toThrow(
+      "Invalid script src URL",
+    )
+  })
+
+  test("a single-quoted beacon src throws", () => {
+    const html = "<script src='https://static.cloudflareinsights.com/beacon.min.js'></script>"
+    expect(() => assertNoForbiddenInsightsScriptSrc(html)).toThrow()
+  })
+
+  test("a clean script before a beacon script still throws", () => {
+    const html = [
+      '<script type="module" src="openvector.js"></script>',
+      '<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>',
+    ].join("")
+    expect(() => assertNoForbiddenInsightsScriptSrc(html)).toThrow()
+  })
 })

@@ -88,6 +88,16 @@ describe("Gem construction and recipe", () => {
     )
     expect(continuous).toBe(true)
   })
+
+  test("gem.morph returns false from a cluster to another shape", () => {
+    const gem = new Gem({ species: "diamond", shape: "brilliant", seed: 1 })
+    const continuous = gem.morph(
+      { species: "diamond", shape: "cluster", seed: 1 },
+      { species: "diamond", shape: "brilliant", seed: 1 },
+      0.2,
+    )
+    expect(continuous).toBe(false)
+  })
 })
 
 describe("procedural-gems/export", () => {
@@ -106,6 +116,14 @@ describe("procedural-gems/export", () => {
     expect(obj.length).toBeGreaterThan(100)
     const stl = toSTL(gem)
     expect(stl.byteLength).toBeGreaterThan(80)
+  })
+
+  test("toOBJ repeats for the same seed and changes for the next seed", () => {
+    const first = toOBJ(new Gem({ species: "diamond", shape: "brilliant", seed: 42 }))
+    const second = toOBJ(new Gem({ species: "diamond", shape: "brilliant", seed: 42 }))
+    const next = toOBJ(new Gem({ species: "diamond", shape: "brilliant", seed: 43 }))
+    expect(first).toBe(second)
+    expect(first).not.toBe(next)
   })
 })
 
