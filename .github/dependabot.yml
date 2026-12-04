@@ -1,0 +1,569 @@
+version: 2
+updates:
+  - package-ecosystem: "bun"
+    directory: "/apps/agent-desktop-tree-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/agent-swarm-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/alembic-ornament-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/allo-type-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/anatomy-machine-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/asog-player-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/astryx-agent-ui-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/audiocn-mixer"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/benchup-board-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/bklit-chart-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/bobine-media-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/bottle-studio-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/bun-fmt-playground"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/citygen-town-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/copilotkit-genui-catalog"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/cve-triage"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/design-agent-brief-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/devl-dev-components"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/ding-toast-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/directed-lighting-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/directed-ocean-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/dissolve-dust-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/dotty-agent-mascot"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/drawio-board"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/eve-agent-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/excaliflow-flow-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/frostwind-world-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/glass-logo-reveal"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/glisse-glass-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/glorpies-agent-roster"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/gradient-playground"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/hyper-elements-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/hyperframes-studio-lite"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/inkworks-drafting-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/kitesurf-cdp-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/koipond-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/leather-wallet-playground"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/liquid-glass-controls"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/looseleaf-sketch-mode"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/megamemory-graph-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/mirage-terminal-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/motion-previs-stage-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/open-code-review-playground"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/openbone-player-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/opencrawl-board-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/openui-agent-ui"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/openvector-trace-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/panelo-agent-dashboard"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/papercraft-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/pascal-building-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/pele-diagram-race"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/pixelfx-forge"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/polyfork-kit-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/procedural-gems-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/psychoscript-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/reanimate-motion-diff-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/recreate-aaa-replay-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/reverb-voice-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/sandbox-runtime-playground"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/screen-relay-console"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/screenshot-to-tokens-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/security-audit-explorer"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/selfgraph-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/sharingan-hero-gallery"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/signudoc-seal-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/sonic-ui-kit"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/soundcn-board"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/spark-radix-explorer"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/sprite-stack-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/stack-diagram-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/stageshow-moments"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/svgt-component-forge"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/talking-marble-voice-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/terrain-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/threert-scene-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/ui-sdk-behavior-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/unkernel-shell-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/vybbench-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/web-fetch-lab"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/zen-sand-garden"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
+  - package-ecosystem: "bun"
+    directory: "/apps/zriz-crop-studio"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 3
