@@ -6,34 +6,31 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import type { Plugin } from "vite"
 import { defineConfig } from "vite"
+import { resolveVendorStatic } from "./src/lib/vendor-static.ts"
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 const vendorRoot = path.join(rootDir, "vendor", "directed-ocean")
-const vendorUrlPrefix = "/vendor/directed-ocean"
-
-const MIME: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".png": "image/png",
-  ".json": "application/json",
-  ".md": "text/markdown; charset=utf-8",
-}
 
 function vendorDirectedOcean(): Plugin {
   const serve = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    if (!req.url?.startsWith(vendorUrlPrefix)) return next()
-    const pathname = new URL(req.url, "http://127.0.0.1").pathname
-    let rel = decodeURIComponent(pathname.slice(vendorUrlPrefix.length) || "/")
-    if (rel === "/" || rel === "") rel = "/index.html"
-    const file = path.normalize(path.join(vendorRoot, rel))
-    if (!file.startsWith(vendorRoot) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.statusCode = 404
-      res.end("Not found")
-      return
+    const resolved = resolveVendorStatic(vendorRoot, req.url)
+    switch (resolved.action) {
+      case "next":
+        next()
+        return
+      case "not-found":
+        res.statusCode = 404
+        res.end("Not found")
+        return
+      case "file":
+        res.setHeader("Content-Type", resolved.contentType)
+        res.end(fs.readFileSync(resolved.file))
+        return
+      default: {
+        const unreachable: never = resolved
+        throw new Error(`Unhandled vendor static action: ${String(unreachable)}`)
+      }
     }
-    res.setHeader("Content-Type", MIME[path.extname(file)] ?? "application/octet-stream")
-    res.end(fs.readFileSync(file))
   }
 
   return {
