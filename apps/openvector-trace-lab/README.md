@@ -18,8 +18,8 @@ node scripts/write-baselines.mjs   # refresh stored VTracer baseline SVG
 ## Architecture
 
 - **React lab shell** (fixtures, compare slider, path view, baselines, About).
-- **Official editor** at `/app/`: output of `web/build-browser.py` at tag `v0.1.6`, committed under `public/app/`. Cloudflare Insights beacon removed from `index.html`.
-- **COOP/COEP** on `/app/*` and on the lab shell (required so the iframe editor can set `crossOriginIsolated`). `public/_headers` documents static deploy rules.
+- **Official editor, local:** `bun run dev` and `bun run preview` serve `public/app/` at `/app/` and set COOP/COEP on that response and on the lab shell (`vite.config.ts`). The shell iframe is `src="/app/"`. Fixtures are fetched from `/fixtures/...` (`src/lib/fixtures.ts`).
+- **Pages:** `scripts/build-site.sh` publishes this app at `/apps/openvector-trace-lab/` with `--base`. The iframe and fixture URLs stay root-absolute, so they request `/app/` and `/fixtures/` on the site host. `public/_headers` is copied into this app's `dist/` and its rules use those same root paths (`/app/*`). Pages applies the `_headers` file at the deploy root (`site-dist/_headers`), not `site-dist/apps/openvector-trace-lab/_headers`, so those COOP/COEP rules do not attach on the monorepo site. The in-app `crossOriginIsolated` badge reads the iframe.
 - **`openVectorHost.pickImages` / `download`** and drop → `importImages` → `open_images` are unchanged from upstream `browser-host.js` / `launch.js`.
 - **`openvector@0.1.6` npm** is devDependency for Bun tests only (Node-API `CoreSession`), never imported by the browser bundle.
 - **Baselines**: stored `@visioncortex/vtracer` SVG in `public/baselines/`; live ImageTracerJS runs in-browser (labelled, not OpenVector).
