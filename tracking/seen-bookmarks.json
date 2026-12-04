@@ -1018,6 +1018,24 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both\", scheduled until the pin was 3 days old). Real zero-dependency code vendored unmodified at apps/directed-ocean-lab/vendor/directed-ocean from commit d667daf; WebGPU with WebGL2 fallback. Static-hostable. Demo slug directed-ocean-lab (apps/directed-ocean-lab); merged in PR #137 (9353b017)."
       }
+    },
+    {
+      "id": "recreate-aaa-replay-lab",
+      "title": "Recreate-AAA Replay Lab",
+      "url": "https://github.com/Recreate-AAA/Recreate-AAA",
+      "date": "2026-12-04",
+      "sourceRefs": [
+        "https://github.com/Recreate-AAA/Recreate-AAA",
+        "https://x.com/CharlieDreemur/status/2127810010839163285",
+        "e3387c3ac60880a7c5ec480a71528c2d8990a8a0"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "e3387c3ac60880a7c5ec480a71528c2d8990a8a0",
+        "committedUtc": "2026-12-01T08:23:23Z",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\"). Real Recreate-AAA code at commit e3387c3 (dashboard SyncedComparison plus a TypeScript port of replay_fidelity.py), with an original synthetic fixture only and mocked Tripo/splat stages. Static-hostable. Demo slug recreate-aaa-replay-lab (apps/recreate-aaa-replay-lab); merged in PR #140 (3adeeab3)."
+      }
     }
   ],
   "skipped": [
