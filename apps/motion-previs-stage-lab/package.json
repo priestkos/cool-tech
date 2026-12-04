@@ -8,7 +8,7 @@
     "build": "tsc -p vendor/upstream/tsconfig.json && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p vendor/upstream/tsconfig.json",
-    "test": "cd vendor/upstream && vitest run tests/shotspec.test.ts tests/trajectoryMath.test.ts tests/readyMadeMotions.test.ts tests/cameraMatrixExport.test.ts tests/coolTechLab.test.ts",
+    "test": "cd vendor/upstream && vitest run tests/shotspec.test.ts tests/trajectoryMath.test.ts tests/readyMadeMotions.test.ts tests/cameraMatrixExport.test.ts tests/coolTechLab.test.ts tests/safeMediaUrl.test.ts tests/coolTechLabFetch.test.ts",
     "test:upstream": "cd vendor/upstream && vitest run",
     "audit:lockfile": "node scripts/audit-lockfile-age.mjs"
   },
