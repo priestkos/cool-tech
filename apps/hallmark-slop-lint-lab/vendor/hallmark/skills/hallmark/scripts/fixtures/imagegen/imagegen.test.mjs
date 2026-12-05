@@ -12,6 +12,19 @@ const model = 'black-forest-labs/FLUX.1.1-pro';
 const prompt = 'Rye loaves on a flour-dusted counter';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jUioAAAAASUVORK5CYII=', 'base64');
 
+const FETCH_PRELOAD_SOURCE = `import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const payload = JSON.parse(readFileSync(fileURLToPath(new URL('./fetch-payload.json', import.meta.url)), 'utf8'));
+globalThis.fetch = async () => ({ ok: true, json: async () => payload });
+`;
+
+function writeFetchMock(dir, payload) {
+  writeFileSync(join(dir, 'fetch-payload.json'), JSON.stringify(payload));
+  const preload = join(dir, 'response.mjs');
+  writeFileSync(preload, FETCH_PRELOAD_SOURCE);
+  return preload;
+}
+
 function withCache(n, explicit, check) {
   const dir = mkdtempSync(join(tmpdir(), 'hallmark-image-cache-'));
   try {
@@ -56,9 +69,9 @@ for (const [label, response] of [
   test('reject ' + label + ' before overwriting output', () => {
     withCache(2, true, ({ paths, metadata }) => {
       const before = [metadata, ...paths].map((file) => readFileSync(file));
-      const preload = join(dirname(metadata), 'response.mjs');
-      writeFileSync(preload, `globalThis.fetch = async () => ({ ok: true, json: async () => (${JSON.stringify({ data: response })}) });`);
-      const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, prompt, '--n', '2', '--force', '--out', join(dirname(metadata), 'chosen.png'), '--json'], {
+      const mockDir = dirname(metadata);
+      const preload = writeFetchMock(mockDir, { data: response });
+      const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, prompt, '--n', '2', '--force', '--out', join(mockDir, 'chosen.png'), '--json'], {
         cwd: dirname(metadata), env: { ...process.env, TOGETHER_API_KEY: 'offline-test-key' }, encoding: 'utf8', timeout: 5000,
       });
       assert.equal(result.error, undefined);
@@ -71,10 +84,12 @@ for (const [label, response] of [
 
 test('complete generated batch writes every requested image', () => {
   withCache(2, true, ({ paths, metadata }) => {
-    const preload = join(dirname(metadata), 'response.mjs');
+    const mockDir = dirname(metadata);
     const generated = Buffer.from('offline image bytes');
-    writeFileSync(preload, `globalThis.fetch = async () => ({ ok: true, json: async () => ({ data: Array.from({ length: 2 }, () => ({ b64_json: '${generated.toString('base64')}' })) }) });`);
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, prompt, '--n', '2', '--force', '--out', join(dirname(metadata), 'chosen.png'), '--json'], {
+    const preload = writeFetchMock(mockDir, {
+      data: Array.from({ length: 2 }, () => ({ b64_json: generated.toString('base64') })),
+    });
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, prompt, '--n', '2', '--force', '--out', join(mockDir, 'chosen.png'), '--json'], {
       cwd: dirname(metadata), env: { ...process.env, TOGETHER_API_KEY: 'offline-test-key' }, encoding: 'utf8', timeout: 5000,
     });
     assert.equal(result.error, undefined);

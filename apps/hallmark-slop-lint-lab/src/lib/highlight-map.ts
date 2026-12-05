@@ -1,7 +1,18 @@
 import type { LintFinding } from "@/lib/lint-types"
-import { stripWidthPrefix } from "@/lib/width-scrubber"
 
-const SELECTOR_PATTERNS: { re: RegExp; selector: string }[] = [
+/** Static gate → selector map (no user-controlled CSS). */
+const GATE_SELECTOR: Record<string, string> = {
+  "2a": "h1",
+  "6a": ".hero",
+  "10a": ".card",
+  "19": "h1",
+  "30a": ".icon",
+  "54": ".eyebrow",
+  "55": "h2",
+  "56": ".hero",
+}
+
+const EVIDENCE_SELECTOR: { re: RegExp; selector: string }[] = [
   { re: /\beyebrow\b/i, selector: ".eyebrow" },
   { re: /\bh1\b/i, selector: "h1" },
   { re: /\bh2\b/i, selector: "h2" },
@@ -11,15 +22,16 @@ const SELECTOR_PATTERNS: { re: RegExp; selector: string }[] = [
   { re: /\b#signup\b/i, selector: "#signup" },
   { re: /\b#demo-form\b/i, selector: "#demo-form" },
   { re: /\b\.subscribe\b/i, selector: ".subscribe" },
-  { re: /\bfeature__icon\b/i, selector: ".icon" },
   { re: /\bemoji\b/i, selector: ".icon" },
   { re: /\bmin-h-screen\b|100vh\b/i, selector: ".hero" },
   { re: /\bgradient\b/i, selector: "h1" },
 ]
 
 export function selectorForFinding(finding: LintFinding): string | null {
-  const evidence = stripWidthPrefix(finding.evidence)
-  for (const { re, selector } of SELECTOR_PATTERNS) {
+  const byGate = GATE_SELECTOR[finding.gate]
+  if (byGate) return byGate
+  const evidence = finding.evidence.replace(/^\[\d+px\]\s*/, "")
+  for (const { re, selector } of EVIDENCE_SELECTOR) {
     if (re.test(evidence)) return selector
   }
   return null
