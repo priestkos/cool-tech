@@ -1,0 +1,286 @@
+{
+  "summary": {
+    "fails": 14,
+    "reflex": 9,
+    "warns": 7,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 1,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "6a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 51,
+      "evidence": "hero sized in vh: min-height: min(85vh, 820px) on .hero",
+      "fix": "dvh or svh"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 6,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "overflow-x: clip on html only",
+      "fix": "overflow-x: clip on both html and body"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[375px] a.skip runs 9999px past the 375 screen, hidden only by the page's clip",
+      "fix": "Stack it under 60rem: drop the desktop column gap, widths and offsets on the phone"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] a field's edge is under 3:1 against what surrounds it: input 1.65:1",
+      "fix": "Draw the field in --color-muted, or fill it a step off the surface it sits on"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 38,
+      "evidence": "oklch literal oklch(88% 0.01 240) outside tokens (border-bottom on .site)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 66,
+      "evidence": "oklch literal oklch(82% 0.01 240) outside tokens (border on .key)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 71,
+      "evidence": "oklch literal oklch(99% 0.01 240) outside tokens (color on .key--primary)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 75,
+      "evidence": "oklch literal oklch(86% 0.01 240) outside tokens (border on .panel)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 99,
+      "evidence": "oklch literal oklch(82% 0.01 240) outside tokens (border on input[type=\"email\"])",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 109,
+      "evidence": "oklch literal oklch(99% 0.01 240) outside tokens (color on button[type=\"submit\"])",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "49a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[320px] control \"Request access\" wraps to 2 lines (a)",
+      "fix": "Shorten the label or set nowrap"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] 99 words on one screen (from y=350)",
+      "fix": "One idea per screen: cut to about 80 words, make the section an object"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] hero carries 3 text blocks before its actions",
+      "fix": "Headline, one sentence, actions; delete the rest"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 64,
+      "evidence": "padding: 10px 16px (off the 4px scale) on .key",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 80,
+      "evidence": "padding-left: 18px (off the 4px scale) on .panel ul",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 98,
+      "evidence": "padding: 10px 12px (off the 4px scale) on input[type=\"email\"]",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 105,
+      "evidence": "padding: 10px 16px (off the 4px scale) on button[type=\"submit\"]",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] hero runs past the 1440x900 fold (hero ends at 970px)",
+      "fix": "Size the display and the visual so the hero is one screen"
+    },
+    {
+      "gate": "77",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] 1 thin section: \"Request access\" (58% wide, no mass)",
+      "fix": "Widen the body to ten of twelve columns and give it mass: a visual 300px tall or more, a set of three across, rows, or a statement (layout.md § 4 and § 5)"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 24px under a 48px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "79",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] 251px of nothing between the hero's last content (y 649) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    },
+    {
+      "gate": "41",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "accent fills a surface but --color-accent-ink is undefined",
+      "fix": "Define and apply --color-accent-ink"
+    },
+    {
+      "gate": "58",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 133,
+      "evidence": "h1 runs 8 words (\"Purchase approvals in one queue, not tw…\")",
+      "fix": "Seven words or fewer, 50 characters or fewer"
+    },
+    {
+      "gate": "58",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 134,
+      "evidence": "hero paragraph runs 23 words",
+      "fix": "One sentence, twelve words or fewer"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[1440px] 3 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "F3",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 53,
+      "evidence": "no text-wrap: balance on any display head (3 head rule(s), e.g. .hero h1)",
+      "fix": "Add text-wrap: balance to h1/h2-level heads"
+    },
+    {
+      "gate": "F16",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "browser surfaces unthemed: ::selection, scrollbar-color, caret-color",
+      "fix": "Theme the parts you did not draw from the palette"
+    },
+    {
+      "gate": "F26",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "public/fixtures/cleaned/index.html",
+      "line": 1,
+      "evidence": "[375px] h1 \"Purchase approvals in one queue,\" ends on a stub; h2 \"Built for operators, not slide d\" ends on a stub",
+      "fix": "text-wrap: balance on heads and pretty on body copy, or rewrite the line; a <br> goes only between phrases and is checked at 375"
+    }
+  ]
+}

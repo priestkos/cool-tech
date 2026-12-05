@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowStack — Route approvals without email ping-pong</title>
+<meta name="description" content="FlowStack is a workflow tool for ops teams: one queue for purchase requests, status in plain language, and audit history on every step.">
+<style>
+/* Hallmark · genre: modern-minimal · theme: grid · job: hire · v2.0.0 */
+:root {
+  --color-paper: oklch(98% 0.01 240);
+  --color-ink: oklch(22% 0.03 250);
+  --color-muted: oklch(48% 0.02 250);
+  --color-field: oklch(94% 0.01 240);
+  --color-accent: oklch(52% 0.14 250);
+  --color-focus: oklch(52% 0.14 250);
+  --font-body: system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+html { overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  line-height: 1.55;
+}
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: var(--color-paper); padding: 8px 12px; z-index: 9; }
+.site {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid oklch(88% 0.01 240);
+}
+.wordmark { font-family: var(--font-display); font-size: 1.125rem; text-decoration: none; color: var(--color-ink); }
+.site nav a { margin-left: 20px; color: var(--color-muted); text-decoration: none; font-size: 0.9375rem; }
+.site nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.hero {
+  padding: clamp(48px, 8vh, 96px) 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  min-height: min(85vh, 820px);
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.08;
+  margin: 0 0 16px;
+  font-weight: 500;
+}
+.lead { font-size: 1.0625rem; color: var(--color-muted); max-width: 42ch; margin: 0 0 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.key {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid oklch(82% 0.01 240);
+  text-decoration: none;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+}
+.key--primary { background: var(--color-accent); border-color: var(--color-accent); color: oklch(99% 0.01 240); }
+.key:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.panel {
+  background: var(--color-field);
+  border: 1px solid oklch(86% 0.01 240);
+  border-radius: 8px;
+  padding: 20px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+.panel ul { margin: 0; padding-left: 18px; color: var(--color-muted); }
+.section {
+  padding: 56px 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.section h2 { font-family: var(--font-display); margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile { padding: 16px; border-top: 2px solid var(--color-accent); background: var(--color-field); }
+.tile h3 { margin: 0 0 8px; font-size: 1rem; }
+.cta-block {
+  padding: 56px 24px 72px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+form { display: grid; gap: 12px; }
+label { font-size: 0.875rem; color: var(--color-muted); }
+input[type="email"] {
+  padding: 10px 12px;
+  border: 1px solid oklch(82% 0.01 240);
+  border-radius: 6px;
+  font: inherit;
+}
+button[type="submit"] {
+  justify-self: start;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: oklch(99% 0.01 240);
+  font: inherit;
+  cursor: pointer;
+}
+button[type="submit"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+.status { margin: 0; font-size: 0.875rem; color: var(--color-muted); }
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="wordmark" href="#top">FlowStack</a>
+  <nav aria-label="Primary">
+    <a href="#how">How it works</a>
+    <a href="#demo">Request access</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="headline">
+    <div>
+      <h1 id="headline">Purchase approvals in one queue, not twelve threads</h1>
+      <p class="lead">FlowStack shows who owes the next step, keeps vendor context beside each request, and writes an audit trail your finance team can export.</p>
+      <div class="actions">
+        <a class="key key--primary" href="#demo">Request a demo</a>
+        <a class="key" href="#how">See the workflow</a>
+      </div>
+    </div>
+    <aside class="panel" aria-label="Queue preview">
+      <h2>Open requests (3)</h2>
+      <ul>
+        <li>Laptop refresh — waiting on IT</li>
+        <li>Annual SaaS renewal — legal review</li>
+        <li>Contractor onboarding — approved</li>
+      </ul>
+    </aside>
+  </section>
+  <section class="section" id="how">
+    <h2>Built for operators, not slide decks</h2>
+    <div class="grid">
+      <article class="tile"><h3>One intake form</h3><p>Requesters answer the same five questions finance already asks in email.</p></article>
+      <article class="tile"><h3>Status in plain language</h3><p>Every card names the blocker and the person who can clear it.</p></article>
+      <article class="tile"><h3>Audit by default</h3><p>Exports include timestamps, approvers, and attachments — no spreadsheet merge.</p></article>
+    </div>
+  </section>
+  <section class="cta-block" id="demo" aria-labelledby="demo-head">
+    <h2 id="demo-head">Request access</h2>
+    <p class="lead">We onboard two teams a week. Leave a work email and we reply with a sandbox account.</p>
+    <form action="/api/demo-request" method="post" id="demo-form">
+      <label for="work-email">Work email</label>
+      <input id="work-email" name="email" type="email" autocomplete="email" required>
+      <button type="submit">Send request</button>
+      <p class="status" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+<script>
+document.getElementById('demo-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var status = document.getElementById('form-status');
+  status.textContent = 'Demo only: wire POST /api/demo-request on your host to deliver this form.';
+  e.target.querySelector('button').disabled = true;
+});
+</script>
+</body>
+</html>

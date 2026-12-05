@@ -1,0 +1,601 @@
+{
+  "summary": {
+    "fails": 49,
+    "reflex": 11,
+    "warns": 5,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 1,
+    "render": "ran"
+  },
+  "findings": [
+    {
+      "gate": "2a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 45,
+      "evidence": "purple-to-blue gradient text on h1",
+      "fix": "One anchor hue, solid ink"
+    },
+    {
+      "gate": "6a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 25,
+      "evidence": "hero sized in vh: min-height: 100vh on .hero",
+      "fix": "dvh or svh"
+    },
+    {
+      "gate": "7a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 74,
+      "evidence": "pure #fff: color: white (.cta)",
+      "fix": "Tint the base toward the anchor hue"
+    },
+    {
+      "gate": "7a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 78,
+      "evidence": "pure #fff: color: #fff (.subscribe)",
+      "fix": "Tint the base toward the anchor hue"
+    },
+    {
+      "gate": "7a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 79,
+      "evidence": "pure #fff: color: #fff (.subscribe h2)",
+      "fix": "Tint the base toward the anchor hue"
+    },
+    {
+      "gate": "7a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 92,
+      "evidence": "pure #fff: color: #fff (.subscribe button)",
+      "fix": "Tint the base toward the anchor hue"
+    },
+    {
+      "gate": "10a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 65,
+      "evidence": "transition: all on .card",
+      "fix": "List the transitioned properties explicitly"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 6,
+      "evidence": "dash \"—\" in copy",
+      "fix": "A comma, a colon, a full stop or parentheses; never a dash"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 6,
+      "evidence": "buzzword \"Unleash\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 6,
+      "evidence": "buzzword \"seamless\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 112,
+      "evidence": "buzzword \"Supercharge\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 113,
+      "evidence": "buzzword \"Seamlessly\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 119,
+      "evidence": "cliche: \"Everything you need to\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "19",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 140,
+      "evidence": "buzzword \"supercharged\"",
+      "fix": "Say what the product does, in its own nouns"
+    },
+    {
+      "gate": "20",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "no Hallmark stamp on the first non-empty line of any CSS",
+      "fix": "The stamp comment is line 1 of the CSS; only @charset may precede it"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "no :focus-visible styling anywhere",
+      "fix": "A focus ring at 3:1 or better, instant"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] focus ring 1.01:1 against what is behind it on input",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "26a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] focus ring 1.01:1 against what is behind it on button \"Subscribe\"",
+      "fix": "A ring at 3:1 or better against the surface it is drawn over: --color-focus, or a ring colour per band"
+    },
+    {
+      "gate": "27",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "motion present, no prefers-reduced-motion block",
+      "fix": "Add a prefers-reduced-motion fallback"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 122,
+      "evidence": "emoji icon \"✨\" in <div class=\"icon\">",
+      "fix": "One icon library or custom SVG"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 127,
+      "evidence": "emoji icon \"🚀\" in <div class=\"icon\">",
+      "fix": "One icon library or custom SVG"
+    },
+    {
+      "gate": "30a",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 132,
+      "evidence": "emoji icon \"📊\" in <div class=\"icon\">",
+      "fix": "One icon library or custom SVG"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[320px] horizontal scroll: scrollWidth 453 > viewport 320",
+      "fix": "overflow-x: clip on html and body; find the overflowing block"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[375px] horizontal scroll: scrollWidth 453 > viewport 375",
+      "fix": "overflow-x: clip on html and body; find the overflowing block"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[414px] horizontal scroll: scrollWidth 453 > viewport 414",
+      "fix": "overflow-x: clip on html and body; find the overflowing block"
+    },
+    {
+      "gate": "34",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 16,
+      "evidence": "overflow-x: hidden on html (breaks sticky)",
+      "fix": "Use overflow-x: clip on both html and body, never hidden"
+    },
+    {
+      "gate": "40",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1280px] contrast 3.91:1 against the pixels behind < 4.5:1 on label.section-label \"YOUR EMAIL\"",
+      "fix": "Raise the contrast to threshold"
+    },
+    {
+      "gate": "44d",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1920px] hero runs past the 1920x1080 screen (hero ends at 1135px)",
+      "fix": "Cap vw-sized visuals and display sizes"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 20,
+      "evidence": "colour literal #e5e7eb outside tokens (border-bottom on .nav)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 29,
+      "evidence": "colour literal #faf5ff outside tokens (background on .hero)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 29,
+      "evidence": "colour literal #ffffff outside tokens (background on .hero)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 44,
+      "evidence": "colour literal #8b5cf6 outside tokens (background on h1)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 44,
+      "evidence": "colour literal #3b82f6 outside tokens (background on h1)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 49,
+      "evidence": "colour literal #7c3aed outside tokens (color on h1 .accent)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 49,
+      "evidence": "colour literal #7c3aed outside tokens (-webkit-text-fill-color on h1 .accent)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 62,
+      "evidence": "colour literal #e5e7eb outside tokens (border on .card)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 67,
+      "evidence": "colour literal rgba(124, 58, 237, 0.15) outside tokens (box-shadow on .card:hover)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 78,
+      "evidence": "colour literal #111 outside tokens (background on .subscribe)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 78,
+      "evidence": "colour literal #fff outside tokens (color on .subscribe)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 79,
+      "evidence": "colour literal #fff outside tokens (color on .subscribe h2)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 91,
+      "evidence": "colour literal #7c3aed outside tokens (background on .subscribe button)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 92,
+      "evidence": "colour literal #fff outside tokens (color on .subscribe button)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "48",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 95,
+      "evidence": "colour literal #a7f3d0 outside tokens (color on .thanks)",
+      "fix": "Lift the value into the token block"
+    },
+    {
+      "gate": "54",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 111,
+      "evidence": "eyebrow \"The future of work\" before <h1>",
+      "fix": "Cut it; the heading already says this (craft.md § 7 has twelve other openings)"
+    },
+    {
+      "gate": "54",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 118,
+      "evidence": "eyebrow \"Why teams choose us\" before <h2>",
+      "fix": "Cut it; the heading already says this (craft.md § 7 has twelve other openings)"
+    },
+    {
+      "gate": "58",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] hero carries 3 text blocks before its actions",
+      "fix": "Headline, one sentence, actions; delete the rest"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 23,
+      "evidence": ".nav a: uppercase tracked 0.2em at 12px in a label role",
+      "fix": "Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 32,
+      "evidence": ".eyebrow: uppercase tracked 0.28em at 11px in a label role",
+      "fix": "Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked"
+    },
+    {
+      "gate": "67",
+      "grade": "FAIL",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 52,
+      "evidence": ".section-label: uppercase tracked 0.24em at 11px in a label role",
+      "fix": "Labels, captions, table heads, nav links and meta are the body face (or the theme's label face), a step smaller, sentence case, untracked"
+    },
+    {
+      "gate": "3",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] equal columns of icon-above-heading tiles (div.grid)",
+      "fix": "Vary the widths, set the icon inline with the heading, or drop the icons"
+    },
+    {
+      "gate": "7b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 17,
+      "evidence": "pure #fff: background: var(--paper) (body)",
+      "fix": "Tint the base toward the anchor hue"
+    },
+    {
+      "gate": "24b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 88,
+      "evidence": "padding: 12px 18px (off the 4px scale) on .subscribe button",
+      "fix": "Use the 4px spacing scale"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "no :active styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "26b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "no :disabled styling anywhere",
+      "fix": "All eight states; guard: not a form control, no aria-disabled anywhere"
+    },
+    {
+      "gate": "38iii",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 49,
+      "evidence": "accented word inside a heading (h1 .accent)",
+      "fix": "Set the whole head one way: a line break, a second line at a second size, or the whole head in the accent. Guard: the theme names the coloured word as its signature and it appears once on the page, in the hero"
+    },
+    {
+      "gate": "39b",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] control height outside 44 to 52px: input 39px, button 39px",
+      "fix": "Marketing controls stand 44 to 52px; app UI 32 to 40px with a 44px hit target"
+    },
+    {
+      "gate": "44c",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] hero runs past the 1440x900 fold (hero ends at 955px)",
+      "fix": "Size the display and the visual so the hero is one screen"
+    },
+    {
+      "gate": "78",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] section heads render at 28px under a 52px hero head",
+      "fix": "h2 at --text-section (about 52px at 1440), item titles at --text-title (layout.md § 2)"
+    },
+    {
+      "gate": "79",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] 245px of nothing between the hero's last content (y 655) and the fold",
+      "fix": "Centre the content in the screen and grow the visual or the head (layout.md § 6); never fill it with copy"
+    },
+    {
+      "gate": "85",
+      "grade": "REFLEX",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] the page closes on an email sign-up and the stamp names no job",
+      "fix": "End on what the visitor came to do (the booking, the buy box, the download, the next date, the latest issue) or on the last strong section; an email close is for a subscribe or join page, and the stamp says job: (anatomy.md)"
+    },
+    {
+      "gate": "3",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 60,
+      "evidence": "3 equal icon-tile columns on .grid",
+      "fix": "Vary column widths or drop the icon tiles"
+    },
+    {
+      "gate": "46a",
+      "grade": "WARN",
+      "tier": "floor",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 113,
+      "evidence": "metric \"Trusted by 50,000+\": verify the user supplied this number",
+      "fix": "Confirm the metric or drop the slot"
+    },
+    {
+      "gate": "77",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "[1440px] 3 sections, hero and footer included",
+      "fix": "A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md § 3)"
+    },
+    {
+      "gate": "F3",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 40,
+      "evidence": "no text-wrap: balance on any display head (4 head rule(s), e.g. h1)",
+      "fix": "Add text-wrap: balance to h1/h2-level heads"
+    },
+    {
+      "gate": "F23",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "public/fixtures/sloppy/index.html",
+      "line": 1,
+      "evidence": "the document lacks a meta description",
+      "fix": "Name the language, title the page in its own words, and describe it in one sentence for link previews"
+    }
+  ]
+}
