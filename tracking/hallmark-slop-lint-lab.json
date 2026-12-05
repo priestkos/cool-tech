@@ -1,0 +1,18 @@
+{
+  "id": "hallmark-slop-lint-lab",
+  "title": "Hallmark Slop-Lint Lab",
+  "url": "https://github.com/Nutlope/hallmark",
+  "date": "2026-12-05",
+  "sourceRefs": [
+    "https://github.com/Nutlope/hallmark",
+    "https://x.com/TiagerBao/status/2128081740275355796",
+    "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "committedUtc": "2026-11-11T11:56:04Z",
+    "license": "MIT",
+    "note": "Vendored at apps/hallmark-slop-lint-lab/vendor/hallmark/skills/hallmark. Sai approved this on Dec 5, 2026, 9:31 AM IST (\"Build both\")."
+  }
+}

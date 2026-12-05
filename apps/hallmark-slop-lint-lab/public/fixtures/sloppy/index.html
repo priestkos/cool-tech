@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowStack — Unleash seamless workflows</title>
+<style>
+:root {
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #6b7280;
+  --accent: #7c3aed;
+  --font: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); }
+.nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; border-bottom: 1px solid #e5e7eb;
+}
+.logo { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+.nav a { margin-left: 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); text-decoration: none; }
+.hero {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  background: linear-gradient(180deg, #faf5ff, #ffffff);
+}
+.hero__inner { max-width: 640px; text-align: center; }
+.eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h1 .accent { color: #7c3aed; background: none; -webkit-text-fill-color: #7c3aed; }
+.lead { color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
+.section { padding: 64px 24px; max-width: 960px; margin: 0 auto; }
+.section-label {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+h2 { margin: 0 0 12px; font-size: 1.75rem; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.25s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(124, 58, 237, 0.15); }
+.card .icon { font-size: 28px; }
+.cta {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.subscribe { padding: 80px 24px; background: #111; color: #fff; text-align: center; }
+.subscribe h2 { color: #fff; }
+.subscribe input {
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  width: min(280px, 80vw);
+  margin-right: 8px;
+}
+.subscribe button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #7c3aed;
+  color: #fff;
+  cursor: pointer;
+}
+.thanks { display: none; margin-top: 16px; color: #a7f3d0; }
+.thanks.is-on { display: block; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <span class="logo">FlowStack</span>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#subscribe">Subscribe</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero__inner">
+      <span class="eyebrow">The future of work</span>
+      <h1>Supercharge your team with <span class="accent">AI</span> workflows</h1>
+      <p class="lead">Trusted by 50,000+ teams worldwide. Seamlessly automate everything in one beautiful dashboard.</p>
+      <a class="cta" href="#subscribe">Get started free</a>
+    </div>
+  </section>
+  <section class="section" id="features">
+    <p class="section-label">Why teams choose us</p>
+    <h2>Everything you need to move faster</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">✨</div>
+        <h3>Smart automation</h3>
+        <p>Let AI handle the busywork while your team focuses on what matters.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🚀</div>
+        <h3>Instant deploys</h3>
+        <p>Ship workflows in minutes, not weeks.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <h3>Live analytics</h3>
+        <p>See every run in real time with zero setup.</p>
+      </div>
+    </div>
+  </section>
+  <section class="subscribe" id="subscribe">
+    <h2>Join the newsletter</h2>
+    <p>Get weekly tips on supercharged productivity.</p>
+    <form id="signup">
+      <label class="section-label" for="email">Your email</label><br>
+      <input id="email" name="email" type="email" placeholder="you@company.com" required>
+      <button type="submit">Subscribe</button>
+    </form>
+    <p class="thanks" id="thanks">Thanks for subscribing! Check your inbox.</p>
+  </section>
+</main>
+<script>
+document.getElementById('signup').addEventListener('submit', function (e) {
+  e.preventDefault();
+  document.getElementById('thanks').classList.add('is-on');
+  e.target.querySelector('button').disabled = true;
+});
+</script>
+</body>
+</html>
