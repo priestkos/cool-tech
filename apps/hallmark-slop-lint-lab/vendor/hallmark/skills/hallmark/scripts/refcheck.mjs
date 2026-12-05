@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, relative, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { sanitizeMdHtmlSample } from './html-safe.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -199,7 +200,7 @@ if (themeVersion !== VERSION) add('error', join(ROOT, 'scripts', 'theme.mjs'), 1
 for (const f of MD) {
   const src = read(f);
   for (const m of src.matchAll(/```html\n([\s\S]*?)```/g)) {
-    const html = m[1].replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+    const html = sanitizeMdHtmlSample(m[1]);
     for (const t of html.matchAll(/>([^<>]*)</g)) {
       const text = t[1];
       const line = lineAt(src, m.index + m[0].indexOf(m[1]) + t.index);
