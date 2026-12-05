@@ -4,6 +4,19 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, realpathSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, extname, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  escRe,
+  stripHtmlComments,
+  stripScriptStyleBlocks,
+  stripScriptBlocks,
+  stripHtmlTags,
+  maskHtmlComments,
+  maskScriptStylePaired,
+  maskScriptStyleBlocks,
+  extractInlineScriptBodies,
+  decodeHtmlEntities,
+  decodeHtmlEntitiesPlain,
+} from './html-safe.mjs';
 
 const GENRES = ['editorial', 'modern-minimal', 'atmospheric', 'playful'];
 const args = process.argv.slice(2);
@@ -192,14 +205,11 @@ function parseHtml(file, src, kind = 'html') {
   while ((m = styleRe.exec(src))) {
     styles.push({ css: m[1], lineOffset: lineOf(m.index) - 1 });
   }
-  let scripts = '';
-  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-  while ((m = scriptRe.exec(src))) scripts += m[1] + '\n';
+  let scripts = extractInlineScriptBodies(src);
 
   const pad = (t) => t.replace(/[^\n]/g, ' ');
-  const masked = src
-    .replace(/<!--[\s\S]*?-->/g, pad)
-    .replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi, (m0, open, tag, body, close) => open + pad(body) + close);
+  let masked = maskHtmlComments(src, pad);
+  masked = maskScriptStylePaired(masked, pad);
   const tags = [];
   const comps = [];
   const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
@@ -215,14 +225,8 @@ function parseHtml(file, src, kind = 'html') {
       line: lineOf(m.index),
     });
   }
-  const noScript = src.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ');
-  const text = noScript.replace(/<[^>]*>/g, ' ')
-    .replace(/&quot;|&#0?34;/g, '"').replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&hellip;|&#8230;/g, '\u2026').replace(/&mdash;|&#8212;|&#x2014;/gi, '\u2014').replace(/&ndash;|&#8211;|&#x2013;/gi, '\u2013')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ');
+  const noScript = stripHtmlTags(stripScriptStyleBlocks(stripHtmlComments(src)));
+  const text = decodeHtmlEntities(noScript).replace(/[ \t]+/g, ' ');
   return { file, src, masked, styles, scripts, tags, text, lineOf, kind, comps };
 }
 
@@ -530,7 +534,7 @@ function classCalls(src, sites) {
 
 function scriptSites(src, kind) {
   const ranges = [];
-  for (const m of src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) ranges.push([m.index + m[0].length - m[1].length - 9, m.index + m[0].length - 9]);
+  for (const m of src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script(?:\s[^>]*)?>/gi)) ranges.push([m.index + m[0].length - m[1].length - 9, m.index + m[0].length - 9]);
   const fm = kind === 'astro' ? FRONTMATTER.exec(src) : null;
   if (fm) ranges.push([0, fm[0].length]);
   const sites = [];
@@ -613,13 +617,7 @@ function ancestorMap(doc) {
 }
 
 function plainText(html) {
-  return html.replace(/<[^>]*>/g, ' ')
-    .replace(/&middot;|&#0?183;|&#x0?b7;/gi, '·').replace(/&bull;|&#8226;|&#x2022;/gi, '•').replace(/&mdash;|&#8212;|&#x2014;/gi, '\u2014').replace(/&ndash;|&#8211;|&#x2013;/gi, '\u2013')
-    .replace(/&rarr;|&#8594;|&#x2192;|&xrarr;|&#10230;/gi, '\u2192').replace(/&raquo;|&#187;|&#xbb;/gi, '\u00bb').replace(/&rsaquo;|&#8250;|&#x203a;/gi, '\u203a')
-    .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&rsquo;|&lsquo;|&#8217;|&#8216;|&#x2019;|&#x2018;/gi, '\u2019').replace(/&rdquo;|&ldquo;|&#8220;|&#8221;/gi, '"')
-    .replace(/&#\d+;|&[a-z]+;/gi, ' ')
-    .replace(/\s+/g, ' ').trim();
+  return decodeHtmlEntitiesPlain(stripHtmlTags(html)).replace(/\s+/g, ' ').trim();
 }
 
 function innerOf(doc, idx) {
@@ -1696,7 +1694,7 @@ function check30(ctx) {
       const iconish = /icon|card|step|tier|feature|value|prop|badge/i.test(cls);
       const inner = innerOf(doc, i);
       if (!inner) continue;
-      const content = inner.inner.replace(/<[^>]*>/g, '').trim();
+      const content = stripHtmlTags(inner.inner).trim();
       if (content && content.length <= 4 && EMOJI.test(content) && (iconish || !/<[a-z]/.test(inner.inner))) {
         lines.add(doc.lineOf(t.end + inner.inner.search(EMOJI)));
         report('30a', 'FAIL', doc.file, t.line, `emoji icon "${content}" in <${t.name} class="${trunc(cls, 28)}">`, 'One icon library or custom SVG');
@@ -2560,9 +2558,11 @@ function maskedProse(doc) {
   if (doc._prose == null) {
     const pad = (m) => m.replace(/[^\n]/g, ' ');
     const src = doc.kind && doc.kind !== 'html' ? doc.src.replace(/(^|>)([^<>]*)(?=<|$)/g, (m0, a, run) => a + proseRun(run, pad)) : doc.src;
-    doc._prose = src
-      .replace(/<(script|style|pre|code|kbd|samp|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi, pad)
-      .replace(/<!--[\s\S]*?-->/g, pad)
+    doc._prose = maskScriptStyleBlocks(
+      maskHtmlComments(src, pad)
+        .replace(/<(pre|code|kbd|samp|textarea)\b[^>]*>[\s\S]*?<\/\1(?:\s[^>]*)?>/gi, (m) => pad(m)),
+      pad,
+    )
       .replace(/<[^>]*>/g, pad);
   }
   return doc._prose;
@@ -3154,7 +3154,7 @@ function check70(ctx) {
   const SUCCESS = /\b(sent|thanks|thank you|reserved|booked|on the list|subscribed|in touch|received|confirmed|ordered|chosen|on its way|signed up|all set|you're in|you are in|done)\b/i;
   const NEG = /\b(not|nothing|no|never|isn't|wasn't|didn't|cannot|can't|failed|try again|soon)\b/i;
   for (const doc of ctx.docs) {
-    const js = (doc.scripts && typeof doc.scripts === 'string') ? doc.scripts : (doc.src.match(/<script\b[^>]*>([\s\S]*?)<\/script>/gi) || []).join('\n');
+    const js = (doc.scripts && typeof doc.scripts === 'string') ? doc.scripts : extractInlineScriptBodies(doc.src);
     if (!/<form\b|type\s*=\s*["']submit/i.test(doc.src) || !js) continue;
     let m = null;
     for (const x of js.matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.){4,140})\1/g)) {
@@ -4172,9 +4172,8 @@ if (opts.render) {
 
 const SNAP = join(process.cwd(), '.hallmark', 'before.json');
 const squash = (t) => t.replace(/\s+/g, ' ').trim();
-const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function wiringOf(src) {
-  const body = src.replace(/<!--[\s\S]*?-->/g, '');
+  const body = stripHtmlComments(src);
   const w = { handlers: [], links: [], fields: [], hooks: [], ids: [], scripts: [] };
   const val = String.raw`("[^"]*"|'[^']*'|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})`;
   for (const m of body.matchAll(new RegExp(String.raw`(?<![\w-])(on[A-Z]\w*|on:[\w|]+|@[a-z][\w.:-]*|v-on:[\w.:-]+|on(?:click|submit|change|input|keydown|keyup|blur|focus))\s*=\s*` + val, 'g'))) w.handlers.push(`${m[1]}=${squash(m[2])}`);
@@ -4196,7 +4195,7 @@ function wiringOf(src) {
 }
 function scriptText(doc) {
   const raw = doc.raw || doc.src;
-  let js = [...raw.matchAll(/<script\b(?![^>]*\bsrc\s*=)(?![^>]*application\/(?:ld\+)?json)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  let js = [...raw.matchAll(/<script\b(?![^>]*\bsrc\s*=)(?![^>]*application\/(?:ld\+)?json)[^>]*>([\s\S]*?)<\/script(?:\s[^>]*)?>/gi)].map((m) => m[1]).join('\n');
   for (const m of raw.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
     if (/^(?:https?:)?\/\//.test(m[1])) continue;
     try { js += '\n' + readFileSync(resolve(dirname(doc.file), m[1].split('?')[0]), 'utf8'); } catch {}
@@ -4211,7 +4210,7 @@ function scriptSelectors(doc) {
   return [...sels].sort();
 }
 function scriptHooks(doc) {
-  const markup = (doc.raw || doc.src).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const markup = stripScriptBlocks(doc.raw || doc.src);
   const has = (tok) => tok[0] === '#' ? new RegExp(`(?<![\\w-])id\\s*=\\s*["']${escRe(tok.slice(1))}["']`).test(markup)
     : tok[0] === '.' ? new RegExp(`(?<![\\w-])class\\s*=\\s*["'][^"']*(?<![\\w-])${escRe(tok.slice(1))}(?![\\w-])`).test(markup)
       : markup.includes(tok.slice(1));
