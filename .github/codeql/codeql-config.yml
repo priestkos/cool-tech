@@ -1,0 +1,4 @@
+name: "cool-tech CodeQL config"
+
+paths-ignore:
+  - apps/hallmark-slop-lint-lab/vendor/**
