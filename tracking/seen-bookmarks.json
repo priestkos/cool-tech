@@ -1036,6 +1036,24 @@
         "license": "Apache-2.0",
         "note": "Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\"). Real Recreate-AAA code at commit e3387c3 (dashboard SyncedComparison plus a TypeScript port of replay_fidelity.py), with an original synthetic fixture only and mocked Tripo/splat stages. Static-hostable. Demo slug recreate-aaa-replay-lab (apps/recreate-aaa-replay-lab); merged in PR #140 (3adeeab3)."
       }
+    },
+    {
+      "id": "hallmark-slop-lint-lab",
+      "title": "Hallmark Slop-Lint Lab",
+      "url": "https://github.com/Nutlope/hallmark",
+      "date": "2026-12-05",
+      "sourceRefs": [
+        "https://github.com/Nutlope/hallmark",
+        "https://x.com/TiagerBao/status/2128081740275355796",
+        "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+        "committedUtc": "2026-11-11T11:56:04Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 5, 2026, 9:31 AM IST (\"Build both\"). Real Hallmark code at commit 04977e1 (vendored skills/hallmark with its sloplint linter run at build time and real theme data). Static-hostable. Demo slug hallmark-slop-lint-lab (apps/hallmark-slop-lint-lab); merged in PR #152 (38b34a8e)."
+      }
     }
   ],
   "skipped": [
