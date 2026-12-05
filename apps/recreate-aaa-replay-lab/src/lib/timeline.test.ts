@@ -6,6 +6,7 @@ import {
   frameIndexAtTime,
   inputAtTime,
   recreationStateAtTime,
+  timelineMarks,
 } from "./timeline"
 
 const fixture = parseLabFixture({
@@ -57,5 +58,48 @@ describe("timeline", () => {
   test("recreation state follows input", () => {
     expect(recreationStateAtTime(fixture.inputs, 1.1).x).toBe(0.4)
     expect(clampTime(9, 2)).toBe(2)
+  })
+
+  test("frame index clamps negatives and preserves NaN", () => {
+    expect(frameIndexAtTime(-0.2, 30)).toBe(0)
+    expect(frameIndexAtTime(0.5, 30)).toBe(15)
+    expect(Number.isNaN(frameIndexAtTime(NaN, 30))).toBe(true)
+  })
+
+  test("clampTime clamps the ends and preserves NaN", () => {
+    expect(clampTime(-1, 2)).toBe(0)
+    expect(clampTime(2, 2)).toBe(2)
+    expect(Number.isNaN(clampTime(NaN, 2))).toBe(true)
+  })
+
+  test("inputAtTime returns a zero sample only for an empty list", () => {
+    expect(inputAtTime([], 1)).toEqual({ t: 0, axisX: 0, jump: false })
+    const first = { t: 2, axisX: 0.3, jump: true }
+    expect(inputAtTime([first], 0.5)).toBe(first)
+  })
+
+  test("out-of-order samples stop at the first later timestamp", () => {
+    const samples = [
+      { t: 1.5, axisX: 4, jump: false },
+      { t: 0.1, axisX: -3, jump: true },
+    ]
+    expect(inputAtTime(samples, 0.5)).toBe(samples[0])
+  })
+
+  test("fidelityAtTime requires samples and keeps an equal timestamp", () => {
+    expect(() => fidelityAtTime([], 0)).toThrow(/no fidelity samples/)
+    expect(fidelityAtTime(fixture.samples, 1)).toBe(fixture.samples[1])
+  })
+
+  test("timeline marks use the larger of the frame step and duration over 8", () => {
+    expect(timelineMarks(fixture)).toEqual([0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2])
+  })
+
+  test("recreation state reports the sample time", () => {
+    expect(recreationStateAtTime(fixture.inputs, 0.5)).toEqual({
+      x: -1,
+      jump: false,
+      t: 0,
+    })
   })
 })

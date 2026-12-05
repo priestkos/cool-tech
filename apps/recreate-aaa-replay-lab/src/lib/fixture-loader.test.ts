@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { parseLabFixture } from "./fixture-loader"
+import { loadLabFixture, parseLabFixture } from "./fixture-loader"
 
 const minimal = {
   id: "test",
@@ -39,5 +39,88 @@ describe("parseLabFixture", () => {
 
   test("rejects missing inputs", () => {
     expect(() => parseLabFixture({ ...minimal, inputs: [] })).toThrow(/inputs/)
+  })
+
+  test("rejects null and strings", () => {
+    expect(() => parseLabFixture(null)).toThrow(/fixture must be an object/)
+    expect(() => parseLabFixture("x")).toThrow(/fixture must be an object/)
+  })
+
+  test("treats an array as an object and rejects its inputs", () => {
+    expect(() => parseLabFixture([])).toThrow("fixture.inputs must be a non-empty array")
+  })
+
+  test("rejects a single input with the non-empty message", () => {
+    expect(() => parseLabFixture({ ...minimal, inputs: [minimal.inputs[0]] })).toThrow(
+      "fixture.inputs must be a non-empty array",
+    )
+  })
+
+  test("coerces jump with Boolean", () => {
+    const textFalse = parseLabFixture({
+      ...minimal,
+      inputs: [
+        { t: 0, axisX: 0, jump: "false" },
+        { t: 1, axisX: 1, jump: false },
+      ],
+    })
+    expect(textFalse.inputs[0]?.jump).toBe(true)
+
+    const omitted = parseLabFixture({
+      ...minimal,
+      inputs: [
+        { t: 0, axisX: 0 },
+        { t: 1, axisX: 1, jump: true },
+      ],
+    })
+    expect(omitted.inputs[0]?.jump).toBe(false)
+
+    const numeric = parseLabFixture({
+      ...minimal,
+      inputs: [
+        { t: 0, axisX: 0, jump: 0 },
+        { t: 1, axisX: 1, jump: 1 },
+      ],
+    })
+    expect(numeric.inputs[0]?.jump).toBe(false)
+    expect(numeric.inputs[1]?.jump).toBe(true)
+  })
+
+  test("rejects non-finite fps", () => {
+    expect(() => parseLabFixture({ ...minimal, fps: NaN })).toThrow(/finite number/)
+    expect(() => parseLabFixture({ ...minimal, fps: Infinity })).toThrow(/finite number/)
+  })
+
+  test("rejects an empty title", () => {
+    expect(() => parseLabFixture({ ...minimal, title: "" })).toThrow(/non-empty string/)
+  })
+
+  test("rejects empty samples", () => {
+    expect(() => parseLabFixture({ ...minimal, samples: [] })).toThrow(/samples/)
+  })
+
+  test("throws when a sample has no fidelity components", () => {
+    expect(() =>
+      parseLabFixture({
+        ...minimal,
+        samples: [{ t: 0, fidelity_metric: 1 }],
+      }),
+    ).toThrow("undefined is not an object (evaluating 'components.structure')")
+  })
+
+  test("rejects a pipeline that is not five stages", () => {
+    expect(() => parseLabFixture({ ...minimal, pipeline: minimal.pipeline.slice(0, 4) })).toThrow(
+      /five stages/,
+    )
+  })
+
+  test("loadLabFixture throws on HTTP 500", async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async () => new Response("nope", { status: 500 })
+    try {
+      await expect(loadLabFixture()).rejects.toThrow(/HTTP 500/)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 })

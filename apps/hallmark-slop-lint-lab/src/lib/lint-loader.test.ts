@@ -8,6 +8,8 @@ describe("lint loader", () => {
     expect(isFixtureId("sloppy")).toBe(true)
     expect(isFixtureId("cleaned")).toBe(true)
     expect(isFixtureId("other")).toBe(false)
+    expect(isFixtureId("")).toBe(false)
+    expect(isFixtureId("Sloppy")).toBe(false)
   })
 
   test("loads committed sloppy report from disk", async () => {
@@ -24,6 +26,33 @@ describe("lint loader", () => {
       const report = await loadLintReport("sloppy")
       expect(report.summary.render).toBeDefined()
       expect(report.findings[0]?.gate).toBeDefined()
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  test("throws when the report responds 404", async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async () => new Response("missing", { status: 404 })
+    try {
+      await expect(loadLintReport("sloppy")).rejects.toThrow(/sloppy: HTTP 404/)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  test("throws when the report JSON has the wrong shape", async () => {
+    const originalFetch = globalThis.fetch
+    const bodies = ["{}", JSON.stringify({ summary: {}, findings: "nope" })]
+    try {
+      for (const body of bodies) {
+        globalThis.fetch = async () =>
+          new Response(body, {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        await expect(loadLintReport("sloppy")).rejects.toThrow(/Invalid lint report/)
+      }
     } finally {
       globalThis.fetch = originalFetch
     }

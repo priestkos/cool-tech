@@ -1,9 +1,16 @@
 import { describe, expect, test } from "bun:test"
 import {
   decodeHtmlEntities,
+  decodeHtmlEntitiesPlain,
   escRe,
+  extractInlineScriptBodies,
+  maskHtmlComments,
+  maskScriptStylePaired,
   sanitizeMdHtmlSample,
+  stripHtmlComments,
   stripHtmlTags,
+  stripScriptBlocks,
+  stripScriptStyleBlocks,
 } from "../../vendor/hallmark/skills/hallmark/scripts/html-safe.mjs"
 
 describe("vendor html-safe patch", () => {
@@ -25,6 +32,72 @@ describe("vendor html-safe patch", () => {
 
   test("escRe escapes regex metacharacters in slugs", () => {
     expect(escRe("a.b")).toBe("a\\.b")
-    new RegExp(`\\b${escRe("theme.slug")}:`).test("theme.slug: navy")
+    expect(new RegExp(`\\b${escRe("theme.slug")}:`).test("theme.slug: navy")).toBe(true)
+    const dotted = new RegExp(`\\b${escRe("a.b")}:`)
+    expect(dotted.test("a.b: navy")).toBe(true)
+    expect(dotted.test("axb: navy")).toBe(false)
+    expect(new RegExp("\\ba.b:").test("axb: navy")).toBe(true)
+    expect(escRe("(a+)")).toBe("\\(a\\+\\)")
+  })
+
+  test("stripHtmlComments removes both closers and stops at the first one", () => {
+    expect(stripHtmlComments("a<!--<script>alert(1)</script>--!>b")).toBe("ab")
+    expect(stripHtmlComments("a<!--hidden-->b")).toBe("ab")
+    expect(stripHtmlComments("<!-- <!-- -->still-->")).toBe("still-->")
+  })
+
+  test("stripScriptStyleBlocks removes script and style with a loose closer", () => {
+    expect(
+      stripScriptStyleBlocks(
+        "pre<SCRIPT>bad()</SCRIPT>mid<style>bad()</style >end<style>bad()</style\n>tail",
+      ),
+    ).toBe("premidendtail")
+  })
+
+  test("stripScriptBlocks leaves style blocks in place", () => {
+    const kept = stripScriptBlocks("<style>keep</style><script>go()</script>tail")
+    expect(kept).toBe("<style>keep</style>tail")
+    expect(kept).not.toContain("go()")
+  })
+
+  test("stripHtmlTags ends a nested script at the first closer", () => {
+    expect(stripHtmlTags("<script>outer<script>inner</script>tail</script>")).toBe("tail")
+  })
+
+  test("sanitizeMdHtmlSample requires the bang closer and drops style blocks", () => {
+    const visible = sanitizeMdHtmlSample("<!--<b>hidden</b>--!>visible")
+    expect(visible).toBe("visible")
+    expect(visible).not.toContain("hidden")
+    expect(sanitizeMdHtmlSample("<STYLE>hidden</STYLE><p>ok</p>")).toBe("ok")
+  })
+
+  test("extractInlineScriptBodies keeps each body and a trailing newline", () => {
+    expect(extractInlineScriptBodies("<script>a()</script ><SCRIPT>b()</SCRIPT>")).toBe("a()\nb()\n")
+  })
+
+  test("decodeHtmlEntities decodes one level and keeps case-insensitive names", () => {
+    expect(decodeHtmlEntities("&lt;script&gt;")).toBe("<script>")
+    expect(decodeHtmlEntities("&LT;")).toBe("<")
+    const once = decodeHtmlEntities("&amp;lt;script&amp;gt;")
+    expect(once).toBe("&lt;script&gt;")
+    expect(once).not.toContain("<")
+  })
+
+  test("decodeHtmlEntitiesPlain turns named entities into spaces before amp", () => {
+    const plain = decodeHtmlEntitiesPlain("&amp;lt;script&amp;gt;")
+    expect(plain).toBe(" lt;script gt;")
+    expect(plain).not.toContain("<")
+  })
+
+  test("maskHtmlComments pads the comment and keeps the newline", () => {
+    const masked = maskHtmlComments("A<!--x\ny--!>B", (m) => m.replace(/[^\n]/g, " "))
+    expect(masked).toBe("A     \n     B")
+    expect(masked).not.toContain("<")
+  })
+
+  test("maskScriptStylePaired blanks the body and keeps the tags", () => {
+    const masked = maskScriptStylePaired("<script>ab</script>Z", (m) => m.replace(/[^\n]/g, " "))
+    expect(masked).toBe("<script>  </script>Z")
+    expect(masked.endsWith("Z")).toBe(true)
   })
 })
