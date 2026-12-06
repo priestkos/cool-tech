@@ -15,3 +15,10 @@ Sai approved this on Dec 6, 2026, 6:19 PM IST ("Build both"). Source post: https
 MIT license text is preserved in `vendor/diagram-design/LICENSE`.
 
 Vendored surfaces: `assets/` (templates + examples), `references/` (including `style-guide.md` tokens), `scripts/verify_geometry.py`, and `SKILL.md` for provenance. Marketing assets under `docs/` are not vendored.
+
+Omitted from this copy (not used by the static lab; upstream paths under `skills/diagram-design/scripts/`):
+
+- `mermaid_extract.py` — import/Mermaid digest helper; demo does not run extractors.
+- `plantuml_extract.py` — import/PlantUML digest helper; demo does not run extractors.
+
+Other upstream `scripts/*.py` files may still appear in `vendor/` from the full skill tree; only `verify_geometry.py` is required for the lab build and tests.
