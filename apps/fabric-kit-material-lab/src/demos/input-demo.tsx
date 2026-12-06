@@ -61,12 +61,19 @@ function Otp() {
       const otpShake = q(".otp-shake");
       const otpVeil = shakeVeil(otpShake);
       let shown = "";
+      function paintOtpCell(cell: HTMLElement, digit: string) {
+        cell.replaceChildren();
+        if (!digit) return;
+        const bold = document.createElement("b");
+        bold.textContent = digit;
+        cell.append(bold);
+      }
       function paintOtp() {
         const v = otpIn.value, focused = document.activeElement === otpIn;
         cells.forEach((c, i) => {
           const d = v[i] || "";
           // only a newly typed digit pops in; the rest stay put
-          if ((shown[i] || "") !== d) c.innerHTML = d ? `<b>${d}</b>` : "";
+          if ((shown[i] || "") !== d) paintOtpCell(c, d);
           c.toggleAttribute("data-active", focused && i === Math.min(v.length, 5) && v.length < 6);
         });
         shown = v;
@@ -98,7 +105,15 @@ function Otp() {
             const d = `M ${w / 2} ${s} H ${w - s - r} A ${r} ${r} 0 0 1 ${w - s} ${s + r} V ${h - s - r} A ${r} ${r} 0 0 1 ${w - s - r} ${h - s} ` +
                       `H ${s + r} A ${r} ${r} 0 0 1 ${s} ${h - s - r} V ${s + r} A ${r} ${r} 0 0 1 ${s + r} ${s} Z`;
             c.style.setProperty("--i", String(i));
-            c.insertAdjacentHTML("beforeend", `<svg class="otp__ring" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path pathLength="1" d="${d}" /></svg>`);
+            const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            ring.setAttribute("class", "otp__ring");
+            ring.setAttribute("viewBox", `0 0 ${w} ${h}`);
+            ring.setAttribute("aria-hidden", "true");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("pathLength", "1");
+            path.setAttribute("d", d);
+            ring.append(path);
+            c.append(ring);
             c.setAttribute("data-done", "");
           });
           otpMsg.className = "field__success";
@@ -112,7 +127,7 @@ function Otp() {
         otpVeil.shake();
         // ready for another go: the next digit typed starts over
         otpIn.addEventListener("beforeinput", function restart(e) {
-          if (e.inputType && e.inputType.startsWith("insert") && otpIn.value.length === 6) { otpIn.value = ""; shown = ""; cells.forEach(c => (c.innerHTML = "")); }
+          if (e.inputType && e.inputType.startsWith("insert") && otpIn.value.length === 6) { otpIn.value = ""; shown = ""; cells.forEach(c => c.replaceChildren()); }
         }, { once: true });
       }
     });

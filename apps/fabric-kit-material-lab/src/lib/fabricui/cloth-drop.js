@@ -1590,8 +1590,13 @@ export class ClothDrop {
         if (faces) out += await inline(faces, sh.href || location.href);
       }
       // a Google Fonts stylesheet (cross-origin, so read it directly)
-      const href = [...document.querySelectorAll('link[rel="stylesheet"]')]
-        .map(l => l.href).find(h => h.includes("fonts.googleapis.com"));
+      const href = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href).find(h => {
+        try {
+          return new URL(h).hostname === "fonts.googleapis.com";
+        } catch {
+          return false;
+        }
+      });
       if (href) out += await inline(await (await fetch(href.replace("display=swap", "display=block"))).text(), href);
       return out;
     })().catch(() => ""));

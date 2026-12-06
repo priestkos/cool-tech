@@ -91,9 +91,21 @@ export default function ContextMenuDemo() {
   const canvas = React.useRef<HTMLDivElement>(null);
   const layer = React.useRef<HTMLDivElement>(null);
   const canvasMenu = React.useRef<ContextMenuHandle | null>(null);
-  const page = React.useRef({ zoom: 1, clip: null as string | null, original: "" });
+  const page = React.useRef({ zoom: 1, clip: null as string | null, original: null as HTMLElement | null });
 
-  const say = (screen: HTMLElement | null, html: string) => { screen!.closest(".cx-screen")!.querySelector("[data-log]")!.innerHTML = html; };
+  type LogBit = string | { bold: string };
+  const say = (screen: HTMLElement | null, ...bits: LogBit[]) => {
+    const log = screen!.closest(".cx-screen")!.querySelector("[data-log]")!;
+    log.replaceChildren();
+    for (const bit of bits) {
+      if (typeof bit === "string") log.append(document.createTextNode(bit));
+      else {
+        const el = document.createElement("b");
+        el.textContent = bit.bold;
+        log.append(el);
+      }
+    }
+  };
 
   /* ---------- 1. Files ---------- */
   const count = () => {
@@ -122,56 +134,62 @@ export default function ContextMenuDemo() {
     row.addEventListener("transitionend", e => { if (e.target === row && e.propertyName === "grid-template-rows") done(); });
     setTimeout(done, 400);
   }
-  function reset() { list.current!.innerHTML = page.current.original; count(); say(files.current, "Restored the files"); }
-  React.useEffect(() => { page.current.original = list.current!.innerHTML; }, []);
+  function reset() {
+    const listEl = list.current!;
+    if (!page.current.original) return;
+    listEl.replaceChildren(...Array.from(page.current.original.childNodes).map(n => n.cloneNode(true)));
+    count();
+    say(files.current, "Restored the files");
+  }
+  React.useEffect(() => { page.current.original = list.current!.cloneNode(true) as HTMLElement; }, []);
 
   const onFile = (it: ContextMenuAction, file: HTMLElement) => {
     const name = file.dataset.name!, row = file.closest<HTMLElement>(".fl-row")!;
     const base = name.replace(/(\.\w+)$/, ""), ext = (name.match(/\.\w+$/) || [""])[0];
     const words: Record<string, string> = { open: "Opened", rename: "Renaming", download: "Downloading", link: "Copied a link to", email: "Emailing", slack: "Shared to Slack:" };
-    if (it.id === "duplicate") { addAfter(row, `${base} copy${ext}`); say(files.current, `Duplicated <b>${name}</b>`); }
+    if (it.id === "duplicate") { addAfter(row, `${base} copy${ext}`); say(files.current, "Duplicated ", { bold: name }); }
     else if (it.id === "trash") {
       // keep keyboard focus in the list: on to the next file (or the one before)
       if (document.activeElement === file) (row.nextElementSibling || row.previousElementSibling)?.querySelector<HTMLElement>(".fl-file")?.focus();
       remove(row);
-      say(files.current, `Moved <b>${name}</b> to trash`);
+      say(files.current, "Moved ", { bold: name }, " to trash");
       if (!list.current!.querySelector(".fl-row:not([data-leave])")) setTimeout(reset, 900);   // never leave it empty
     }
-    else say(files.current, `${words[it.id]} <b>${name}</b>`);
+    else say(files.current, `${words[it.id]} `, { bold: name });
   };
 
   /* ---------- 2. Canvas: one menu for the canvas, another for a shape ---------- */
   const setZoom = (z: number) => { page.current.zoom = Math.min(2, Math.max(0.5, z)); layer.current!.style.transform = `scale(${page.current.zoom})`; };
   const onCanvas = (it: ContextMenuAction) => {
     const cv = canvas.current!, p = page.current;
-    if (it.id === "grid") { cv.toggleAttribute("data-grid", it.checked); say(cv, `Grid <b>${it.checked ? "on" : "off"}</b>`); }
-    else if (it.id === "snap") say(cv, `Snap to grid <b>${it.checked ? "on" : "off"}</b>`);
-    else if (it.id === "zin") { setZoom(p.zoom * 1.25); say(cv, `Zoom <b>${Math.round(p.zoom * 100)}%</b>`); }
-    else if (it.id === "zout") { setZoom(p.zoom / 1.25); say(cv, `Zoom <b>${Math.round(p.zoom * 100)}%</b>`); }
-    else if (it.id === "fit") { setZoom(1); say(cv, "Zoom <b>to fit</b>"); }
+    if (it.id === "grid") { cv.toggleAttribute("data-grid", it.checked); say(cv, "Grid ", { bold: it.checked ? "on" : "off" }); }
+    else if (it.id === "snap") say(cv, "Snap to grid ", { bold: it.checked ? "on" : "off" });
+    else if (it.id === "zin") { setZoom(p.zoom * 1.25); say(cv, "Zoom ", { bold: `${Math.round(p.zoom * 100)}%` }); }
+    else if (it.id === "zout") { setZoom(p.zoom / 1.25); say(cv, "Zoom ", { bold: `${Math.round(p.zoom * 100)}%` }); }
+    else if (it.id === "fit") { setZoom(1); say(cv, "Zoom ", { bold: "to fit" }); }
     else if (it.id === "paste") {
       const s = cv.querySelector(`.shape[data-name="${p.clip}"]`);
       s?.removeAttribute("data-gone");
-      say(cv, `Pasted <b>${p.clip}</b>`);
+      say(cv, "Pasted ", { bold: p.clip! });
     }
     else if (it.id === "undo") {
       cv.querySelectorAll(".shape[data-gone]").forEach(s => s.removeAttribute("data-gone"));
       canvasMenu.current!.set("undo", { disabled: true });
-      say(cv, "Undid <b>Delete</b>");
+      say(cv, "Undid ", { bold: "Delete" });
     }
   };
   const onShape = (it: ContextMenuAction, shape: HTMLElement) => {
     const cv = canvas.current!, name = shape.dataset.name!;
-    if (it.id === "copy") { page.current.clip = name; canvasMenu.current!.set("paste", { disabled: false, text: `Paste ${name}` }); say(cv, `Copied <b>${name}</b>`); }
+    if (it.id === "copy") { page.current.clip = name; canvasMenu.current!.set("paste", { disabled: false, text: `Paste ${name}` }); say(cv, "Copied ", { bold: name }); }
     // order is the stacking order: last is on top
-    else if (it.id === "front") { layer.current!.append(shape); shape.focus({ preventScroll: true }); say(cv, `<b>${name}</b> brought to front`); }
-    else if (it.id === "back") { layer.current!.prepend(shape); shape.focus({ preventScroll: true }); say(cv, `<b>${name}</b> sent to back`); }
+    else if (it.id === "front") { layer.current!.append(shape); shape.focus({ preventScroll: true }); say(cv, { bold: name }, " brought to front"); }
+    else if (it.id === "back") { layer.current!.prepend(shape); shape.focus({ preventScroll: true }); say(cv, { bold: name }, " sent to back"); }
     else if (it.id === "delete") {
       shape.setAttribute("data-gone", "");
       canvasMenu.current!.set("undo", { disabled: false, text: `Undo delete` });
-      say(cv, `Deleted <b>${name}</b>, right-click the canvas to undo`);
+      say(cv, "Deleted ", { bold: name }, ", right-click the canvas to undo");
     }
-    else say(cv, `Renaming <b>${name}</b>`);
+    else say(cv, "Renaming ", { bold: name });
   };
 
   /* ---------- dragging frames (snaps to the grid when Snap to grid is on) ---------- */
@@ -206,7 +224,7 @@ export default function ContextMenuDemo() {
           shape.removeEventListener("pointerup", up);
           shape.removeEventListener("pointercancel", up);
           shape.removeAttribute("data-dragging");
-          if (moved) say(canvas.current, `Moved <b>${shape.dataset.name}</b>`);
+          if (moved) say(canvas.current, "Moved ", { bold: shape.dataset.name! });
         };
         shape.addEventListener("pointermove", move);
         shape.addEventListener("pointerup", up);
