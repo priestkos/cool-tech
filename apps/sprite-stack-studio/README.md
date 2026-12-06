@@ -37,6 +37,10 @@ bun run prepare:gallery
 3. CLI writes slice strip + self-contained HTML via `build_html_viewer` (embeds data in `viewer.html`).
 4. UI iframes that HTML — **no rewrite** of the rasterizer, Scene, Play, or export code.
 
+## Local API limits
+
+The API listens on 127.0.0.1 and accepts same-origin JSON only. Uploads are limited to 8 MiB (with base64 JSON capped before parsing), 4 million decoded pixels and 4096 pixels per side. At most two requests can be active, bodies must finish within 30 seconds, and all loopback clients share a 60-request/minute limit; slice count is capped at 128. Slicer processes are limited to 2 GiB virtual memory, 64 MiB per output file and 120 seconds of CPU/wall time; these POSIX limits require Linux or macOS. Completed output directories expire after 24 hours and the oldest are pruned on subsequent activity when more than 32 exist. Existing output URLs can therefore expire. The local API is not intended as an authenticated remote service.
+
 Sources were obtained by checking out commit `6fecdfd0d6e5a0595f979550e05f4b1fcde550fe` from GitHub (not `npx skills add`). See `dependency-evidence.json` and `THIRD_PARTY_LICENSES`.
 
 Launch context: https://x.com/dwhitedesign/status/2123928042711958000
