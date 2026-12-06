@@ -1,0 +1,58 @@
+/*
+ * Drawer. A sheet from the bottom edge you drag. Share: a modal drawer
+ * that opens as cloth; drag or flick it down to close. Shared: drawer.css / .js.
+ */
+.slides:where(.demo-drawer, .demo-drawer *) { position: absolute; inset: 0; overflow: hidden; }
+.track:where(.demo-drawer, .demo-drawer *) { width: 100%; height: 100%; }
+.slide:where(.demo-drawer, .demo-drawer *) { height: 100%; display: grid; place-items: center; }
+
+/* a stage under the page title: the drawer rises from (and is clipped by) its bottom edge */
+.dr-screen:where(.demo-drawer, .demo-drawer *) {
+  position: relative;
+  width: calc(100% - 56px);
+  height: calc(100% - 100px);
+  margin-top: 44px;              /* under the title, 28px from the bottom */
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: var(--fabric-surface);
+  --drawer-w: 440px;
+}
+
+/* ---------- 1. a post, with a share drawer ---------- */
+.post:where(.demo-drawer, .demo-drawer *) { width: 400px; padding: 16px 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; border-radius: var(--fabric-radius); background: var(--fabric-card); box-shadow: var(--fabric-edge); }
+.post__img:where(.demo-drawer, .demo-drawer *) { position: relative; height: 200px; border-radius: calc(var(--fabric-radius) - 4px); background: var(--fabric-surface); overflow: hidden; }
+.post__img > img:where(.demo-drawer, .demo-drawer *) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.post__row:where(.demo-drawer, .demo-drawer *) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 0; }
+.post__title:where(.demo-drawer, .demo-drawer *) { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--fabric-text); }
+.post__meta:where(.demo-drawer, .demo-drawer *) { margin: 2px 0 0; font-size: 12.5px; color: var(--fabric-text-dim); }
+
+.dr-head:where(.demo-drawer, .demo-drawer *) { padding: 2px 22px 12px; display: flex; align-items: baseline; justify-content: space-between; }
+.dr-title:where(.demo-drawer, .demo-drawer *) { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--fabric-text); }
+.dr-sub:where(.demo-drawer, .demo-drawer *) { font-size: 12.5px; color: var(--fabric-text-dim); }
+.dr-people:where(.demo-drawer, .demo-drawer *) { display: flex; justify-content: space-between; padding: 4px 22px 16px; }
+.dr-person:where(.demo-drawer, .demo-drawer *) { all: unset; width: 58px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--fabric-text-mid); cursor: pointer; text-align: center; }
+.dr-person .avatar:where(.demo-drawer, .demo-drawer *) { --s: 48px; }
+.dr-person:focus-visible .avatar:where(.demo-drawer, .demo-drawer *) { box-shadow: var(--fabric-ring); }
+.dr-actions:where(.demo-drawer, .demo-drawer *) { margin: 0 12px 12px; padding: 4px; border-radius: 20px; background: var(--fabric-surface); }
+.dr-row:where(.demo-drawer, .demo-drawer *) { all: unset; box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 12px; border-radius: 16px; font-size: 14px; color: var(--fabric-text); cursor: pointer; }
+.dr-row .icon:where(.demo-drawer, .demo-drawer *) { width: 18px; height: 18px; color: var(--fabric-text-mid); }
+.dr-row:focus-visible:where(.demo-drawer, .demo-drawer *) { box-shadow: var(--fabric-ring); }
+.dr-row:active:where(.demo-drawer, .demo-drawer *) { background: var(--fabric-raised); }
+
+@media (hover: hover) and (pointer: fine) {
+  .dr-row:hover:where(.demo-drawer, .demo-drawer *) { background: var(--fabric-raised); }
+  .dr-person:hover:where(.demo-drawer, .demo-drawer *) { color: var(--fabric-text); }
+}
+
+/* Docs: there's no page title above the stage here, so it fills the preview,
+   28px in on every side, and the preview is a little taller (560px). */
+.demo-drawer { position: absolute; inset: 0; display: grid; place-items: center; line-height: normal; }
+.demo-drawer > .dr-screen { margin-top: 0; height: calc(100% - 56px); }
+.demo-drawer-room { height: 480px; }
+
+/* light: the post card is white; the photo and the action group a soft grey on it */
+[data-theme="light"] .post__img:where(.demo-drawer, .demo-drawer *),
+[data-theme="light"] .dr-actions:where(.demo-drawer, .demo-drawer *) { background: var(--fabric-panel); }
+/* light: the photo's dots are drawn pale (for the dark card); flipped to soft grey dots on the light one */
+[data-theme="light"] .post__img img:where(.demo-drawer, .demo-drawer *) { filter: invert(1); opacity: 0.5; }
