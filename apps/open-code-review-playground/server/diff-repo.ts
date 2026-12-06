@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises"
-import { join } from "node:path"
+import { join, resolve, sep } from "node:path"
 import { tmpdir } from "node:os"
 import { parsePatch } from "diff"
 
@@ -30,6 +30,21 @@ async function runGit(cwd: string, args: string[]): Promise<{ code: number; stde
 async function ensureParent(dir: string, filePath: string) {
   const parent = join(dir, ...filePath.split("/").slice(0, -1))
   if (parent !== dir) await mkdir(parent, { recursive: true })
+}
+
+// Paths come from a pasted diff, i.e. from whoever sent the request. They are written to disk
+// before git apply gets to check them, so reject anything that could leave the workspace or
+// touch git's own files (.git/config can name programs for git to run).
+function assertSafeRelPath(repoRoot: string, rel: string) {
+  const segments = rel.split(/[\\/]/)
+  const unsafe =
+    rel.startsWith("/") ||
+    /^[A-Za-z]:/.test(rel) ||
+    rel.includes("\0") ||
+    segments.some((s) => s === "" || s === "." || s === ".." || s.toLowerCase() === ".git")
+  if (unsafe || !resolve(repoRoot, rel).startsWith(repoRoot + sep)) {
+    throw new WorkspaceError(`Invalid file path in diff: ${JSON.stringify(rel)}`, 422)
+  }
 }
 
 function normalizePatchPaths(patch: ParsedDiff): ParsedDiff {
@@ -111,14 +126,23 @@ export async function withPastedDiffWorkspace<T>(
     throw new WorkspaceError("Diff touches more than 10 files (max 10)", 413)
   }
 
+  const relPathOf = (patch: ParsedDiff) =>
+    patch.newFileName?.replace(/^b\//, "") ?? patch.oldFileName?.replace(/^a\//, "")
+
   const repoRoot = await mkdtemp(join(tmpdir(), "ocr-playground-"))
   const homeDir = await mkdtemp(join(tmpdir(), "ocr-home-"))
 
   try {
+    // Validate every path before anything is written.
+    for (const patch of patches) {
+      const rel = relPathOf(patch)
+      if (rel && rel !== "/dev/null") assertSafeRelPath(repoRoot, rel)
+    }
+
     await runGit(repoRoot, ["init", "-q"])
 
     for (const patch of patches) {
-      const rel = patch.newFileName?.replace(/^b\//, "") ?? patch.oldFileName?.replace(/^a\//, "")
+      const rel = relPathOf(patch)
       if (!rel || rel === "/dev/null") continue
 
       const isNew = patch.oldFileName?.includes("/dev/null") ?? false
