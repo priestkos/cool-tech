@@ -32,6 +32,10 @@ Production JS (main chunk, gzip): ~211 KB after `bun run build`.
 
 Optional runtime model keys are written only under `.eve/lab-runtime.json` (gitignored), never committed.
 
+## Local API security
+
+Lab writes require a per-server random token, exact same-origin Host/Origin checks and JSON. Bodies are limited to 1 MiB, eight concurrent writes and 120 writes per minute. Agent-file read/write uses Linux `/proc/self/fd` and no-follow descriptor traversal; this editor fails closed on other platforms and requires existing regular files. Symlinks are omitted from the tree. The local token is not a boundary against other local processes running as the same user.
+
 ## Upstream docs
 
 Follow [eve's own documentation](https://eve.dev/docs) for production patterns. This repo does not vendor eve beyond the pinned npm package.

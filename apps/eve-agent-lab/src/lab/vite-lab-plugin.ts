@@ -1,9 +1,10 @@
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, lstatSync } from "node:fs";
 import path from "node:path";
 import type { Plugin, Connect } from "vite";
 import type { ServerResponse } from "node:http";
-import { resolveInsideAgentRoot } from "./agent-path";
+import { accessAgentFile, resolveInsideAgentRoot } from "./agent-path";
 
 const agentRoot = path.resolve(process.cwd(), "agent");
 
@@ -20,7 +21,8 @@ function buildTree(dir: string, base = agentRoot): TreeNode[] {
   for (const name of entries) {
     const full = path.join(dir, name);
   const rel = path.relative(base, full);
-    const stat = statSync(full);
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) continue;
     if (stat.isDirectory()) {
       nodes.push({
         name,
@@ -35,11 +37,27 @@ function buildTree(dir: string, base = agentRoot): TreeNode[] {
   return nodes;
 }
 
+const MAX_BODY_BYTES = 1024 * 1024;
+class BodyTooLarge extends Error {}
+
 function readJsonBody(req: Connect.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+    let total = 0;
+    let failed = false;
+    req.on("data", (chunk) => {
+      if (failed) return;
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        failed = true;
+        chunks.length = 0;
+        reject(new BodyTooLarge("Request body too large"));
+        return;
+      }
+      chunks.push(Buffer.from(chunk));
+    });
     req.on("end", () => {
+      if (failed) return;
       try {
         const raw = Buffer.concat(chunks).toString("utf8");
         resolve(raw.length > 0 ? JSON.parse(raw) : {});
@@ -87,6 +105,11 @@ function killEveDevServer(): { killed: boolean; detail: string } {
 }
 
 export function eveAgentLabPlugin(): Plugin {
+  const token = randomBytes(32).toString("hex");
+  let activeWrites = 0;
+  const writes: number[] = [];
+  const MAX_ACTIVE_WRITES = 8;
+  const MAX_WRITES_PER_MINUTE = 120;
   return {
     name: "eve-agent-lab",
     configureServer(server) {
@@ -97,6 +120,52 @@ export function eveAgentLabPlugin(): Plugin {
         }
 
         const url = new URL(req.url, "http://localhost");
+        if (req.method === "GET" && url.pathname === "/lab/api/session-token") {
+          const host = req.headers.host ?? "";
+          const origin = req.headers.origin;
+          try {
+            const parsed = new URL(`http://${host}`);
+            if (parsed.host !== host || !["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname) || (origin && origin !== `http://${host}`)) throw new Error("Forbidden");
+          } catch { sendJson(res, 403, { error: "Forbidden" }); return; }
+          res.setHeader("cache-control", "no-store");
+          sendJson(res, 200, { token });
+          return;
+        }
+        if (req.method !== "GET" && req.method !== "HEAD") {
+          const host = req.headers.host ?? "";
+          const origin = req.headers.origin;
+          let validHost = false;
+          try {
+            const parsed = new URL(`http://${host}`);
+            validHost = parsed.host === host && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+          } catch { /* reject */ }
+          if (!validHost || (origin && origin !== `http://${host}`)) {
+            sendJson(res, 403, { error: "Forbidden" });
+            return;
+          }
+          if (req.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+            sendJson(res, 415, { error: "Expected application/json" });
+            return;
+          }
+          const supplied = req.headers["x-lab-token"];
+          if (typeof supplied !== "string" || !/^[0-9a-f]{64}$/.test(supplied) || !timingSafeEqual(Buffer.from(supplied), Buffer.from(token))) {
+            sendJson(res, 403, { error: "Invalid session token" });
+            return;
+          }
+          const now = Date.now();
+          while (writes.length && writes[0]! <= now - 60_000) writes.shift();
+          if (writes.length >= MAX_WRITES_PER_MINUTE || activeWrites >= MAX_ACTIVE_WRITES) {
+            sendJson(res, 429, { error: "Too many requests" });
+            return;
+          }
+          writes.push(now);
+          activeWrites++;
+          let released = false;
+          const release = () => { if (!released) { released = true; activeWrites--; } };
+          res.once("finish", release);
+          res.once("close", release);
+          req.setTimeout(30_000, () => req.destroy());
+        }
 
         if (req.method === "GET" && url.pathname === "/lab/api/agent-tree") {
           sendJson(res, 200, { tree: buildTree(agentRoot) });
@@ -110,7 +179,11 @@ export function eveAgentLabPlugin(): Plugin {
             sendJson(res, 403, { error: resolved.error });
             return;
           }
-          sendJson(res, 200, { path: rel, content: readFileSync(resolved.target, "utf8") });
+          try {
+            sendJson(res, 200, { path: rel, content: accessAgentFile(agentRoot, rel) });
+          } catch {
+            sendJson(res, 403, { error: "Unsafe or unavailable agent file" });
+          }
           return;
         }
 
@@ -124,10 +197,16 @@ export function eveAgentLabPlugin(): Plugin {
               sendJson(res, 403, { error: resolved.error });
               return;
             }
-            writeFileSync(resolved.target, content, "utf8");
+            try {
+              accessAgentFile(agentRoot, rel, content);
+            } catch {
+              sendJson(res, 403, { error: "Unsafe or unavailable agent file" });
+              return;
+            }
             sendJson(res, 200, { ok: true, path: rel });
           } catch (error) {
-            sendJson(res, 400, { error: error instanceof Error ? error.message : "Bad request" });
+            res.setHeader("connection", "close");
+            sendJson(res, error instanceof BodyTooLarge ? 413 : 400, { error: error instanceof Error ? error.message : "Bad request" });
           }
           return;
         }
@@ -179,7 +258,8 @@ export function eveAgentLabPlugin(): Plugin {
             );
             sendJson(res, 200, { ok: true, note: "Restart eve dev (use Simulate crash) to pick up runtime model changes." });
           } catch (error) {
-            sendJson(res, 400, { error: error instanceof Error ? error.message : "Bad request" });
+            res.setHeader("connection", "close");
+            sendJson(res, error instanceof BodyTooLarge ? 413 : 400, { error: error instanceof Error ? error.message : "Bad request" });
           }
           return;
         }
