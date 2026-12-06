@@ -14,7 +14,7 @@ export default defineConfig({
   proxy: {
       "/api": {
         target: `http://127.0.0.1:${process.env.PSYCHOSCRIPT_LAB_API_PORT ?? "4177"}`,
-        changeOrigin: true,
+        changeOrigin: false,
       },
     },
   },

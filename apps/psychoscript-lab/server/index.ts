@@ -15,31 +15,79 @@ import type { PresetId, WeatherProfile } from "../lib/types.ts"
 
 const port = Number(process.env.PSYCHOSCRIPT_LAB_API_PORT ?? "4177")
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+const sessionToken = crypto.randomUUID() + crypto.randomUUID()
+
+function loopbackHost(host: string) {
+  try {
+    const parsed = new URL(`http://${host}`)
+    return parsed.host === host && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)
+  } catch { return false }
 }
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   })
+}
+
+const MAX_BODY_BYTES = 2 * 1024 * 1024
+const MAX_REQUEST_MS = 30_000
+const MAX_ACTIVE_REQUESTS = 4
+let activeRequests = 0
+
+async function boundedBody(req: Request): Promise<Uint8Array | null> {
+  const reader = req.body?.getReader()
+  if (!reader) return new Uint8Array()
+  const parts: Uint8Array[] = []
+  let length = 0
+  let timedOut = false
+  const timer = setTimeout(() => { timedOut = true; void reader.cancel() }, MAX_REQUEST_MS)
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      length += value.length
+      if (length > MAX_BODY_BYTES) { await reader.cancel(); return null }
+      parts.push(value)
+    }
+  } finally { clearTimeout(timer); reader.releaseLock() }
+  if (timedOut) return null
+  const result = new Uint8Array(length)
+  let offset = 0
+  for (const part of parts) { result.set(part, offset); offset += part.length }
+  return result
 }
 
 function decodeBytes(base64: string): Uint8Array {
   return Uint8Array.from(Buffer.from(base64, "base64"))
 }
 
-Bun.serve({
-  port,
-  hostname: "127.0.0.1",
-  async fetch(req) {
-    if (req.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders })
-    }
+export async function handleRequest(req: Request) {
+  const host = req.headers.get("host") ?? ""
+  const origin = req.headers.get("origin")
+  // Vite preserves the browser Host through its proxy, making exact origin comparison possible.
+  if (!loopbackHost(host) || (origin !== null && origin !== `http://${host}`)) return json({ error: "Forbidden" }, 403)
+  const url = new URL(req.url)
+  if (url.pathname === "/api/token" && req.method === "GET") {
+    return new Response(JSON.stringify({ token: sessionToken }), { headers: { "content-type": "application/json", "cache-control": "no-store" } })
+  }
+  if (req.method === "GET" || req.method === "HEAD") return dispatchRequest(req)
+  if (req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") return json({ error: "Expected application/json" }, 415)
+  if (req.headers.get("x-lab-token") !== sessionToken) return json({ error: "Forbidden" }, 403)
+  if (activeRequests >= MAX_ACTIVE_REQUESTS) return json({ error: "Busy" }, 429)
+  activeRequests++
+  try {
+    const body = await boundedBody(req)
+    if (!body) return json({ error: "Request body too large or timed out" }, 413)
+    const safeRequest = new Request(req.url, { method: req.method, headers: req.headers, body: Uint8Array.from(body) })
+    return await dispatchRequest(safeRequest)
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "Invalid request" }, 400)
+  } finally { activeRequests-- }
+}
 
+async function dispatchRequest(req: Request) {
     const url = new URL(req.url)
 
     if (url.pathname === "/api/health" && req.method === "GET") {
@@ -59,8 +107,13 @@ Bun.serve({
       const body = (await req.json()) as { presetId?: PresetId; code?: string }
       const code = body.code ?? (body.presetId ? presetById(body.presetId).code : "")
       if (!code) return json({ error: "code or presetId required" }, 400)
-      const session = startSuspendableSession(code)
-      return json({ sessionId: session.id, pid: process.pid, processLabel: "parent Bun server" })
+      try {
+        const session = startSuspendableSession(code)
+        return json({ sessionId: session.id, pid: process.pid, processLabel: "parent Bun server" })
+      } catch (error) {
+        if (error instanceof RangeError && error.message === "Too many sessions") return json({ error: error.message }, 429)
+        throw error
+      }
     }
 
     if (url.pathname === "/api/session/suspend" && req.method === "POST") {
@@ -138,7 +191,9 @@ Bun.serve({
     }
 
     return json({ error: "Not found" }, 404)
-  },
-})
+}
 
-console.log(`[psychoscript-lab] API on http://127.0.0.1:${port}`)
+if (import.meta.main) {
+  Bun.serve({ port, hostname: "127.0.0.1", fetch: handleRequest })
+  console.log(`[psychoscript-lab] API on http://127.0.0.1:${port}`)
+}
