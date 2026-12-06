@@ -12,19 +12,62 @@ function json(data: unknown, status = 200) {
   })
 }
 
+const MAX_REQUEST_BYTES = 64 * 1024
+
 async function parseJson<T>(request: Request, validate: (value: unknown) => value is T): Promise<T | Response> {
+  const reader = request.body?.getReader()
+  if (!reader) return json({ error: "Invalid JSON" }, 400)
+  const chunks: Uint8Array[] = []
+  let size = 0
   let body: unknown
   try {
-    body = await request.json()
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_REQUEST_BYTES) {
+        void reader.cancel().catch(() => {})
+        return json({ error: "Request body too large" }, 413)
+      }
+      chunks.push(value)
+    }
+    const bytes = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
+    body = JSON.parse(new TextDecoder().decode(bytes))
   } catch {
     return json({ error: "Invalid JSON" }, 400)
-  }
+  } finally { reader.releaseLock() }
   return validate(body) ? body : json({ error: "Invalid request body" }, 400)
 }
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
+
+function loopbackHost(host: string | null): boolean {
+  if (!host || /[\s/@\\?#]/.test(host)) return false
+  try { return LOOPBACK_HOSTS.has(new URL(`http://${host}`).hostname) } catch { return false }
+}
+
+function loopbackOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin)
+    return ["http:", "https:"].includes(url.protocol) && url.origin === origin && LOOPBACK_HOSTS.has(url.hostname)
+  } catch { return false }
+}
+
 Bun.serve({
+  hostname: "127.0.0.1",
   port,
   async fetch(request) {
+    if (request.method === "POST") {
+      const origin = request.headers.get("origin")
+      if (!loopbackHost(request.headers.get("host")) || (origin !== null && !loopbackOrigin(origin))) {
+        return json({ error: "Cross-origin requests are not allowed" }, 403)
+      }
+      if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+        return json({ error: "Content-Type must be application/json" }, 415)
+      }
+    }
     const { pathname } = new URL(request.url)
 
     if (request.method === "GET" && pathname === "/api/health") {
