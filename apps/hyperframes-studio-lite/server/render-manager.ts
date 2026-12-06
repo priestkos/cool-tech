@@ -22,6 +22,7 @@ export type RenderJob = {
 }
 
 let activeJob: RenderJob | null = null
+let starting = false
 const jobs = new Map<string, RenderJob>()
 
 function tailLog(full: string): string {
@@ -40,13 +41,15 @@ export function getActiveRenderJob(): RenderJob | null {
 export async function startRender(html: string): Promise<
   { ok: true; id: string } | { ok: false; message: string }
 > {
-  if (activeJob && (activeJob.status === 'queued' || activeJob.status === 'running')) {
+  if (starting || activeJob) {
     return {
       ok: false,
       message: 'A render is already in progress. Wait for it to finish before starting another.',
     }
   }
 
+  starting = true
+  try {
   const id = crypto.randomUUID()
   const dir = await mkdtemp(path.join(os.tmpdir(), 'hyperframes-studio-'))
   const outputPath = path.join(dir, 'out.mp4')
@@ -70,8 +73,14 @@ export async function startRender(html: string): Promise<
   jobs.set(id, job)
   activeJob = job
 
-  void runRender(job)
+  void runRender(job).catch((error) => {
+    job.status = 'error'
+    job.error = error instanceof Error ? error.message : 'Render failed'
+    job.finishedAt = Date.now()
+    if (activeJob === job) activeJob = null
+  })
   return { ok: true, id }
+  } finally { starting = false }
 }
 
 async function runRender(job: RenderJob) {
@@ -103,8 +112,8 @@ async function runRender(job: RenderJob) {
 
   let log = ''
   const append = (chunk: string) => {
-    log += chunk
-    job.logTail = tailLog(log)
+    log = tailLog(log + chunk)
+    job.logTail = log
   }
 
   const readStream = async (stream: ReadableStream<Uint8Array> | null) => {
@@ -118,19 +127,27 @@ async function runRender(job: RenderJob) {
     }
   }
 
+  let timedOut = false
   const timeout = setTimeout(() => {
+    timedOut = true
     proc.kill()
     job.status = 'error'
     job.error = 'Render timed out after 180 seconds.'
     job.finishedAt = Date.now()
-    activeJob = null
   }, RENDER_TIMEOUT_MS)
+  ;(timeout as unknown as { unref(): void }).unref()
 
-  await Promise.all([readStream(proc.stdout), readStream(proc.stderr)])
-  const exitCode = await proc.exited
-  clearTimeout(timeout)
+  let exitCode: number
+  try {
+    await Promise.all([readStream(proc.stdout), readStream(proc.stderr)])
+    exitCode = await proc.exited
+  } catch (error) {
+    proc.kill()
+    await proc.exited
+    throw error
+  } finally { clearTimeout(timeout) }
 
-  if (job.status === 'error') return
+  if (timedOut) { activeJob = null; return }
 
   if (exitCode !== 0) {
     job.status = 'error'

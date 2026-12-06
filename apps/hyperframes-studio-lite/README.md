@@ -35,6 +35,10 @@ You need:
 
 Telemetry is disabled in spawned renders (`HYPERFRAMES_NO_TELEMETRY=1`, `DO_NOT_TRACK=1`).
 
+## Local API security
+
+The API binds to 127.0.0.1. Writes require JSON, a per-server random token and matching loopback Host/Origin; Vite preserves Host. Bodies are limited to 2 MiB and 30 seconds; at most four requests and one render may be active. A local process can obtain the token. Rendered HTML is **not OS-isolated** and must be trusted: it may access local files or networks through the renderer. Do not expose this service or render untrusted compositions.
+
 ## Preview implementation
 
 Live preview uses `<hyperframes-player srcdoc="...">` from `@hyperframes/player@0.8.186`. Composition HTML references `./gsap.min.js`; the preview rewrites that to `/vendor/gsap.min.js` (served from `node_modules/gsap`). Renders copy `gsap.min.js` next to `index.html` in a temp directory under the OS temp folder.
