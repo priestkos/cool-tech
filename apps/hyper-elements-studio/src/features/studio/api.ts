@@ -38,9 +38,12 @@ type ImageResponse = {
 }
 
 async function post<T>(body: unknown): Promise<T> {
+  const session = await fetch("/api/studio/token", { cache: "no-store" })
+  if (!session.ok) throw new Error("Could not authorize studio request")
+  const { token } = (await session.json()) as { token: string }
   const res = await fetch("/api/studio", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Studio-Token": token },
     body: JSON.stringify(body),
   })
   return (await res.json()) as T

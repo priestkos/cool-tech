@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
+import { Readable } from "node:stream"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { createHyperApiMiddleware } from "./hyper-api.ts"
+
+const TEST_TOKEN = "a".repeat(64)
 
 class MockResponse {
   statusCode = 0
@@ -22,15 +25,11 @@ class MockResponse {
 
 function mockReq(method: string, url: string, raw?: string): IncomingMessage {
   const payload = raw === undefined ? Buffer.alloc(0) : Buffer.from(raw)
-  const req = {
+  const req = Object.assign(Readable.from(payload.length ? [payload] : []), {
     method,
     url,
-    async *[Symbol.asyncIterator]() {
-      if (payload.length > 0) {
-        yield payload
-      }
-    },
-  }
+    headers: { host: "127.0.0.1:5173", "content-type": "application/json", "x-studio-token": TEST_TOKEN },
+  })
   return req as unknown as IncomingMessage
 }
 
@@ -39,7 +38,7 @@ async function invoke(
   url: string,
   raw?: string,
 ): Promise<{ res: MockResponse; nextCalled: boolean }> {
-  const middleware = createHyperApiMiddleware()
+  const middleware = createHyperApiMiddleware(TEST_TOKEN)
   const res = new MockResponse()
   let nextCalled = false
   await middleware(
@@ -65,6 +64,11 @@ describe("studio API request validation", () => {
     expect(nextCalled).toBe(false)
     expect(res.statusCode).toBe(405)
     expect(res.json()).toEqual({ ok: false, message: "POST required" })
+  })
+
+  test("rejects oversized JSON before parsing", async () => {
+    const { res } = await invoke("POST", "/api/studio", JSON.stringify({ action: "outline", draft: { heading: "x".repeat(2 * 1024 * 1024) } }))
+    expect(res.statusCode).toBe(413)
   })
 
   test("rejects invalid JSON", async () => {
