@@ -30,11 +30,18 @@ try {
  await iframe.waitFor({state:'visible',timeout:45000})
  const src=await iframe.getAttribute('src')
  assert.ok(src.startsWith(base+'app/'),`editor path is ${src}`)
+ await page.waitForFunction(prefix => Array.from(document.querySelectorAll('iframe')).some(f => f.contentWindow?.location.href.startsWith(prefix)), origin + base + 'app/', {timeout:45000})
+ const editorResponse=await page.request.get(origin+base+'app/')
+ assert.equal(editorResponse.status(),200); assert.match(await editorResponse.text(),/<title>OpenVector editor<\/title>/)
+ const seen = new Set()
+ page.on('response', r=>seen.add(r.url()))
  for (const name of ['browser-session-logo.png','browser-session-logo.jpeg','recent30-artwork.png','openvector-logo.png','sample.png']) {
    const response=await page.request.get(origin+base+'fixtures/'+name)
    assert.equal(response.status(),200, name); assert.match(response.headers()['content-type'],/^image\//)
  }
  await page.getByRole('button',{name:'Browser session PNG'}).click({timeout:45000})
+ await page.waitForResponse(r => r.url() === origin+base+'fixtures/browser-session-logo.png' && r.status() === 200, { timeout: 10000 }).catch(error => { if (!seen.has(origin+base+'fixtures/browser-session-logo.png')) throw error })
+ assert.ok(seen.has(origin+base+'fixtures/browser-session-logo.png'), 'clicked fixture fetched from the app base')
  await page.waitForTimeout(3000)
  assert.deepEqual(bad,[])
  console.log('editor iframe and fixtures served under prefix; no failed browser requests')
