@@ -22,4 +22,8 @@ bun run build
 
 Upstream details: `UPSTREAM.md`.
 
+## WebGPU
+
+The viewer calls `createRenderer({ allowWebGL: false })`, so the canvas needs WebGPU. Without `navigator.gpu` the status is `fallback`. `bun test` does not need a GPU.
+
 Independent demo — not affiliated with directed-games.

@@ -49,6 +49,12 @@ Some labs need more than the dev server:
 | `apps/pascal-building-lab/` | The 3D viewer needs a WebGPU browser. `bun run dev` is otherwise a normal Vite app. |
 | `apps/openbone-player-lab/` | Run `bun run fetch-assets` when `public/examples` is missing. Default renderer is WebGL; `renderer="canvas"` is the fallback. |
 | `apps/mirage-terminal-lab/` | `bun run preview` after `build` is the reliable UI. Raw `vite` dev can fail while prebundling unused optional peers. |
+| `apps/excaliflow-flow-lab/` | iframe `src` is `/excaliflow/index.html` (`useExcaliflowFrame.ts`). `bun run dev` serves `public/excaliflow/` at that path. On Pages the request hits the site root and the frame loads the site index. The shell bundle still receives `--base`. |
+| `apps/directed-ocean-lab/` | iframe `src` is `/vendor/directed-ocean/index.html`. Dev and preview serve it with the Vite plugin, and `vite build` copies the vendor tree to `dist/vendor/directed-ocean`. On Pages the iframe still requests the site root. `?backend=webgl2` is an explicit view; `navigator.gpu` only feeds the host badge. |
+| `apps/directed-lighting-lab/` | `createRenderer({ allowWebGL: false })`. The canvas needs a WebGPU browser. Without it the lab status is `fallback` and the scene does not start. `bun test` does not need a GPU. |
+| `apps/motion-previs-stage-lab/` | build script is `tsc -p vendor/upstream/tsconfig.json && vite build`, and there is no root `tsconfig.json`. The site fallback runs `bun x tsc -b`, which fails, so this app is not copied into `site-dist`. Local Vite root is `vendor/upstream` with `base: './'`. |
+| `apps/hallmark-slop-lint-lab/` | `bun run build` runs `lint:generate` first (Chrome via `CHROME_PATH` or `/usr/local/bin/google-chrome`). The site build skips that step and ships committed `public/lint/sloppy.json` and `public/lint/cleaned.json`. Vendored scripts have local CodeQL patches; see `UPSTREAM.md`. This app is not in `.github/dependabot.yml`. |
+| `apps/recreate-aaa-replay-lab/` | `bun run build` runs `fixtures:media` first. The site build skips that step and ships committed `public/fixtures/lab-fixture.json`, `reference.webm`, and `candidate.webm`. |
 
 ## Deploy
 
@@ -63,11 +69,17 @@ npx wrangler pages deploy site-dist --project-name cool-tech
 
 When `scripts.build` is exactly `tsc -b && vite build`, the site build runs `bun run build -- --base=/apps/<slug>/` and the extra arguments reach Vite. Every other build script is not run. The site build runs `bun x tsc -b` and `bun x vite build --base=/apps/<slug>/` instead, so a trailing command cannot take `--base`, and that trailing command does not run as part of the site build. `apps/pele-diagram-race/` is the case that forced this: its script ends in `node scripts/measure-bundles.mjs`.
 
+A leading step is dropped the same way. `apps/hallmark-slop-lint-lab/` ships the committed lint JSON, and Chrome is only required for a local full build. `apps/recreate-aaa-replay-lab/` ships the committed fixture media. `apps/motion-previs-stage-lab/` has no root `tsconfig.json`, `tsc -b` fails, and that app is omitted from `site-dist`.
+
 Public assets and iframes must not use root-absolute paths (`/fixtures/...`, `/app/`). Under `/apps/<slug>/` those URLs miss, and Pages responds with the site index. In bundled code use `` `${import.meta.env.BASE_URL}fixtures/...` `` (`BASE_URL` already ends with `/`). In a file copied from `public/`, resolve with `new URL("../file.json", import.meta.url)`. `apps/openvector-trace-lab/` still uses `/app/` and `/fixtures/...`, so those requests hit the site root on Pages.
 
 `scripts/make-index.mjs` keeps a `PENDING` list of apps whose page cannot work on a static host. Those directories are still copied into `site-dist`. The index leaves them off the live link list and explains why under "Not yet deployed". Move an entry out of `PENDING` once its static build can stand alone.
 
 Pages reads custom headers from `site-dist/_headers` only. Vite `server.headers` and `preview.headers` apply to `bun run dev` and `bun run preview`, not to the Pages tree. `apps/openvector-trace-lab/public/_headers` is copied to `site-dist/apps/openvector-trace-lab/_headers`, and its rules are written for `/app/*` at the site root, so they do not attach to `/apps/openvector-trace-lab/app/*`.
+
+## Dependencies
+
+`.github/dependabot.yml` registers each app as its own `bun` directory, weekly, with `cooldown.default-days: 3` (the same 72 hours as `minimumReleaseAge`). `open-pull-requests-limit: 0` disables version-update pull requests. Security update pull requests are a separate limit and still open. `apps/hallmark-slop-lint-lab/` has no directory entry.
 
 ## Provenance
 

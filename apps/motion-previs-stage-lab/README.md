@@ -23,3 +23,7 @@ bun run audit:lockfile
 - Yellow banner marks **cool-tech static lab** mode.
 - ComfyUI health checks and WebSocket are disabled; **Render in ComfyUI** shows a mock JSON payload and placeholder filename.
 - No outbound HTTP at runtime (app update checks forced offline).
+
+## Site build
+
+`package.json` `build` is `tsc -p vendor/upstream/tsconfig.json && vite build`. There is no root `tsconfig.json`. The site fallback runs `bun x tsc -b`, which fails, so this app is not copied into `site-dist`. Local Vite root is `vendor/upstream` with `base: './'`.
