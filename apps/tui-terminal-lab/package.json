@@ -1,0 +1,29 @@
+{
+  "name": "tui-terminal-lab",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "picker": "node src/apps/picker.ts",
+    "ridgeline": "node src/apps/ridgeline.ts",
+    "chat": "node src/apps/chat-stream.ts",
+    "typecheck": "tsc -b",
+    "build": "tsc -b && vite build",
+    "test": "bun test",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "mcp:demo": "node scripts/mcp-client-demo.mjs",
+    "capture:frames": "node scripts/capture-frames.mjs"
+  },
+  "dependencies": {
+    "tui": "0.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  }
+}

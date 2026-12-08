@@ -115,6 +115,12 @@ const PENDING = [
     reason:
       "Bundled ONNX models fit Pages file limits, but the production build also emits onnxruntime-web asyncify WASM (~29 MiB), above Cloudflare Pages' 25 MiB per-file cap. Verified locally with bun run dev/preview; models load from node_modules, not a CDN.",
   },
+  {
+    group: "process",
+    slug: "tui-terminal-lab",
+    title: "tui Terminal Lab",
+    reason: "needs Node >= 24 terminal runtime",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
