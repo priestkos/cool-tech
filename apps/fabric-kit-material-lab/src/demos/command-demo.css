@@ -1,0 +1,12 @@
+/* The page's frame (position: relative), which the backdrop covers and the
+   menu hangs in: here the whole preview canvas, tall enough for the open
+   menu (top 128px + up to ~410px). */
+.demo-command:where(.demo-command, .demo-command *) {
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  margin: -40px;
+  min-height: 640px;
+  display: grid;
+  place-items: center;
+}
