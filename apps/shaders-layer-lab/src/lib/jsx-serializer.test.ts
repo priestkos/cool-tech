@@ -29,4 +29,14 @@ describe("jsx serializer", () => {
     expect(jsx).not.toContain("Glass")
     expect(jsx).toContain("disableTelemetry")
   })
+
+  test("empty and all-disabled stacks return the lab placeholder", () => {
+    const disabled: StackLayer[] = sample.map((layer) => ({ ...layer, enabled: false }))
+    const empty = serializeStackToJsx([])
+    const none = serializeStackToJsx(disabled)
+    expect(empty).toBe(none)
+    expect(empty).toContain("Add layers in the lab")
+    expect(empty).not.toContain("LinearGradient")
+    expect(none).not.toContain("Glass")
+  })
 })
