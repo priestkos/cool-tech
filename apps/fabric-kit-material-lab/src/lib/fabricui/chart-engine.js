@@ -1,5 +1,8 @@
 import { Dither } from "./dither";
 
+// Local patch (vendored upstream): avoid Math.random() for SVG gradient ids — CodeQL js/insecure-randomness.
+let chartGradientIdSeq = 0;
+
 /*
  * chart-engine.js — line / area and bar charts (see chart.css).
  *
@@ -307,7 +310,7 @@ export class LineChart {
     this.lines = this.series.map(s => {
       let stroke = s.color;
       if (s.gradient) {
-        const id = `chg-${Math.random().toString(36).slice(2, 8)}`;
+        const id = `chg-${++chartGradientIdSeq}`;
         const lg = ChartKit.el("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: P.l, x2: w - P.r, y1: 0, y2: 0 }, this.defs);
         ChartKit.el("stop", { offset: "0", "stop-color": s.gradient[0] }, lg);
         ChartKit.el("stop", { offset: "1", "stop-color": s.gradient[1] }, lg);
@@ -564,7 +567,7 @@ export class BarChart {
     this.axis.replaceChildren();
     const defs = ChartKit.el("defs", {}, svg);
     // each bar: its colour at the top, fading toward the baseline
-    const id = `chb-${Math.random().toString(36).slice(2, 8)}`;
+    const id = `chb-${++chartGradientIdSeq}`;
     const lg = ChartKit.el("linearGradient", { id, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
     ChartKit.el("stop", { offset: "0", "stop-color": this.color }, lg);
     ChartKit.el("stop", { offset: "1", "stop-color": this.color, "stop-opacity": "0.16" }, lg);
