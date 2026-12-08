@@ -4,6 +4,9 @@
  */
 import { ClothDrop } from "./cloth-drop";
 
+// Local patch (vendored upstream): avoid Math.random() for DOM ids — CodeQL js/insecure-randomness.
+let selectDomIdSeq = 0;
+
 /**
  * Select: a single choice from a list. Opens on click / Enter / Space /
  * ArrowDown; arrows + Home/End move, Enter/Space picks, Escape closes,
@@ -23,7 +26,7 @@ export class Select {
     this.list = root.querySelector(".sel__list");
     this.inner = root.querySelector(".sel__inner");
     this.valueEl = root.querySelector("[data-value]");
-    const uid = Math.random().toString(36).slice(2, 7);
+    const uid = ++selectDomIdSeq;
     this.list.id = `sel-${uid}`;
     this.trigger.setAttribute("aria-controls", this.list.id);
 
