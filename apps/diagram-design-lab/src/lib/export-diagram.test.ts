@@ -8,6 +8,16 @@ describe("export helpers", () => {
     expect(svg?.startsWith("<svg")).toBe(true)
   })
 
+  test("returns null without an svg, matches case-insensitively, and keeps only the first svg", () => {
+    expect(extractSvgMarkup("<html><body><p>none</p></body></html>")).toBeNull()
+    expect(extractSvgMarkup('<div><SVG viewBox="0 0 2 2"><g/></SVG></div>')).toBe(
+      '<SVG viewBox="0 0 2 2"><g/></SVG>',
+    )
+    expect(extractSvgMarkup('<svg id="first">a</svg><svg id="second">b</svg>')).toBe(
+      '<svg id="first">a</svg>',
+    )
+  })
+
   test("exportSvg triggers download in dom", () => {
     const win = new Window()
     const doc = win.document
