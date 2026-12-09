@@ -21,6 +21,10 @@ bun run smoke        # Playwright desktop + mobile smoke (starts servers)
 | `bun run build` | `tsc -b && vite build` |
 | `bun run smoke` | 1440×900 and 390×844, focus/overflow/console/external-request checks |
 
+## Local API security
+
+The API binds loopback and accepts JSON writes with a per-process token and matching loopback Host/Origin; Vite preserves Host when proxying. Request bodies are capped at 2 MiB and 30 seconds; four requests and eight sessions may be active at once. Sessions expire after 30 seconds, are interrupted on expiry and removed on completion. A local process can obtain the token; the API is not a remote service. VM resource limits do not provide OS-level isolation.
+
 ## Architecture
 
 - **Bun server** runs `psychoscript` with `Host.fn` / `Host.namespace` mock tools: `weather.get`, `weather.poll` (slow idempotent async), `search.query`, `todo.*`, optional `tools.slowWrite` (non-idempotent).

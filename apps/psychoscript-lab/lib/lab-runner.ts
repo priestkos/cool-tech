@@ -141,32 +141,56 @@ export type ActiveSession = {
   code: string
 }
 
+const MAX_SESSIONS = 8
+const SESSION_TTL_MS = 30_000
 const sessions = new Map<string, ActiveSession>()
+const controls = new Map<string, { abort: AbortController; expiresAt: number; timer: ReturnType<typeof setTimeout> }>()
+
+function expireSessions() {
+  for (const [id, control] of controls) {
+    if (Date.now() >= control.expiresAt) dropSession(id)
+  }
+}
 
 export function startSuspendableSession(code: string, slowDelayMs = 350): ActiveSession {
+  expireSessions()
+  if (sessions.size >= MAX_SESSIONS) throw new RangeError("Too many sessions")
   const log: ReturnType<typeof makeLabRuntime>["log"] = []
   const rt = Runtime.make({
     translate: { functions: "drop", promises: "await" },
     globals: makeGlobals({ profile: "sunny", slowDelayMs }, log) as never,
+    limits: { timeoutMs: SESSION_TTL_MS, maxOutputBytes: 512_000 },
   })
   const program = rt.program(code)
-  const running = program.run()
+  const abort = new AbortController()
+  const running = program.run({ signal: abort.signal })
   const id = crypto.randomUUID()
   const session = { id, program, running, code }
   sessions.set(id, session)
+  const timer = setTimeout(() => dropSession(id), SESSION_TTL_MS)
+  timer.unref()
+  controls.set(id, { abort, expiresAt: Date.now() + SESSION_TTL_MS, timer })
+  void running.then(() => dropSession(id), () => dropSession(id))
   return session
 }
 
 export function getSession(id: string) {
+  expireSessions()
   return sessions.get(id)
 }
 
 export function dropSession(id: string) {
+  const control = controls.get(id)
+  if (control) {
+    controls.delete(id)
+    clearTimeout(control.timer)
+    control.abort.abort()
+  }
   sessions.delete(id)
 }
 
 export async function suspendSession(id: string) {
-  const session = sessions.get(id)
+  const session = getSession(id)
   if (!session) throw new RangeError("session not found")
   const outcome = await session.program.suspend()
   await session.running
