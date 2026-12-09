@@ -1,0 +1,169 @@
+html {
+  overflow-x: hidden;
+}
+
+.lab-root {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  overflow-x: clip;
+}
+
+.lab-header {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 900px) {
+  .lab-header {
+    grid-template-columns: 1fr minmax(280px, 340px);
+    align-items: start;
+  }
+}
+
+.lab-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--fabric-text-dim);
+}
+
+.lab-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lab-lede {
+  margin: 0;
+  max-width: 46ch;
+  line-height: 1.55;
+  color: var(--fabric-text-mid);
+}
+
+.lab-controls {
+  padding: 1rem 1.1rem;
+  border-radius: var(--fabric-radius);
+  background: var(--fabric-panel);
+  box-shadow: var(--fabric-panel-edge);
+}
+
+.lab-controls__title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.lab-controls__grid {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.lab-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.lab-switch input {
+  width: 2.5rem;
+  height: 1.35rem;
+  accent-color: var(--fabric-text);
+}
+
+.lab-range {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--fabric-text-mid);
+}
+
+.lab-range input[type="range"] {
+  width: 100%;
+}
+
+.lab-controls__note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--fabric-text-dim);
+}
+
+.lab-group {
+  margin-bottom: 2.5rem;
+}
+
+.lab-group__title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  border-bottom: 1px solid var(--fabric-hairline);
+  padding-bottom: 0.35rem;
+}
+
+.lab-group__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.lab-card {
+  border-radius: calc(var(--fabric-radius) + 4px);
+  background: var(--fabric-surface);
+  padding: 1rem;
+  box-shadow: var(--fabric-edge);
+}
+
+.lab-card__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.lab-card__desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--fabric-text-dim);
+}
+
+.lab-demo-shell {
+  position: relative;
+  min-height: 420px;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  border-radius: var(--fabric-radius);
+  background: var(--fabric-page);
+  display: grid;
+  place-items: center;
+}
+
+.lab-demo-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.lab-missing {
+  color: var(--fabric-danger);
+}
+
+.lab-missing--placeholder {
+  color: var(--fabric-text-dim);
+  font-size: 0.85rem;
+}
+
+/* Goo off: stop SVG filters from merging shapes (real filters removed in JS too). */
+html[data-lab-goo-off] .fui-goo-range__dots,
+html[data-lab-goo-off] .goo-range__dots {
+  filter: none !important;
+}

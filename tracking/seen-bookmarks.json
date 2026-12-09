@@ -1054,6 +1054,162 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 5, 2026, 9:31 AM IST (\"Build both\"). Real Hallmark code at commit 04977e1 (vendored skills/hallmark with its sloplint linter run at build time and real theme data). Static-hostable. Demo slug hallmark-slop-lint-lab (apps/hallmark-slop-lint-lab); merged in PR #152 (38b34a8e)."
       }
+    },
+    {
+      "id": "fabric-kit-material-lab",
+      "title": "Fabric Kit Material Lab",
+      "url": "https://github.com/inkspireadi/fabric-kit",
+      "date": "2026-12-06",
+      "sourceRefs": [
+        "https://github.com/inkspireadi/fabric-kit",
+        "https://x.com/AdityaSur11/status/2128496981223903326",
+        "b90c00a86dc4c94b6f6af19c90822d971bae9097"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "b90c00a86dc4c94b6f6af19c90822d971bae9097",
+        "committedUtc": "2026-12-03T10:57:22Z",
+        "license": "MIT",
+        "note": "Vendored at apps/fabric-kit-material-lab/src/components/fabricui/, src/lib/fabricui/, src/fabric.css. Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\"). Demo slug fabric-kit-material-lab (apps/fabric-kit-material-lab); merged in PR #158 (8a2a4d42)."
+      }
+    },
+    {
+      "id": "diagram-design-lab",
+      "title": "diagram-design Lab",
+      "url": "https://github.com/cathrynlavery/diagram-design",
+      "date": "2026-12-06",
+      "sourceRefs": [
+        "https://github.com/cathrynlavery/diagram-design",
+        "https://diagramdesign.dev",
+        "https://x.com/CrisyjTips/status/2129053276146421954"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+        "committedUtc": "2026-12-01T23:45:53Z",
+        "license": "MIT",
+        "note": "Vendored at apps/diagram-design-lab/vendor/diagram-design/skills/diagram-design/. Sai approved this on Dec 6, 2026, 6:19 PM IST (\"Build both\"). Demo slug diagram-design-lab (apps/diagram-design-lab); merged in PR #160 (787959d1)."
+      }
+    },
+    {
+      "id": "forma-pipe-lab",
+      "title": "Forma Pipe Lab",
+      "url": "https://github.com/wrong-nebula/forma",
+      "date": "2026-12-06",
+      "sourceRefs": [
+        "https://github.com/wrong-nebula/forma",
+        "https://www.npmjs.com/package/forma-3d/v/0.4.2",
+        "https://x.com/jurlycat/status/2128365174297923592"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npm": "forma-3d@0.4.2",
+        "npmPublishedUtc": "2026-12-03T01:00:37.770Z",
+        "gitCommit": "2d6fa78ad0f27eba6f03ef04ba0444c97ddd0a7c",
+        "gitTag": "v0.4.2",
+        "license": "GPL-3.0-or-later",
+        "note": "Sai approved this on Dec 6, 2026, 6:19 PM IST (\"Build both\"). Demo slug forma-pipe-lab (apps/forma-pipe-lab); merged in PR #161 (d6780d2d)."
+      }
+    },
+    {
+      "id": "pqckit-vault-lab",
+      "title": "pqckit Vault Lab",
+      "url": "https://github.com/Atharvsinh-codez/post-quantum-cryptography-kit",
+      "date": "2026-12-07",
+      "sourceRefs": [
+        "https://github.com/Atharvsinh-codez/post-quantum-cryptography-kit",
+        "https://www.npmjs.com/package/@pqckit/core/v/0.1.0",
+        "https://x.com/athrix_codes/status/2128830139702321179"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.1.0",
+        "npmPublishedUtc": "2026-12-04T06:45:40.801Z",
+        "gitCommit": "7de41c819ebd6711b309fc575399621787c197c9",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 7, 2026, 5:38 PM IST (\"Build both\"). Demo slug pqckit-vault-lab (apps/pqckit-vault-lab); merged in PR #178 (6b56f6a7)."
+      }
+    },
+    {
+      "id": "img-auto-parallax-lab",
+      "title": "img-auto-parallax Lab",
+      "url": "https://github.com/antfu/img-auto-parallax",
+      "date": "2026-12-07",
+      "sourceRefs": [
+        "https://github.com/antfu/img-auto-parallax",
+        "https://img-auto-parallax.vercel.app",
+        "https://x.com/antfu7/status/2127569937015427409",
+        "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.3.2",
+        "publishedUtc": "2026-12-03T02:51:02.627Z",
+        "gitCommit": "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 7, 2026, 5:38 PM IST (\"Build both\"). Demo slug img-auto-parallax-lab (apps/img-auto-parallax-lab); merged in PR #179 (35973327)."
+      }
+    },
+    {
+      "id": "shaders-layer-lab",
+      "title": "Shaders Layer Lab",
+      "url": "https://github.com/shader-effects-inc/shaders",
+      "date": "2026-12-08",
+      "sourceRefs": [
+        "https://github.com/shader-effects-inc/shaders",
+        "https://shaders.com/",
+        "https://www.npmjs.com/package/shaders/v/5.0.1",
+        "https://x.com/Luliworks_dev/status/2129546952652243323",
+        "2ec1d92664475defd215d264ad9a2b66e91e0853"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "5.0.1",
+        "publishedUtc": "2026-12-04T17:57:56.905Z",
+        "gitCommit": "2ec1d92664475defd215d264ad9a2b66e91e0853",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 8, 2026, 10:35 AM IST (\"Build both\"). Demo slug shaders-layer-lab (apps/shaders-layer-lab); merged in PR #181 (fe20c995)."
+      }
+    },
+    {
+      "id": "tui-terminal-lab",
+      "title": "tui Terminal Lab",
+      "url": "https://github.com/vercel-labs/tui",
+      "date": "2026-12-08",
+      "sourceRefs": [
+        "https://github.com/vercel-labs/tui",
+        "https://www.npmjs.com/package/tui/v/0.2.0",
+        "https://x.com/ctatedev/status/2129033440440017207",
+        "3bf92b20e457bdb503d99ec3cad62225d82ec5b0"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.2.0",
+        "publishedUtc": "2026-12-05T01:56:10.997Z",
+        "gitCommit": "3bf92b20e457bdb503d99ec3cad62225d82ec5b0",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 5, 2026, 9:31 AM IST (\"Build both\"). Demo slug tui-terminal-lab (apps/tui-terminal-lab); merged in PR #180 (f8484e2f)."
+      }
+    },
+    {
+      "id": "gaussian-splat-lite-lab",
+      "title": "Gaussian Splat Lite Lab",
+      "url": "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+      "date": "2026-12-09",
+      "sourceRefs": [
+        "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+        "https://gaussian-splat-lite.vercel.app/examples/",
+        "https://www.npmjs.com/package/gaussian-splat-lite/v/1.11.1",
+        "https://x.com/lyzzz97/status/2129759578246238487"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "1.11.1",
+        "publishedUtc": "2026-11-28T03:53:06Z",
+        "gitHead": "36731fda476ac7b050b6419ba9e40fc3cdb476b7",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Pinned gaussian-splat-lite@1.11.1 with three@0.187.0. Static-hostable. Demo slug gaussian-splat-lite-lab (apps/gaussian-splat-lite-lab); merged in PR #185 (f9baf97c)."
+      }
     }
   ],
   "skipped": [

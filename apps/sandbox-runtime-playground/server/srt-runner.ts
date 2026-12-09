@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { spawn } from "node:child_process"
 import { evaluatePresetMock } from "../lib/mock-policy.ts"
 import { presetById } from "../lib/presets.ts"
+import { buildSrtSettings, defaultPolicyToggles } from "../lib/settings.ts"
 import type { PresetId, RunResult, SrtSettings } from "../lib/types.ts"
 import { redactSensitive, sanitizeSshPresetOutput } from "../lib/redact.ts"
 
@@ -231,11 +232,13 @@ export async function runPreset(
   }
   const command = preset.shellCommand
   if (useReal) {
+    // Real sandbox policy is server-owned; browser settings apply only to simulation.
+    const realSettings = buildSrtSettings(defaultPolicyToggles())
     const status = await getSrtStatus()
     if (!status.usable) {
-      return runMockPreset(presetId, settings, command)
+      return runMockPreset(presetId, realSettings, command)
     }
-    return runRealPreset(presetId, settings, command)
+    return runRealPreset(presetId, realSettings, command)
   }
   return runMockPreset(presetId, settings, command)
 }

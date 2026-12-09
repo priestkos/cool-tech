@@ -7,6 +7,7 @@ import {
   FIXTURE_INJECTION_URL,
 } from "./constants"
 import { createFixtureAwareFetch } from "./fixture-fetch"
+import { boundedFetch, MAX_DOWNLOAD_BYTES, DOWNLOAD_TIMEOUT_MS } from "./outbound-policy"
 import { resolveSafety, type SafetyOptions } from "./tool-options"
 
 export type ChatToolStep = {
@@ -161,7 +162,9 @@ export async function handleChatRequest({
     allowedDomains: resolved.allowedDomains,
     requireUrlInUserMessage: resolved.requireUrlInUserMessage,
     maxLength: resolved.maxLength,
-    fetch: createFixtureAwareFetch(useFixtureTransport),
+    maxBytes: MAX_DOWNLOAD_BYTES,
+    timeout: DOWNLOAD_TIMEOUT_MS,
+    fetch: boundedFetch(createFixtureAwareFetch(useFixtureTransport), useFixtureTransport),
   })
 
   const messages: CoreMessage[] = [{ role: "user", content: message }]

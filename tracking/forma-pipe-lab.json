@@ -1,0 +1,20 @@
+{
+  "id": "forma-pipe-lab",
+  "title": "Forma Pipe Lab",
+  "url": "https://github.com/wrong-nebula/forma",
+  "date": "2026-12-06",
+  "sourceRefs": [
+    "https://github.com/wrong-nebula/forma",
+    "https://www.npmjs.com/package/forma-3d/v/0.4.2",
+    "https://x.com/jurlycat/status/2128365174297923592"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npm": "forma-3d@0.4.2",
+    "npmPublishedUtc": "2026-12-03T01:00:37.770Z",
+    "gitCommit": "2d6fa78ad0f27eba6f03ef04ba0444c97ddd0a7c",
+    "gitTag": "v0.4.2",
+    "license": "GPL-3.0-or-later",
+    "note": "Sai approved this on Dec 6, 2026, 6:19 PM IST (\"Build both\")."
+  }
+}

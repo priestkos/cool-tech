@@ -1,0 +1,2 @@
+/* The original page's slot (popover.css's .frame__slot): the bar at the top, room for the panel below */
+.demo-popover { width: 320px; height: 300px; display: flex; justify-content: center; line-height: normal; }
