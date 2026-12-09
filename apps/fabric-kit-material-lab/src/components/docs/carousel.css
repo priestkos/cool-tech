@@ -1,0 +1,70 @@
+/*
+ * Vendored from fabric-kit app/carousel.css @ b90c00a (slides carousel in demos).
+ */
+.docs-slides {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.docs-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 520ms var(--fabric-ease-out);
+}
+.docs-track[data-dragging] {
+  transition: none;
+}
+.docs-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.docs-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+.docs-dot {
+  all: unset;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: var(--fabric-radius-sm);
+}
+.docs-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fabric-text-faint);
+  transition:
+    width 320ms var(--fabric-ease-out),
+    background-color 200ms ease-out;
+}
+.docs-dot[aria-selected="true"]::before {
+  width: 18px;
+  background: var(--fabric-text);
+}
+.docs-dot:focus-visible {
+  box-shadow: var(--fabric-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-dot:not([aria-selected="true"]):hover::before {
+    background: var(--fabric-text-dim);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-track,
+  .docs-dot::before {
+    transition-duration: 0ms;
+  }
+}

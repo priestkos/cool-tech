@@ -1,0 +1,11 @@
+/*
+ * Combobox. Type to find: one person to assign, or several labels as chips.
+ * The list hangs from the field and drops open as cloth. Shared:
+ * combobox.css / .js, with badge, checkbox and avatar.
+ */
+
+/* each example sits high in its screen, with room below for its list */
+.cbp-screen:where(.demo-combobox, .demo-combobox *) { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 320px; height: 430px; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-combobox { line-height: normal; }

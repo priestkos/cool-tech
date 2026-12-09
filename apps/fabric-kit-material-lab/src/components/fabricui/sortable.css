@@ -1,0 +1,59 @@
+/*
+ * Sortable list — drag to reorder; the picked-up row is cloth (sortable.js).
+ *
+ *   <div class="so-wrap">                      positioned: holds the cloth canvas
+ *     <ol class="so-list">
+ *       <li class="so-row">
+ *         <button class="so-grip" aria-label="Move …"><svg class="icon">…</svg></button>
+ *         <span class="so-title">…</span><span class="so-meta">…</span>
+ *
+ * Rows are 48px; their corners follow the roundness rule (40% of the height).
+ */
+.so-wrap:where(.fui-sortable, .fui-sortable *) { position: relative; }
+.so-canvas:where(.fui-sortable, .fui-sortable *) { position: absolute; pointer-events: none; z-index: 2; }
+
+.so-list:where(.fui-sortable, .fui-sortable *) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  width: 380px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.so-row:where(.fui-sortable, .fui-sortable *) {
+  height: 48px;
+  padding: 0 16px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fabric-surface);
+  border-radius: calc(48px * var(--fabric-roundness));
+  box-shadow: var(--fabric-edge);
+  font-size: 13.5px;
+  color: var(--fabric-text);
+  cursor: grab;
+  transition: transform 240ms var(--fabric-ease-out);
+}
+.so-list[data-dragging] .so-row:where(.fui-sortable, .fui-sortable *) { cursor: grabbing; }
+/* the row is drawn as cloth while it's picked up */
+.so-row[data-lifted]:where(.fui-sortable, .fui-sortable *) { visibility: hidden; transition: none; }
+
+.so-grip:where(.fui-sortable, .fui-sortable *) {
+  all: unset;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: calc(28px * var(--fabric-roundness));
+  color: var(--fabric-text-faint);
+  cursor: inherit;
+}
+.so-grip .icon:where(.fui-sortable, .fui-sortable *) { width: 16px; height: 16px; color: inherit; }
+.so-grip .icon path:where(.fui-sortable, .fui-sortable *) { stroke-width: 3; }
+.so-grip:focus-visible:where(.fui-sortable, .fui-sortable *) { outline: var(--fabric-focus); outline-offset: 0; }
+.so-title:where(.fui-sortable, .fui-sortable *) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.so-meta:where(.fui-sortable, .fui-sortable *) { flex: none; font-size: 12.5px; color: var(--fabric-text-dim); font-variant-numeric: tabular-nums; }
