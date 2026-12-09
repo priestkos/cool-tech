@@ -1,0 +1,18 @@
+{
+  "id": "diagram-design-lab",
+  "title": "diagram-design Lab",
+  "url": "https://github.com/cathrynlavery/diagram-design",
+  "date": "2026-12-06",
+  "sourceRefs": [
+    "https://github.com/cathrynlavery/diagram-design",
+    "https://diagramdesign.dev",
+    "https://x.com/CrisyjTips/status/2129053276146421954"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+    "committedUtc": "2026-12-01T23:45:53Z",
+    "license": "MIT",
+    "note": "Vendored at apps/diagram-design-lab/vendor/diagram-design/skills/diagram-design/. Sai approved this on Dec 6, 2026, 6:19 PM IST (\"Build both\")."
+  }
+}

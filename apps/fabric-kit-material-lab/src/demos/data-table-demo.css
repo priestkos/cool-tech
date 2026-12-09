@@ -1,0 +1,18 @@
+/*
+ * Data table. Members: search, sort, select (with a bar of bulk actions),
+ * a menu on every row, pages. Invoices: numbers, sorted, totalled.
+ * Shared: table.css / table.js, with checkbox, badge, avatar, skeleton,
+ * context-menu and goo-slide.
+ */
+
+.tbl-screen:where(.demo-data-table, .demo-data-table *) { display: flex; flex-direction: column; align-items: center; }
+.tbl-members:where(.demo-data-table, .demo-data-table *) { width: 720px; }
+.tbl-invoices:where(.demo-data-table, .demo-data-table *) { width: 640px; }
+.tbl-count:where(.demo-data-table, .demo-data-table *) { font-weight: 400; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-data-table { line-height: normal; }
+
+/* Docs-only: an (empty) block that makes the preview taller, 720px, so the bar
+   for selected rows (which pops in under the table) is in view. */
+.demo-data-table-room { height: 640px; }

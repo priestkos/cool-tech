@@ -1,0 +1,6 @@
+/* fills the preview: the trigger in the middle; the sheet and its backdrop cover it */
+.demo-sheet { position: absolute; inset: 0; display: grid; place-items: center; line-height: normal; }
+
+/* Docs-only: an (empty) block that makes the preview taller, 640px, so the
+   sheet (inset 12px from its edges) has room for its whole form. */
+.demo-sheet-room { height: 560px; }
