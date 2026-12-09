@@ -1190,6 +1190,26 @@
         "license": "Apache-2.0",
         "note": "Sai approved this on Dec 5, 2026, 9:31 AM IST (\"Build both\"). Demo slug tui-terminal-lab (apps/tui-terminal-lab); merged in PR #180 (f8484e2f)."
       }
+    },
+    {
+      "id": "gaussian-splat-lite-lab",
+      "title": "Gaussian Splat Lite Lab",
+      "url": "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+      "date": "2026-12-09",
+      "sourceRefs": [
+        "https://github.com/WilliamLiu-1997/Gaussian-Splat-Lite",
+        "https://gaussian-splat-lite.vercel.app/examples/",
+        "https://www.npmjs.com/package/gaussian-splat-lite/v/1.11.1",
+        "https://x.com/lyzzz97/status/2129759578246238487"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "1.11.1",
+        "publishedUtc": "2026-11-28T03:53:06Z",
+        "gitHead": "36731fda476ac7b050b6419ba9e40fc3cdb476b7",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Pinned gaussian-splat-lite@1.11.1 with three@0.187.0. Static-hostable. Demo slug gaussian-splat-lite-lab (apps/gaussian-splat-lite-lab); merged in PR #185 (f9baf97c)."
+      }
     }
   ],
   "skipped": [
