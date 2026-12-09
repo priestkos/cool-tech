@@ -7,6 +7,9 @@ type ParsedDiff = NonNullable<ReturnType<typeof parsePatch>>[number]
 import { getSample, type SampleDefinition } from "../src/lib/samples.ts"
 
 const GIT_USER = ["-c", "user.name=ocr-playground", "-c", "user.email=playground@local", "-c", "commit.gpgsign=false"]
+// A pasted diff may describe distant lines using only a few bytes. Limit each side of
+// each file before constructing its pre-image; the workspace also caps files at ten.
+const MAX_HUNK_LINE = 100_000
 
 export type WorkspaceContext = {
   repoRoot: string
@@ -52,11 +55,24 @@ function normalizePatchPaths(patch: ParsedDiff): ParsedDiff {
   return { ...patch, oldFileName: `a/${oldPath}`, newFileName: `b/${oldPath}` }
 }
 
-export function buildPreImageFromHunks(patch: ParsedDiff): string {
+function validateHunks(patch: ParsedDiff): number {
   let maxOldLine = 0
   for (const hunk of patch.hunks ?? []) {
+    for (const [start, count] of [[hunk.oldStart, hunk.oldLines], [hunk.newStart, hunk.newLines]]) {
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(count) ||
+          start < 0 || count < 0 || (start === 0 && count !== 0) ||
+          start > MAX_HUNK_LINE || count > MAX_HUNK_LINE ||
+          start + count - 1 > MAX_HUNK_LINE) {
+        throw new WorkspaceError("Diff hunk line range exceeds 100,000 lines or is invalid", 413)
+      }
+    }
     maxOldLine = Math.max(maxOldLine, hunk.oldStart + hunk.oldLines - 1)
   }
+  return maxOldLine
+}
+
+export function buildPreImageFromHunks(patch: ParsedDiff): string {
+  const maxOldLine = validateHunks(patch)
   const lines = Array.from({ length: maxOldLine }, () => "")
   for (const hunk of patch.hunks ?? []) {
     let oldLine = hunk.oldStart - 1
@@ -125,6 +141,7 @@ export async function withPastedDiffWorkspace<T>(
   if (patches.length > 10) {
     throw new WorkspaceError("Diff touches more than 10 files (max 10)", 413)
   }
+  for (const patch of patches) validateHunks(patch)
 
   const relPathOf = (patch: ParsedDiff) =>
     patch.newFileName?.replace(/^b\//, "") ?? patch.oldFileName?.replace(/^a\//, "")
