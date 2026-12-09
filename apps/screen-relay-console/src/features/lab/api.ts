@@ -3,8 +3,9 @@ import type { LabState } from "./types"
 async function post<T extends LabState>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method: "POST",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    // Always JSON: the lab API refuses other content types to block cross-site requests.
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
   })
   const json = (await res.json()) as T & { ok?: boolean; message?: string }
   if (!res.ok || json.ok === false) {
