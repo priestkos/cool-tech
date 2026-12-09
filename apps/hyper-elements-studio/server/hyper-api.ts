@@ -1,3 +1,4 @@
+import { randomBytes, timingSafeEqual } from "node:crypto"
 import {
   ElementsError,
   formatDiagnostics,
@@ -30,10 +31,22 @@ function sendJson(res: ServerResponse, status: number, data: unknown) {
   res.end(JSON.stringify(data))
 }
 
+const MAX_BODY_BYTES = 1024 * 1024
+const MAX_BODY_MS = 30_000
+const MAX_ACTIVE_REQUESTS = 4
+class BodyTooLarge extends Error {}
+
 async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = []
-  for await (const chunk of req) {
-    chunks.push(chunk as Buffer)
+  let length = 0
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    const bytes = chunk as Buffer
+    length += bytes.length
+    if (length > MAX_BODY_BYTES) {
+      req.pause()
+      throw new BodyTooLarge("Request body too large")
+    }
+    chunks.push(bytes)
   }
   const raw = Buffer.concat(chunks).toString("utf8")
   return raw ? (JSON.parse(raw) as unknown) : {}
@@ -174,23 +187,65 @@ async function handleStudio(body: StudioRequest) {
   }
 }
 
-export function createHyperApiMiddleware(): Connect.NextHandleFunction {
+export function createHyperApiMiddleware(token = randomBytes(32).toString("hex")): Connect.NextHandleFunction {
+  let activeRequests = 0
+  const requests: number[] = []
+  const MAX_REQUESTS_PER_MINUTE = 120
   return async (req, res, next) => {
     const url = req.url ?? ""
     if (!url.startsWith("/api/studio")) {
       next()
       return
     }
+    const host = req.headers.host ?? ""
+    const origin = req.headers.origin
+    let validHost = false
+    try {
+      const parsed = new URL(`http://${host}`)
+      validHost = parsed.host === host && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)
+    } catch { /* reject */ }
+    if (!validHost || (origin && origin !== `http://${host}`)) {
+      sendJson(res, 403, { ok: false, message: "Forbidden" })
+      return
+    }
+    if (req.method === "GET" && url === "/api/studio/token") {
+      res.setHeader("cache-control", "no-store")
+      sendJson(res, 200, { token })
+      return
+    }
     if (req.method !== "POST") {
       sendJson(res, 405, { ok: false, message: "POST required" })
       return
     }
+    if (req.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+      sendJson(res, 415, { ok: false, message: "Expected application/json" })
+      return
+    }
+    const supplied = req.headers["x-studio-token"]
+    if (typeof supplied !== "string" || !/^[0-9a-f]{64}$/.test(supplied) || !timingSafeEqual(Buffer.from(supplied), Buffer.from(token))) {
+      sendJson(res, 403, { ok: false, message: "Invalid session token" })
+      return
+    }
+    const now = Date.now()
+    while (requests.length && requests[0]! <= now - 60_000) requests.shift()
+    if (activeRequests >= MAX_ACTIVE_REQUESTS || requests.length >= MAX_REQUESTS_PER_MINUTE) {
+      sendJson(res, 429, { ok: false, message: "Studio is busy" })
+      return
+    }
+    requests.push(now)
+    activeRequests++
+    const bodyTimer = setTimeout(() => req.destroy(), MAX_BODY_MS)
     try {
       const parsed = (await readJsonBody(req)) as StudioRequest
+      clearTimeout(bodyTimer)
       const payload = await handleStudio(parsed)
       sendJson(res, 200, payload)
     } catch (error) {
-      sendJson(res, 422, errorPayload(error))
+      if (error instanceof BodyTooLarge) res.setHeader("connection", "close")
+      sendJson(res, error instanceof BodyTooLarge ? 413 : 422, errorPayload(error))
+    } finally {
+      clearTimeout(bodyTimer)
+      activeRequests--
     }
   }
 }
