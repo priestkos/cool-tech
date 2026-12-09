@@ -23,6 +23,8 @@ const PENDING_SLUGS = [
   "eve-agent-lab",
   "megamemory-graph-lab",
   "psychoscript-lab",
+  "img-auto-parallax-lab",
+  "tui-terminal-lab",
 ]
 
 function run(args) {
@@ -58,7 +60,7 @@ test("pending process labs stay off the live list", () => {
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 7 live, 13 pending/)
+    assert.match(result.stdout, /index\.html: 7 live, 15 pending/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     const liveHrefs = [
@@ -80,7 +82,7 @@ test("pending process labs stay off the live list", () => {
     assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
     assert.equal(html.includes('href="/apps/notes-only/'), false)
     assert.match(html, /7 browser-based demos/)
-    assert.match(html, /The 13 apps below/)
+    assert.match(html, /The 15 apps below/)
     assert.match(html, /vendored ONNX embeddings/)
     assert.match(html, /no in-browser interpreter/)
 
@@ -93,7 +95,7 @@ test("pending process labs stay off the live list", () => {
     const processAt = html.indexOf("Needs a real process at runtime")
     assert.ok(workersAt > 0 && workersAt < positions[0])
     assert.ok(processAt > positions[2] && processAt < positions[3])
-    assert.equal((html.match(/<code>/g) ?? []).length, 13)
+    assert.equal((html.match(/<code>/g) ?? []).length, 15)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
@@ -104,7 +106,7 @@ test("a site with no apps still lists every pending lab", () => {
   try {
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 0 live, 13 pending/)
+    assert.match(result.stdout, /index\.html: 0 live, 15 pending/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /0 browser-based demos/)
     assert.equal(html.includes("<li>"), false)

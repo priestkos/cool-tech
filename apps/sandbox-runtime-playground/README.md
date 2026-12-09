@@ -16,7 +16,7 @@ Open the Vite URL (default `http://localhost:5173`). The Bun API listens on `392
 
 **Mock (simulated) mode** is the default and works with no extra system packages. It applies the same allow/deny precedence as srt (allow-only network, read deny-then-allow, write allow-only with `denyWrite` winning).
 
-**Real mode** uses `@anthropic-ai/sandbox-runtime` on the host. The UI toggle is enabled only when `GET /api/status` reports dependencies are present and a CLI smoke test succeeds. Preset commands are fixed on the server; there is no free-form shell from the browser.
+**Real mode** uses `@anthropic-ai/sandbox-runtime` on the host. The UI toggle is enabled only when `GET /api/status` reports dependencies are present and a CLI smoke test succeeds. Preset commands are fixed on the server; there is no free-form shell from the browser. Real runs always use the server-owned default policy; changing the UI policy affects simulated runs only.
 
 ### Real mode per OS
 
@@ -29,6 +29,10 @@ Open the Vite URL (default `http://localhost:5173`). The Bun API listens on `392
 Real srt execution uses a **child Node process** (`node node_modules/@anthropic-ai/sandbox-runtime/dist/cli.js` and `SandboxManager` via dynamic import) because srt targets Node ≥ 22.12 and is validated against the Node runtime.
 
 Settings files are written under `apps/sandbox-runtime-playground/.tmp/srt-settings/` — never to `~/.srt-settings.json`.
+
+## Local API security
+
+The API binds 127.0.0.1 and refuses writes without JSON, a per-server random token and matching loopback Host/Origin. Vite preserves Host. Bodies are limited to 64 KiB and 30 seconds; one preset request may run at a time. Local processes can retrieve the token. Do not expose this service remotely.
 
 ## Tests
 

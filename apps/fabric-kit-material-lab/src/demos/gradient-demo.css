@@ -1,0 +1,75 @@
+/* the Gradient page's demo: the gradient fills the whole canvas, with the dither switch
+   floating on it as frosted glass, above the slide dots */
+.demo-grad:where(.demo-grad, .demo-grad *) {
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: 68px;
+}
+[data-theme="light"] .demo-grad:where(.demo-grad, .demo-grad *) { outline: 1px solid #ededed; outline-offset: -1px; border-radius: 20px; }
+
+/* liquid glass, no outline: the gradient shows through brighter and blurred; light catches
+   the curved rim only at its corners (top-left bright, bottom-right faint) and fades to
+   nothing along the sides, so it reads as a shine, not a border */
+.demo-grad__tabs.segmented {
+  --rim: 0.5;
+  --rim-low: 0.2;
+  background: rgb(255 255 255 / 0.07);
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.15);
+  backdrop-filter: blur(16px) saturate(190%) brightness(1.15);
+  box-shadow: inset 0 1px 14px rgb(255 255 255 / 0.07);
+}
+.demo-grad__tabs.segmented::before,
+.demo-grad__tabs .segmented__pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background:
+    radial-gradient(26% 85% at 0% 0%, rgb(255 255 255 / var(--rim)), rgb(255 255 255 / 0) 100%),
+    radial-gradient(22% 75% at 100% 100%, rgb(255 255 255 / var(--rim-low)), rgb(255 255 255 / 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* the selected option: a brighter drop of glass inside it */
+.demo-grad__tabs .segmented__pill {
+  --rim: 0.7;
+  --rim-low: 0.25;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.1));
+  box-shadow: inset 0 1px 8px rgb(255 255 255 / 0.12);
+}
+.demo-grad__tabs .segmented__option { color: rgb(255 255 255 / 0.7); mix-blend-mode: normal; opacity: 1; }
+.demo-grad__tabs .segmented__option:has(:checked) { color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .demo-grad__tabs .segmented__option:not(:has(:checked)):hover { color: rgb(255 255 255 / 0.92); opacity: 1; }
+}
+
+/* light: clearer, whiter glass on the pale gradient, dark text */
+[data-theme="light"] .demo-grad__tabs.segmented {
+  --rim: 1;
+  --rim-low: 0.8;
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px 14px rgb(255 255 255 / 0.35);
+}
+[data-theme="light"] .demo-grad__tabs .segmented__pill {
+  --rim: 1;
+  --rim-low: 0.9;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.6));
+  box-shadow: none;
+}
+[data-theme="light"] .demo-grad__tabs .segmented__option { color: rgb(0 0 0 / 0.5); }
+[data-theme="light"] .demo-grad__tabs .segmented__option:has(:checked) { color: #111; text-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="light"] .demo-grad__tabs .segmented__option:not(:has(:checked)):hover { color: rgb(0 0 0 / 0.75); }
+}
+
+/* the colour switch: round swatches in place of words */
+.demo-grad__tabs--colours .segmented__option { padding: 0 9px; }
+.demo-grad__swatch { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+.demo-grad__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

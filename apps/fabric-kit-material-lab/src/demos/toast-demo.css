@@ -1,0 +1,7 @@
+/*
+ * Docs-only layout. The original page's toast stack hangs 76px from the top
+ * of a full-height frame, far above its buttons; in the shorter docs preview
+ * three toasts reached down over the centred buttons. Sit the buttons near
+ * the bottom of the preview instead, clear of a full stack.
+ */
+.demo-toast { align-self: end; margin-bottom: 72px; }

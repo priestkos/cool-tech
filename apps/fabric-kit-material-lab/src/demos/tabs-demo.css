@@ -1,0 +1,5 @@
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-tabs { line-height: normal; }
+
+/* the original page's <p> margin (the docs page resets it) */
+.demo-tabs .seg-note { margin: 1em 0; }
