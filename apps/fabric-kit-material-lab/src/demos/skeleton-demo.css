@@ -1,0 +1,68 @@
+/*
+ * Skeleton. Placeholders with the library's dither as their shimmer
+ * (skeleton.js), then the real content fades in. Shared: skeleton.css/js.
+ */
+
+.sk-screen:where(.demo-skeleton, .demo-skeleton *) { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.sk-card:where(.demo-skeleton, .demo-skeleton *) { width: 380px; padding: 20px; box-sizing: border-box; background: var(--fabric-card); border-radius: var(--fabric-radius); box-shadow: var(--fabric-edge); }
+.sk-col:where(.demo-skeleton, .demo-skeleton *) { display: flex; flex-direction: column; align-items: stretch; }
+.sk-rowc:where(.demo-skeleton, .demo-skeleton *) { display: flex; align-items: center; }
+.sk-lines:where(.demo-skeleton, .demo-skeleton *) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.loadable__content .sk-lines:where(.demo-skeleton, .demo-skeleton *) { gap: 2px; }
+.sk-name:where(.demo-skeleton, .demo-skeleton *) { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--fabric-text); }
+.sk-sub:where(.demo-skeleton, .demo-skeleton *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-text:where(.demo-skeleton, .demo-skeleton *) { margin: 0; font-size: 13px; line-height: 19px; color: var(--fabric-text-mid); text-wrap: pretty; }
+.sk-num:where(.demo-skeleton, .demo-skeleton *) { color: var(--fabric-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Profile */
+.pf:where(.demo-skeleton, .demo-skeleton *) { gap: 16px; }
+.pf-top:where(.demo-skeleton, .demo-skeleton *) { gap: 14px; }
+.pf-stats:where(.demo-skeleton, .demo-skeleton *) { gap: 18px; font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+.pf-actions:where(.demo-skeleton, .demo-skeleton *) { display: flex; gap: 8px; }
+.pf-actions > *:where(.demo-skeleton, .demo-skeleton *) { flex: 1; }
+.loadable__skeleton .pf-bio:where(.demo-skeleton, .demo-skeleton *) { display: flex; flex-direction: column; gap: 9px; padding: 4px 0; }
+
+/* Feed */
+.fd:where(.demo-skeleton, .demo-skeleton *) { gap: 18px; }
+.fd-head:where(.demo-skeleton, .demo-skeleton *) { justify-content: space-between; height: 18px; }
+.fd-head__title:where(.demo-skeleton, .demo-skeleton *) { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--fabric-text); }
+.fd-list:where(.demo-skeleton, .demo-skeleton *) { display: flex; flex-direction: column; gap: 16px; }
+.fd-row:where(.demo-skeleton, .demo-skeleton *) { display: flex; align-items: flex-start; gap: 12px; }
+.fd-body:where(.demo-skeleton, .demo-skeleton *) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fd-line:where(.demo-skeleton, .demo-skeleton *) { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fd-time:where(.demo-skeleton, .demo-skeleton *) { font-size: 12px; line-height: 16px; color: var(--fabric-text-faint); font-variant-numeric: tabular-nums; }
+.loadable__skeleton .fd-body:where(.demo-skeleton, .demo-skeleton *) { gap: 10px; padding-top: 4px; }
+.loadable__skeleton .fd-line:where(.demo-skeleton, .demo-skeleton *) { align-items: center; }
+
+/* Article */
+.ar:where(.demo-skeleton, .demo-skeleton *) { gap: 14px; }
+.ar-cover:where(.demo-skeleton, .demo-skeleton *) { position: relative; height: 128px; border-radius: var(--fabric-cell-radius); background: var(--fabric-surface); overflow: hidden; }
+.ar-cover > img:where(.demo-skeleton, .demo-skeleton *) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ar-meta:where(.demo-skeleton, .demo-skeleton *) { gap: 8px; height: 18px; }
+.ar-text:where(.demo-skeleton, .demo-skeleton *) { display: flex; flex-direction: column; gap: 6px; }
+.ar-title:where(.demo-skeleton, .demo-skeleton *) { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--fabric-text); letter-spacing: -0.005em; }
+.ar-author:where(.demo-skeleton, .demo-skeleton *) { gap: 8px; height: 24px; }
+.loadable__skeleton .ar-text:where(.demo-skeleton, .demo-skeleton *) { gap: 12px; padding-top: 2px; }
+
+/* Stats (fabric) */
+.sk-fabric:where(.demo-skeleton, .demo-skeleton *) { position: relative; display: grid; }
+.sk-fabric[data-cloth] > .sk-card:where(.demo-skeleton, .demo-skeleton *) { opacity: 0; }
+.sk-fabric > .cloth:where(.demo-skeleton, .demo-skeleton *) { top: 0; clip-path: none; }
+.st:where(.demo-skeleton, .demo-skeleton *) { gap: 14px; }
+.st-head:where(.demo-skeleton, .demo-skeleton *) { justify-content: space-between; height: 18px; }
+.st-label:where(.demo-skeleton, .demo-skeleton *) { font-size: 13px; line-height: 18px; color: var(--fabric-text-mid); }
+.st-figure:where(.demo-skeleton, .demo-skeleton *) { gap: 10px; height: 30px; }
+.st-number:where(.demo-skeleton, .demo-skeleton *) { font-size: 26px; line-height: 30px; font-weight: 500; color: var(--fabric-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.st-chart:where(.demo-skeleton, .demo-skeleton *) { height: 96px; display: flex; gap: 8px; }
+.st-day:where(.demo-skeleton, .demo-skeleton *) { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.st-day > i:where(.demo-skeleton, .demo-skeleton *) { width: 100%; height: var(--v); border-radius: calc(var(--fabric-cell-radius) * 0.6); background: var(--fabric-raised-hi); }
+.st-day > span:where(.demo-skeleton, .demo-skeleton *) { font-size: 11px; line-height: 14px; color: var(--fabric-text-faint); }
+.st-day[data-today] > i:where(.demo-skeleton, .demo-skeleton *) { background: var(--fabric-text); }
+.st-day[data-today] > span:where(.demo-skeleton, .demo-skeleton *) { color: var(--fabric-text-mid); }
+.st-foot:where(.demo-skeleton, .demo-skeleton *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+.loadable__skeleton .st-chart:where(.demo-skeleton, .demo-skeleton *) { align-items: flex-end; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-skeleton { line-height: normal; }
+
+[data-theme="light"] .ar-cover:where(.demo-skeleton, .demo-skeleton *) { background: var(--fabric-panel); }   /* the cover image stays a soft grey on the white card */

@@ -1,0 +1,46 @@
+/*
+ * Avatar. Initials or a weave (a dither pattern made from the name),
+ * status, a group that fans open, and cloth that ripples for whoever's speaking.
+ * Everything shared lives in avatar.css / avatar.js.
+ */
+
+.av-screen:where(.demo-avatar, .demo-avatar *) { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+.av-grid:where(.demo-avatar, .demo-avatar *) { display: grid; grid-template-columns: auto repeat(4, 64px); align-items: center; justify-items: center; row-gap: 18px; }
+.av-rowlabel:where(.demo-avatar, .demo-avatar *) { justify-self: start; padding-right: 20px; font-size: 12.5px; color: var(--fabric-text-dim); }
+.av-size:where(.demo-avatar, .demo-avatar *) { font-size: 12px; color: var(--fabric-text-faint); font-variant-numeric: tabular-nums; }
+
+.av-people:where(.demo-avatar, .demo-avatar *) { display: flex; gap: 28px; }
+.av-person:where(.demo-avatar, .demo-avatar *) {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms var(--fabric-ease-out);
+}
+.av-person:active:where(.demo-avatar, .demo-avatar *) { transform: scale(0.96); }
+.av-person:focus-visible:where(.demo-avatar, .demo-avatar *) { outline: var(--fabric-focus); outline-offset: 6px; }
+.av-name:where(.demo-avatar, .demo-avatar *) { font-size: 13px; line-height: 16px; color: var(--fabric-text); }
+.av-sub:where(.demo-avatar, .demo-avatar *) { margin-top: -6px; font-size: 12px; line-height: 16px; color: var(--fabric-text-dim); }
+.av-hint:where(.demo-avatar, .demo-avatar *) { margin: 0; font-size: 12.5px; color: var(--fabric-text-dim); }
+
+.av-group:where(.demo-avatar, .demo-avatar *) { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* the stack's avatars are buttons (so you can tab to them): clear only the button defaults */
+.avatar-stack > button.avatar:where(.demo-avatar, .demo-avatar *) { appearance: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+
+.av-call:where(.demo-avatar, .demo-avatar *) { display: flex; gap: 36px; }
+.av-speaker:where(.demo-avatar, .demo-avatar *) { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-speaking:where(.demo-avatar, .demo-avatar *) { min-height: 18px; }
+
+.swap:where(.demo-avatar, .demo-avatar *) { display: inline-block; transition: opacity 150ms ease-out, transform 150ms ease-out; }
+.swap[data-out]:where(.demo-avatar, .demo-avatar *) { opacity: 0; transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .track:where(.demo-avatar, .demo-avatar *), .dot:where(.demo-avatar, .demo-avatar *)::before, .swap:where(.demo-avatar, .demo-avatar *), .av-person:where(.demo-avatar, .demo-avatar *) { transition-duration: 0ms; }
+}
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-avatar { line-height: normal; }
