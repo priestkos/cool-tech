@@ -1,0 +1,76 @@
+/*
+ * Checkbox. Everything stays inside the box:
+ *  - check: white spreads out from the centre like ink (a circle growing,
+ *    clipped to the box), then the tick draws itself
+ *  - uncheck: the tick retracts, the white draws back to the centre and fades
+ *  - pressing squeezes the box a little; letting go springs it back
+ * Pure CSS transitions on a native checkbox, so it reverses smoothly from
+ * wherever it is, and Space, labels and forms just work.
+ */
+
+.todo:where(.demo-checkbox, .demo-checkbox *) { width: 300px; margin: 0; padding: 0; list-style: none; }
+.todo__row:where(.demo-checkbox, .demo-checkbox *) {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.todo__text:where(.demo-checkbox, .demo-checkbox *) { position: relative; font-size: 14px; color: var(--fabric-text); transition: color 220ms ease-out; }
+/* a line draws through the text when it's done */
+.todo__text:where(.demo-checkbox, .demo-checkbox *)::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 52%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 320ms var(--fabric-ease-out);
+}
+.todo__row:has(:checked) .todo__text:where(.demo-checkbox, .demo-checkbox *) { color: var(--fabric-text-dim); }
+.todo__row:has(:checked) .todo__text:where(.demo-checkbox, .demo-checkbox *)::after { transform: scaleX(1); transition-delay: 100ms; }
+
+/* ---------- Pills: the same check, round, inside a chip ---------- */
+.pills:where(.demo-checkbox, .demo-checkbox *) { width: 480px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pill:where(.demo-checkbox, .demo-checkbox *) {
+  height: 38px;
+  padding: 0 15px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 19px;
+  background: var(--fabric-surface);
+  box-shadow: var(--fabric-edge);
+  color: var(--fabric-text-mid);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease-out, color 200ms ease-out, transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 200ms ease-out;
+}
+.pill:has(:checked):where(.demo-checkbox, .demo-checkbox *) { background: var(--fabric-selected); color: var(--fabric-on-selected); }
+/* light: a chosen pill turns black, its check inverted (white ink, black tick) */
+[data-theme="light"] .pill:has(:checked):where(.demo-checkbox, .demo-checkbox *) { box-shadow: none; }
+[data-theme="light"] .pill:has(:checked) .gc__ink:where(.demo-checkbox, .demo-checkbox *) { background: var(--fabric-page); }
+[data-theme="light"] .pill:has(:checked) .gc__tick:where(.demo-checkbox, .demo-checkbox *) { stroke: var(--fabric-text); }
+[data-theme="light"] .pill:has(:checked) .gc__box:where(.demo-checkbox, .demo-checkbox *) { box-shadow: none; }
+.pill:active:where(.demo-checkbox, .demo-checkbox *) { transform: scale(0.96); transition-duration: 200ms, 200ms, 120ms, 200ms; }
+.pill:active .gc__box:where(.demo-checkbox, .demo-checkbox *) { transform: none; }
+.todo__row:active .gc__box:where(.demo-checkbox, .demo-checkbox *) { transform: scale(0.88); transition-duration: 150ms, 120ms; transition-timing-function: ease-out; }
+
+@media (hover: hover) and (pointer: fine) {
+  .todo__row:hover .gc__box:where(.demo-checkbox, .demo-checkbox *) { box-shadow: var(--fabric-check-hover); }
+  .pill:not(:has(:checked)):hover:where(.demo-checkbox, .demo-checkbox *) { color: var(--fabric-text); }
+  .pill:hover .gc--round .gc__box:where(.demo-checkbox, .demo-checkbox *) { box-shadow: var(--fabric-check-round-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .todo__text:where(.demo-checkbox, .demo-checkbox *), .todo__text:where(.demo-checkbox, .demo-checkbox *)::after, .gc__box:where(.demo-checkbox, .demo-checkbox *), .gc__ink:where(.demo-checkbox, .demo-checkbox *), .gc__tick:where(.demo-checkbox, .demo-checkbox *), .pill:where(.demo-checkbox, .demo-checkbox *), .track:where(.demo-checkbox, .demo-checkbox *), .dot:where(.demo-checkbox, .demo-checkbox *)::before { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+}
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-checkbox { line-height: normal; }

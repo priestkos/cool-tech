@@ -37,6 +37,7 @@ export default function App() {
   const [status, setStatus] = useState<ApiStatus | null>(null)
   const [useReal, setUseReal] = useState(false)
   const [running, setRunning] = useState(false)
+  const [requestError, setRequestError] = useState<string | null>(null)
   const [log, setLog] = useState<RunResult[]>([])
 
   const settings = useMemo(() => buildSrtSettings(toggles), [toggles])
@@ -59,20 +60,28 @@ export default function App() {
 
   const effectiveReal = useReal && (status?.usable ?? false)
 
+  const postPreset = async (presetId: PresetId) => {
+    const auth = await fetch("/api/token", { cache: "no-store" })
+    if (!auth.ok) throw new Error("Could not authorize request")
+    const { token } = await auth.json() as { token: string }
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Lab-Token": token },
+      body: JSON.stringify(effectiveReal ? { presetId, useReal: true } : { presetId, settings, useReal: false }),
+    })
+    const result = await res.json()
+    if (!res.ok) throw new Error(result.error ?? "Preset request failed")
+    return result as RunResult
+  }
+
   const runPreset = async (presetId: PresetId) => {
     setRunning(true)
+    setRequestError(null)
     try {
-      const res = await fetch("/api/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          presetId,
-          settings,
-          useReal: effectiveReal,
-        }),
-      })
-      const result = (await res.json()) as RunResult
+      const result = await postPreset(presetId)
       setLog((prev) => [result, ...prev])
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "Preset request failed")
     } finally {
       setRunning(false)
     }
@@ -80,20 +89,14 @@ export default function App() {
 
   const runAll = async () => {
     setRunning(true)
+    setRequestError(null)
     try {
       for (const preset of PRESETS) {
-        const res = await fetch("/api/run", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            presetId: preset.id,
-            settings,
-            useReal: effectiveReal,
-          }),
-        })
-        const result = (await res.json()) as RunResult
+        const result = await postPreset(preset.id)
         setLog((prev) => [result, ...prev])
       }
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "Preset request failed")
     } finally {
       setRunning(false)
     }
@@ -119,6 +122,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
+      {requestError && <p role="alert" className="p-4 text-red-600">{requestError}</p>}
+      {effectiveReal && <p className="p-4">Real mode uses the server-owned default policy; the controls below affect simulation only.</p>}
       <header className="border-b px-6 py-4">
         <h1 className="text-2xl font-semibold tracking-tight">Sandbox Runtime Playground</h1>
         <p className="text-muted-foreground text-sm mt-1">
