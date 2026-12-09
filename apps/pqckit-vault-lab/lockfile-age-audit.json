@@ -1,0 +1,10 @@
+{
+  "auditedAtUtc": "2026-12-07T12:10:20.794Z",
+  "cutoffUtc": "2026-12-04T12:10:07.885Z",
+  "minimumAgeDays": 3,
+  "packageCount": 403,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "downgrades": [],
+  "ineligible": []
+}

@@ -1,0 +1,11 @@
+/*
+ * Radio group. Native radios (radio.css): a dot that fills from its centre
+ * like the round checkbox, and cards with a highlight that slides to the
+ * choice the library's gooey way (goo-slide.js).
+ */
+
+.rg-screen:where(.demo-radio, .demo-radio *) { width: 340px; display: flex; flex-direction: column; gap: 12px; }
+.field-label:where(.demo-radio, .demo-radio *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-mid); }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-radio { line-height: normal; }

@@ -1,0 +1,96 @@
+/*
+ * Context menu. Right-click (long-press, or Shift+F10 on something
+ * focused) for actions on that thing. Shared: context-menu.css / .js;
+ * the menu drops from the pointer as cloth (cloth-drop.js).
+ */
+/*
+ * Skeleton. Placeholders with the library's dither as their shimmer
+ * (skeleton.js), then the real content fades in. Shared: skeleton.css/js.
+ */
+
+.cx-screen:where(.demo-context-menu, .demo-context-menu *) { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.cx-hint:where(.demo-context-menu, .demo-context-menu *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); text-align: center; min-height: 16px; }
+.cx-hint b:where(.demo-context-menu, .demo-context-menu *) { font-weight: 400; color: var(--fabric-text-mid); }
+.cx-hint kbd:where(.demo-context-menu, .demo-context-menu *) { font: inherit; padding: 1px 5px; border-radius: 5px; background: var(--fabric-raised); color: var(--fabric-text-mid); }
+
+/* ---------- Files ---------- */
+.fl:where(.demo-context-menu, .demo-context-menu *) { width: 380px; padding: 8px; box-sizing: border-box; background: var(--fabric-panel); border-radius: var(--fabric-radius); box-shadow: var(--fabric-edge); }
+.fl-head:where(.demo-context-menu, .demo-context-menu *) { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px 0 12px; }
+/* the heading is a bar across the top of the card, edge to edge, in the control colour
+   (like the Calendar's trigger over its panel), with the files on the panel below it */
+.fl-head:where(.demo-context-menu, .demo-context-menu *) { height: 48px; margin: -8px -8px 6px; padding: 0 18px 0 20px; background: var(--fabric-surface); border-radius: var(--fabric-radius); box-shadow: var(--fabric-edge); }
+.fl-title:where(.demo-context-menu, .demo-context-menu *) { display: flex; align-items: center; gap: 8px; font-size: 13.5px; line-height: 18px; font-weight: 500; color: var(--fabric-text); }
+.fl-title .icon:where(.demo-context-menu, .demo-context-menu *) { width: 16px; height: 16px; color: var(--fabric-text-dim); }
+.fl-count:where(.demo-context-menu, .demo-context-menu *) { font-size: 12.5px; color: var(--fabric-text-dim); font-variant-numeric: tabular-nums; }
+/* rows open and close to exactly nothing: height and padding go together */
+.fl-row:where(.demo-context-menu, .demo-context-menu *) { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms var(--fabric-ease-out), opacity 160ms ease-out; }
+.fl-row[data-enter]:where(.demo-context-menu, .demo-context-menu *), .fl-row[data-leave]:where(.demo-context-menu, .demo-context-menu *) { grid-template-rows: 0fr; opacity: 0; }
+.fl-row[data-enter]:where(.demo-context-menu, .demo-context-menu *), .fl-row[data-enter] > .fl-file:where(.demo-context-menu, .demo-context-menu *) { transition: none; }
+.fl-row > .fl-file:where(.demo-context-menu, .demo-context-menu *) { min-height: 0; overflow: hidden; }
+.fl-row[data-enter] > .fl-file:where(.demo-context-menu, .demo-context-menu *), .fl-row[data-leave] > .fl-file:where(.demo-context-menu, .demo-context-menu *) { padding-top: 0; padding-bottom: 0; }
+.fl-file:where(.demo-context-menu, .demo-context-menu *) {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: 12px;
+  outline: none; cursor: default; user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 120ms ease-out, padding 240ms var(--fabric-ease-out);
+}
+.fl-file:focus-visible:where(.demo-context-menu, .demo-context-menu *) { box-shadow: var(--fabric-ring); }
+.fl-file[data-context]:where(.demo-context-menu, .demo-context-menu *) { background: var(--fabric-raised); box-shadow: none; }
+.fl-icon:where(.demo-context-menu, .demo-context-menu *) { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: calc(34px * var(--fabric-roundness)); background: var(--fabric-raised); color: var(--fabric-text-mid); }
+.fl-icon .icon:where(.demo-context-menu, .demo-context-menu *) { width: 17px; height: 17px; color: inherit; }
+.fl-file[data-context] .fl-icon:where(.demo-context-menu, .demo-context-menu *) { background: var(--fabric-raised-hi); }
+.fl-text:where(.demo-context-menu, .demo-context-menu *) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fl-name:where(.demo-context-menu, .demo-context-menu *) { font-size: 13.5px; line-height: 18px; color: var(--fabric-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-meta:where(.demo-context-menu, .demo-context-menu *) { font-size: 12px; line-height: 16px; color: var(--fabric-text-dim); }
+
+/* ---------- Canvas ---------- */
+.cv:where(.demo-context-menu, .demo-context-menu *) {
+  position: relative;
+  width: 380px; height: 250px;
+  border-radius: var(--fabric-radius);
+  background-color: var(--fabric-surface);
+  box-shadow: var(--fabric-edge);
+  overflow: hidden;
+  outline: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cv:focus-visible:where(.demo-context-menu, .demo-context-menu *) { box-shadow: var(--fabric-edge), var(--fabric-ring); }
+.cv[data-context]:where(.demo-context-menu, .demo-context-menu *) { box-shadow: var(--fabric-edge); }
+.cv__grid:where(.demo-context-menu, .demo-context-menu *) {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgb(var(--fabric-text-rgb) / 0.11) 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+  transition: opacity 200ms ease-out;
+}
+.cv:not([data-grid]) .cv__grid:where(.demo-context-menu, .demo-context-menu *) { opacity: 0; }
+/* its own stacking context: arranging frames never sends one behind the canvas */
+.cv__layer:where(.demo-context-menu, .demo-context-menu *) { position: absolute; inset: 0; isolation: isolate; transform-origin: 50% 50%; transition: transform 380ms var(--fabric-ease-out); }
+.shape:where(.demo-context-menu, .demo-context-menu *) {
+  position: absolute;
+  outline: none;
+  transition: opacity 180ms ease-out, transform 220ms var(--fabric-ease-out), box-shadow 120ms ease-out;
+}
+.shape:where(.demo-context-menu, .demo-context-menu *) { cursor: grab; touch-action: none; box-shadow: var(--fabric-edge); }
+.shape[data-dragging]:where(.demo-context-menu, .demo-context-menu *) { cursor: grabbing; transition: opacity 180ms ease-out, box-shadow 120ms ease-out; }
+.shape:focus-visible:where(.demo-context-menu, .demo-context-menu *), .shape[data-context]:where(.demo-context-menu, .demo-context-menu *), .shape[data-dragging]:where(.demo-context-menu, .demo-context-menu *) { box-shadow: var(--fabric-ring); }
+.shape[data-gone]:where(.demo-context-menu, .demo-context-menu *) { opacity: 0; transform: scale(0.94); pointer-events: none; }
+.shape__name:where(.demo-context-menu, .demo-context-menu *) { position: absolute; left: 0; top: -18px; font-size: 11px; line-height: 14px; color: var(--fabric-text-dim); white-space: nowrap; }
+.shape--frame:where(.demo-context-menu, .demo-context-menu *) { left: 56px; top: 72px; width: 168px; height: 112px; border-radius: 10px; background: var(--fabric-raised); }
+.shape--frame:where(.demo-context-menu, .demo-context-menu *)::before { content: ""; position: absolute; left: 14px; top: 16px; width: 86px; height: 8px; border-radius: 3px; background: rgb(var(--fabric-text-rgb) / 0.18); }
+.shape--frame:where(.demo-context-menu, .demo-context-menu *)::after { content: ""; position: absolute; left: 14px; top: 32px; width: 120px; height: 6px; border-radius: 3px; background: rgb(var(--fabric-text-rgb) / 0.08); box-shadow: 0 12px 0 rgb(var(--fabric-text-rgb) / 0.08); }
+/* a frame holding a circle; its name sits top-left like every frame's */
+.shape--orb:where(.demo-context-menu, .demo-context-menu *) { left: 200px; top: 104px; width: 112px; height: 112px; border-radius: 10px; background: var(--fabric-panel); display: grid; place-items: center; }
+.shape--orb:where(.demo-context-menu, .demo-context-menu *)::before { content: ""; width: 64px; height: 64px; border-radius: 50%; background: var(--fabric-text); }
+
+@media (hover: hover) and (pointer: fine) {
+  .fl-file:hover:where(.demo-context-menu, .demo-context-menu *) { background: rgb(var(--fabric-text-rgb) / 0.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track:where(.demo-context-menu, .demo-context-menu *), .dot:where(.demo-context-menu, .demo-context-menu *)::before, .fl-row:where(.demo-context-menu, .demo-context-menu *), .shape:where(.demo-context-menu, .demo-context-menu *), .cv__layer:where(.demo-context-menu, .demo-context-menu *), .cv__grid:where(.demo-context-menu, .demo-context-menu *) { transition-duration: 0ms !important; }
+}
+
+/* (the original page has no CSS reset: its hint, a <p>, keeps the browser's 1em margins) */
+.cx-hint:where(.demo-context-menu, .demo-context-menu *) { margin: 1em 0; }

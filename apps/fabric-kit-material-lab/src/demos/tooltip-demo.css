@@ -1,0 +1,52 @@
+/*
+ * Tooltip. The one component without cloth, on purpose: a tooltip is
+ * seen dozens of times a minute, so it has to feel instant.
+ *  - the first one waits 500ms (no flashing while the pointer passes over)
+ *  - once one is showing, its neighbours appear at once, with no animation,
+ *    and that stays true for 300ms after it hides
+ *  - it grows out of its trigger: 150ms, from 97% and 3px toward the trigger
+ *  - it leaves in 100ms, a plain fade
+ *  - keyboard focus shows it straight away; Escape hides it
+ */
+
+/* ---------- Toolbar ---------- */
+.toolbar:where(.demo-tooltip, .demo-tooltip *) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--fabric-surface);
+  border-radius: var(--fabric-radius);
+  box-shadow: var(--fabric-edge);
+}
+.tool:where(.demo-tooltip, .demo-tooltip *) {
+  all: unset;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--fabric-icon);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms var(--fabric-ease-out);
+}
+.tool .icon:where(.demo-tooltip, .demo-tooltip *) { color: inherit; }
+.tool:active:where(.demo-tooltip, .demo-tooltip *) { transform: scale(0.94); }
+.tool:focus-visible:where(.demo-tooltip, .demo-tooltip *) { box-shadow: var(--fabric-ring); }
+.tool[aria-pressed="true"]:where(.demo-tooltip, .demo-tooltip *) { background: var(--fabric-raised); color: var(--fabric-text); }
+.toolbar__sep:where(.demo-tooltip, .demo-tooltip *) { width: 1px; height: 18px; margin: 0 4px; background: var(--fabric-hairline); }
+
+/* ---------- Avatars ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover:where(.demo-tooltip, .demo-tooltip *) { background: var(--fabric-raised); color: var(--fabric-text); }
+  .tool[aria-pressed="true"]:hover:where(.demo-tooltip, .demo-tooltip *) { background: var(--fabric-raised-hi); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool:where(.demo-tooltip, .demo-tooltip *), .track:where(.demo-tooltip, .demo-tooltip *), .dot:where(.demo-tooltip, .demo-tooltip *)::before { transition-duration: 0ms; }
+}
+/* the stack's avatars are buttons: clear only the button defaults */
+.avatar-stack > button.avatar:where(.demo-tooltip, .demo-tooltip *) { appearance: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-tooltip { line-height: normal; }

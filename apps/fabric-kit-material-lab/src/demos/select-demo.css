@@ -1,0 +1,2 @@
+/* (from select.css: the page's slot) */
+.frame__slot:where(.demo-select, .demo-select *) { width: 299px; height: 300px; }

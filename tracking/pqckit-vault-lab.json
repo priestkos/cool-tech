@@ -1,0 +1,19 @@
+{
+  "id": "pqckit-vault-lab",
+  "title": "pqckit Vault Lab",
+  "url": "https://github.com/Atharvsinh-codez/post-quantum-cryptography-kit",
+  "date": "2026-12-07",
+  "sourceRefs": [
+    "https://github.com/Atharvsinh-codez/post-quantum-cryptography-kit",
+    "https://www.npmjs.com/package/@pqckit/core/v/0.1.0",
+    "https://x.com/athrix_codes/status/2128830139702321179"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersion": "0.1.0",
+    "npmPublishedUtc": "2026-12-04T06:45:40.801Z",
+    "gitCommit": "7de41c819ebd6711b309fc575399621787c197c9",
+    "license": "Apache-2.0",
+    "note": "Sai approved this on Dec 7, 2026, 5:38 PM IST (\"Build both\")."
+  }
+}

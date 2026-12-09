@@ -1,0 +1,26 @@
+/* the original Switch page's card (demo only, not part of the component) */
+.card:where(.demo-switch, .demo-switch *) {
+  width: 360px;
+  padding: 6px 16px;
+  background: var(--fabric-card);
+  border-radius: var(--fabric-radius);
+  box-shadow: var(--fabric-edge);
+}
+.card__title:where(.demo-switch, .demo-switch *) { padding: 12px 0 4px; font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+
+.row:where(.demo-switch, .demo-switch *) {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.row + .row:where(.demo-switch, .demo-switch *) { border-top: 1px solid var(--fabric-hairline); }
+.row__text:where(.demo-switch, .demo-switch *) { flex: 1; min-width: 0; }
+.row__name:where(.demo-switch, .demo-switch *) { font-size: 13.5px; line-height: 18px; color: var(--fabric-text); }
+.row__hint:where(.demo-switch, .demo-switch *) { margin-top: 2px; font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+.row[data-disabled]:where(.demo-switch, .demo-switch *) { cursor: not-allowed; }
+.row[data-disabled] .row__name:where(.demo-switch, .demo-switch *) { color: var(--fabric-text-dim); }
+.row[data-disabled] .row__hint:where(.demo-switch, .demo-switch *) { color: var(--fabric-text-faint); }

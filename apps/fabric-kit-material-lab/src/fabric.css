@@ -1,0 +1,176 @@
+/*
+ * fabric.css — Fabric Kit's theme: every colour, radius, ring and curve the
+ * components use, as --fabric-* variables (prefixed, so they never clash
+ * with your own shadcn theme). Installed by `shadcn add @fabrickit/theme`
+ * (it lands in your global CSS) — or import this file once, globally.
+ * Dark by default. For light, put data-theme="light" on <html> (or on any
+ * element: the tokens follow it down the tree; data-theme="dark" turns back).
+ */
+:root, [data-theme="dark"] {
+  --fabric-page: #111111;
+  --fabric-surface: #191919;      /* triggers, recessed tiles */
+  --fabric-panel: #202020;        /* open panels */
+  --fabric-raised: #2a2a2a;       /* hover, range band */
+  --fabric-raised-hi: #343434;    /* hover inside a band */
+  --fabric-preview: #252525;      /* soft preview fills */
+  --fabric-text: #e0e0e0;
+  --fabric-text-mid: rgb(224 224 224 / 0.6);
+  --fabric-text-dim: rgb(224 224 224 / 0.38);
+  --fabric-text-faint: rgb(224 224 224 / 0.2);
+  --fabric-icon: rgb(224 224 224 / 0.55);
+  --fabric-danger: #ff7a7a;       /* destructive actions */
+  --fabric-success: #74d39b;        /* the one green: success and "strong" */
+  --fabric-text-rgb: 224 224 224;   /* for tints: rgb(var(--fabric-text-rgb) / 0.1) */
+  --fabric-danger-rgb: 255 122 122;
+  --fabric-success-rgb: 116 211 155;
+  --fabric-on-danger: #2b0f0f;      /* text on a danger fill */
+  --fabric-line: #4a4a4a;           /* control outlines (an empty checkbox, a radio ring) */
+  --fabric-line-hi: #5a5a5a;        /* … hovered */
+  --fabric-raised-press: #3c3c3c;   /* pressed, or hovered past raised */
+  --fabric-neutral: #8c8c8c;        /* a neutral mark (away status, untagged) */
+  --fabric-muted: #6e6e6e;          /* a comparison series in a chart */
+  --fabric-edge: inset 0 0 1.5px rgb(255 255 255 / 0.08);
+  --fabric-hairline: rgb(255 255 255 / 0.06);   /* a rule between rows */
+  --fabric-primary-hover: #ffffff;  /* a primary fill, hovered */
+  --fabric-knob: rgb(224 224 224 / 0.6);   /* a switch's knob, off */
+  --fabric-knob-shadow: none;
+  --fabric-check-edge: inset 0 0 0 1.5px #343434;   /* an empty checkbox's outline */
+  --fabric-check-round: transparent;                /* an empty round checkbox's fill… */
+  --fabric-check-round-edge: inset 0 0 0 1.5px #4a4a4a;   /* …and its ring */
+  --fabric-check-hover: inset 0 0 0 1.5px #4a4a4a;         /* an empty box, hovered */
+  --fabric-check-round-hover: inset 0 0 0 1.5px #5a5a5a;
+  --fabric-card: var(--fabric-panel);        /* a card or modal that sits on the page (dialog, sheet, toast, tab panel…) */
+  --fabric-scrim: rgb(0 0 0 / 0.5);         /* what dims the page behind a modal */
+  --fabric-selected: var(--fabric-raised);  /* the chosen one in a set: tab, preset, pill, radio card */
+  --fabric-on-selected: var(--fabric-text); /* text on it */
+  --fabric-slide-edge: inset 0 0 0 1px rgb(255 255 255 / 0.14);   /* a sliding highlight's edge (radio cards) */
+  --fabric-zone-focus: inset 0 0 0 1.5px rgb(224 224 224 / 0.22);  /* a drop zone, keyboard-focused */
+  --fabric-tint: rgb(255 255 255 / 0.06);                          /* a faint hover wash on a bare icon button */
+  --fabric-cloth: 69 68 67;          /* a free-hanging cloth's colour, "r g b" (hold to delete) */
+  --fabric-shimmer: rgb(255 255 255 / 0.14);   /* a skeleton's passing dots */
+  --fabric-weave: 0.72;             /* how strong an avatar's dotted weave is (0–1) */
+  --fabric-fold-shade: 0.62;        /* how dark a cloth's dithered fold shadows get (0–1) */
+  --fabric-icon-bg: 30;             /* the grey a see-through icon is made solid against (0–255) */
+  /* Keyboard focus: one ring everywhere. --ring where it's drawn as a shadow,
+     --focus where it's drawn as an outline; they look the same. */
+  --fabric-ring: 0 0 0 1.5px rgb(255 255 255 / 0.45);
+  --fabric-focus: 1.5px solid rgb(255 255 255 / 0.45);
+  --fabric-focus-color: rgb(255 255 255 / 0.45);
+  --fabric-shadow: none;
+  --fabric-panel-edge: none;
+  --fabric-radius: 15px;           /* panels and cards */
+  --fabric-cell-radius: 10px;      /* cells inside a panel (days, menu rows) */
+  --fabric-radius-sm: 8px;         /* small marks: dots, steppers, chips inside rows */
+  /* Controls (buttons, fields, triggers) are all equally round: the radius
+     is 40% of the height. 38px → 15, 36px → 14.4, 34px → 13.6, 28px → 11.2.
+     Use: border-radius: calc(<height> * var(--fabric-roundness)). */
+  --fabric-roundness: 0.4;
+  --fabric-tuck: 15px;            /* how far a panel tucks up behind its trigger */
+  /* Motion: the library's curves (springs in JS use their own w / z) */
+  --fabric-ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* the default: things arriving */
+  --fabric-ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);  /* a softer arrival */
+  --fabric-ease-in: cubic-bezier(0.5, 0, 0.75, 0);          /* things leaving */
+  --fabric-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);     /* moving from one place to another */
+  --fabric-ease-in-out-quick: cubic-bezier(0.45, 0, 0.3, 1);
+  --fabric-ease-settle: cubic-bezier(0.3, 1.4, 0.5, 1);     /* a small overshoot */
+  --fabric-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);     /* a springy overshoot */
+  --fabric-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);        /* a pop */
+  --fabric-ease-chevron: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+[data-theme="dark"] { color-scheme: dark; }
+
+/* Light: shadcn-like. Pure white, near-black text, the lightest greys for
+   fills, and a light #ededed border where a control needs an edge. No shadows.
+   Strokes are the same everywhere: a border is 1px #ededed; hovered or
+   focused it darkens to 1px #a3a3a3; an error is 1px danger; the keyboard
+   focus ring is 1.5px #a3a3a3. */
+[data-theme="light"] {
+  color-scheme: light;
+  --fabric-page: #ffffff;
+  --fabric-surface: #ffffff;       /* outline-style controls: white, with the edge below */
+  --fabric-panel: #fbfbfb;         /* open panels: a faint off-grey, under a white trigger */
+  --fabric-raised: #f0f0f0;        /* soft fills (a secondary button, a selected row) */
+  --fabric-raised-hi: #e8e8e8;     /* …hovered; a switch's track, off */
+  --fabric-preview: #f4f4f4;
+  --fabric-text: #1e1e1e;
+  --fabric-text-mid: rgb(30 30 30 / 0.55);   /* #848484 on white */
+  --fabric-text-dim: rgb(30 30 30 / 0.4);
+  --fabric-text-faint: rgb(30 30 30 / 0.2);
+  --fabric-icon: rgb(30 30 30 / 0.55);
+  --fabric-danger: #e7000b;
+  --fabric-success: #16a34a;
+  --fabric-text-rgb: 30 30 30;
+  --fabric-danger-rgb: 231 0 11;
+  --fabric-success-rgb: 22 163 74;
+  --fabric-on-danger: #ffffff;
+  --fabric-line: #ededed;
+  --fabric-line-hi: #a3a3a3;
+  --fabric-raised-press: #dcdcdc;
+  --fabric-neutral: #a3a3a3;
+  --fabric-muted: #d4d4d4;
+  --fabric-edge: inset 0 0 0 1px #ededed;   /* the border */
+  --fabric-hairline: #ededed;
+  --fabric-primary-hover: #2e2e2e;
+  --fabric-knob: #ffffff;
+  --fabric-knob-shadow: none;
+  --fabric-check-edge: inset 0 0 0 1px #ededed;
+  --fabric-check-round: #ffffff;
+  --fabric-check-round-edge: inset 0 0 0 1px #ededed;
+  --fabric-check-hover: inset 0 0 0 1px #a3a3a3;
+  --fabric-check-round-hover: inset 0 0 0 1px #a3a3a3;
+  --fabric-card: #ffffff;                   /* cards are white on the page; only drop-down panels are off-grey */
+  --fabric-scrim: rgb(255 255 255 / 0.75);  /* the page fades to white behind a modal */
+  --fabric-selected: #1e1e1e;               /* the chosen one is black … */
+  --fabric-on-selected: #ffffff;            /* … with white on it */
+  --fabric-slide-edge: 0 0 0 0 transparent;
+  --fabric-zone-focus: inset 0 0 0 1px #a3a3a3;
+  --fabric-tint: rgb(0 0 0 / 0.04);
+  --fabric-cloth: 200 200 200;   /* grey enough to read over a white row */
+  --fabric-shimmer: rgb(0 0 0 / 0.09);
+  --fabric-weave: 0.48;   /* soft grey dots on the light avatar */
+  --fabric-fold-shade: 0.2;
+  --fabric-icon-bg: 255;
+  --fabric-ring: inset 0 0 0 1px #a3a3a3;   /* focus: the border just darkens, no halo */
+  --fabric-focus: 1.5px solid #a3a3a3;
+  --fabric-focus-color: rgb(163 163 163 / 0.8);
+  --fabric-shadow: none;
+  --fabric-panel-edge: inset 0 0 0 1px #ededed;
+}
+
+/*
+ * The scope every Fabric Kit component renders inside (its root has class
+ * "fui"). Component CSS is scoped with :where(.fui-<name>, .fui-<name> *), so it never reaches
+ * the rest of your page. The components were designed at 14px.
+ */
+.fui {
+  font-size: 14px;
+  line-height: normal;
+  color: var(--fabric-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.fui *, .fui *::before, .fui *::after { box-sizing: border-box; }
+
+/* Icons: Hugeicons (stroke rounded), drawn on their 24-unit grid */
+:where(.fui) .icon { width: 18px; height: 18px; flex: none; display: block; color: var(--fabric-icon); }
+:where(.fui) .icon :is(path, circle, rect, line, polyline, ellipse) { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+:where(.fui) .icon [fill="currentColor"] { fill: currentColor; }
+/* A see-through icon colour, made solid: the same grey it would be over a
+   panel. An icon's lines overlap where they join, and a see-through stroke
+   paints those joins twice, so they'd show darker or brighter. Solid colours
+   come through unchanged. (Browsers without relative colours keep the above.) */
+:where(.fui) .icon :is(path, circle, rect, line, polyline, ellipse) { stroke: rgb(from currentColor calc(r * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(g * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(b * alpha + var(--fabric-icon-bg) * (1 - alpha)) / 1); }
+:where(.fui) .icon [fill="currentColor"] { fill: rgb(from currentColor calc(r * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(g * alpha + var(--fabric-icon-bg) * (1 - alpha)) calc(b * alpha + var(--fabric-icon-bg) * (1 - alpha)) / 1); }
+:where(.fui) .icon--sm { width: 16px; height: 16px; }
+
+/* The cloth stage (cloth-drop.js), shown only while a panel drops */
+:where(.fui) .cloth {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+  clip-path: inset(0 -100px -140px -100px);
+}
+:where(.fui) .cloth canvas { position: absolute; pointer-events: none; }
