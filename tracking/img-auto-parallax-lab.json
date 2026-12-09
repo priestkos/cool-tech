@@ -1,0 +1,20 @@
+{
+  "id": "img-auto-parallax-lab",
+  "title": "img-auto-parallax Lab",
+  "url": "https://github.com/antfu/img-auto-parallax",
+  "date": "2026-12-07",
+  "sourceRefs": [
+    "https://github.com/antfu/img-auto-parallax",
+    "https://img-auto-parallax.vercel.app",
+    "https://x.com/antfu7/status/2127569937015427409",
+    "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersion": "0.3.2",
+    "publishedUtc": "2026-12-03T02:51:02.627Z",
+    "gitCommit": "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 7, 2026, 5:38 PM IST (\"Build both\")."
+  }
+}

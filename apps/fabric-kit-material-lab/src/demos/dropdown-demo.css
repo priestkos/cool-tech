@@ -1,0 +1,15 @@
+/* the original Dropdown page's frame and caption (dropdown.css), for the demo */
+/* room for the menu (260) + gap + submenu (200); the menu sits centred in
+   the preview (the submenu, opening to its right, still has room) */
+.frame__slot:where(.demo-dropdown, .demo-dropdown *) { width: 466px; height: 330px; display: flex; justify-content: center; }
+
+/* ---------- Caption ---------- */
+.dd-log:where(.demo-dropdown, .demo-dropdown *) {
+  position: absolute;
+  left: 0; right: 0; bottom: 28px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--fabric-text-dim);
+}
+.dd-log b:where(.demo-dropdown, .demo-dropdown *) { font-weight: 400; color: var(--fabric-text-mid); }
+
