@@ -1,16 +1,13 @@
 import { describe, expect, test } from "bun:test"
-
-const API = `http://127.0.0.1:${process.env.SPRITE_STACK_STUDIO_API_PORT ?? "3924"}`
+import { handleRequest } from "../server/index"
 
 describe("slicer API validation", () => {
   test("rejects non-image upload", async () => {
-    const form = new FormData()
-    form.append("file", new Blob(["not an image"], { type: "text/plain" }), "note.txt")
-    const res = await fetch(`${API}/api/slice`, { method: "POST", body: form }).catch(() => null)
-    if (!res) {
-      expect(true).toBe(true)
-      return
-    }
-    expect(res.status).toBe(415)
+    const request = new Request("http://localhost:3924/api/slice", {
+      method: "POST",
+      headers: { host: "localhost:3924", "content-type": "application/json" },
+      body: JSON.stringify({ name: "note.txt", type: "text/plain", data: "bm90IGFuIGltYWdl", options: {} }),
+    })
+    expect((await handleRequest(request)).status).toBe(415)
   })
 })
