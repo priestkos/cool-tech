@@ -1,0 +1,18 @@
+{
+  "id": "stained-glass-vfx-lab",
+  "title": "Stained Glass VFX Lab",
+  "url": "https://github.com/iamtechartist/stained-glass-game-vfx",
+  "date": "2026-12-10",
+  "sourceRefs": [
+    "https://github.com/iamtechartist/stained-glass-game-vfx",
+    "https://iamtechartist.com/stained-glass-game-vfx/"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitHead": "594dfa8e17d134dcb60b31336041c0cd1e7bf61f",
+    "commitDateUtc": "2026-12-07T14:27:07Z",
+    "license": "MIT",
+    "assetNotes": "Stone texture Dark Rock — Poly Haven (CC0)",
+    "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\")."
+  }
+}

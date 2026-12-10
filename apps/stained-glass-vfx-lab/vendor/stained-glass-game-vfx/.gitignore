@@ -1,0 +1,14 @@
+node_modules/
+dist/
+demo/
+review/
+backups/
+release.sh
+.DS_Store
+# checks that need a private capture rig on the author's machine
+tools/look.mjs
+tools/fps.mjs
+tools/soundcheck.mjs
+tools/dumptex.mjs
+tools/demo.mjs
+tools/sweep.mjs
