@@ -1210,6 +1210,25 @@
         "license": "Apache-2.0",
         "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Pinned gaussian-splat-lite@1.11.1 with three@0.187.0. Static-hostable. Demo slug gaussian-splat-lite-lab (apps/gaussian-splat-lite-lab); merged in PR #185 (f9baf97c)."
       }
+    },
+    {
+      "id": "motionsites-skill-lab",
+      "title": "MotionSites Skill Lab",
+      "url": "https://github.com/Motionsites-AI/claude-skill",
+      "date": "2026-12-10",
+      "sourceRefs": [
+        "https://github.com/Motionsites-AI/claude-skill",
+        "https://motionsites.ai",
+        "https://x.com/viktoroddy/status/2130833720492052824"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitTag": "v2.0.0",
+        "gitCommit": "89c4591d2327904e3162c916bcb9a25eeb94b64c",
+        "committedUtc": "2026-11-23T08:44:45Z",
+        "license": "MIT for SKILL.md, references/, scripts/; examples/ and media/ excluded and not used",
+        "note": "Sai approved this on Dec 10, 2026, 9:58 AM IST (\"Build both\"). Upstream MotionSites Web Builder skill v2.0.0 at 89c4591. Demo slug motionsites-skill-lab (apps/motionsites-skill-lab); merged in PR #187 (afd03514)."
+      }
     }
   ],
   "skipped": [
