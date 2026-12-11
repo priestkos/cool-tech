@@ -1229,6 +1229,24 @@
         "license": "MIT for SKILL.md, references/, scripts/; examples/ and media/ excluded and not used",
         "note": "Sai approved this on Dec 10, 2026, 9:58 AM IST (\"Build both\"). Upstream MotionSites Web Builder skill v2.0.0 at 89c4591. Demo slug motionsites-skill-lab (apps/motionsites-skill-lab); merged in PR #187 (afd03514)."
       }
+    },
+    {
+      "id": "stained-glass-vfx-lab",
+      "title": "Stained Glass VFX Lab",
+      "url": "https://github.com/iamtechartist/stained-glass-game-vfx",
+      "date": "2026-12-10",
+      "sourceRefs": [
+        "https://github.com/iamtechartist/stained-glass-game-vfx",
+        "https://iamtechartist.com/stained-glass-game-vfx/"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitHead": "594dfa8e17d134dcb60b31336041c0cd1e7bf61f",
+        "commitDateUtc": "2026-12-07T14:27:07Z",
+        "license": "MIT",
+        "assetNotes": "Stone texture Dark Rock \u2014 Poly Haven (CC0)",
+        "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Upstream stained-glass-game-vfx at 594dfa8. Static-hostable. Demo slug stained-glass-vfx-lab (apps/stained-glass-vfx-lab); merged in PR #189 (30548e7a)."
+      }
     }
   ],
   "skipped": [
