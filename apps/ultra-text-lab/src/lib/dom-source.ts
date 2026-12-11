@@ -38,6 +38,8 @@ export function syncSourceFromPreset(
     if (block.depth != null) el.dataset.textDepth = String(block.depth)
     const text = block.tag === 'p' && preset.id === 'paragraph' ? paragraphText : block.text
     el.textContent = text
+    el.style.color = color
+    el.style.opacity = '1'
     root.append(el)
   }
 

@@ -1,14 +1,9 @@
 import { DomText, type DomSdf, type DomSdfStats } from 'ultra-text'
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  PerspectiveCamera,
-  Scene,
-} from 'three'
+import { Color, NoToneMapping, PerspectiveCamera, Scene, SRGBColorSpace } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { WebGPURenderer } from 'three/webgpu'
 import { FpsAccumulator } from '../lib/frame-ms.ts'
+import { applyCameraFit } from '../lib/fit-camera.ts'
 import { describeRenderPath, estimateDevicePxPerEm } from '../lib/render-path.ts'
 
 export const SDF_BELOW_PX = 96
@@ -69,6 +64,8 @@ export async function runUltraTextScene(options: RunSceneOptions): Promise<Ultra
   const initialH = host.clientHeight || 480
   renderer.setSize(initialW, initialH, false)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.outputColorSpace = SRGBColorSpace
+  renderer.toneMapping = NoToneMapping
   await renderer.init()
 
   if (!(renderer.backend as { isWebGPUBackend?: boolean } | undefined)?.isWebGPUBackend) {
@@ -79,19 +76,16 @@ export async function runUltraTextScene(options: RunSceneOptions): Promise<Ultra
   const scene = new Scene()
   scene.background = new Color(0x0c1218)
 
-  const camera = new PerspectiveCamera(45, 1, 1, 50000)
-  camera.position.set(0, 0, 280)
+  const camera = new PerspectiveCamera(38, 1, 1, 50000)
 
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
-  controls.target.set(0, 0, 0)
-
-  scene.add(new AmbientLight(0xffffff, 0.55))
-  const key = new DirectionalLight(0xffffff, 1.1)
-  key.position.set(400, 600, 800)
-  scene.add(key)
+  controls.minDistance = 80
+  controls.maxDistance = 8000
 
   let domText: DomSdf | null = null
+  let lastFitW = 0
+  let lastFitH = 0
   try {
     await document.fonts.ready
     const rect = source.getBoundingClientRect()
@@ -114,13 +108,16 @@ export async function runUltraTextScene(options: RunSceneOptions): Promise<Ultra
       quality: cpuAtlas ? 'standard' : 'high',
       atlasMode: cpuAtlas ? 'cpu' : 'auto',
       cpuWorker: true,
-      tone: { backdrop: 0x0c1218 },
+      // Light ink on dark UI: tone compensates sRGB→linear blending (see ultra-text README).
+      tone: { backdrop: '#0c1218', strength: 1 },
       includeRootBackground: false,
       maxAtlasSize: 1024,
     })
     domText = text
     text.position.set(-text.width / 2, -text.height / 2, 0)
     scene.add(text)
+    lastFitW = text.width
+    lastFitH = text.height
     onBootError(null)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
@@ -137,12 +134,26 @@ export async function runUltraTextScene(options: RunSceneOptions): Promise<Ultra
     }
   }
 
+  const refitIfNeeded = () => {
+    if (!domText) return
+    const tw = domText.width
+    const th = domText.height
+    if (Math.abs(tw - lastFitW) < 2 && Math.abs(th - lastFitH) < 2) return
+    lastFitW = tw
+    lastFitH = th
+    domText.position.set(-tw / 2, -th / 2, 0)
+    applyCameraFit(camera, controls, 0, 0, tw, th, 1.48)
+  }
+
   const resize = () => {
     const w = host.clientWidth || 640
     const h = host.clientHeight || 480
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    if (domText) {
+      applyCameraFit(camera, controls, 0, 0, domText.width, domText.height, 1.48)
+    }
   }
   resize()
   const ro = new ResizeObserver(resize)
@@ -154,6 +165,7 @@ export async function runUltraTextScene(options: RunSceneOptions): Promise<Ultra
     if (disposed) return
     const dt = (now - clock.last) / 1000
     clock.last = now
+    refitIfNeeded()
     controls.update()
 
     renderer.render(scene, camera)

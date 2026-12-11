@@ -7,6 +7,7 @@ export interface CanvasLuminanceResult {
   maxLuma?: number
   darkFraction?: number
   brightFraction?: number
+  inkBrightFraction?: number
 }
 
 /** Fallback when canvas readback is opaque black on SwiftShader: decode viewport PNG in-page. */
@@ -117,19 +118,46 @@ async function analyzeWebGpuCanvas(
     const meanLuma = n ? sum / n : 0
     const darkFraction = n ? dark / n : 0
     const brightFraction = n ? bright / n : 0
+
+    // Legible near-white ink should populate the center band, not just emoji edges.
+    const x0 = Math.floor(w * 0.12)
+    const x1 = Math.ceil(w * 0.88)
+    const y0 = Math.floor(h * 0.12)
+    const y1 = Math.ceil(h * 0.88)
+    let inkBright = 0
+    let inkSamples = 0
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        const i = (y * w + x) * 4
+        const l =
+          0.2126 * (data[i] ?? 0) + 0.7152 * (data[i + 1] ?? 0) + 0.0722 * (data[i + 2] ?? 0)
+        inkSamples += 1
+        if (l >= 150) inkBright += 1
+      }
+    }
+    const inkBrightFraction = inkSamples ? inkBright / inkSamples : 0
+
     const ok =
       meanLuma >= threshold &&
       meanLuma < 248 &&
       maxLuma >= 18 &&
       darkFraction >= 0.5 &&
-      brightFraction >= 0.0001
+      brightFraction >= 0.0001 &&
+      inkBrightFraction >= 0.004
     return {
       ok,
       meanLuma,
       maxLuma,
       darkFraction,
       brightFraction,
-      reason: ok ? null : imageLoaded ? 'canvas lacks visible text' : 'canvas decode failed',
+      inkBrightFraction,
+      reason: ok
+        ? null
+        : imageLoaded
+          ? inkBrightFraction < 0.004
+            ? 'text ink too dim in viewport center'
+            : 'canvas lacks visible text'
+          : 'canvas decode failed',
     }
   }, minMean)
 }
