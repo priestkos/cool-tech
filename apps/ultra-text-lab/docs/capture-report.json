@@ -1,0 +1,20 @@
+{
+  "softwareGpu": true,
+  "chromiumArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu"
+  ],
+  "adapterLine": "WebGPU: ready",
+  "bootError": null,
+  "canvasCheck": {
+    "ok": true,
+    "meanLuma": 17.662605030847914,
+    "maxLuma": 43.791399999999996,
+    "darkFraction": 0.9954915163495593,
+    "brightFraction": 0.10096985421299728,
+    "reason": null
+  },
+  "screenshotPath": "/agent/repos/cool-tech/apps/ultra-text-lab/docs/ultra-text-lab-screenshot.png",
+  "videoPath": "/agent/repos/cool-tech/apps/ultra-text-lab/docs/ultra-text-lab-demo.webm"
+}
