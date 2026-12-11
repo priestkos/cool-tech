@@ -1247,6 +1247,26 @@
         "assetNotes": "Stone texture Dark Rock \u2014 Poly Haven (CC0)",
         "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Upstream stained-glass-game-vfx at 594dfa8. Static-hostable. Demo slug stained-glass-vfx-lab (apps/stained-glass-vfx-lab); merged in PR #189 (30548e7a)."
       }
+    },
+    {
+      "id": "nedo-sim-lab",
+      "title": "NeDO Sim Lab",
+      "url": "https://github.com/scottstts/NeDO-Web-Sim",
+      "date": "2026-12-11",
+      "sourceRefs": [
+        "https://github.com/scottstts/NeDO-Web-Sim",
+        "https://www.npmjs.com/package/nedo-web-sim",
+        "https://x.com/scottstts/status/2130085353239261390"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.1.0",
+        "npmPublishedUtc": "2026-12-07T23:32:30.544Z",
+        "gitCommit": "0f9798602d407bd8f0a012a63a3acbc549375a80",
+        "committedUtc": "2026-12-07T23:18:24Z",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 8, 2026, 10:35 AM IST (\"Build both\"). Pinned nedo-web-sim@0.1.0 at 0f97986. Static-hostable. Demo slug nedo-sim-lab (apps/nedo-sim-lab); merged in PR #190 (f668e66e)."
+      }
     }
   ],
   "skipped": [
