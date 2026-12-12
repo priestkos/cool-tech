@@ -25,6 +25,7 @@ const PENDING_SLUGS = [
   "psychoscript-lab",
   "img-auto-parallax-lab",
   "tui-terminal-lab",
+  "open-scenes-lab",
 ]
 
 function run(args) {
@@ -60,7 +61,7 @@ test("pending process labs stay off the live list", () => {
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 7 live, 15 pending/)
+    assert.match(result.stdout, /index\.html: 7 live, 16 pending/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     const liveHrefs = [
@@ -82,7 +83,7 @@ test("pending process labs stay off the live list", () => {
     assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
     assert.equal(html.includes('href="/apps/notes-only/'), false)
     assert.match(html, /7 browser-based demos/)
-    assert.match(html, /The 15 apps below/)
+    assert.match(html, /The 16 apps below/)
     assert.match(html, /vendored ONNX embeddings/)
     assert.match(html, /no in-browser interpreter/)
 
@@ -95,7 +96,7 @@ test("pending process labs stay off the live list", () => {
     const processAt = html.indexOf("Needs a real process at runtime")
     assert.ok(workersAt > 0 && workersAt < positions[0])
     assert.ok(processAt > positions[2] && processAt < positions[3])
-    assert.equal((html.match(/<code>/g) ?? []).length, 15)
+    assert.equal((html.match(/<code>/g) ?? []).length, 16)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
@@ -106,7 +107,7 @@ test("a site with no apps still lists every pending lab", () => {
   try {
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 0 live, 15 pending/)
+    assert.match(result.stdout, /index\.html: 0 live, 16 pending/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /0 browser-based demos/)
     assert.equal(html.includes("<li>"), false)
