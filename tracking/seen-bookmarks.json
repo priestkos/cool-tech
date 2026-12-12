@@ -1287,6 +1287,22 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 12, 2026, 1:51 AM IST (\"Build both: Ultra-Text now, Svedit on Dec 13\"). Static-hostable. Demo slug ultra-text-lab (apps/ultra-text-lab); merged in PR #193 (b1cf2c69)."
       }
+    },
+    {
+      "id": "open-scenes-lab",
+      "title": "Open Scenes Lab",
+      "url": "https://github.com/egeozin/open-scenes",
+      "date": "2026-12-12",
+      "sourceRefs": [
+        "https://github.com/egeozin/open-scenes"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "d02d4e110444ad64c0930fad98c2be6a3312b549",
+        "commitDate": "2026-12-09T02:55:38Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 10, 2026, 9:58 AM IST (\"Build both\"). Non-static: listed as PENDING in scripts/make-index.mjs because it requires the vendored Open Scenes Node director and local scene assets. Demo slug open-scenes-lab (apps/open-scenes-lab); merged in PR #194 (8721a59e)."
+      }
     }
   ],
   "skipped": [
