@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { Copy, Check, Upload } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,15 +21,7 @@ function formatBytes(n: number) {
 }
 
 function PreviewPane({ svg }: { svg: string }) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-
-  useEffect(() => {
-    const url = createSvgPreviewUrl(svg)
-    setPreviewUrl(url)
-    return () => {
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [svg])
+  const previewUrl = useMemo(() => createSvgPreviewUrl(svg), [svg])
 
   return (
     <div className="flex min-h-[160px] items-center justify-center rounded-md border border-dashed border-border bg-muted/30 p-4">
