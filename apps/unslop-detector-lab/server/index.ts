@@ -30,68 +30,79 @@ function rejectUnsafePost(req: Request): Response | null {
   return null
 }
 
-function json(data: unknown, status = 200) {
+function json(data: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json" },
   })
 }
 
+function logServerError(context: string, err: unknown) {
+  console.error(`[unslop-detector-lab] ${context}`, err)
+}
+
 export async function handleRequest(req: Request): Promise<Response> {
-  if (req.method === "POST") {
-    const rejected = rejectUnsafePost(req)
-    if (rejected) return rejected
+  try {
+    if (req.method === "POST") {
+      const rejected = rejectUnsafePost(req)
+      if (rejected) return rejected
+    }
+
+    const url = new URL(req.url)
+
+    if (url.pathname === "/api/health" && req.method === "GET") {
+      return json({ ok: true, upstream: "unslop-anything@3.5.0" })
+    }
+
+    if (url.pathname === "/api/rules" && req.method === "GET") {
+      const platformParam = url.searchParams.get("platform")
+      const query = url.searchParams.get("q") ?? ""
+      let platform: ReturnType<typeof sanitizePlatform> | undefined
+      try {
+        platform = platformParam ? sanitizePlatform(platformParam) : undefined
+      } catch (err) {
+        logServerError("GET /api/rules platform", err)
+        return json({ error: "Invalid platform" }, 400)
+      }
+      const rules = filterRules(listUpstreamRules(), query, platform)
+      return json({ count: rules.length, rules })
+    }
+
+    if (url.pathname === "/api/detect" && req.method === "POST") {
+      let body: { code?: string; filename?: string; platform?: unknown }
+      try {
+        body = (await req.json()) as { code?: string; filename?: string; platform?: unknown }
+      } catch {
+        return json({ error: "Invalid JSON body" }, 400)
+      }
+
+      if (typeof body.code !== "string" || !body.code.trim()) {
+        return json({ error: "code is required" }, 400)
+      }
+      if (typeof body.filename !== "string" || !body.filename.trim()) {
+        return json({ error: "filename is required" }, 400)
+      }
+
+      try {
+        const platform = sanitizePlatform(body.platform ?? "web")
+        sanitizeFilename(body.filename)
+        const result = runDetection({
+          code: body.code,
+          filename: body.filename,
+          platform,
+        })
+        return json(result as unknown as Record<string, unknown>)
+      } catch (err) {
+        logServerError("POST /api/detect", err)
+        return json({ error: "Scan request could not be processed" }, 400)
+      }
+    }
+
+    return json({ error: "Not found" }, 404)
+  } catch (err) {
+    logServerError("handleRequest", err)
+    return json({ error: "Internal server error" }, 500)
   }
-
-  const url = new URL(req.url)
-
-  if (url.pathname === "/api/health" && req.method === "GET") {
-    return json({ ok: true, upstream: "unslop-anything@3.5.0" })
-  }
-
-  if (url.pathname === "/api/rules" && req.method === "GET") {
-    const platformParam = url.searchParams.get("platform")
-    const query = url.searchParams.get("q") ?? ""
-    let platform: ReturnType<typeof sanitizePlatform> | undefined
-    try {
-      platform = platformParam ? sanitizePlatform(platformParam) : undefined
-    } catch (err) {
-      return json({ error: err instanceof Error ? err.message : String(err) }, 400)
-    }
-    const rules = filterRules(listUpstreamRules(), query, platform)
-    return json({ count: rules.length, rules })
-  }
-
-  if (url.pathname === "/api/detect" && req.method === "POST") {
-    let body: { code?: string; filename?: string; platform?: unknown }
-    try {
-      body = (await req.json()) as { code?: string; filename?: string; platform?: unknown }
-    } catch {
-      return json({ error: "Invalid JSON body" }, 400)
-    }
-
-    if (typeof body.code !== "string" || !body.code.trim()) {
-      return json({ error: "code is required" }, 400)
-    }
-    if (typeof body.filename !== "string" || !body.filename.trim()) {
-      return json({ error: "filename is required" }, 400)
-    }
-
-    try {
-      const platform = sanitizePlatform(body.platform ?? "web")
-      sanitizeFilename(body.filename)
-      const result = runDetection({
-        code: body.code,
-        filename: body.filename,
-        platform,
-      })
-      return json(result)
-    } catch (err) {
-      return json({ error: err instanceof Error ? err.message : String(err) }, 400)
-    }
-  }
-
-  return json({ error: "Not found" }, 404)
 }
 
 if (import.meta.main) {

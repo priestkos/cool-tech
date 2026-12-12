@@ -123,6 +123,13 @@ const PENDING = [
   },
   {
     group: "process",
+    slug: "open-scenes-lab",
+    title: "Open Scenes Lab",
+    reason:
+      "Runs the vendored Open Scenes director (server/director.mjs) with local scene bundles, SSE bootstrap, and signed blob routes; a static page cannot host the 3D runtime or /api/* backend.",
+  },
+  {
+    group: "process",
     slug: "unslop-detector-lab",
     title: "unslop-anything Detector Lab",
     reason:

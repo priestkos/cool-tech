@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(0.12 0.01 260);
+  --foreground: oklch(0.95 0.01 260);
+  --card: oklch(0.16 0.012 260);
+  --border: oklch(0.28 0.02 260);
+  --primary: oklch(0.62 0.19 25);
+  --primary-foreground: oklch(0.98 0.01 260);
+  --muted: oklch(0.22 0.015 260);
+  --muted-foreground: oklch(0.72 0.02 260);
+  --radius: 0.35rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.lab-shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.lab-main {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .lab-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(55dvh, 1fr);
+  }
+}
+
+.lab-panel {
+  padding: 1rem;
+  border-right: 1px solid var(--border);
+  overflow: auto;
+}
+
+@media (max-width: 900px) {
+  .lab-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.viewer-wrap {
+  position: relative;
+  min-height: 0;
+  background: #000;
+}
+
+.viewer-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--primary);
+}
+
+.btn.active {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 25%, var(--muted));
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.badge.ok {
+  border-color: color-mix(in oklch, var(--primary) 60%, var(--border));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.field input[type='range'] {
+  width: 100%;
+}
+
+.muted {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.lab-error {
+  color: #ffb4b8;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
