@@ -36,7 +36,7 @@ function liveDb() {
 function expectSseHeaders(response: Response) {
   expect(response.headers.get("content-type")).toBe("text/event-stream");
   expect(response.headers.get("cache-control")).toBe("no-cache");
-  expect(response.headers.get("access-control-allow-origin")).toBe("*");
+  expect(response.headers.get("access-control-allow-origin")).toBeNull();
 }
 
 type EventReader = {

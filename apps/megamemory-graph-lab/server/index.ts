@@ -15,11 +15,17 @@ import {
   handleExplorerApi,
 } from "./explorer-api.ts";
 import { createSseHub } from "./sse-hub.ts";
+import { createLocalSession } from "./local-session.ts";
 import { seedSampleGraph } from "./seed-sample.ts";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = process.env.MEGAMEMORY_LAB_HOST ?? "127.0.0.1";
+if (!["127.0.0.1", "localhost", "::1"].includes(HOST)) {
+  throw new Error("MEGAMEMORY_LAB_HOST must be a loopback address");
+}
 const PORT = Number(process.env.MEGAMEMORY_LAB_PORT ?? "8791");
+const session = createLocalSession();
+const canReset = process.env.MEGAMEMORY_DB_PATH === undefined;
 
 const explorerHtml = fs.readFileSync(
   path.join(appRoot, "vendor/explorer/index.html"),
@@ -90,6 +96,9 @@ const server = Bun.serve({
   port: PORT,
   async fetch(req) {
     const url = new URL(req.url);
+    if (!session.acceptsRequest(req)) {
+      return Response.json({ error: "Untrusted Host or Origin" }, { status: 403 });
+    }
 
     if (
       url.pathname === "/vendor/d3/d3.min.js" &&
@@ -110,7 +119,17 @@ const server = Bun.serve({
     }
 
     if (url.pathname === "/api/events" && req.method === "GET") {
+      if (!session.acceptsToken(url.searchParams.get("token"))) {
+        return Response.json({ error: "Invalid session token" }, { status: 403 });
+      }
       return sseHub.openEventStream();
+    }
+
+    if (url.pathname === "/api/lab/session" && req.method === "GET") {
+      return Response.json(
+        { token: session.token, canReset },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     }
 
     if (url.pathname === "/api/lab/health" && req.method === "GET") {
@@ -149,6 +168,12 @@ const server = Bun.serve({
     }
 
     if (url.pathname === "/api/lab/reset" && req.method === "POST") {
+      if (!session.acceptsToken(req.headers.get("x-lab-token"))) {
+        return Response.json({ error: "Invalid session token" }, { status: 403 });
+      }
+      if (!canReset) {
+        return Response.json({ error: "Reset is disabled for an externally configured database" }, { status: 403 });
+      }
       await resetDatabase();
       return Response.json({ ok: true, message: "Sample graph re-seeded." });
     }

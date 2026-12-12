@@ -17,7 +17,6 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: labTarget,
-        changeOrigin: true,
       },
       "/vendor": {
         target: labTarget,
