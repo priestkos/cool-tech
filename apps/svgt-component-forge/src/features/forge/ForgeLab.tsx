@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Copy, Check, Upload } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { FRAMEWORKS } from "./convert"
 import { SAMPLE_LABELS, type SampleId } from "./samples"
+import { createSvgPreviewUrl } from "./svg-preview"
 import type { ForgeApi } from "./useForge"
 
 function formatBytes(n: number) {
@@ -20,12 +21,19 @@ function formatBytes(n: number) {
 }
 
 function PreviewPane({ svg }: { svg: string }) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  useEffect(() => {
+    const url = createSvgPreviewUrl(svg)
+    setPreviewUrl(url)
+    return () => {
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [svg])
+
   return (
     <div className="flex min-h-[160px] items-center justify-center rounded-md border border-dashed border-border bg-muted/30 p-4">
-      <div
-        className="max-h-40 max-w-full [&_svg]:h-auto [&_svg]:min-h-8 [&_svg]:max-h-36 [&_svg]:w-auto [&_svg]:min-w-8 [&_svg]:max-w-full"
-        dangerouslySetInnerHTML={{ __html: svg.trim().startsWith("<svg") ? svg : "" }}
-      />
+      {previewUrl && <img className="h-auto max-h-36 min-h-8 w-auto min-w-8 max-w-full" src={previewUrl} alt="SVG preview" />}
     </div>
   )
 }
