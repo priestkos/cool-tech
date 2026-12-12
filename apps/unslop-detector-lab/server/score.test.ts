@@ -30,5 +30,48 @@ describe("computeSlopScore", () => {
     ])
     expect(r.score).toBe(24 - 4 - 2 - 1)
     expect(r.counts.critical).toBe(1)
+    expect(r.counts.noticeable).toBe(1)
+    expect(r.counts.minor).toBe(1)
+  })
+
+  test("band edges stay on the 0–24 scale", () => {
+    expect(computeSlopScore([finding("minor"), finding("minor"), finding("minor")])).toMatchObject({
+      score: 21,
+      band: "Discharged — minor polish",
+    })
+    expect(computeSlopScore([finding("critical"), finding("critical")])).toMatchObject({
+      score: 16,
+      band: "Outpatient — address weak dimensions",
+    })
+    expect(
+      computeSlopScore([
+        finding("critical"),
+        finding("critical"),
+        finding("critical"),
+        finding("minor"),
+      ]),
+    ).toMatchObject({
+      score: 11,
+      band: "Admitted — significant work",
+    })
+    expect(
+      computeSlopScore([
+        finding("critical"),
+        finding("critical"),
+        finding("critical"),
+        finding("minor"),
+        finding("minor"),
+      ]),
+    ).toMatchObject({
+      score: 10,
+      band: "Intensive care — start with critical findings",
+    })
+  })
+
+  test("floors at 0 when penalties exceed the scale", () => {
+    const r = computeSlopScore(Array.from({ length: 8 }, () => finding("critical")))
+    expect(r.score).toBe(0)
+    expect(r.penalty).toBe(32)
+    expect(r.band).toBe("Intensive care — start with critical findings")
   })
 })

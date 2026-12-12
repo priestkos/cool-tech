@@ -13,4 +13,17 @@ describe('weather state', () => {
     expect(p.get('rain')).toBe('0')
     expect(p.get('fog')).toBe('1')
   })
+
+  test('clamps out-of-range channels into 0..1', () => {
+    expect(clampWeather({ snow: -0.4, rain: 2, fog: 0.25 })).toEqual({
+      snow: 0,
+      rain: 1,
+      fog: 0.25,
+    })
+    expect(clampWeather({ snow: Number.NEGATIVE_INFINITY, rain: 0, fog: Number.POSITIVE_INFINITY })).toEqual({
+      snow: 0,
+      rain: 0,
+      fog: 1,
+    })
+  })
 })
