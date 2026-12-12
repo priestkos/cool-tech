@@ -121,6 +121,13 @@ const PENDING = [
     title: "tui Terminal Lab",
     reason: "needs Node >= 24 terminal runtime",
   },
+  {
+    group: "process",
+    slug: "unslop-detector-lab",
+    title: "unslop-anything Detector Lab",
+    reason:
+      "Runs the real unslop-anything detector (scanSource) via Bun.serve on loopback; the static bundle cannot load the Node detector module.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))

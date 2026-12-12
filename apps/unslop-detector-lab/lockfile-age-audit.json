@@ -1,0 +1,10 @@
+{
+  "auditedAtUtc": "2026-12-12T04:28:28.129Z",
+  "cutoffUtc": "2026-12-09T04:23:00.000Z",
+  "minimumAgeHours": 72,
+  "upstreamPin": "unslop-anything@3.5.0",
+  "packageCount": 406,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": []
+}
