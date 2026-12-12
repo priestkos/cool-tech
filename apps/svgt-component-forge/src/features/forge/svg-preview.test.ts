@@ -13,4 +13,16 @@ test("creates an opaque-origin SVG image URL without modifying its contents", as
 
 test("does not create an image URL for non-SVG input", () => {
   expect(createSvgPreviewUrl("<div>Not an SVG</div>")).toBeNull()
+  expect(createSvgPreviewUrl("<svg-icon/>")).toBeNull()
+})
+
+test("adds the default namespace to the SVG root only", async () => {
+  const svg = "  <svg xmlns:xlink='http://www.w3.org/1999/xlink' data-note=\"a > xmlns='decoy'\"><g xmlns='nested'/></svg>"
+  const image = await fetch(createSvgPreviewUrl(svg)!)
+  expect(await image.text()).toBe(svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'))
+})
+
+test("adds the namespace to a self-closing root", async () => {
+  const image = await fetch(createSvgPreviewUrl("<svg/>")!)
+  expect(await image.text()).toBe('<svg xmlns="http://www.w3.org/2000/svg"/>')
 })
