@@ -9,7 +9,7 @@ Live at **https://priestkos-cool-tech.pages.dev/** — one path per app, no paid
 - `AGENTS.md` — rules for agents working in this repo
 - `skills/project-planning/` — opinionated Bun/shadcn planning skill
 - `apps/` — one demo per kebab-slug
-- `scripts/build-site.sh` — build every app into one static tree for Cloudflare Pages
+- `scripts/build-site.sh` — build deployable apps into one static tree for Cloudflare Pages
 - `scripts/make-index.mjs` — writes the site index and the "not yet deployed" list
 - `tracking/<slug>.json` — current pin and build mode for that demo
 - `tracking/seen-bookmarks.json` — rollup of proposed, built, and skipped picks
@@ -52,20 +52,20 @@ Some labs need more than the dev server:
 
 ## Deploy
 
-One Cloudflare Pages project, one path per app. Every app is built with `--base=/apps/<slug>/` so its assets resolve under the deployed path.
+One Cloudflare Pages project, one path per published app. Apps are built with `--base=/apps/<slug>/` so their assets resolve under the deployed path.
 
 ```bash
 scripts/build-site.sh                 # -> site-dist/ (apps/<slug>/ + index.html)
 npx wrangler pages deploy site-dist --project-name cool-tech
 ```
 
-`scripts/build-site.sh` installs and builds every app, including ones that cannot run on this host. It copies each `dist/` into `site-dist/apps/<slug>/` and records a per-app log in `../site-build-logs/` so a broken app fails visibly instead of shipping a blank page. `scripts/make-index.mjs` then writes the index from each app's own `<title>`.
+`scripts/build-site.sh` installs and builds apps eligible for static hosting. It copies each built `dist/` into `site-dist/apps/<slug>/` and records a per-app log in `../site-build-logs/` so a broken app fails visibly instead of shipping a blank page. `scripts/make-index.mjs` then writes the index from each app's own `<title>`.
 
 When `scripts.build` is exactly `tsc -b && vite build`, the site build runs `bun run build -- --base=/apps/<slug>/` and the extra arguments reach Vite. Every other build script is not run. The site build runs `bun x tsc -b` and `bun x vite build --base=/apps/<slug>/` instead, so a trailing command cannot take `--base`, and that trailing command does not run as part of the site build. `apps/pele-diagram-race/` is the case that forced this: its script ends in `node scripts/measure-bundles.mjs`.
 
 Public assets and iframes must not use root-absolute paths (`/fixtures/...`, `/app/`). Under `/apps/<slug>/` those URLs miss, and Pages responds with the site index. In bundled code use `` `${import.meta.env.BASE_URL}fixtures/...` `` (`BASE_URL` already ends with `/`). In a file copied from `public/`, resolve with `new URL("../file.json", import.meta.url)`. `apps/openvector-trace-lab/` still uses `/app/` and `/fixtures/...`, so those requests hit the site root on Pages.
 
-`scripts/make-index.mjs` keeps a `PENDING` list of apps whose page cannot work on a static host. Those directories are still copied into `site-dist`. The index leaves them off the live link list and explains why under "Not yet deployed". Move an entry out of `PENDING` once its static build can stand alone.
+`scripts/make-index.mjs` keeps a `PENDING` list of apps not ready for static hosting. The site build skips those apps without copying their files into `site-dist`. The index explains why under "Not yet deployed". Move an entry out of `PENDING` once its static build can stand alone.
 
 Pages reads custom headers from `site-dist/_headers` only. Vite `server.headers` and `preview.headers` apply to `bun run dev` and `bun run preview`, not to the Pages tree. `apps/openvector-trace-lab/public/_headers` is copied to `site-dist/apps/openvector-trace-lab/_headers`, and its rules are written for `/app/*` at the site root, so they do not attach to `/apps/openvector-trace-lab/app/*`.
 
