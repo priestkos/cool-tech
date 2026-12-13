@@ -360,12 +360,23 @@ function esc(value) {
 
 function stripIframeBlocks(html) {
   let out = html;
-  let prev;
-  do {
-    prev = out;
-    out = out.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, '');
-    out = out.replace(/<iframe\b[^>]*\/\s*>/gi, '');
-  } while (out !== prev);
+  let lower = out.toLowerCase();
+  while (lower.includes('<iframe')) {
+    const start = lower.indexOf('<iframe');
+    const endClose = lower.indexOf('</iframe>', start);
+    if (endClose >= 0) {
+      const end = endClose + '</iframe>'.length;
+      out = out.slice(0, start) + out.slice(end);
+    } else {
+      const endOpen = out.indexOf('>', start);
+      if (endOpen < 0) break;
+      out = out.slice(0, start) + out.slice(endOpen + 1);
+    }
+    lower = out.toLowerCase();
+  }
+  if (lower.includes('<iframe')) {
+    fail('delta/artifact-invalid', 'Architecture Delta artifact still contains iframe markup after sanitization.');
+  }
   return out;
 }
 

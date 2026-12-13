@@ -10404,19 +10404,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (authored && isSafeRelativeHtmlHref(authored)) return authored.trim();
         return null;
       }
+      function safeAssignRelative(dest) {
+        if (typeof dest !== 'string') return false;
+        var trimmed = dest.trim();
+        var hashIndex = trimmed.indexOf('#');
+        var hash = hashIndex >= 0 ? trimmed.slice(hashIndex) : '';
+        var withoutHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
+        var queryIndex = withoutHash.indexOf('?');
+        var filename = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+        var query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+        if (!isSafeRelativeHtmlHref(filename)) return false;
+        if (query && !/^\?[A-Za-z0-9._~/=&%+!?$-]*$/.test(query)) return false;
+        if (hash && !/^#[A-Za-z0-9._~/=&%+!?$-]*$/.test(hash)) return false;
+        try {
+          var url = new URL(filename + query + hash, location.href);
+          if (url.origin !== location.origin || !url.pathname.endsWith('.html')) return false;
+          location.assign(url.pathname + url.search + url.hash);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
       function navigateToRelativeHtml(href) {
         var next = hrefWithFrom(href);
-        if (!next || !isSafeRelativeHtmlHref(next.split('#')[0].split('?')[0])) return false;
-        location.assign(next);
-        return true;
+        if (!next) return false;
+        return safeAssignRelative(next);
       }
       function navigateToParent() {
         var parent = resolveParentHref();
         if (!parent) return false;
         var dest = withReaderContext(parent);
-        if (!dest || !isSafeRelativeHtmlHref(dest.split('#')[0].split('?')[0])) return false;
-        location.assign(dest);
-        return true;
+        if (!dest) return false;
+        return safeAssignRelative(dest);
       }
       function syncParentBackControls() {
         var parent = resolveParentHref();
