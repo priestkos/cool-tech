@@ -1322,6 +1322,56 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 12, 2026, 9:53 AM IST (\"Build both: unslop-anything now, Puppet Theatre on Dec 14\" / \"Once built, merge the three\"). Non-static: listed as PENDING in scripts/make-index.mjs because the real unslop-anything detector runs via Bun.serve on loopback. Demo slug unslop-detector-lab (apps/unslop-detector-lab); merged in PR #198 (8a266952)."
       }
+    },
+    {
+      "id": "svedit-canvas-lab",
+      "title": "Svedit Canvas Lab",
+      "url": "https://github.com/michael/svedit",
+      "date": "2026-12-13",
+      "sourceRefs": [
+        "https://github.com/michael/svedit",
+        "https://svedit.dev",
+        "https://svedit.dev/react",
+        "https://www.npmjs.com/package/svedit",
+        "https://www.npmjs.com/package/@svedit/react",
+        "https://www.npmjs.com/package/@svedit/core",
+        "https://x.com/_mql/status/2130830387769147900"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersions": {
+          "@svedit/react": "0.16.0",
+          "@svedit/core": "0.16.0"
+        },
+        "npmPublishedUtc": {
+          "@svedit/core": "2026-12-10T00:48:35.288Z",
+          "@svedit/react": "2026-12-10T00:49:13.361Z",
+          "svedit": "2026-12-10T00:52:14.707Z"
+        },
+        "gitCommit": "5c5bbac4fa43752ec0b729d66daa3827a35e2ce6",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 12, 2026, 1:51 AM IST (\"Build both: Ultra-Text now, Svedit on Dec 13\"). Static-hostable. Demo slug svedit-canvas-lab (apps/svedit-canvas-lab); merged in PR #200 (b72553e1)."
+      }
+    },
+    {
+      "id": "immersive-map-lab",
+      "title": "ImmersiveMap Web Lab",
+      "url": "https://github.com/artembobkin/ImmersiveMapWeb",
+      "date": "2026-12-13",
+      "sourceRefs": [
+        "https://github.com/artembobkin/ImmersiveMapWeb",
+        "https://artembobkin.github.io/ImmersiveMapWeb/",
+        "https://www.npmjs.com/package/@artembobkin/immersive-map",
+        "https://x.com/Az1992Albert/status/2130910420391407654",
+        "https://x.com/berttemme/status/2131873853484024017"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.7.0",
+        "npmPublishedUtc": "2026-12-09T13:22:08.729Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 13, 2026, 10:39 AM IST (\"Build both\"). Static-hostable. Demo slug immersive-map-lab (apps/immersive-map-lab); merged in PR #203 (f2cb3ef7)."
+      }
     }
   ],
   "skipped": [
