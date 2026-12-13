@@ -1,0 +1,19 @@
+{
+  "id": "unslop-detector-lab",
+  "title": "unslop-anything Detector Lab",
+  "url": "https://github.com/erkamyaman/unslop-anything",
+  "date": "2026-12-12",
+  "sourceRefs": [
+    "https://github.com/erkamyaman/unslop-anything",
+    "https://www.npmjs.com/package/unslop-anything",
+    "https://x.com/erkamyaman_ng/status/2131350316029239539",
+    "https://x.com/AKhomssi/status/2131355587325698450"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersion": "3.5.0",
+    "publishedUtc": "2026-12-06T17:31:57.184Z",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 12, 2026, 9:53 AM IST (\"Build both: unslop-anything now, Puppet Theatre on Dec 14\" / \"Once built, merge the three\")."
+  }
+}

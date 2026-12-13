@@ -115,6 +115,20 @@ const PENDING = [
     title: "tui Terminal Lab",
     reason: "needs Node >= 24 terminal runtime",
   },
+  {
+    group: "process",
+    slug: "open-scenes-lab",
+    title: "Open Scenes Lab",
+    reason:
+      "Runs the vendored Open Scenes director (server/director.mjs) with local scene bundles, SSE bootstrap, and signed blob routes; a static page cannot host the 3D runtime or /api/* backend.",
+  },
+  {
+    group: "process",
+    slug: "unslop-detector-lab",
+    title: "unslop-anything Detector Lab",
+    reason:
+      "Runs the real unslop-anything detector (scanSource) via Bun.serve on loopback; the static bundle cannot load the Node detector module.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
