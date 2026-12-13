@@ -13,7 +13,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "test": "bun test ./src/lib ./server/paths.test.ts",
+    "test": "bun test ./src/lib ./server/paths.test.ts ./server/validate-render.test.ts",
     "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
     "smoke": "bun run scripts/browser-smoke.ts",
     "capture:docs": "bun run scripts/capture-docs.ts"

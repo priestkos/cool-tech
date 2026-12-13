@@ -6,15 +6,16 @@ type Control = {
   value: string
   checked: boolean
   events: Event[]
-  dispatchEvent: (event: Event) => boolean
+  dispatchEvent?: ((event: Event) => boolean) | string
 }
 
-function control(): Control {
+function control(mode: "function" | "missing" | "non-function" = "function"): Control {
   const events: Event[] = []
+  const base: Control = { value: "", checked: false, events }
+  if (mode === "missing") return base
+  if (mode === "non-function") return { ...base, dispatchEvent: "nope" }
   return {
-    value: "",
-    checked: false,
-    events,
+    ...base,
     dispatchEvent(event: Event) {
       events.push(event)
       return true
@@ -31,10 +32,11 @@ function seaPreset(id: string): SeaStatePreset {
 function fakeDocument(
   ids: string[] | null,
   defaultView: { Event: typeof Event } | null = null,
+  modes: Record<string, "function" | "missing" | "non-function"> = {},
 ) {
   const controls = new Map<string, Control>()
   if (ids) {
-    for (const id of ids) controls.set(id, control())
+    for (const id of ids) controls.set(id, control(modes[id]))
   }
   const form = {
     elements: {
@@ -109,6 +111,21 @@ describe("applySeaStatePreset", () => {
     expect(event?.constructor).toBe(Event)
     expect(event?.type).toBe("input")
     expect(event?.bubbles).toBe(true)
+  })
+
+  test("controls that cannot dispatch still receive the preset", () => {
+    const { doc, controls } = fakeDocument(ALL_IDS, null, {
+      automatic: "missing",
+      fetch: "non-function",
+    })
+    expect(applySeaStatePreset(doc, seaPreset("fetch-jonswap"))).toBe(true)
+    expect(controls.get("automatic")?.checked).toBe(true)
+    expect(controls.get("automatic")?.events).toEqual([])
+    expect(controls.get("fetch")?.value).toBe("80")
+    expect(controls.get("fetch")?.events).toEqual([])
+    for (const id of ["wind", "heading", "length"]) {
+      expect(controls.get(id)?.events).toHaveLength(1)
+    }
   })
 
   test("defaultView.Event is the constructor that is dispatched", () => {
