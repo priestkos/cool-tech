@@ -54,6 +54,40 @@ describe("loopback API protection", () => {
       expect(response.status).toBe(415)
     }
   })
+  test("accepts a charset json content type from an https loopback origin", async () => {
+    const response = await fetch(`${base}/api/fetch`, {
+      method: "POST",
+      headers: { origin: "https://127.0.0.1:5173", "content-type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ url: "https://fixture.web-fetch-lab.example/injection-test", useFixtureTransport: true }),
+    })
+    expect(response.status).toBe(200)
+    expect((await response.json()).tool.type).toBe("document")
+  })
+  test("accepts an ipv6 loopback host and origin", async () => {
+    const response = await fetch(`${base}/api/fetch`, {
+      method: "POST",
+      headers: { host: "[::1]:5173", origin: "http://[::1]:5173", "content-type": "application/json" },
+      body: JSON.stringify({ url: "https://fixture.web-fetch-lab.example/injection-test", useFixtureTransport: true }),
+    })
+    expect(response.status).toBe(200)
+    expect((await response.json()).tool.type).toBe("document")
+  })
+  test("rejects origin paths, userinfo hosts, and non-loopback addresses", async () => {
+    const body = JSON.stringify({ url: "https://fixture.web-fetch-lab.example/injection-test", useFixtureTransport: true })
+    const cases = [
+      { host: "127.0.0.1:5173", origin: "http://127.0.0.1:5173/app" },
+      { host: "127.0.0.1:5173@evil" },
+      { host: "0.0.0.0:5173", origin: "http://0.0.0.0:5173" },
+    ]
+    for (const headers of cases) {
+      const response = await fetch(`${base}/api/fetch`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body,
+      })
+      expect(response.status).toBe(403)
+    }
+  })
 })
 
 describe("outbound fetch boundaries", () => {
