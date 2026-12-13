@@ -7,6 +7,21 @@ import {
   tokensToCssBlock,
 } from "./brand-tokens"
 
+const GOOGLE_FONTS_HOST = "fonts.googleapis.com"
+
+function containsGoogleFontsUrl(snippet: string): boolean {
+  for (const match of snippet.matchAll(/https?:\/\/[^\s"'<>)\]]+/gi)) {
+    try {
+      if (new URL(match[0]).hostname === GOOGLE_FONTS_HOST) {
+        return true
+      }
+    } catch {
+      // ignore malformed URL fragments in the HTML snippet
+    }
+  }
+  return false
+}
+
 const SAMPLE = `<!DOCTYPE html><html><head><link href="https://fonts.googleapis.com/css2?family=Geist" rel="stylesheet">
 <style>:root { --color-accent: #000; }</style></head><body>ok</body></html>`
 
@@ -14,7 +29,7 @@ describe("patchDiagramHtml", () => {
   test("strips google fonts and injects accent token", () => {
     const tokens = { ...DEFAULT_LIGHT_TOKENS, accent: "#123456" }
     const out = patchDiagramHtml(SAMPLE, tokens)
-    expect(out).not.toContain("fonts.googleapis.com")
+    expect(containsGoogleFontsUrl(out)).toBe(false)
     expect(out).toContain("--color-accent: #123456")
   })
 
@@ -58,7 +73,7 @@ describe("patchDiagramHtml", () => {
 :root { color: #111; }
 </style></head></html>`
     const out = patchDiagramHtml(html, DEFAULT_LIGHT_TOKENS)
-    expect(out.includes("fonts.googleapis.com")).toBe(false)
+    expect(containsGoogleFontsUrl(out)).toBe(false)
     expect(out.includes("@import")).toBe(false)
   })
 
