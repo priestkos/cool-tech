@@ -19,7 +19,7 @@ Applied on top of commit `04977e15` without changing upstream semantics for Hall
 | Alert(s) | Rule | Change |
 |----------|------|--------|
 | #49 | `js/regex-injection` | `picture.mjs`: build theme slug `RegExp` with `escRe(slug)`. |
-| #50–#55 | `js/bad-tag-filter` | `html-safe.mjs` + `sloplint.mjs` / `refcheck.mjs`: case-insensitive `script`/`style` closers `</tag(?:\s[^>]*)?>`, HTML comments through `--!>`, repeated stripping. |
+| #50–#55 | `js/bad-tag-filter` | `html-safe.mjs` + `sloplint.mjs` / `refcheck.mjs`: scanner (no regex tag filters) for HTML comments (`-->` / `--!>`), case-insensitive `script`/`style` blocks with whitespace in closers, and generic tag removal; repeated stripping until stable. |
 | #56, #57 | `js/double-escaping` | `html-safe.mjs`: decode `&lt;`/`&gt;` before `&amp;` in `decodeHtmlEntities*` (used by `parseHtml` / `plainText`). |
 | #58–#62 | `js/incomplete-multi-character-sanitization` | `html-safe.mjs`: `repeatReplace` loops for comments, script/style blocks, and `stripHtmlTags` (used in `refcheck.mjs`, `sloplint.mjs` wiring / emoji gate / script hooks). |
 
