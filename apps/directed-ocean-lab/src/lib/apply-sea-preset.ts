@@ -2,6 +2,10 @@ import type { SeaStatePreset } from "@/lib/presets"
 
 const CONTROL_IDS = ["wind", "heading", "length", "automatic", "fetch"] as const
 
+function canDispatchInput(el: Element | RadioNodeList | null): el is Element {
+  return el !== null && "dispatchEvent" in el && typeof el.dispatchEvent === "function"
+}
+
 export function applySeaStatePreset(doc: Document, preset: SeaStatePreset): boolean {
   const form = doc.querySelector('form[aria-label="Sea state"]') as HTMLFormElement | null
   if (!form) return false
@@ -21,7 +25,9 @@ export function applySeaStatePreset(doc: Document, preset: SeaStatePreset): bool
   const EventCtor = doc.defaultView?.Event ?? Event
   for (const id of CONTROL_IDS) {
     const el = form.elements.namedItem(id)
-    el?.dispatchEvent(new EventCtor("input", { bubbles: true }))
+    if (canDispatchInput(el)) {
+      el.dispatchEvent(new EventCtor("input", { bubbles: true }))
+    }
   }
   return true
 }

@@ -1,0 +1,4 @@
+/* the rail in the middle, with room for the card beside (or above) it */
+.demo-scrub { display: grid; place-items: center; line-height: normal; }
+.demo-scrub--v { width: 560px; height: 300px; }
+.demo-scrub--h { width: 640px; height: 300px; place-items: end center; padding-bottom: 40px; box-sizing: border-box; }

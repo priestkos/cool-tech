@@ -100,7 +100,7 @@ export function TraceLabApp() {
             <iframe
               ref={iframeRef}
               title="OpenVector v0.1.6 editor"
-              src="/app/"
+              src={`${import.meta.env.BASE_URL}app/`}
               className="h-[min(70vh,720px)] w-full rounded-xl border bg-[#17181b]"
               allow="fullscreen"
             />

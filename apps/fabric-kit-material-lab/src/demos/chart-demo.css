@@ -1,0 +1,17 @@
+/* Chart. One per screen: area, bar, line. Shared: chart.css / chart.js. */
+
+  /* each screen: a dim name, then that set of buttons */
+  .bt-screen:where(.demo-chart, .demo-chart *) { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .bt-label:where(.demo-chart, .demo-chart *) { font-size: 12.5px; color: var(--fabric-text-dim); }
+  .bt-set:where(.demo-chart, .demo-chart *) { display: flex; align-items: center; gap: 10px; }
+  /* one chart per screen (smaller than the original page's 720px, so a card
+     sits in the docs preview with room round it) */
+  .ch-card:where(.demo-chart, .demo-chart *) { width: 600px; }
+  .ch-card--narrow:where(.demo-chart, .demo-chart *) { width: 420px; }
+  .ch-card--narrow .ch-plot:where(.demo-chart, .demo-chart *) { height: 240px; }
+/* the original page's body has the browser's normal line height (the docs page's is 1.5) */
+.demo-chart { line-height: normal; }
+
+/* Docs-only: an (empty) block that makes the preview a little taller, 560px,
+   so the slide dots sit clear below the card. */
+.demo-chart-room { height: 480px; }

@@ -79,6 +79,7 @@ export function CompositionPreview({
       <hyperframes-player
         key={previewKey}
         srcdoc={srcdoc}
+        sandbox-origin=""
         width={width}
         height={height}
         assets-loading-ui="none"

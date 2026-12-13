@@ -1,0 +1,21 @@
+{
+  "id": "shaders-layer-lab",
+  "title": "Shaders Layer Lab",
+  "url": "https://github.com/shader-effects-inc/shaders",
+  "date": "2026-12-08",
+  "sourceRefs": [
+    "https://github.com/shader-effects-inc/shaders",
+    "https://shaders.com/",
+    "https://www.npmjs.com/package/shaders/v/5.0.1",
+    "https://x.com/Luliworks_dev/status/2129546952652243323",
+    "2ec1d92664475defd215d264ad9a2b66e91e0853"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersion": "5.0.1",
+    "publishedUtc": "2026-12-04T17:57:56.905Z",
+    "gitCommit": "2ec1d92664475defd215d264ad9a2b66e91e0853",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 8, 2026, 10:35 AM IST (\"Build both\")."
+  }
+}

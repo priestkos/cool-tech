@@ -1,0 +1,5 @@
+.demo-drape { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; width: 560px; height: 300px; line-height: normal; }
+.demo-drape__chat { display: flex; align-items: flex-start; gap: 14px; }
+.demo-drape__bubble { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.demo-drape__line { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--fabric-text); }
+.demo-drape__line--dim, .demo-drape__line--dim .drape { color: var(--fabric-text-dim); }

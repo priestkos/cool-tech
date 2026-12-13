@@ -11,7 +11,7 @@ export type BaselineResult = {
 
 /** Stored Vision Cortex baseline (generated via `node scripts/write-baselines.mjs`). */
 export async function loadStoredVTracerBaseline(): Promise<BaselineResult> {
-  const response = await fetch("/baselines/vtracer-browser-session-logo.svg")
+  const response = await fetch(`${import.meta.env.BASE_URL}baselines/vtracer-browser-session-logo.svg`)
   const svg = await response.text()
   const stats = analyzeSvg(svg)
   return {

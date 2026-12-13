@@ -15,12 +15,12 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: `http://localhost:${API_PORT}`,
-        changeOrigin: true,
+        target: `http://127.0.0.1:${API_PORT}`,
+        changeOrigin: false,
       },
       '/vendor': {
-        target: `http://localhost:${API_PORT}`,
-        changeOrigin: true,
+        target: `http://127.0.0.1:${API_PORT}`,
+        changeOrigin: false,
       },
     },
   },

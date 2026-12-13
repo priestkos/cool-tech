@@ -1,0 +1,68 @@
+/*
+ * Progress. One example per screen; each plays when you arrive on it and
+ * again on Replay. Shared: progress.css / progress.js.
+ */
+/*
+ * Skeleton. Placeholders with the library's dither as their shimmer
+ * (skeleton.js), then the real content fades in. Shared: skeleton.css/js.
+ */
+
+.pg-screen:where(.demo-progress, .demo-progress *) { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.pg-card:where(.demo-progress, .demo-progress *) { width: 380px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; background: var(--fabric-card); border-radius: var(--fabric-radius); box-shadow: var(--fabric-edge); }
+.pg-name:where(.demo-progress, .demo-progress *) { font-size: 13.5px; line-height: 18px; font-weight: 500; color: var(--fabric-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-meta:where(.demo-progress, .demo-progress *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-text:where(.demo-progress, .demo-progress *) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg-head:where(.demo-progress, .demo-progress *) { display: flex; align-items: center; gap: 12px; }
+.pg-pct:where(.demo-progress, .demo-progress *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-mid); font-variant-numeric: tabular-nums; }
+.pg-iconbtn:where(.demo-progress, .demo-progress *) { width: var(--h); padding: 0; justify-content: center; margin-right: -6px; color: var(--fabric-text-dim); }
+.pg-file__icon:where(.demo-progress, .demo-progress *) { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: calc(34px * var(--fabric-roundness)); background: var(--fabric-raised); color: var(--fabric-text-mid); }
+.pg-file__icon .icon:where(.demo-progress, .demo-progress *) { color: inherit; }
+/* a status that just changed eases in */
+.pg-swap:where(.demo-progress, .demo-progress *) { animation: fui-pg-in 260ms var(--fabric-ease-out); }
+@keyframes fui-pg-in { from { opacity: 0; transform: translateY(3px); } }
+.pg-ok:where(.demo-progress, .demo-progress *) { display: inline-flex; align-items: center; gap: 4px; color: var(--fabric-success); }
+.pg-ok .icon:where(.demo-progress, .demo-progress *) { width: 14px; height: 14px; color: inherit; }
+.pg-ok .icon path:where(.demo-progress, .demo-progress *) { stroke-width: 2; }
+
+/* ring */
+.pg-sync:where(.demo-progress, .demo-progress *) { gap: 18px; }
+.pg-sync__head:where(.demo-progress, .demo-progress *) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pg-sync__body:where(.demo-progress, .demo-progress *) { display: flex; align-items: center; gap: 22px; }
+.pg-ring-val:where(.demo-progress, .demo-progress *) { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pg-ring-val b:where(.demo-progress, .demo-progress *) { font-size: 20px; line-height: 22px; font-weight: 500; color: var(--fabric-text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.pg-ring-val small:where(.demo-progress, .demo-progress *) { font-size: 11px; line-height: 12px; color: var(--fabric-text-dim); }
+.pg-stats:where(.demo-progress, .demo-progress *) { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.pg-stats > div:where(.demo-progress, .demo-progress *) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pg-stats dt:where(.demo-progress, .demo-progress *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+.pg-stats dd:where(.demo-progress, .demo-progress *) { margin: 0; font-size: 13px; line-height: 16px; color: var(--fabric-text); font-variant-numeric: tabular-nums; }
+.pg-stats dd span:where(.demo-progress, .demo-progress *) { color: var(--fabric-text-dim); }
+.pg-stats dd .pg-ok:where(.demo-progress, .demo-progress *) { color: var(--fabric-success); }
+.pg-sync__foot:where(.demo-progress, .demo-progress *) { display: flex; align-items: center; gap: 8px; padding: 12px 14px; margin: 0 -6px -6px; border-radius: var(--fabric-cell-radius); background: var(--fabric-surface); }
+.pg-sync__foot .icon:where(.demo-progress, .demo-progress *) { width: 16px; height: 16px; color: var(--fabric-text-dim); }
+.progress-ring .pg-ok .icon:where(.demo-progress, .demo-progress *) { width: 28px; height: 28px; }
+.progress-ring .pg-ok:where(.demo-progress, .demo-progress *) { animation: fui-pg-pop 420ms var(--fabric-ease-pop); }
+@keyframes fui-pg-pop { from { opacity: 0; transform: scale(0.4); } }
+
+/* steps */
+.pg-eyebrow:where(.demo-progress, .demo-progress *) { font-size: 12px; line-height: 16px; color: var(--fabric-text-dim); font-variant-numeric: tabular-nums; }
+.pg-title:where(.demo-progress, .demo-progress *) { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--fabric-text); }
+.pg-copy:where(.demo-progress, .demo-progress *) { display: flex; flex-direction: column; gap: 4px; min-height: 80px; }
+.pg-desc:where(.demo-progress, .demo-progress *) { margin: 0; font-size: 13px; line-height: 19px; color: var(--fabric-text-mid); text-wrap: pretty; }
+.pg-actions:where(.demo-progress, .demo-progress *) { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+
+/* sizes */
+.pg-size:where(.demo-progress, .demo-progress *) { display: flex; flex-direction: column; gap: 8px; }
+.pg-size__row:where(.demo-progress, .demo-progress *) { display: flex; justify-content: space-between; }
+
+@media (hover: hover) and (pointer: fine) {
+  .pg-iconbtn:hover:where(.demo-progress, .demo-progress *) { color: var(--fabric-text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-swap:where(.demo-progress, .demo-progress *), .progress-ring .pg-ok:where(.demo-progress, .demo-progress *) { animation: none; }
+}
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-progress { line-height: normal; }
+
+/* light: the sync footer is a soft grey strip on the white card */
+[data-theme="light"] .pg-sync__foot:where(.demo-progress, .demo-progress *) { background: var(--fabric-panel); }

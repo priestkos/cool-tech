@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, rm, unlink, writeFile } from "node:fs/promises"
-import { join } from "node:path"
+import { join, resolve, sep } from "node:path"
 import { tmpdir } from "node:os"
 import { parsePatch } from "diff"
 
@@ -7,6 +7,9 @@ type ParsedDiff = NonNullable<ReturnType<typeof parsePatch>>[number]
 import { getSample, type SampleDefinition } from "../src/lib/samples.ts"
 
 const GIT_USER = ["-c", "user.name=ocr-playground", "-c", "user.email=playground@local", "-c", "commit.gpgsign=false"]
+// A pasted diff may describe distant lines using only a few bytes. Limit each side of
+// each file before constructing its pre-image; the workspace also caps files at ten.
+const MAX_HUNK_LINE = 100_000
 
 export type WorkspaceContext = {
   repoRoot: string
@@ -32,16 +35,44 @@ async function ensureParent(dir: string, filePath: string) {
   if (parent !== dir) await mkdir(parent, { recursive: true })
 }
 
+// Paths come from a pasted diff, i.e. from whoever sent the request. They are written to disk
+// before git apply gets to check them, so reject anything that could leave the workspace or
+// touch git's own files (.git/config can name programs for git to run).
+function assertSafeRelPath(repoRoot: string, rel: string) {
+  const segments = rel.split(/[\\/]/)
+  const unsafe =
+    rel.startsWith("/") ||
+    /^[A-Za-z]:/.test(rel) ||
+    rel.includes("\0") ||
+    segments.some((s) => s === "" || s === "." || s === ".." || s.toLowerCase() === ".git")
+  if (unsafe || !resolve(repoRoot, rel).startsWith(repoRoot + sep)) {
+    throw new WorkspaceError(`Invalid file path in diff: ${JSON.stringify(rel)}`, 422)
+  }
+}
+
 function normalizePatchPaths(patch: ParsedDiff): ParsedDiff {
   const oldPath = patch.oldFileName?.replace(/^a\//, "") ?? patch.newFileName?.replace(/^b\//, "") ?? "file"
   return { ...patch, oldFileName: `a/${oldPath}`, newFileName: `b/${oldPath}` }
 }
 
-export function buildPreImageFromHunks(patch: ParsedDiff): string {
+function validateHunks(patch: ParsedDiff): number {
   let maxOldLine = 0
   for (const hunk of patch.hunks ?? []) {
+    for (const [start, count] of [[hunk.oldStart, hunk.oldLines], [hunk.newStart, hunk.newLines]]) {
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(count) ||
+          start < 0 || count < 0 || (start === 0 && count !== 0) ||
+          start > MAX_HUNK_LINE || count > MAX_HUNK_LINE ||
+          start + count - 1 > MAX_HUNK_LINE) {
+        throw new WorkspaceError("Diff hunk line range exceeds 100,000 lines or is invalid", 413)
+      }
+    }
     maxOldLine = Math.max(maxOldLine, hunk.oldStart + hunk.oldLines - 1)
   }
+  return maxOldLine
+}
+
+export function buildPreImageFromHunks(patch: ParsedDiff): string {
+  const maxOldLine = validateHunks(patch)
   const lines = Array.from({ length: maxOldLine }, () => "")
   for (const hunk of patch.hunks ?? []) {
     let oldLine = hunk.oldStart - 1
@@ -110,15 +141,25 @@ export async function withPastedDiffWorkspace<T>(
   if (patches.length > 10) {
     throw new WorkspaceError("Diff touches more than 10 files (max 10)", 413)
   }
+  for (const patch of patches) validateHunks(patch)
+
+  const relPathOf = (patch: ParsedDiff) =>
+    patch.newFileName?.replace(/^b\//, "") ?? patch.oldFileName?.replace(/^a\//, "")
 
   const repoRoot = await mkdtemp(join(tmpdir(), "ocr-playground-"))
   const homeDir = await mkdtemp(join(tmpdir(), "ocr-home-"))
 
   try {
+    // Validate every path before anything is written.
+    for (const patch of patches) {
+      const rel = relPathOf(patch)
+      if (rel && rel !== "/dev/null") assertSafeRelPath(repoRoot, rel)
+    }
+
     await runGit(repoRoot, ["init", "-q"])
 
     for (const patch of patches) {
-      const rel = patch.newFileName?.replace(/^b\//, "") ?? patch.oldFileName?.replace(/^a\//, "")
+      const rel = relPathOf(patch)
       if (!rel || rel === "/dev/null") continue
 
       const isNew = patch.oldFileName?.includes("/dev/null") ?? false

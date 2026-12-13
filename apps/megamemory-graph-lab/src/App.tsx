@@ -30,6 +30,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [session, setSession] = useState<{ token: string; canReset: boolean } | null>(null);
   const [explorerKey, setExplorerKey] = useState(0);
 
   const runSearch = useCallback(async (q: string) => {
@@ -56,13 +57,23 @@ export default function App() {
 
   useEffect(() => {
     void runSearch(SUGGESTED[0]);
+    void fetch("/api/lab/session")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Could not load the local lab session");
+        setSession(await res.json());
+      })
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
   }, [runSearch]);
 
   const onReset = async () => {
+    if (!session?.canReset) return;
     setResetting(true);
     setError(null);
     try {
-      const res = await fetch("/api/lab/reset", { method: "POST" });
+      const res = await fetch("/api/lab/reset", {
+        method: "POST",
+        headers: { "x-lab-token": session.token },
+      });
       if (!res.ok) throw new Error(await res.text());
       setExplorerKey((k) => k + 1);
       await runSearch(query);
@@ -92,7 +103,8 @@ export default function App() {
           <Button
             type="button"
             variant="outline"
-            disabled={resetting}
+            disabled={resetting || !session?.canReset}
+            title={session?.canReset === false ? "Reset is disabled for an externally configured database" : undefined}
             onClick={() => void onReset()}
             aria-label="Reset sample graph via official createConcept and link tools"
           >
