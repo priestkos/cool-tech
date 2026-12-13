@@ -226,3 +226,8 @@ export function decodeHtmlEntitiesPlain(html) {
 export function sanitizeMdHtmlSample(html) {
   return stripHtmlTags(stripScriptStyleBlocks(stripHtmlComments(html)));
 }
+
+/** Gate 63 refcheck: unicode arrows or ASCII `->` (matches legacy `-->` via substring). */
+export function hasArrowInSampleCopy(text) {
+  return /[←→↗↘↩]/.test(text) || text.includes('->');
+}
