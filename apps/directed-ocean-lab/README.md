@@ -23,4 +23,8 @@ bun run build
 
 Upstream solver checks: open `/vendor/directed-ocean/tests/check.html` while `bun run dev` is running.
 
+## Hosting
+
+The iframe `src` is `/vendor/directed-ocean/index.html`. Dev and preview serve that tree with the Vite plugin, and `vite build` copies it to `dist/vendor/directed-ocean`. On Pages the iframe still requests the site root. `/vendor/directed-ocean/tests/check.html` is a dev-server path. `?backend=webgl2` is an explicit view; `navigator.gpu` only feeds the host badge.
+
 Independent demo — not affiliated with directed-games.

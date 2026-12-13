@@ -5,8 +5,8 @@
 #   npx wrangler pages deploy site-dist --project-name cool-tech
 #
 # Each app is built with --base=/apps/<slug>/ so its assets resolve under the
-# deployed path. Apps that need a server at runtime are skipped; see
-# scripts/make-index.mjs for the list and the reasons shown on the index page.
+# deployed path. Every app is built and copied; scripts/make-index.mjs leaves
+# server apps off the live link list.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

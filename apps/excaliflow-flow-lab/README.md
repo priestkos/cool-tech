@@ -20,7 +20,7 @@ bun run build
 
 - **Engine:** `public/excaliflow/index.html` (official UI + renderer). `index.pristine.html` keeps the upstream bytes. Only font / Google Fonts URLs were rewritten to `fonts/excalidraw/` and `fonts/google/`.
 - **Shell:** React chrome loads the engine in a same-origin iframe (`/excaliflow/index.html`). Lab buttons click official controls (`data-template`, `#flowModeGrid`, `#addCanvasTabBtn`, `#btnSavePng`, `#btnRecordVideo`, …).
-- **Static:** No API keys, no Workers, no backend — `vite build` + static hosting.
+- **Pages:** iframe `src` is `/excaliflow/index.html` (`useExcaliflowFrame.ts`). `bun run dev` serves `public/excaliflow/` at that path. On Pages the request hits the site root and the frame loads the site index. The shell bundle still receives `--base`.
 
 ## Upstream provenance (SHA-256 at pin)
 

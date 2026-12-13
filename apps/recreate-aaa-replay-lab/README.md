@@ -26,6 +26,10 @@ bun run audit:lockfile
 - Mocked offline pipeline stages (capture → fix); Tripo and splat marked **MOCK**
 - README notes: splat GPU cost, non-commercial upstream
 
+## Pages
+
+`bun run build` regenerates fixture media. The site build does not, so Pages serves the committed `public/fixtures/lab-fixture.json`, `reference.webm`, and `candidate.webm`.
+
 ## Upstream vendoring
 
 See `UPSTREAM.md` and `vendor/recreate-aaa/`.
