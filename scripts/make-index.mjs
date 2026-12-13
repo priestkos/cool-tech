@@ -9,12 +9,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-const siteDir = process.argv[2]
-if (!siteDir) {
-  console.error("usage: node scripts/make-index.mjs <site-dir> [status.tsv]")
-  process.exit(1)
-}
-
 // Apps whose runtime needs a server or a non-browser process.
 const PENDING = [
   {
@@ -50,7 +44,7 @@ const PENDING = [
     slug: "hyperframes-studio-lite",
     title: "HyperFrames Studio Lite",
     reason:
-      "Needs browser/FFmpeg video rendering and compatible isolated compute/storage. An unresolved editable-iframe shared-origin security concern also blocks publication.",
+      "Needs browser/FFmpeg video rendering and compatible isolated compute/storage.",
   },
   {
     group: "process",
@@ -121,9 +115,39 @@ const PENDING = [
     title: "tui Terminal Lab",
     reason: "needs Node >= 24 terminal runtime",
   },
+  {
+    group: "process",
+    slug: "open-scenes-lab",
+    title: "Open Scenes Lab",
+    reason:
+      "Runs the vendored Open Scenes director (server/director.mjs) with local scene bundles, SSE bootstrap, and signed blob routes; a static page cannot host the 3D runtime or /api/* backend.",
+  },
+  {
+    group: "process",
+    slug: "archify-map-lab",
+    title: "Archify Map Lab",
+    reason:
+      "Live JSON editing runs vendored Archify v3.3.5 validate/render via Bun.serve (POST /api/validate-render and /api/architecture-delta); a static host has no diagram renderer or repair receipts.",
+  },
+  {
+    group: "process",
+    slug: "unslop-detector-lab",
+    title: "unslop-anything Detector Lab",
+    reason:
+      "Runs the real unslop-anything detector (scanSource) via Bun.serve on loopback; the static bundle cannot load the Node detector module.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
+const siteDir = process.argv[2]
+if (siteDir === "--pending-slugs") {
+  console.log([...pendingSlugs].join("\n"))
+  process.exit(0)
+}
+if (!siteDir) {
+  console.error("usage: node scripts/make-index.mjs <site-dir> [status.tsv] | --pending-slugs")
+  process.exit(1)
+}
 
 function prettify(slug) {
   const acronyms = new Map([
@@ -210,7 +234,7 @@ ${list}
 </ul>
 <section id="not-yet-deployed" aria-labelledby="pending-heading">
   <h2 id="pending-heading">Not yet deployed</h2>
-  <p>All ${published} playgrounds above are live. The ${PENDING.length} apps below build as static pages but call a server API this site does not host, so publishing them would show a half-working page. Listing them here does not enable them or any paid services.</p>
+  <p>All ${published} playgrounds above are live. The ${PENDING.length} apps below are excluded from this deployment because they need runtime support or are not ready for static hosting. Listing them here does not enable them or any paid services.</p>
   <h3>Can become static with a Workers function</h3>
   <dl>
 ${group("workers")}

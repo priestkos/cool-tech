@@ -122,9 +122,16 @@ export default function App() {
     setVideoUrl(null)
     setRenderStatus('starting')
 
+    const auth = await fetch('/api/token', { cache: 'no-store' })
+    if (!auth.ok) {
+      setRenderError('Could not authorize render')
+      setRenderStatus('error')
+      return
+    }
+    const { token } = await auth.json() as { token: string }
     const res = await fetch('/api/render', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Lab-Token': token },
       body: JSON.stringify({ html: debouncedHtml }),
     })
     const data = await res.json()

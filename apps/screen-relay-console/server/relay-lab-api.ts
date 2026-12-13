@@ -24,12 +24,46 @@ function errorMessage(error: unknown): string {
   return String(error)
 }
 
+// The POST routes drive a real desktop. Any web page can fire a "simple" cross-site POST at a
+// loopback port, so they only accept a loopback Host (blocks DNS rebinding), a loopback Origin
+// when a browser sends one, and JSON bodies (which need a CORS preflight that is never approved).
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"])
+
+function isLoopback(hostOrOrigin: string): boolean {
+  try {
+    const withScheme = hostOrOrigin.includes("://") ? hostOrOrigin : `http://${hostOrOrigin}`
+    return LOOPBACK_HOSTS.has(new URL(withScheme).hostname)
+  } catch {
+    return false // includes the opaque "null" origin
+  }
+}
+
+function rejectUnsafeWrite(req: IncomingMessage): { status: number; message: string } | null {
+  const { host, origin } = req.headers
+  if (!host || !isLoopback(host) || (origin !== undefined && !isLoopback(origin))) {
+    return { status: 403, message: "Cross-origin requests are not allowed" }
+  }
+  const type = req.headers["content-type"]?.split(";")[0]?.trim().toLowerCase()
+  if (type !== "application/json") {
+    return { status: 415, message: "Content-Type must be application/json" }
+  }
+  return null
+}
+
 export function createRelayLabApiMiddleware(): Connect.NextHandleFunction {
   return async (req, res, next) => {
     const url = req.url ?? ""
     if (!url.startsWith("/api/lab")) {
       next()
       return
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      const rejected = rejectUnsafeWrite(req)
+      if (rejected) {
+        sendJson(res, rejected.status, { ok: false, message: rejected.message })
+        return
+      }
     }
 
     try {

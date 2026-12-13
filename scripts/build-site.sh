@@ -11,21 +11,42 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/site-dist}"
-LOGS="$OUT/../site-build-logs"
-mkdir -p "$OUT/apps" "$LOGS"
+OUT="$(realpath -m "$OUT")"
+PARENT="$(dirname "$OUT")"
+LOGS="$PARENT/site-build-logs"
+mkdir -p "$PARENT" "$LOGS" || exit 1
+STAGE="$(mktemp -d "$PARENT/.site-build.XXXXXXXX")" || exit 1
+trap 'rm -rf -- "$STAGE"' EXIT
+mkdir -p "$STAGE/apps" || exit 1
 : > "$LOGS/status.tsv"
+failed=0
+pending=$(node "$ROOT/scripts/make-index.mjs" --pending-slugs) || exit 1
+mapfile -t pending_slugs <<< "$pending"
 
 for dir in "$ROOT"/apps/*/; do
   slug=$(basename "$dir")
+  for pending_slug in "${pending_slugs[@]}"; do
+    if [ "$slug" = "$pending_slug" ]; then
+      printf '%s\tSKIP\tpending\n' "$slug" | tee -a "$LOGS/status.tsv"
+      continue 2
+    fi
+  done
   log="$LOGS/$slug.log"
   : > "$log"
   echo "=== $slug ===" >> "$log"
 
   if ! ( cd "$dir" && bun install >> "$log" 2>&1 ); then
     printf '%s\tFAIL\tinstall\n' "$slug" | tee -a "$LOGS/status.tsv"
+    failed=1
     continue
   fi
 
+  # A previous build must never satisfy this run's dist check. Refuse non-build
+  # objects here rather than recursively deleting an unexpected user directory.
+  if [ -L "$dir/dist" ] || { [ -e "$dir/dist" ] && [ ! -d "$dir/dist" ]; }; then
+    echo "unsafe dist path for $slug" >&2; exit 1
+  fi
+  rm -rf -- "$dir/dist" || exit 1
   # Most apps are "tsc -b && vite build", where extra args land on vite. An app
   # whose script ends in another step would take --base on that step instead and
   # silently build with the default base, so build those explicitly.
@@ -40,21 +61,26 @@ for dir in "$ROOT"/apps/*/; do
   fi
   if [ $rc -ne 0 ]; then
     printf '%s\tFAIL\tbuild\n' "$slug" | tee -a "$LOGS/status.tsv"
+    failed=1
     continue
   fi
   if [ ! -f "$dir/dist/index.html" ]; then
     printf '%s\tFAIL\tno-dist\n' "$slug" | tee -a "$LOGS/status.tsv"
+    failed=1
     continue
   fi
 
-  rm -rf "$OUT/apps/$slug"
-  mkdir -p "$OUT/apps/$slug"
-  cp -a "$dir/dist/." "$OUT/apps/$slug/"
+  mkdir -p "$STAGE/apps/$slug" || exit 1
+  cp -a "$dir/dist/." "$STAGE/apps/$slug/" || exit 1
   printf '%s\tOK\t-\n' "$slug" | tee -a "$LOGS/status.tsv"
 done
 
-node "$ROOT/scripts/make-index.mjs" "$OUT" "$LOGS/status.tsv"
-
 echo
-echo "site tree: $OUT"
 awk -F'\t' '{c[$2]++} END {for (k in c) print "  " k, c[k]}' "$LOGS/status.tsv"
+if [ "$failed" -ne 0 ]; then
+  echo "build failed; leaving $OUT unchanged" >&2
+  exit 1
+fi
+node "$ROOT/scripts/make-index.mjs" "$STAGE" "$LOGS/status.tsv" || exit 1
+python3 "$ROOT/scripts/publish-site.py" "$STAGE" "$OUT" || exit 1
+echo "site tree: $OUT"

@@ -31,6 +31,19 @@ type TracePayload = {
 
 const STORAGE_KEY = "eve-agent-lab-session-v1";
 
+async function labWrite(url: string, method: "POST" | "PUT", payload: unknown = {}) {
+  const session = await fetch("/lab/api/session-token", { cache: "no-store" });
+  if (!session.ok) throw new Error("Could not authorize lab request");
+  const { token } = await session.json() as { token: string };
+  const response = await fetch(url, {
+    method,
+    headers: { "content-type": "application/json", "x-lab-token": token },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(`Lab request failed (${response.status})`);
+  return response;
+}
+
 function loadSavedSession(): { events: SessionStreamEvent[]; session: ClientSessionState | null } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -111,11 +124,7 @@ export default function App() {
   }, [refreshTree, refreshFile, refreshTraces]);
 
   const saveInstructions = async () => {
-    await fetch("/lab/api/agent-file", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ path: selectedPath, content: draft }),
-    });
+    await labWrite("/lab/api/agent-file", "PUT", { path: selectedPath, content: draft });
     if (selectedPath === "instructions.md") {
       setInstructions(draft);
       setInstructionsDirty(false);
@@ -137,22 +146,18 @@ export default function App() {
   };
 
   const simulateCrash = async () => {
-    const response = await fetch("/lab/api/simulate-crash", { method: "POST" });
+    const response = await labWrite("/lab/api/simulate-crash", "POST");
     const json = (await response.json()) as { detail: string };
     setLabStatus(json.detail);
   };
 
   const resetSteps = async () => {
-    await fetch("/lab/api/reset-steps", { method: "POST" });
+    await labWrite("/lab/api/reset-steps", "POST");
     void refreshTraces();
   };
 
   const applyRuntime = async () => {
-    await fetch("/lab/api/runtime", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ useMock, apiKey: apiKey.trim() || undefined }),
-    });
+    await labWrite("/lab/api/runtime", "POST", { useMock, apiKey: apiKey.trim() || undefined });
     setLabStatus("Runtime config saved under .eve/ (never committed). Simulate crash to reload eve dev.");
   };
 
@@ -301,7 +306,7 @@ export default function App() {
                   variant="outline"
                   size="sm"
                   onClick={async () => {
-                    await fetch("/lab/api/reset-steps", { method: "POST" });
+                    await labWrite("/lab/api/reset-steps", "POST");
                     setMessage("Run the durable pipeline crash demo");
                   }}
                 >
