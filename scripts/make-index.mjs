@@ -124,6 +124,13 @@ const PENDING = [
   },
   {
     group: "process",
+    slug: "archify-map-lab",
+    title: "Archify Map Lab",
+    reason:
+      "Live JSON editing runs vendored Archify v3.3.5 validate/render via Bun.serve (POST /api/validate-render and /api/architecture-delta); a static host has no diagram renderer or repair receipts.",
+  },
+  {
+    group: "process",
     slug: "unslop-detector-lab",
     title: "unslop-anything Detector Lab",
     reason:

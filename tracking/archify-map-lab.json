@@ -1,0 +1,20 @@
+{
+  "id": "archify-map-lab",
+  "title": "Archify Map Lab",
+  "url": "https://github.com/tt-a1i/archify",
+  "date": "2026-12-13",
+  "sourceRefs": [
+    "https://github.com/tt-a1i/archify",
+    "https://archify.si",
+    "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "https://x.com/oliviscusAI/status/2131593761515839552"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "tag": "v3.3.5",
+    "gitCommit": "9045d28304f325409b5170198633bb653fc203b9",
+    "releasePublishedUtc": "2026-12-06T12:27:08Z",
+    "license": "Apache-2.0",
+    "note": "Sai approved this on Dec 13, 2026, 10:39 AM IST (\"Build both\")."
+  }
+}
