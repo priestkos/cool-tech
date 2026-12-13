@@ -4,6 +4,7 @@ import {
   decodeHtmlEntitiesPlain,
   escRe,
   extractInlineScriptBodies,
+  hasArrowInSampleCopy,
   maskHtmlComments,
   maskScriptStylePaired,
   sanitizeMdHtmlSample,
@@ -117,5 +118,14 @@ describe("vendor html-safe patch", () => {
     expect(sanitizeMdHtmlSample("<div>hello <!-- c --> world</div>")).toBe(
       "hello  world",
     )
+  })
+
+  test("hasArrowInSampleCopy flags gate-63 arrow glyphs and ASCII arrows", () => {
+    for (const s of ["←", "→", "↗", "↘", "↩", "->", "-->"]) {
+      expect(hasArrowInSampleCopy(`click ${s}`)).toBe(true)
+    }
+    expect(hasArrowInSampleCopy("plain label")).toBe(false)
+    expect(hasArrowInSampleCopy("hyphen - dash")).toBe(false)
+    expect(hasArrowInSampleCopy("greater than sign alone")).toBe(false)
   })
 })

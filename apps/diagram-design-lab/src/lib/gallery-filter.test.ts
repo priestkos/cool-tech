@@ -19,4 +19,25 @@ describe("filterGalleryEntries", () => {
     expect(out).toHaveLength(1)
     expect(out[0]?.variant).toBe("dark")
   })
+
+  test("trims and lowercases the query, and lowercases only the file field", () => {
+    const entry: GalleryEntry = {
+      file: "EXAMPLE-SEQUENCE.HTML",
+      url: "/e",
+      type: "sequence",
+      variant: "Light",
+      stem: "Architecture",
+    }
+    expect(filterGalleryEntries([entry], "all", "architecture")).toEqual([])
+    expect(filterGalleryEntries([entry], "all", "light")).toEqual([])
+    expect(filterGalleryEntries([entry], "all", "  EXAMPLE-SEQUENCE  ")).toEqual([entry])
+  })
+
+  test("a whitespace query keeps every entry, and type plus query both apply", () => {
+    expect(filterGalleryEntries(SAMPLE, "all", " \n\t ")).toEqual(SAMPLE)
+    expect(filterGalleryEntries(SAMPLE, "heatmap", "sequence")).toEqual([])
+    expect(filterGalleryEntries(SAMPLE, "sequence", "dark")).toEqual([])
+    const matched = filterGalleryEntries(SAMPLE, "sequence", "  EXAMPLE-SEQUENCE ")
+    expect(matched.map((entry) => entry.file)).toEqual(["example-sequence.html"])
+  })
 })

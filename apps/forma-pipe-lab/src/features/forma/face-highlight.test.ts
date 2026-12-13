@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { loadForma } from "forma-3d"
-import { withFaceHighlight } from "./face-highlight"
+import { listTagKeys, stripFaceHighlight, withFaceHighlight } from "./face-highlight"
 import { presetBySlug } from "./presets"
+
+const HIGHLIGHT_MAT =
+  'mat("_lab_highlight", color=(1.0, 0.55, 0.12), metallic=0.15, roughness=0.35, faces='
 
 describe("face highlight helper", () => {
   test("appends mat faces selector after full mug pipe chain", () => {
@@ -34,5 +37,30 @@ describe("face highlight helper", () => {
     } finally {
       session.free()
     }
+  })
+
+  test("null selector strips an existing highlight and does not add one", () => {
+    const highlighted = withFaceHighlight("mug = cup(1)", "top")
+    expect(stripFaceHighlight(highlighted)).toBe("mug = cup(1)")
+    expect(withFaceHighlight(highlighted, null)).toBe("mug = cup(1)")
+    expect(withFaceHighlight(highlighted, null).includes("_lab_highlight")).toBe(false)
+  })
+
+  test("applying a selector twice keeps a single highlight", () => {
+    const once = withFaceHighlight("mug = cup(1)", "top")
+    const twice = withFaceHighlight(once, "top")
+    expect(twice).toBe(once)
+    expect(twice.match(/_lab_highlight/g)).toHaveLength(1)
+  })
+
+  test("a script with no assignment appends the highlight to the whole string", () => {
+    expect(withFaceHighlight("box(1, 1, 1)", "front")).toBe(`box(1, 1, 1) | ${HIGHLIGHT_MAT}front)`)
+    expect(withFaceHighlight("  box(1)  ", "front")).toBe(`  box(1) | ${HIGHLIGHT_MAT}front)`)
+    expect(withFaceHighlight("# note\nbox(1)\n", "front")).toBe(`# note\nbox(1) | ${HIGHLIGHT_MAT}front)`)
+  })
+
+  test("listTagKeys sorts keys with localeCompare", () => {
+    expect(listTagKeys(undefined)).toEqual([])
+    expect(listTagKeys({ zeta: 1, alpha: 2, mid: 3 })).toEqual(["alpha", "mid", "zeta"])
   })
 })

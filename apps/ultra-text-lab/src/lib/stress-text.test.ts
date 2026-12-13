@@ -11,4 +11,10 @@ describe('stress-text', () => {
   test('approximateGlyphCount', () => {
     expect(approximateGlyphCount('ab🚀')).toBe(3)
   })
+
+  test('clamps the repeat count to 1..40', () => {
+    expect(stressParagraph('Hi.', 0)).toBe('Hi.')
+    expect(stressParagraph('Hi.', 1.9)).toBe('Hi.')
+    expect(stressParagraph('Hi.', 100).split('Hi').length - 1).toBe(40)
+  })
 })

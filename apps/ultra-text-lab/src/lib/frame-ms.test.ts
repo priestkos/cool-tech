@@ -4,6 +4,8 @@ import { FpsAccumulator, msFromDeltaSeconds } from './frame-ms.ts'
 describe('frame-ms', () => {
   test('msFromDeltaSeconds', () => {
     expect(msFromDeltaSeconds(0)).toBe(0)
+    expect(msFromDeltaSeconds(-0.5)).toBe(0)
+    expect(msFromDeltaSeconds(Number.NaN)).toBe(0)
     expect(msFromDeltaSeconds(0.016)).toBeCloseTo(16, 1)
   })
 
