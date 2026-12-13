@@ -1,0 +1,5 @@
+/* the original Hold to delete page's layout (demo only, not part of the component) */
+.hd-wrap:where(.demo-hold-to-delete, .demo-hold-to-delete *) { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.hd-hint:where(.demo-hold-to-delete, .demo-hold-to-delete *) { margin: 0; font-size: 12.5px; color: var(--fabric-text-dim); }
+/* the original page's body has the browser's normal line height (the docs page's is 1.5) */
+.demo-hold-to-delete { line-height: normal; }

@@ -1,0 +1,8 @@
+/* the original Slider page's layout and readouts (demo only, not part of the components) */
+.slider-demo:where(.demo-goo-slider, .demo-goo-slider *) { width: 360px; }
+.gx-readout:where(.demo-goo-slider, .demo-goo-slider *) { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; font-size: 13px; color: var(--fabric-text-dim); }
+.gx-readout b:where(.demo-goo-slider, .demo-goo-slider *) { font-weight: 500; font-size: 14px; color: var(--fabric-text); font-variant-numeric: tabular-nums; }
+/* the original page's body has the browser's normal line height (the docs page's is 1.5) */
+.demo-goo-slider:where(.demo-goo-slider, .demo-goo-slider *) { line-height: normal; }
+/* the browser's default top margin for a <p> (the docs page's CSS reset takes it away) */
+.gx-readout:where(.demo-goo-slider, .demo-goo-slider *) { margin-top: 1em; }

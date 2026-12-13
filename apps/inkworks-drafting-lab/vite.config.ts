@@ -5,20 +5,20 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import type { ServerResponse } from "node:http"
 import type { Connect } from "vite"
-import { defineConfig, type Plugin, type PreviewServer, type ViteDevServer } from "vite"
+import { defineConfig, type Plugin, type ResolvedConfig, type ViteDevServer } from "vite"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const kitRoot = path.resolve(__dirname, "upstream/inkworks-kit")
 const threeRoot = path.resolve(__dirname, "node_modules/three")
 
 const FONT_LINKS = [
-  "/inkworks-kit/_fontsource/geist/400.css",
-  "/inkworks-kit/_fontsource/geist/500.css",
-  "/inkworks-kit/_fontsource/geist/600.css",
-  "/inkworks-kit/_fontsource/geist-mono/400.css",
-  "/inkworks-kit/_fontsource/geist-mono/500.css",
-  "/inkworks-kit/_fontsource/instrument-serif/400.css",
-  "/inkworks-kit/_fontsource/instrument-serif/400-italic.css",
+  "_fontsource/geist/400.css",
+  "_fontsource/geist/500.css",
+  "_fontsource/geist/600.css",
+  "_fontsource/geist-mono/400.css",
+  "_fontsource/geist-mono/500.css",
+  "_fontsource/instrument-serif/400.css",
+  "_fontsource/instrument-serif/400-italic.css",
 ] as const
 
 const MIME: Record<string, string> = {
@@ -37,7 +37,7 @@ function kitIndexHtml(raw: string): string {
   html = html.replace("</title>", `</title>\n${fontTags}`)
   html = html.replace(
     /\{ "imports": \{ "three": "\.\/vendor\/three\/three\.module\.js", "three\/addons\/": "\.\/vendor\/three\/addons\/" \} \}/,
-    `{ "imports": { "three": "/inkworks-kit/_three/build/three.module.js", "three/addons/": "/inkworks-kit/_three/examples/jsm/" } }`,
+    `{ "imports": { "three": "./_three/build/three.module.js", "three/addons/": "./_three/examples/jsm/" } }`,
   )
   return html
 }
@@ -102,18 +102,31 @@ function inkworksMiddleware(): Connect.NextHandleFunction {
   }
 }
 
-function attachInkworks(server: ViteDevServer | PreviewServer) {
+function attachInkworks(server: ViteDevServer) {
   server.middlewares.use(inkworksMiddleware())
 }
 
 function inkworksKitPlugin(): Plugin {
+  let config: ResolvedConfig
   return {
     name: "inkworks-kit",
+    configResolved(resolved) {
+      config = resolved
+    },
     configureServer(server) {
       attachInkworks(server)
     },
-    configurePreviewServer(server) {
-      attachInkworks(server)
+    async writeBundle() {
+      const target = path.resolve(config.root, config.build.outDir, "inkworks-kit")
+      await fs.cp(kitRoot, target, { recursive: true })
+      await fs.mkdir(path.join(target, "_three"), { recursive: true })
+      await fs.cp(path.join(threeRoot, "build"), path.join(target, "_three/build"), { recursive: true })
+      await fs.cp(path.join(threeRoot, "examples/jsm"), path.join(target, "_three/examples/jsm"), { recursive: true })
+      for (const font of ["geist", "geist-mono", "instrument-serif"]) {
+        await fs.cp(path.join(__dirname, "node_modules/@fontsource", font), path.join(target, "_fontsource", font), { recursive: true })
+      }
+      const html = await fs.readFile(path.join(kitRoot, "index.html"), "utf8")
+      await fs.writeFile(path.join(target, "index.html"), kitIndexHtml(html))
     },
   }
 }

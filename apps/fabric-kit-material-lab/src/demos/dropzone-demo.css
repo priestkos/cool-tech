@@ -1,0 +1,36 @@
+/*
+ * Dropzone. Drop files (or browse) and they upload into a list; the zone
+ * turns to fabric under a drag. Shared: dropzone.css / .js, with
+ * Progress (progress.css / .js) for the bars.
+ */
+
+.dzp-screen:where(.demo-dropzone, .demo-dropzone *) { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.dzp-card:where(.demo-dropzone, .demo-dropzone *) { width: 400px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; background: var(--fabric-card); border-radius: var(--fabric-radius); box-shadow: var(--fabric-edge); }
+.dzp-frame:where(.demo-dropzone, .demo-dropzone *) { width: 400px; }
+/* the lighter body's header: how many files, and Clear; it opens with the first file */
+.dzp-bar:where(.demo-dropzone, .demo-dropzone *) { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--fabric-ease-out); }
+.dzp-frame[data-has] .dzp-bar:where(.demo-dropzone, .demo-dropzone *) { grid-template-rows: 1fr; }
+.dzp-bar__in:where(.demo-dropzone, .demo-dropzone *) { min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; }
+.dzp-frame[data-has] .dzp-bar__in:where(.demo-dropzone, .demo-dropzone *) { padding-top: 8px; }
+.dzp-bar__in:where(.demo-dropzone, .demo-dropzone *) { transition: padding 260ms var(--fabric-ease-out); }
+.dzp-count:where(.demo-dropzone, .demo-dropzone *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); font-variant-numeric: tabular-nums; }
+.dzp-samples:where(.demo-dropzone, .demo-dropzone *) { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dzp-caption:where(.demo-dropzone, .demo-dropzone *) { font-size: 12px; line-height: 16px; color: var(--fabric-text-dim); }
+.dzp-chips:where(.demo-dropzone, .demo-dropzone *) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dzp-head:where(.demo-dropzone, .demo-dropzone *) { display: flex; flex-direction: column; gap: 3px; padding: 2px 2px 4px; }
+.dzp-title:where(.demo-dropzone, .demo-dropzone *) { margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--fabric-text); }
+.dzp-sub:where(.demo-dropzone, .demo-dropzone *) { margin: 0; font-size: 12.5px; line-height: 17px; color: var(--fabric-text-dim); }
+.dzp-field:where(.demo-dropzone, .demo-dropzone *) { display: flex; flex-direction: column; }
+/* one file at a time: the drop area folds away while there's a file, and the file takes its place */
+.dzp-field .dz__prompt:where(.demo-dropzone, .demo-dropzone *) { transition: height 260ms var(--fabric-ease-out), opacity 180ms ease-out; }
+.dzp-field[data-has] .dz__prompt:where(.demo-dropzone, .demo-dropzone *) { height: 0; opacity: 0; visibility: hidden; transition: height 260ms var(--fabric-ease-out), opacity 120ms ease-out, visibility 0s linear 260ms; }
+.dzp-field .dz-wrap:where(.demo-dropzone, .demo-dropzone *) { transition: opacity 180ms ease-out; }
+.dzp-field[data-has] .dz-wrap:where(.demo-dropzone, .demo-dropzone *) { opacity: 0; transition: opacity 140ms ease-out; }
+.dzp-field[data-has] .up-list:where(.demo-dropzone, .demo-dropzone *) { padding-top: 2px; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-dropzone { line-height: normal; }
+
+/* Docs-only: an (empty) block that makes the preview taller, 680px, so the
+   zone has room to grow as files come in and the samples stay clear of the dots. */
+.demo-dropzone-room { height: 600px; }

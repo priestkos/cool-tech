@@ -1,6 +1,17 @@
 import type { PresetId, RunResultPayload, ToolCallLogEntry } from "@/types.ts"
 
-const api = (path: string, init?: RequestInit) => fetch(path, init).then((r) => r.json())
+const api = async (path: string, init?: RequestInit) => {
+  const session = await fetch("/api/token", { cache: "no-store" })
+  if (!session.ok) throw new Error("Could not authorize lab request")
+  const { token } = await session.json() as { token: string }
+  const headers = new Headers(init?.headers)
+  headers.set("Content-Type", "application/json")
+  headers.set("X-Lab-Token", token)
+  const response = await fetch(path, { ...init, headers, body: init?.body ?? "{}" })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status})`)
+  return data
+}
 
 export async function runPreset(presetId: PresetId) {
   return api("/api/run", {

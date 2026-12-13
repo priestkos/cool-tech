@@ -1,0 +1,33 @@
+/*
+ * Badge. Small labels in five looks and two sizes, status with a dot,
+ * counts that roll and spring, and tags that close up when removed.
+ * Everything shared lives in badge.css.
+ */
+
+.bd-screen:where(.demo-badge, .demo-badge *) { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.bd-grid:where(.demo-badge, .demo-badge *) { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 24px; row-gap: 18px; }
+.bd-rowlabel:where(.demo-badge, .demo-badge *) { font-size: 12.5px; color: var(--fabric-text-dim); }
+.bd-set:where(.demo-badge, .demo-badge *) { display: flex; align-items: center; gap: 8px; }
+
+.bd-list:where(.demo-badge, .demo-badge *) { width: 360px; }
+.bd-row:where(.demo-badge, .demo-badge *) { min-height: 54px; display: flex; align-items: center; gap: 12px; }
+.bd-row + .bd-row:where(.demo-badge, .demo-badge *) { border-top: 1px solid var(--fabric-hairline); }
+.bd-row__text:where(.demo-badge, .demo-badge *) { flex: 1; min-width: 0; }
+.bd-row__name:where(.demo-badge, .demo-badge *) { display: block; font-size: 14px; line-height: 18px; color: var(--fabric-text); }
+.bd-row__meta:where(.demo-badge, .demo-badge *) { display: block; margin-top: 2px; font-size: 12.5px; line-height: 16px; color: var(--fabric-text-dim); }
+
+.bd-counts:where(.demo-badge, .demo-badge *) { display: flex; gap: 18px; }
+.bd-iconbtn:where(.demo-badge, .demo-badge *) { width: 38px; padding: 0; }
+.bd-iconbtn .icon:where(.demo-badge, .demo-badge *) { width: 18px; height: 18px; }
+.bd-actions:where(.demo-badge, .demo-badge *) { display: flex; gap: 8px; }
+
+.bd-tags-wrap:where(.demo-badge, .demo-badge *) { width: 360px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.bd-tags:where(.demo-badge, .demo-badge *) { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+.bd-tags .badge:where(.demo-badge, .demo-badge *) { padding-right: 6px; overflow: hidden; }
+
+/* the original page's line-height (the docs page sets 1.5) */
+.demo-badge { line-height: normal; }
+
+/* light: "Add one" is the black primary (the soft grey read as disabled on white) */
+[data-theme="light"] .bd-actions .fui-btn--soft:where(.demo-badge, .demo-badge *) { background: var(--fabric-text); color: var(--fabric-page); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { [data-theme="light"] .bd-actions .fui-btn--soft:hover:where(.demo-badge, .demo-badge *) { background: var(--fabric-primary-hover); } }

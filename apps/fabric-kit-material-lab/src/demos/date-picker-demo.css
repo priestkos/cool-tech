@@ -1,0 +1,5 @@
+/* Date picker. One date, with quick presets. Shared: calendar.css / calendar.js. */
+.dp:where(.demo-date-picker, .demo-date-picker *) { display: flex; flex-direction: column; gap: 7px; }
+.dp__label:where(.demo-date-picker, .demo-date-picker *) { font-size: 12.5px; line-height: 16px; color: var(--fabric-text-mid); }
+/* holds the picker at its open size, so the open panel sits centred */
+.dp__slot:where(.demo-date-picker, .demo-date-picker *) { width: 299px; height: 386px; }

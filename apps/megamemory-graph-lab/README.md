@@ -31,7 +31,7 @@ bun run dev
 
 - **Shell (Vite + React + shadcn/ui):** query box, ranked `understand` hits, concept details, About panel, iframe to official explorer.
 - **Lab server (`server/index.ts`):** Bun.serve on port `8791` (override with `MEGAMEMORY_LAB_PORT`). Uses `megamemory/dist/db.js`, `tools.js`, `embeddings.js` — no clean-room store.
-- **SQLite:** `.megamemory/knowledge.db` (or `MEGAMEMORY_DB_PATH`).
+- **SQLite:** `.megamemory/knowledge.db` (or `MEGAMEMORY_DB_PATH`). The reset button is disabled when a database path is configured externally.
 - **Embeddings:** Before any megamemory embedding import, `server/configure-transformers.ts` sets `env.allowRemoteModels = false` and `env.localModelPath` → `vendor/models/`.
 - **Explorer:** Vendored upstream HTML; d3 loaded from `vendor/d3/d3.min.js` (not cdnjs). Same `/api/graph`, `/api/search`, `/api/node/:id`, `/api/stats`, timeline, and SSE routes as upstream `megamemory serve`.
 

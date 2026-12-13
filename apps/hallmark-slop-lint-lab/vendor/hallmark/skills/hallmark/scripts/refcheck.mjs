@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, relative, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { sanitizeMdHtmlSample } from './html-safe.mjs';
+import { hasArrowInSampleCopy, sanitizeMdHtmlSample } from './html-safe.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -204,7 +204,7 @@ for (const f of MD) {
     for (const t of html.matchAll(/>([^<>]*)</g)) {
       const text = t[1];
       const line = lineAt(src, m.index + m[0].indexOf(m[1]) + t.index);
-      if (/[←→↗↘↩]|-->|->/.test(text)) add('error', f, line, '63', `arrow in sample copy: "${text.trim().slice(0, 50)}"`);
+      if (hasArrowInSampleCopy(text)) add('error', f, line, '63', `arrow in sample copy: "${text.trim().slice(0, 50)}"`);
       if (/\S\s·\s\S/.test(text) && !/marquee|ticker/i.test(html)) add('warn', f, line, '63', `middle-dot string in sample copy: "${text.trim().slice(0, 50)}"`);
     }
   }

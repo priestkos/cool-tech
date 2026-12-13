@@ -40,12 +40,12 @@ describe("resolveInsideAgentRoot", () => {
     if (!outside.ok) expect(outside.error).toBe("Path escapes agent root.");
   });
 
-  test("allows a relative path that normalizes back inside", () => {
+  test("rejects sibling directories sharing the root prefix", () => {
+    expect(resolveInsideAgentRoot(root, "../eve-agent-lab-confinement-backup/secret.txt").ok).toBe(false);
+  });
+
+  test("rejects dot segments even when they normalize back inside", () => {
     const resolved = resolveInsideAgentRoot(root, "subdir/../instructions.md");
-    expect(resolved.ok).toBe(true);
-    if (resolved.ok) {
-      expect(resolved.target.endsWith("instructions.md")).toBe(true);
-      expect(resolved.target.startsWith(path.resolve(root))).toBe(true);
-    }
+    expect(resolved.ok).toBe(false);
   });
 });

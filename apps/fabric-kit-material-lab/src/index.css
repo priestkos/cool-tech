@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "./fabric.css";
+@import "./lab-shell.css";
+@import "./components/docs/carousel.css";
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fabric-page);
+  color: var(--fabric-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Ubuntu,
+    Cantarell,
+    Noto Sans,
+    sans-serif;
+}
+
+code {
+  font-size: 0.85em;
+}

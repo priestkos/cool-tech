@@ -1,0 +1,7 @@
+/* the ID card's demo: the scene takes the whole canvas, edge to edge, so the card has room to swing */
+.demo-id-card.idcard {
+  justify-self: stretch;
+  width: auto;
+  height: 600px;
+  margin: -40px;   /* over the canvas's padding */
+}

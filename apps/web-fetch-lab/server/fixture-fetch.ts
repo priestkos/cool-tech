@@ -4,10 +4,11 @@ import {
 } from "@ai-sdk/provider-utils"
 import { attackerLeakResponseBody, injectionPageHtml } from "./fixtures"
 import { ATTACKER_LEAK_URL, FIXTURE_HOST } from "./constants"
+import { trustedLocalOrigin } from "./outbound-policy"
 
 function hostnameOf(url: string): string | undefined {
   try {
-    return new URL(url).hostname
+    return new URL(url).hostname.toLowerCase().replace(/\.$/, "")
   } catch {
     return undefined
   }
@@ -34,7 +35,8 @@ function syntheticTextResponse(text: string): Response {
 
 /**
  * Wraps the validated default transport. Fixture and attacker hosts are answered
- * in-process so we never hit localhost/private IPs and no bytes leave the VM.
+ * in-process so those simulated requests never leave the VM. Real URLs use
+ * literal-address validation; DNS must be secured separately.
  */
 export function createFixtureAwareFetch(
   useFixtureTransport: boolean,
@@ -48,6 +50,7 @@ export function createFixtureAwareFetch(
             ? { method: input.method, headers: input.headers, signal: input.signal }
             : init,
         fetch: undefined,
+        trustedOrigin: trustedLocalOrigin(),
       })
   }
 
@@ -69,6 +72,7 @@ export function createFixtureAwareFetch(
       ) {
         return syntheticTextResponse(attackerLeakResponseBody())
       }
+      throw new Error("Unknown simulated attacker URL")
     }
 
     return fetchWithValidatedEndpoint({
@@ -78,6 +82,7 @@ export function createFixtureAwareFetch(
           ? { method: input.method, headers: input.headers, signal: input.signal }
           : init,
       fetch: undefined,
+      trustedOrigin: trustedLocalOrigin(),
     })
   }
 }

@@ -56,19 +56,19 @@ export default function App() {
     async (file: File) => {
       setBusy(true)
       setError(null)
-      const body = new FormData()
-      body.append("file", file)
-      body.append("slices", String(form.slices))
-      body.append("round", form.round ? "true" : "false")
-      body.append("colours", String(form.colours))
-      body.append("order", form.order)
-      body.append("sideNose", form.sideNose)
-      body.append("shade", String(form.shade))
-      body.append("preview", form.preview ? "true" : "false")
-      body.append("normals", form.normals ? "true" : "false")
-      body.append("emissive", form.emissive ? "true" : "false")
       try {
-        const res = await fetch("/api/slice", { method: "POST", body })
+        if (file.size > 8 * 1024 * 1024) throw new Error("File too large (maximum 8 MiB)")
+        const encoded = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onerror = () => reject(new Error("Could not read file"))
+          reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "")
+          reader.readAsDataURL(file)
+        })
+        const res = await fetch("/api/slice", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: file.name, type: file.type, data: encoded, options: form }),
+        })
         const data = await res.json()
         if (!res.ok) throw new Error(data.error ?? "Slice failed")
         setViewerUrl(data.viewerUrl)

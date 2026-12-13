@@ -578,11 +578,21 @@ function setEmptyStateVisible(visible) {
   el.classList.toggle('visible', Boolean(visible));
 }
 
-function connectSSE() {
+async function connectSSE() {
   if (typeof window.EventSource === 'undefined') return;
   if (evtSource) evtSource.close();
 
-  evtSource = new EventSource('/api/events');
+  const previous = evtSource;
+  try {
+    const response = await fetch('/api/lab/session');
+    if (!response.ok) throw new Error('Could not load the local lab session');
+    const { token } = await response.json();
+    if (timelineMode || evtSource !== previous) return;
+    evtSource = new EventSource('/api/events?' + new URLSearchParams({ token }));
+  } catch (err) {
+    console.error('Failed to connect to the graph event stream:', err);
+    return;
+  }
 
   evtSource.onmessage = (event) => {
     try {
