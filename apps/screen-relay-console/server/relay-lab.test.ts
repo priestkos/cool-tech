@@ -118,17 +118,25 @@ type ApiResult = {
   body: Buffer
 }
 
+// What the lab UI itself sends from the Vite dev server.
+const SAME_ORIGIN_JSON = {
+  host: "127.0.0.1:5173",
+  origin: "http://127.0.0.1:5173",
+  "content-type": "application/json",
+}
+
 async function callLabApi(
   method: string,
   url: string,
   rawBody?: string,
+  headers: Record<string, string> = SAME_ORIGIN_JSON,
 ): Promise<ApiResult> {
   const payload =
     rawBody === undefined ? Buffer.alloc(0) : Buffer.from(rawBody, "utf8")
   const req = Readable.from(payload.length ? [payload] : []) as IncomingMessage
   req.method = method
   req.url = url
-  req.headers = {}
+  req.headers = headers
 
   const chunks: Buffer[] = []
   let status = 0
@@ -232,5 +240,67 @@ describe("lab api permissions", () => {
 
     const malformed = await callLabApi("POST", "/api/lab/connect", "{")
     expect(malformed.status).toBe(400)
+  })
+})
+
+describe("lab api cross-site protection", () => {
+  beforeEach(() => {
+    sessionManager.resetForTests()
+  })
+
+  test("a POST from another website cannot connect a session", async () => {
+    const result = await callLabApi("POST", "/api/lab/connect", "{}", {
+      ...SAME_ORIGIN_JSON,
+      origin: "https://evil.example",
+    })
+    expect(result.status).toBe(403)
+    expect(sessionManager.snapshot().mode).toBe("disconnected")
+  })
+
+  test("a text/plain POST (no CORS preflight) cannot run the agent loop", async () => {
+    await sessionManager.forceMockConnect()
+    const result = await callLabApi("POST", "/api/lab/agent-loop", "", {
+      host: "127.0.0.1:5173",
+      "content-type": "text/plain",
+    })
+    expect(result.status).toBe(415)
+    expect(sessionManager.snapshot().mock?.clicks).toBe(0)
+  })
+
+  test("a POST with no content type cannot switch to take-control", async () => {
+    await sessionManager.forceMockConnect()
+    const result = await callLabApi(
+      "POST",
+      "/api/lab/viewer-mode",
+      JSON.stringify({ mode: "take-control" }),
+      { host: "127.0.0.1:5173" },
+    )
+    expect(result.status).toBe(415)
+    expect(sessionManager.snapshot().viewerMode).toBe("view-only")
+  })
+
+  test("a DNS-rebound host name is refused", async () => {
+    const result = await callLabApi("POST", "/api/lab/connect", "{}", {
+      host: "rebind.evil.example:5173",
+      origin: "http://rebind.evil.example:5173",
+      "content-type": "application/json",
+    })
+    expect(result.status).toBe(403)
+    expect(sessionManager.snapshot().mode).toBe("disconnected")
+  })
+
+  test("the lab UI's own JSON POST still works", async () => {
+    const result = await callLabApi(
+      "POST",
+      "/api/lab/connect",
+      JSON.stringify({ forceMock: true }),
+    )
+    expect(result.status).toBe(200)
+    expect(sessionManager.snapshot().mode).not.toBe("disconnected")
+  })
+
+  test("read-only GET routes are unaffected", async () => {
+    const result = await callLabApi("GET", "/api/lab/state", undefined, {})
+    expect(result.status).toBe(200)
   })
 })

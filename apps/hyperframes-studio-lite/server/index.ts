@@ -6,10 +6,61 @@ import { getRenderJob, startRender } from './render-manager'
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const port = Number(process.env.HYPERFRAMES_API_PORT ?? 3847)
 const gsapPath = path.join(root, 'node_modules/gsap/dist/gsap.min.js')
+const token = crypto.randomUUID() + crypto.randomUUID()
+const MAX_BODY_BYTES = 2 * 1024 * 1024
+let activeWrites = 0
 
-const server = Bun.serve({
-  port,
-  async fetch(req) {
+function validHost(host: string) {
+  try {
+    const parsed = new URL(`http://${host}`)
+    return parsed.host === host && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+  } catch { return false }
+}
+
+async function readBody(req: Request): Promise<Uint8Array | null> {
+  const reader = req.body?.getReader()
+  if (!reader) return new Uint8Array()
+  const chunks: Uint8Array[] = []
+  let length = 0
+  let timedOut = false
+  const timer = setTimeout(() => { timedOut = true; void reader.cancel().catch(() => {}) }, 30_000)
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      length += value.byteLength
+      if (length > MAX_BODY_BYTES) { await reader.cancel().catch(() => {}); return null }
+      chunks.push(value)
+    }
+  } finally { clearTimeout(timer); reader.releaseLock() }
+  if (timedOut) return null
+  const data = new Uint8Array(length)
+  let offset = 0
+  for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.byteLength }
+  return data
+}
+
+export async function handleRequest(req: Request) {
+    const host = req.headers.get('host') ?? ''
+    const origin = req.headers.get('origin')
+    if (!validHost(host) || (origin !== null && origin !== `http://${host}`)) return Response.json({ error: 'Forbidden' }, { status: 403 })
+    const url = new URL(req.url)
+    if (url.pathname === '/api/token' && req.method === 'GET') return Response.json({ token }, { headers: { 'cache-control': 'no-store' } })
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      if (req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') return Response.json({ error: 'Expected application/json' }, { status: 415 })
+      if (req.headers.get('x-lab-token') !== token) return Response.json({ error: 'Forbidden' }, { status: 403 })
+      if (activeWrites >= 4) return Response.json({ error: 'Busy' }, { status: 429 })
+      activeWrites++
+      try {
+        const body = await readBody(req)
+        if (!body) return Response.json({ error: 'Request too large or timed out' }, { status: 413 })
+        return await dispatchRequest(new Request(req.url, { method: req.method, headers: req.headers, body: Uint8Array.from(body) }))
+      } finally { activeWrites-- }
+    }
+    return dispatchRequest(req)
+}
+
+async function dispatchRequest(req: Request) {
     const url = new URL(req.url)
 
     if (url.pathname === '/vendor/gsap.min.js') {
@@ -37,7 +88,7 @@ const server = Bun.serve({
       } catch {
         return Response.json({ error: 'Invalid JSON body' }, { status: 400 })
       }
-      if (!body.html || typeof body.html !== 'string') {
+      if (!body || !body.html || typeof body.html !== 'string') {
         return Response.json({ error: 'Missing html field' }, { status: 400 })
       }
       const result = await startRender(body.html)
@@ -83,7 +134,9 @@ const server = Bun.serve({
     }
 
     return new Response('Not found', { status: 404 })
-  },
-})
+}
 
-console.log(`[hyperframes-studio-lite] API on http://localhost:${server.port}`)
+if (import.meta.main) {
+  const server = Bun.serve({ hostname: '127.0.0.1', port, fetch: handleRequest })
+  console.log(`[hyperframes-studio-lite] API on http://localhost:${server.port}`)
+}

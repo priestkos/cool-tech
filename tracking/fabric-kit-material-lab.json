@@ -1,0 +1,18 @@
+{
+  "id": "fabric-kit-material-lab",
+  "title": "Fabric Kit Material Lab",
+  "url": "https://github.com/inkspireadi/fabric-kit",
+  "date": "2026-12-06",
+  "sourceRefs": [
+    "https://github.com/inkspireadi/fabric-kit",
+    "https://x.com/AdityaSur11/status/2128496981223903326",
+    "b90c00a86dc4c94b6f6af19c90822d971bae9097"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "b90c00a86dc4c94b6f6af19c90822d971bae9097",
+    "committedUtc": "2026-12-03T10:57:22Z",
+    "license": "MIT",
+    "note": "Vendored at apps/fabric-kit-material-lab/src/components/fabricui/, src/lib/fabricui/, src/fabric.css. Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\")."
+  }
+}

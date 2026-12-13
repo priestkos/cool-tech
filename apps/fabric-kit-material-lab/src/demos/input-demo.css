@@ -1,0 +1,23 @@
+/*
+ * Input. One shared field (input.css): a label, the box, a hint or an
+ * error. On an error the field shakes like a flicked piece of cloth
+ * (cloth-drop.js shake()) and settles back into the live field.
+ */
+
+.in-screen:where(.demo-input, .demo-input *) { width: 320px; display: flex; flex-direction: column; gap: 18px; }
+.pw-toggle:where(.demo-input, .demo-input *) { width: 28px; padding: 0; }
+.pw-toggle .icon:where(.demo-input, .demo-input *) { width: 16px; height: 16px; }
+/* light: the eye sits in the field bare, no border; focused, it's a soft fill instead of a ring */
+[data-theme="light"] .pw-toggle:where(.demo-input, .demo-input *) { box-shadow: none; }
+.pw-toggle:focus-visible:where(.demo-input, .demo-input *) { outline: none; background: var(--fabric-raised-hi); }   /* (inside the field: a soft fill, not a ring) */
+[data-theme="light"] .pw-toggle:focus-visible:where(.demo-input, .demo-input *) { background: var(--fabric-raised); }
+.pw-toggle[aria-pressed="false"] .pw-hide:where(.demo-input, .demo-input *), .pw-toggle[aria-pressed="true"] .pw-show:where(.demo-input, .demo-input *) { display: none; }
+
+/* the field that shakes: the cloth draws over it while it moves */
+.sub__row:where(.demo-input, .demo-input *) { display: flex; gap: 8px; }
+.shake:where(.demo-input, .demo-input *) { position: relative; flex: 1; min-width: 0; }
+.shake__body:where(.demo-input, .demo-input *) { position: relative; z-index: 1; }
+.otp-shake:where(.demo-input, .demo-input *) { width: max-content; }
+.shake[data-cloth] .shake__body:where(.demo-input, .demo-input *) { opacity: 0; }
+.shake__cloth:where(.demo-input, .demo-input *) { top: 0; clip-path: none; }
+.sub__row .btn:where(.demo-input, .demo-input *) { height: 36px; }

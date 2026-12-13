@@ -1,0 +1,2 @@
+/* Holds the component at its open size, so the open panel sits centred */
+.frame__slot:where(.demo-calendar, .demo-calendar *) { width: 299px; height: 348px; }

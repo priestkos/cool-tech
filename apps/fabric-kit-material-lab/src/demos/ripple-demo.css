@@ -1,0 +1,5 @@
+.demo-ripple { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; width: 560px; height: 300px; line-height: normal; }
+.demo-ripple__chat { display: flex; align-items: flex-start; gap: 14px; }
+.demo-ripple__bubble { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.demo-ripple__line { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--fabric-text); }
+.demo-ripple__line--dim, .demo-ripple__line--dim .ripple { color: var(--fabric-text-dim); }

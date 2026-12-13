@@ -1,0 +1,2 @@
+/* the original Accordion page's frame (accordion.css), for the demo */
+.frame__slot:where(.demo-accordion, .demo-accordion *) { width: 320px; height: 420px; }

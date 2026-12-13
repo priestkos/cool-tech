@@ -1,0 +1,24 @@
+# Reviewed exceptions for osv-scanner (applies to this app's bun.lock). Each needs a
+# reason and an expiry date; re-check reachability before extending one.
+
+# extract-zip 2.0.1: symlink entries can write outside the target directory. No fixed release.
+# Only reached through puppeteer-core -> @puppeteer/browsers, which unzips a browser download
+# when a browser is *installed*. This app never installs one: puppeteer-core has no download
+# step and the render tier uses the system Chrome (CHROME_PATH in scripts/generate-lint-results.mjs).
+[[IgnoredVulns]]
+id = "GHSA-7pqw-9j4j-h8q3"
+ignoreUntil = 2027-03-06
+reason = "extract-zip only runs on a puppeteer browser install; this app uses system Chrome and never installs one"
+
+[[IgnoredVulns]]
+id = "GHSA-jmr9-qjv8-65gv"
+ignoreUntil = 2027-03-06
+reason = "extract-zip only runs on a puppeteer browser install; this app uses system Chrome and never installs one"
+
+# zod 3.25.76 (memory exhaustion validating oversized collections; fixed only in 4.6.6).
+# Nested under chromium-bidi, which requires zod ^3.24.1, so it cannot be overridden to 4.x.
+# It only validates protocol messages from the local Chrome started at build time.
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-03-06
+reason = "zod 3.x copy is pinned by chromium-bidi and only parses messages from the local build-time Chrome"

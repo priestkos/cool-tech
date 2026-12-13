@@ -1,0 +1,13 @@
+/*
+ * Textarea. The shared field (input.css), taller: it can grow with what's
+ * typed and count against a limit. On an error it shakes like a flicked
+ * piece of cloth (cloth-drop.js shake()) and settles back.
+ */
+
+.in-screen:where(.demo-textarea, .demo-textarea *) { width: 340px; display: flex; flex-direction: column; gap: 18px; }
+
+.shake:where(.demo-textarea, .demo-textarea *) { position: relative; }
+.shake__body:where(.demo-textarea, .demo-textarea *) { position: relative; z-index: 1; display: flex; flex-direction: column; }
+.shake[data-cloth] .shake__body:where(.demo-textarea, .demo-textarea *) { opacity: 0; }
+.shake__cloth:where(.demo-textarea, .demo-textarea *) { top: 0; clip-path: none; }
+.fb__foot:where(.demo-textarea, .demo-textarea *) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }

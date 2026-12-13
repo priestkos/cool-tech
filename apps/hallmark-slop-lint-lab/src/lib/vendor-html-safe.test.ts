@@ -100,4 +100,22 @@ describe("vendor html-safe patch", () => {
     expect(masked).toBe("<script>  </script>Z")
     expect(masked.endsWith("Z")).toBe(true)
   })
+
+  test("stripHtmlComments accepts --!> terminators", () => {
+    expect(stripHtmlComments("a<!-- hidden --!>b")).toBe("ab")
+    expect(stripHtmlComments("a<!-- still open")).toBe("a<!-- still open")
+  })
+
+  test("stripScriptStyleBlocks removes style and malformed script closers", () => {
+    const html =
+      '<style>.x{}</style><p>1</p><SCRIPT>evil()</SCRIPT foo="bar">'
+    expect(stripScriptStyleBlocks(html)).toBe("<p>1</p>")
+    expect(sanitizeMdHtmlSample(html)).toBe("1")
+  })
+
+  test("sanitizeMdHtmlSample leaves visible text between tags", () => {
+    expect(sanitizeMdHtmlSample("<div>hello <!-- c --> world</div>")).toBe(
+      "hello  world",
+    )
+  })
 })

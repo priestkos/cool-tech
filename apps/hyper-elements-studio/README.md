@@ -25,6 +25,10 @@ bun run preview  # production build + API middleware
 - **Server paths:** `server/hyper-api.ts` Vite middleware handles `validate`, `outline`, `render`, `renderPdf`, `renderImage` — PDF/image use bundled Arimo TTF + local PNG (`server/assets.ts`). No network at runtime.
 - **UI:** React + shadcn; previews use sandboxed iframes (HTML) or blob URLs (PDF/PNG/SVG).
 
+## Local API security
+
+Dev and preview bind to 127.0.0.1. Studio POSTs require an exact same-origin Host/Origin, JSON and a random per-server token. Requests are limited to 1 MiB, 30 seconds to upload, four concurrent operations and 120 requests per minute. A local same-user process can retrieve the token; the API is not intended for remote service.
+
 ## Bundled assets
 
 - `src/assets/Arimo-*.ttf` — Croscore Arimo (Apache-2.0, Google)
