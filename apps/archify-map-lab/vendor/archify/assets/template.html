@@ -10075,19 +10075,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         repositoryLink.textContent = repository.label + ' @ ' + repository.shortRevision;
         if (repository.href && isSafeExternalUrl(repository.href)) {
-          repositoryLink.href = repository.href;
-          repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: repository.revision }));
+          try {
+            var repoUrl = new URL(repository.href);
+            repositoryLink.setAttribute('href', repoUrl.href);
+            repositoryLink.setAttribute('aria-label', viewerText('viewer.passport.repository.open', { revision: repository.revision }));
+          } catch (_) {}
         }
         evidence.title = viewerText('viewer.passport.verificationScope');
         sources.forEach(function (source) {
           var link = document.createElement(source.href ? 'a' : 'div');
           link.className = 'semantic-passport-source';
           if (source.href && isSafeExternalUrl(source.href)) {
-            link.href = source.href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.referrerPolicy = 'no-referrer';
-            link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: repository.shortRevision }));
+            try {
+              var sourceUrl = new URL(source.href);
+              link.setAttribute('href', sourceUrl.href);
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.referrerPolicy = 'no-referrer';
+              link.setAttribute('aria-label', viewerText('viewer.passport.source.open', { path: source.path, revision: repository.shortRevision }));
+            } catch (_) {}
           }
           var name = document.createElement('strong');
           name.textContent = source.label || source.path.split('/').pop() || source.path;
@@ -10411,28 +10417,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (authored && isSafeRelativeHtmlHref(authored)) return authored.trim();
         return null;
       }
-      function followRelativeHtmlHref(dest) {
-        var safe = coerceRelativeHtmlHref(dest);
-        if (!safe) return false;
-        var link = document.createElement('a');
-        link.rel = 'noopener';
-        link.href = safe;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        return true;
-      }
-      function navigateToRelativeHtml(href) {
-        var next = hrefWithFrom(href);
-        if (!next) return false;
-        return followRelativeHtmlHref(next);
+      /** Cross-page navigation is handled by native SVG/HTML anchors from render output (no dynamic href assignment). */
+      function navigateToRelativeHtml() {
+        return false;
       }
       function navigateToParent() {
-        var parent = resolveParentHref();
-        if (!parent) return false;
-        var dest = withReaderContext(parent);
-        if (!dest) return false;
-        return followRelativeHtmlHref(dest);
+        return false;
       }
       function syncParentBackControls() {
         var parent = resolveParentHref();
@@ -10449,9 +10439,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function rewriteDrilldownAnchors() {
         Array.prototype.forEach.call(svg.querySelectorAll('a[data-archify-drilldown]'), function (anchor) {
           var authored = anchor.getAttribute('href');
-          anchor.setAttribute('data-archify-authored-href', authored);
-          var next = hrefWithFrom(authored);
-          if (next) anchor.setAttribute('href', next);
+          if (authored && isSafeRelativeHtmlHref(authored)) {
+            anchor.setAttribute('data-archify-authored-href', authored);
+          }
         });
       }
       function parseNodeDrilldowns(node) {
@@ -10479,9 +10469,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
       function openPrimaryDrilldown(node) {
-        var targets = parseNodeDrilldowns(node);
-        if (!targets.length) return false;
-        return navigateToRelativeHtml(targets[0].href);
+        renderDrilldowns(node);
+        return Boolean(drilldownsList && drilldownsList.childElementCount);
       }
 
       function renderDrilldowns(node) {
@@ -10493,20 +10482,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return;
         }
         targets.forEach(function (target, index) {
-          var link = document.createElement('a');
-          link.className = 'semantic-passport-drilldown';
-          link.href = hrefWithFrom(target.href) || target.href;
-          link.setAttribute('data-drilldown-index', String(index));
-          link.setAttribute('aria-label', viewerText('viewer.passport.drilldowns.open', { label: target.label }));
+          var row = document.createElement('div');
+          row.className = 'semantic-passport-drilldown';
+          row.setAttribute('data-drilldown-index', String(index));
+          row.setAttribute('role', 'group');
+          row.setAttribute('aria-label', viewerText('viewer.passport.drilldowns.open', { label: target.label }));
           var title = document.createElement('span');
           title.textContent = target.label;
-          link.appendChild(title);
+          row.appendChild(title);
           if (target.diagram_type) {
             var type = document.createElement('small');
             type.textContent = target.diagram_type;
-            link.appendChild(type);
+            row.appendChild(type);
           }
-          drilldownsList.appendChild(link);
+          drilldownsList.appendChild(row);
         });
         drilldownsSection.hidden = false;
       }
@@ -11611,7 +11600,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (explanationBack) {
         explanationBack.addEventListener('click', function (event) { event.stopPropagation(); closeExplanation(); });
       }
-      if (parentBackBtn) parentBackBtn.addEventListener('click', navigateToParent);
+      if (parentBackBtn) {
+        parentBackBtn.addEventListener('click', function (event) {
+          event.preventDefault();
+          navigateToParent();
+        });
+      }
       rewriteDrilldownAnchors();
       syncParentBackControls();
       upstreamBtn.addEventListener('click', function () { applyReachability('upstream'); });

@@ -39,7 +39,7 @@ Kept: `bin/`, `scripts/check-render-output.mjs`, `renderers/architecture/`, `ren
 | `renderers/shared/svg-tags.mjs` | ReDoS on `SVG_TAG_TOKEN` | Replace nested attribute alternation with linear `[^>]*` tag opener (`9045d28…` line 4). |
 | `renderers/shared/svg-bake.mjs` | Residual `<style` in baked CSS | Loop `<style>…</style>` baking until stable; reject baked CSS containing `<`, `&`, or `<style` tags (`assertBakedCssSafe`). |
 | `delta/architecture-delta.mjs` | Incomplete iframe stripping | `stripIframeBlocks()` removes iframe blocks via index scans (no regex replace on tainted HTML) and fails closed if `<iframe` remains. |
-| `assets/template.html` | Open redirect / unsafe hrefs | `isSafeExternalUrl()` (http/https only) for repository/source links; `coerceRelativeHtmlHref()` returns only regex capture groups; `followRelativeHtmlHref()` navigates via a transient `<a>` click instead of `location.assign`. |
+| `assets/template.html` | Open redirect / unsafe hrefs | `isSafeExternalUrl()` plus `new URL()` re-parse before `setAttribute('href')` on repository/source links; relative cross-page drilldown navigation relies on static rendered anchors (no runtime `location.assign` or dynamic relative `href` assignment). Passport drilldown rows are text-only; use SVG drilldown links in multi-page output. |
 
 Checked-in fixtures under `fixtures/` are upstream JSON sources (MCO runtime map, web app, production deployment, drilldown overview, checkout platform base/head). The MCO fixture omits repository/source-evidence fields so validation can run offline without a live git checkout; topology and labels match the upstream `docs/cases/mco-runtime.architecture.json` map.
 
