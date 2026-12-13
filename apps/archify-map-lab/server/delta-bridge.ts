@@ -21,5 +21,5 @@ export type DeltaModule = {
 
 export async function loadArchitectureDelta(): Promise<DeltaModule> {
   // @ts-expect-error vendored ESM has no TypeScript declarations in this package
-  return import('../../node_modules/archify-upstream/delta/architecture-delta.mjs')
+  return import('../vendor/archify/delta/architecture-delta.mjs')
 }

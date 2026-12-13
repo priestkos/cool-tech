@@ -11,13 +11,35 @@ This lab vendors the real [Archify](https://github.com/tt-a1i/archify) renderer,
 | Release | 2026-12-06T12:27:08Z |
 | License | Apache-2.0 |
 
-Vendored copy: `vendor/archify-v3.3.5.tar.gz` (from tag v3.3.5), extracted to `node_modules/archify-upstream/` on `bun install` via `scripts/extract-archify-vendor.mjs`.
+Vendored tree: `vendor/archify/` (pruned from tag v3.3.5; see below).
 
 Runtime integration:
 
 - Validation uses `vendor/archify/bin/archify.mjs validate architecture <input> --json`.
 - Rendering uses `vendor/archify/bin/archify.mjs render architecture <input> <output.html>`.
 - Architecture Delta uses `vendor/archify/delta/architecture-delta.mjs` (`compareArchitecture`, `architectureDeltaChangeRows`).
+
+## Pruned paths (not required for architecture validate/render in this lab)
+
+Removed from the upstream tree after import:
+
+- `modules/` (entire code-analysis subsystem, including `overlay/client/*.js`)
+- `pr/` (story SVG packaging)
+- `renderers/{workflow,sequence,dataflow,lifecycle,erd,tree,class,timeline,waterfall,explainer}/`
+- `explainer/render.mjs`, `explainer/browser-check.mjs`, `explainer/prepare.mjs`, `explainer/patch.mjs`
+- `examples/`, `migrations/`
+- `story/` except `story/vendor/html-parser.mjs` (+ license files)
+
+Kept: `bin/`, `scripts/check-render-output.mjs`, `renderers/architecture/`, `renderers/shared/`, `schemas/`, `delta/`, `assets/template.html`, minimal `explainer/` deps for the artifact checker, `brand-marks/`, `locales/`.
+
+## Security patches (lab-maintained diffs vs v3.3.5)
+
+| File | Issue | Patch |
+| --- | --- | --- |
+| `renderers/shared/svg-tags.mjs` | ReDoS on `SVG_TAG_TOKEN` | Replace nested attribute alternation with linear `[^>]*` tag opener (`9045d28…` line 4). |
+| `renderers/shared/svg-bake.mjs` | Residual `<style` in baked CSS | Loop `<style>…</style>` baking until stable; reject baked CSS containing `<`, `&`, or `<style` tags (`assertBakedCssSafe`). |
+| `delta/architecture-delta.mjs` | Incomplete iframe stripping | `stripIframeBlocks()` loops until no `<iframe>…</iframe>` or self-closing iframe remains before forbidden-phrase scan. |
+| `assets/template.html` | Open redirect / unsafe hrefs | `isSafeExternalUrl()` (http/https only) for repository/source links; `navigateToParent` / `navigateToRelativeHtml` require validated `withReaderContext` + `isSafeRelativeHtmlHref` before `location.assign`. |
 
 Checked-in fixtures under `fixtures/` are upstream JSON sources (MCO runtime map, web app, production deployment, drilldown overview, checkout platform base/head). The MCO fixture omits repository/source-evidence fields so validation can run offline without a live git checkout; topology and labels match the upstream `docs/cases/mco-runtime.architecture.json` map.
 
