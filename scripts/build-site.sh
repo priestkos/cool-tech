@@ -47,17 +47,29 @@ for dir in "$ROOT"/apps/*/; do
     echo "unsafe dist path for $slug" >&2; exit 1
   fi
   rm -rf -- "$dir/dist" || exit 1
-  # Most apps are "tsc -b && vite build", where extra args land on vite. An app
-  # whose script ends in another step would take --base on that step instead and
-  # silently build with the default base, so build those explicitly.
+  # Pass --base to vite. Default scripts accept it via "bun run build -- --base=…".
+  # Custom scripts must still run their pre/post steps; inject base into "vite build"
+  # when extra args would land on a trailing non-vite command instead.
   build_script=$( cd "$dir" && node -e "process.stdout.write(require('./package.json').scripts?.build ?? '')" 2>/dev/null )
+  base="/apps/$slug/"
   if [ "$build_script" = "tsc -b && vite build" ]; then
-    ( cd "$dir" && bun run build -- --base="/apps/$slug/" >> "$log" 2>&1 )
+    ( cd "$dir" && bun run build -- --base="$base" >> "$log" 2>&1 )
     rc=$?
+  elif printf '%s' "$build_script" | grep -qE 'vite build'; then
+    if printf '%s' "$build_script" | grep -qE 'vite build &&'; then
+      augmented=$(node -e "const s=process.argv[1],b=process.argv[2];process.stdout.write(s.replace(/\\bvite build\\b/g,'vite build --base='+JSON.stringify(b)))" "$build_script" "$base")
+      echo "note: custom build with vite base injected: $augmented" >> "$log"
+      ( cd "$dir" && bash -lc "$augmented" >> "$log" 2>&1 )
+      rc=$?
+    else
+      echo "note: custom build via bun run build -- --base=$base ($build_script)" >> "$log"
+      ( cd "$dir" && bun run build -- --base="$base" >> "$log" 2>&1 )
+      rc=$?
+    fi
   else
-    ( cd "$dir" && bun x tsc -b >> "$log" 2>&1 && bun x vite build --base="/apps/$slug/" >> "$log" 2>&1 )
+    echo "note: no vite in build script; running as-is ($build_script)" >> "$log"
+    ( cd "$dir" && bun run build >> "$log" 2>&1 )
     rc=$?
-    echo "note: '$build_script' has extra steps; built with tsc + vite directly" >> "$log"
   fi
   if [ $rc -ne 0 ]; then
     printf '%s\tFAIL\tbuild\n' "$slug" | tee -a "$LOGS/status.tsv"
