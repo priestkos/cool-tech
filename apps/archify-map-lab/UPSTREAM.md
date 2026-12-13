@@ -11,7 +11,7 @@ This lab vendors the real [Archify](https://github.com/tt-a1i/archify) renderer,
 | Release | 2026-12-06T12:27:08Z |
 | License | Apache-2.0 |
 
-Vendored copy: `vendor/archify/` (from tag v3.3.5).
+Vendored copy: `vendor/archify-v3.3.5.tar.gz` (from tag v3.3.5), extracted to `node_modules/archify-upstream/` on `bun install` via `scripts/extract-archify-vendor.mjs`.
 
 Runtime integration:
 

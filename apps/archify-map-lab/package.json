@@ -16,7 +16,8 @@
     "test": "bun test ./src/lib ./server/paths.test.ts",
     "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
     "smoke": "bun run scripts/browser-smoke.ts",
-    "capture:docs": "bun run scripts/capture-docs.ts"
+    "capture:docs": "bun run scripts/capture-docs.ts",
+    "postinstall": "node scripts/extract-archify-vendor.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

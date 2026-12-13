@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url))
 export const appRoot = path.resolve(serverDir, '..')
-export const archifyRoot = path.join(appRoot, 'vendor', 'archify')
+export const archifyRoot = path.join(appRoot, 'node_modules', 'archify-upstream')
 export const archifyCli = path.join(archifyRoot, 'bin', 'archify.mjs')
 export const fixturesDir = path.join(appRoot, 'fixtures')
 
