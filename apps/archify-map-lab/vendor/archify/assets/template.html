@@ -10413,17 +10413,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         var queryIndex = withoutHash.indexOf('?');
         var filename = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
         var query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
-        if (!isSafeRelativeHtmlHref(filename)) return false;
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.html$/.test(filename)) return false;
         if (query && !/^\?[A-Za-z0-9._~/=&%+!?$-]*$/.test(query)) return false;
         if (hash && !/^#[A-Za-z0-9._~/=&%+!?$-]*$/.test(hash)) return false;
-        try {
-          var url = new URL(filename + query + hash, location.href);
-          if (url.origin !== location.origin || !url.pathname.endsWith('.html')) return false;
-          location.assign(url.pathname + url.search + url.hash);
-          return true;
-        } catch (_) {
-          return false;
-        }
+        var rebuilt = filename + query + hash;
+        if (!isSafeRelativeHtmlHref(rebuilt)) return false;
+        location.assign(rebuilt);
+        return true;
       }
       function navigateToRelativeHtml(href) {
         var next = hrefWithFrom(href);
