@@ -33,4 +33,25 @@ describe("width scrubber", () => {
     expect(at1280.some((f) => f.evidence.includes("wide"))).toBe(true)
     expect(at1280.some((f) => f.evidence.includes("narrow"))).toBe(false)
   })
+
+  test("width tags are case sensitive and the gap may be empty", () => {
+    expect(parseFindingWidth("[1280PX] wide")).toBeNull()
+    expect(stripWidthPrefix("[1280PX] wide")).toBe("[1280PX] wide")
+    expect(parseFindingWidth("[1280px]nospace")).toBe(1280)
+    expect(stripWidthPrefix("[1280px]nospace")).toBe("nospace")
+    expect(stripWidthPrefix("[1280px]   text")).toBe("text")
+  })
+
+  test("keeps untagged and matching widths and drops other tags", () => {
+    const findings: LintFinding[] = [
+      { ...base, evidence: "untagged" },
+      { ...base, evidence: "[1280px] wide" },
+      { ...base, evidence: "[375px] narrow" },
+      { ...base, evidence: "[999px] other" },
+    ]
+    expect(filterFindingsForWidth(findings, 1280).map((item) => item.evidence)).toEqual([
+      "untagged",
+      "[1280px] wide",
+    ])
+  })
 })
