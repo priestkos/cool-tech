@@ -1352,6 +1352,26 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 12, 2026, 1:51 AM IST (\"Build both: Ultra-Text now, Svedit on Dec 13\"). Static-hostable. Demo slug svedit-canvas-lab (apps/svedit-canvas-lab); merged in PR #200 (b72553e1)."
       }
+    },
+    {
+      "id": "immersive-map-lab",
+      "title": "ImmersiveMap Web Lab",
+      "url": "https://github.com/artembobkin/ImmersiveMapWeb",
+      "date": "2026-12-13",
+      "sourceRefs": [
+        "https://github.com/artembobkin/ImmersiveMapWeb",
+        "https://artembobkin.github.io/ImmersiveMapWeb/",
+        "https://www.npmjs.com/package/@artembobkin/immersive-map",
+        "https://x.com/Az1992Albert/status/2130910420391407654",
+        "https://x.com/berttemme/status/2131873853484024017"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.7.0",
+        "npmPublishedUtc": "2026-12-09T13:22:08.729Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 13, 2026, 10:39 AM IST (\"Build both\"). Static-hostable. Demo slug immersive-map-lab (apps/immersive-map-lab); merged in PR #203 (f2cb3ef7)."
+      }
     }
   ],
   "skipped": [
