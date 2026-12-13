@@ -64,13 +64,14 @@ describe("eve agent lab integration", () => {
   }, 120_000);
 
   test("instructions edit is persisted to agent folder", async () => {
+    const { token } = await (await fetch(`${baseUrl}/lab/api/session-token`)).json() as { token: string };
     const instructionsPath = path.join(process.cwd(), "agent", "instructions.md");
     const marker = `LAB-MARKER-${Date.now()}`;
     const previous = readFileSync(instructionsPath, "utf8");
     try {
       await fetch(`${baseUrl}/lab/api/agent-file`, {
         method: "PUT",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-lab-token": token },
         body: JSON.stringify({ path: "instructions.md", content: `${previous}\n${marker}\n` }),
       });
       const onDisk = readFileSync(instructionsPath, "utf8");
@@ -78,7 +79,7 @@ describe("eve agent lab integration", () => {
     } finally {
       await fetch(`${baseUrl}/lab/api/agent-file`, {
         method: "PUT",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-lab-token": token },
         body: JSON.stringify({ path: "instructions.md", content: previous }),
       });
     }
@@ -93,12 +94,13 @@ describe("eve agent lab integration", () => {
   }, 120_000);
 
   test("durable pipeline steps log once per step across crash simulation", async () => {
-    await fetch(`${baseUrl}/lab/api/reset-steps`, { method: "POST" });
+    const { token } = await (await fetch(`${baseUrl}/lab/api/session-token`)).json() as { token: string };
+    await fetch(`${baseUrl}/lab/api/reset-steps`, { method: "POST", headers: { "content-type": "application/json", "x-lab-token": token }, body: "{}" });
 
     const first = await sendAndCollect("Run the durable pipeline crash demo");
     expect(first.events.some((e) => toolNameFromEvent(e) === "durable_pipeline")).toBe(true);
 
-    await fetch(`${baseUrl}/lab/api/simulate-crash`, { method: "POST" });
+    await fetch(`${baseUrl}/lab/api/simulate-crash`, { method: "POST", headers: { "content-type": "application/json", "x-lab-token": token }, body: "{}" });
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
     const resumeClient = new Client({ baseUrl });

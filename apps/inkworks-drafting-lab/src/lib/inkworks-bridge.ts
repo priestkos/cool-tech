@@ -64,5 +64,5 @@ export function stepPhase(sheet: InkworksSheetBridge, direction: 1 | -1) {
 
 export function kitFrameUrl(mechanism: string, layout: "sheet" | "figure") {
   const q = new URLSearchParams({ m: mechanism, layout })
-  return `/inkworks-kit/index.html?${q}`
+  return `${import.meta.env.BASE_URL}inkworks-kit/index.html?${q}`
 }
