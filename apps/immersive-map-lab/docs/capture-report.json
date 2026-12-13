@@ -1,0 +1,21 @@
+{
+  "softwareGpu": true,
+  "chromiumArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu"
+  ],
+  "adapterLine": "WebGPU: ready",
+  "bootError": null,
+  "readout": "25.0000°, 10.0000° · z 2.40 · bearing 0.0° · pitch 0.0° · morph 0%",
+  "canvasCheck": {
+    "ok": true,
+    "meanLuma": 141.92779469824706,
+    "maxLuma": 254.99999999999997,
+    "darkFraction": 0.15906378777472527,
+    "brightFraction": 0.9726036658653846,
+    "reason": null
+  },
+  "screenshotPath": "/agent/repos/cool-tech/apps/immersive-map-lab/docs/immersive-map-lab-screenshot.png",
+  "videoPath": "/agent/repos/cool-tech/apps/immersive-map-lab/docs/immersive-map-lab-demo.webm"
+}
