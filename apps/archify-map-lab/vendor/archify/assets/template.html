@@ -10349,6 +10349,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!href || href.length > 512) return false;
         return /^[A-Za-z0-9][A-Za-z0-9._-]*\.html(?:\?[A-Za-z0-9._~/=&%+!?$-]*)?(?:#[A-Za-z0-9._~/=&%+!?$-]*)?$/.test(href);
       }
+      function coerceRelativeHtmlHref(value) {
+        if (!isSafeRelativeHtmlHref(value)) return null;
+        var href = value.trim();
+        var match = /^([A-Za-z0-9][A-Za-z0-9._-]*\.html)(\?[A-Za-z0-9._~/=&%+!?$-]*)?(#[A-Za-z0-9._~/=&%+!?$-]*)?$/.exec(href);
+        if (!match) return null;
+        return match[1] + (match[2] || '') + (match[3] || '');
+      }
       function isSafeExternalUrl(href) {
         if (typeof href !== 'string' || !href) return false;
         try {
@@ -10404,34 +10411,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (authored && isSafeRelativeHtmlHref(authored)) return authored.trim();
         return null;
       }
-      function safeAssignRelative(dest) {
-        if (typeof dest !== 'string') return false;
-        var trimmed = dest.trim();
-        var hashIndex = trimmed.indexOf('#');
-        var hash = hashIndex >= 0 ? trimmed.slice(hashIndex) : '';
-        var withoutHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
-        var queryIndex = withoutHash.indexOf('?');
-        var filename = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
-        var query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
-        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.html$/.test(filename)) return false;
-        if (query && !/^\?[A-Za-z0-9._~/=&%+!?$-]*$/.test(query)) return false;
-        if (hash && !/^#[A-Za-z0-9._~/=&%+!?$-]*$/.test(hash)) return false;
-        var rebuilt = filename + query + hash;
-        if (!isSafeRelativeHtmlHref(rebuilt)) return false;
-        location.assign(rebuilt);
+      function followRelativeHtmlHref(dest) {
+        var safe = coerceRelativeHtmlHref(dest);
+        if (!safe) return false;
+        var link = document.createElement('a');
+        link.rel = 'noopener';
+        link.href = safe;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
         return true;
       }
       function navigateToRelativeHtml(href) {
         var next = hrefWithFrom(href);
         if (!next) return false;
-        return safeAssignRelative(next);
+        return followRelativeHtmlHref(next);
       }
       function navigateToParent() {
         var parent = resolveParentHref();
         if (!parent) return false;
         var dest = withReaderContext(parent);
         if (!dest) return false;
-        return safeAssignRelative(dest);
+        return followRelativeHtmlHref(dest);
       }
       function syncParentBackControls() {
         var parent = resolveParentHref();
