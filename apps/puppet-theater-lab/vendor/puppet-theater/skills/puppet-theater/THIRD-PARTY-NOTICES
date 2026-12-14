@@ -1,0 +1,10 @@
+Third-party components
+
+These are not covered by Puppet Theater's MIT License; their own terms apply.
+
+- three.js r187, in skills/puppet-theater/assets/vendor/three.module.js and
+  three.core.js. MIT License, Copyright 2010-2026 three.js authors. See
+  skills/puppet-theater/assets/vendor/THREE-LICENSE.
+- Fraunces typeface, in skills/puppet-theater/assets/vendor/fonts. SIL Open
+  Font License 1.1, Copyright 2018 The Fraunces Project Authors. See
+  skills/puppet-theater/assets/vendor/fonts/OFL-Fraunces.txt.
