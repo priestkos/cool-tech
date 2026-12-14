@@ -1392,6 +1392,24 @@
         "license": "Apache-2.0",
         "note": "Sai approved this on Dec 13, 2026, 10:39 AM IST (\"Build both\"). Non-static: listed as PENDING in scripts/make-index.mjs because live JSON editing runs vendored Archify v3.3.5 validate/render via Bun.serve. Demo slug archify-map-lab (apps/archify-map-lab); merged in PR #204 (cc96d662)."
       }
+    },
+    {
+      "id": "puppet-theater-lab",
+      "title": "Puppet Theatre Lab",
+      "url": "https://github.com/nqkane/puppet-theater",
+      "date": "2026-12-14",
+      "sourceRefs": [
+        "https://github.com/nqkane/puppet-theater",
+        "https://nqkane.github.io/puppet-theater/",
+        "https://x.com/nqkane_dev/status/2131447820746191059"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "40c74882514e303fcde21c5e065d6b142200fb45",
+        "committed": "2026-12-11T17:52:37Z",
+        "license": "MIT (vendored three.js r187 MIT, Fraunces OFL-1.1)",
+        "note": "Sai approved this on Dec 12, 2026, 9:53 AM IST (\"Build both: unslop-anything now, Puppet Theatre on Dec 14\"). Real nqkane/puppet-theater kit at commit 40c7488 with vendored three.js r187. Static-hostable. Demo slug puppet-theater-lab (apps/puppet-theater-lab); merged in PR #217 (db247849)."
+      }
     }
   ],
   "skipped": [
