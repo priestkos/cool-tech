@@ -26,4 +26,4 @@ bun run audit:lockfile
 
 ## Site build
 
-`package.json` `build` is `tsc -p vendor/upstream/tsconfig.json && vite build`. There is no root `tsconfig.json`. The site fallback runs `bun x tsc -b`, which fails, so this app is not copied into `site-dist`. Local Vite root is `vendor/upstream` with `base: './'`.
+`package.json` `build` is `tsc -p vendor/upstream/tsconfig.json && vite build`. Root `tsconfig.json` references `vendor/upstream/tsconfig.json`. Vite `root` is `vendor/upstream`, `outDir` is the app `dist/`, and the config sets `base: './'`. `scripts/build-site.sh` treats this as a trailing `vite build`, so it runs `bun run build -- --base=/apps/motion-previs-stage-lab/` and copies `dist/` into `site-dist`.

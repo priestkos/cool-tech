@@ -10,7 +10,7 @@ bun install
 bun run dev
 ```
 
-Open `http://127.0.0.1:5173` — Vite serves the lab UI; the upstream director listens on `127.0.0.1:8731` and is proxied at `/viewer`, `/api`, and `/scenes`.
+Open `http://127.0.0.1:5173`. `scripts/dev.ts` spawns `node vendor/open-scenes/server/director.mjs` on `127.0.0.1:8731` (`OPEN_SCENES_DIRECTOR_PORT`, passed as `PORT`) and Vite proxies `/viewer`, `/api`, and `/scenes`. Node has to be on `PATH`.
 
 ## Tests
 
@@ -28,3 +28,7 @@ bun run smoke
 ```
 
 Scenes bundled: `02a-night-laundry`, `01c-dusk-corner`.
+
+## Hosting
+
+`scripts/make-index.mjs` lists this app as PENDING. The director, scene bundles, SSE bootstrap, and signed blob routes stay on the local Node process. A static page has no `/api` backend.

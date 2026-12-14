@@ -28,7 +28,7 @@ bun run audit:lockfile
 
 ## Pages
 
-`bun run build` regenerates fixture media. The site build does not, so Pages serves the committed `public/fixtures/lab-fixture.json`, `reference.webm`, and `candidate.webm`.
+`bun run build` runs `fixtures:media` before `tsc` and Vite. That script calls `ffmpeg` and writes `public/fixtures/lab-fixture.json`, `reference.webm`, and `candidate.webm`. `scripts/build-site.sh` runs the same script. Without `ffmpeg` on `PATH` this app fails and the previous `site-dist` is left in place.
 
 ## Upstream vendoring
 
