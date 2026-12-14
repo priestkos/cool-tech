@@ -1,0 +1,11 @@
+{
+  "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+  "capturedAtUtc": "2026-12-14T18:07:59.329Z",
+  "chromiumArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu",
+    "--use-gl=angle",
+    "--use-angle=gl"
+  ]
+}
