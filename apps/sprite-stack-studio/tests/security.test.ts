@@ -115,3 +115,97 @@ test("rejects image headers that announce excessive dimensions", async () => {
   })
   expect((await handleRequest(request)).status).toBe(413)
 })
+
+function pngHeader(width: number, height: number, chunk = "IHDR"): string {
+  const png = Buffer.alloc(33)
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png)
+  png.writeUInt32BE(13, 8)
+  png.write(chunk, 12)
+  png.writeUInt32BE(width, 16)
+  png.writeUInt32BE(height, 20)
+  return png.toString("base64")
+}
+
+function webpHeader(kind: string, writeSize: (bytes: Buffer) => void): string {
+  const bytes = Buffer.alloc(32)
+  bytes.write("RIFF", 0)
+  bytes.writeUInt32LE(24, 4)
+  bytes.write("WEBP", 8)
+  bytes.write(kind, 12)
+  writeSize(bytes)
+  return bytes.toString("base64")
+}
+
+async function uploadStatus(name: string, type: string, data: string, host = "localhost:3924"): Promise<number> {
+  const request = new Request("http://localhost:3924/api/slice", {
+    method: "POST",
+    headers: { host, "content-type": "application/json" },
+    body: JSON.stringify({ name, type, data, options: { slices: 20 } }),
+  })
+  return (await handleRequest(request)).status
+}
+
+test("rejects WebP headers that announce a side longer than 4096", async () => {
+  const vp8x = webpHeader("VP8X", (bytes) => {
+    bytes.writeUIntLE(49999, 24, 3)
+    bytes.writeUIntLE(9, 27, 3)
+  })
+  const vp8 = webpHeader("VP8 ", (bytes) => {
+    bytes[23] = 0x9d
+    bytes[24] = 0x01
+    bytes[25] = 0x2a
+    bytes.writeUInt16LE(5000, 26)
+    bytes.writeUInt16LE(10, 28)
+  })
+  const vp8l = webpHeader("VP8L", (bytes) => {
+    bytes[20] = 0x2f
+    bytes.writeUInt32LE(4999 | (9 << 14), 21)
+  })
+  expect(await uploadStatus("bomb.webp", "image/webp", vp8x)).toBe(413)
+  expect(await uploadStatus("bomb.webp", "image/webp", vp8)).toBe(413)
+  expect(await uploadStatus("bomb.webp", "image/webp", vp8l)).toBe(413)
+})
+
+test("rejects a png whose area exceeds 4 megapixels while each side is allowed", async () => {
+  expect(await uploadStatus("wide.png", "image/png", pngHeader(2000, 2001))).toBe(413)
+})
+
+test("rejects a zero-width png and headers that are not a real image", async () => {
+  expect(await uploadStatus("empty.png", "image/png", pngHeader(0, 10))).toBe(413)
+  expect(await uploadStatus("odd.png", "image/png", pngHeader(10, 10, "IDAT"))).toBe(400)
+  const unrecognized = webpHeader("VP9 ", () => {})
+  const unsignedVp8 = webpHeader("VP8 ", (bytes) => {
+    bytes.writeUInt16LE(32, 26)
+    bytes.writeUInt16LE(32, 28)
+  })
+  expect(await uploadStatus("odd.webp", "image/webp", unrecognized)).toBe(400)
+  expect(await uploadStatus("odd.webp", "image/webp", unsignedVp8)).toBe(400)
+})
+
+test("refuses non-loopback and rewritten Host headers before reading the body", async () => {
+  const body = JSON.stringify({ name: "tiny.png", type: "image/png", data: "aaaa", options: {} })
+  for (const host of ["0.0.0.0:3924", "127.1:3924", "user:pass@localhost:3924", "[::ffff:127.0.0.1]:3924", ""]) {
+    const response = await handleRequest(new Request("http://localhost:3924/api/slice", {
+      method: "POST",
+      headers: { host, "content-type": "application/json" },
+      body,
+    }))
+    expect(response.status).toBe(403)
+  }
+  const shorthandOrigin = new Request("http://localhost:3924/api/slice", {
+    method: "POST",
+    headers: {
+      host: "localhost:3924",
+      origin: "http://127.1:3924",
+      "content-type": "application/json",
+    },
+    body,
+  })
+  expect((await handleRequest(shorthandOrigin)).status).toBe(403)
+  const loopback = new Request("http://localhost:3924/api/slice", {
+    method: "POST",
+    headers: { host: "[::1]:3924", "content-type": "text/plain" },
+    body: "not json",
+  })
+  expect((await handleRequest(loopback)).status).toBe(415)
+})
