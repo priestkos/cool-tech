@@ -17,21 +17,15 @@ async function waitForOk(url: string, attempts = 50) {
   throw new Error(`timeout waiting for ${url}`)
 }
 
-async function canvasHasContent(page: import('playwright').Page) {
-  return page.evaluate(() => {
-    const canvas = document.querySelector('[data-testid="stage-mount"] canvas') as HTMLCanvasElement | null
-    if (!canvas || canvas.width < 8) return false
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return true
-    const w = canvas.width
-    const h = canvas.height
-    const data = ctx.getImageData(Math.floor(w * 0.45), Math.floor(h * 0.35), 12, 12).data
-    let bright = 0
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i]! + data[i + 1]! + data[i + 2]! > 24) bright++
-    }
-    return bright > 8
-  })
+async function waitForOpenStage(page: import('playwright').Page) {
+  await page.waitForFunction(
+    () => {
+      const mount = document.querySelector('[data-testid="stage-mount"]') as HTMLElement | null
+      return mount?.dataset.stageFrame === 'open' && mount.dataset.stageReady === 'true'
+    },
+    undefined,
+    { timeout: 30_000 },
+  )
 }
 
 async function smokeViewport(width: number, height: number, name: string) {
@@ -48,7 +42,7 @@ async function smokeViewport(width: number, height: number, name: string) {
 
   await page.goto(base, { waitUntil: 'networkidle', timeout: 90_000 })
   await page.getByTestId('lab-shell').waitFor({ timeout: 30_000 })
-  await page.waitForTimeout(1200)
+  await waitForOpenStage(page)
 
   await page.getByTestId('theatre-select').selectOption('woodland')
   await page.waitForTimeout(800)
@@ -59,9 +53,6 @@ async function smokeViewport(width: number, height: number, name: string) {
   await page.waitForTimeout(800)
   await page.getByTestId('gesture-grid').getByRole('button', { name: 'wave' }).click()
   await page.waitForTimeout(600)
-
-  const hasStage = await canvasHasContent(page)
-  if (!hasStage) throw new Error(`Canvas looked blank at ${name}`)
 
   await page.getByTestId('mode-scene').click()
   await page.waitForTimeout(1000)

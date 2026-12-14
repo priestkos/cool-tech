@@ -16,6 +16,7 @@ import {
   LOOPS,
 } from '@puppet-kit/show.js'
 import { place, PLACES } from '@puppet-kit/places.js'
+import { markExploreStageReady } from './stage-ready'
 
 export type ExploreConfig = {
   theatre: TheatreId
@@ -122,7 +123,9 @@ export class PuppetExploreRuntime {
       mount: this.mount,
       theme: config.theatre,
       seed: 11,
-      stage: { w: 'auto', h: 13, frame: 'open' },
+      w: 'auto',
+      h: 13,
+      frame: 'open',
     })
     const sound = new Sound({ ...stage.theme.music })
     sound.setOn(!config.muted)
@@ -133,6 +136,10 @@ export class PuppetExploreRuntime {
     const puppet = K.puppet(buildPuppetSpec(config.puppet, K))
     puppet.place(0, 0, 0)
     puppet.pose({ armL: -18, armR: 18, head: -4 })
+    stage.curtain(true, true)
+    for (let t = 0; t < 1.2; t += 1 / 30) stage.step(1 / 30)
+    stage.render()
+    markExploreStageReady(this.mount, true)
 
     this.stage = stage
     this.sound = sound

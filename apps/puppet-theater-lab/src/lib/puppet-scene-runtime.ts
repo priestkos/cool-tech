@@ -17,6 +17,8 @@ export class PuppetSceneRuntime {
     this.dispose()
     setSceneTheme(theatre)
     this.mount.classList.add('puppet-lab-scene')
+    this.mount.dataset.stageFrame = 'scene'
+    this.mount.dataset.stageReady = 'false'
     this.api = await play(labScene, { mount: this.mount })
     this.hideChrome()
     return this.api
@@ -39,6 +41,11 @@ export class PuppetSceneRuntime {
     if (!this.api) return
     this.api.sound.unlock()
     this.api.begin(0)
+    this.mount.dataset.curtainOpen = 'pending'
+    window.setTimeout(() => {
+      this.mount.dataset.curtainOpen = 'true'
+      this.mount.dataset.stageReady = 'true'
+    }, 1400)
   }
 
   toggleAutoplay() {

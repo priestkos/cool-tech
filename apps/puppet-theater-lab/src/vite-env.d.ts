@@ -21,6 +21,7 @@ declare module '@puppet-kit/show.js' {
     step: (dt: number) => void
     render: () => void
     dispose: () => void
+    curtain: (open?: boolean, instant?: boolean) => number
   }
   export class Sound {
     constructor(opts: Record<string, unknown> | false)
