@@ -51,6 +51,7 @@
     "@hyperframes/studio-server": "0.8.186",
     "body-parser": "2.4.0",
     "cross-spawn": "7.1.1",
+    "css-what": "8.1.0",
     "fast-uri": "3.1.9",
     "hono": "4.13.23",
     "hyperframes": "0.8.186",
