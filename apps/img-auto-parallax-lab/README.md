@@ -11,3 +11,7 @@ bun run dev
 Scripts: `typecheck`, `test`, `build`, `audit:lockfile`.
 
 See [UPSTREAM.md](./UPSTREAM.md) for version pin, licenses, and commit mapping.
+
+## Hosting
+
+`bun run dev` and `bun run preview` load models from `node_modules`. The production bundle also emits `onnxruntime-web` asyncify WASM (~29 MiB), above Cloudflare Pages' 25 MiB per-file cap, so `scripts/make-index.mjs` keeps this app on the PENDING list.
