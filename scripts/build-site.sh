@@ -10,6 +10,26 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Prepends an app's (and optional repo-root) node_modules/.bin for bash -lc custom builds.
+app_build_path() {
+  local dir="$1"
+  local path_prefix=""
+  if [ -d "$dir/node_modules/.bin" ]; then
+    path_prefix="$dir/node_modules/.bin"
+  fi
+  if [ -d "$ROOT/node_modules/.bin" ]; then
+    if [ -n "$path_prefix" ]; then
+      path_prefix="$path_prefix:$ROOT/node_modules/.bin"
+    else
+      path_prefix="$ROOT/node_modules/.bin"
+    fi
+  fi
+  if [ -n "$path_prefix" ]; then
+    printf '%s:' "$path_prefix"
+  fi
+}
+
 OUT="${1:-$ROOT/site-dist}"
 OUT="$(realpath -m "$OUT")"
 PARENT="$(dirname "$OUT")"
@@ -59,7 +79,10 @@ for dir in "$ROOT"/apps/*/; do
     if printf '%s' "$build_script" | grep -qE 'vite build &&'; then
       augmented=$(node -e "const s=process.argv[1],b=process.argv[2];process.stdout.write(s.replace(/\\bvite build\\b/g,'vite build --base='+JSON.stringify(b)))" "$build_script" "$base")
       echo "note: custom build with vite base injected: $augmented" >> "$log"
-      ( cd "$dir" && bash -lc "$augmented" >> "$log" 2>&1 )
+      (
+        cd "$dir" || exit 1
+        PATH="$(app_build_path "$dir")${PATH}" bash -lc "$augmented" >> "$log" 2>&1
+      )
       rc=$?
     else
       echo "note: custom build via bun run build -- --base=$base ($build_script)" >> "$log"
