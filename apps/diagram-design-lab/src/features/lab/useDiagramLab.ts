@@ -6,8 +6,10 @@ import {
   patchDiagramHtml,
 } from "@/lib/brand-tokens"
 import type { DiagramType } from "@/lib/diagram-types"
+import { fetchJson } from "@/lib/fetch-json"
 import { filterGalleryEntries, type GalleryEntry } from "@/lib/gallery-filter"
 import { matchMockDescribe } from "@/lib/mock-describe"
+import { publicUrl } from "@/lib/public-url"
 
 export type Manifest = {
   galleryPrimary: GalleryEntry[]
@@ -35,14 +37,25 @@ export function useDiagramLab() {
 
   useEffect(() => {
     void (async () => {
-      const [mRes, vRes] = await Promise.all([
-        fetch("/diagram-design/manifest.json"),
-        fetch("/diagram-design/verify-cache.json"),
-      ])
-      const m = (await mRes.json()) as Manifest
-      setManifest(m)
-      if (vRes.ok) setVerifyCache((await vRes.json()) as VerifyCache)
-      const first = m.galleryPrimary[0]
+      const manifestUrl = publicUrl("diagram-design/manifest.json")
+      const verifyUrl = publicUrl("diagram-design/verify-cache.json")
+      const m = await fetchJson<Manifest>(manifestUrl)
+      const withBase = (entry: GalleryEntry): GalleryEntry => ({
+        ...entry,
+        url: publicUrl(entry.url),
+      })
+      const resolved: Manifest = {
+        ...m,
+        galleryPrimary: m.galleryPrimary.map(withBase),
+        entries: m.entries.map(withBase),
+      }
+      setManifest(resolved)
+      try {
+        setVerifyCache(await fetchJson<VerifyCache>(verifyUrl))
+      } catch {
+        setVerifyCache(null)
+      }
+      const first = resolved.galleryPrimary[0]
       if (first) {
         setSelectedUrl(first.url)
         setSelectedFile(first.file)
@@ -89,7 +102,7 @@ export function useDiagramLab() {
     }
     setMockNote(`Mock mode: ${match.reason}`)
     setTypeFilter(match.type)
-    const url = `/diagram-design/assets/${match.fixtureFile}`
+    const url = publicUrl(`diagram-design/assets/${match.fixtureFile}`)
     setSelectedUrl(url)
     setSelectedFile(match.fixtureFile)
   }, [mockInput])

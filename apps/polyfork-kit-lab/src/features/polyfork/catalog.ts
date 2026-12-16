@@ -1,3 +1,4 @@
+import { fetchJson } from "./fetch-json"
 import type { CatalogAsset, CatalogKit, CatalogSnapshot } from "./types"
 
 export const CATALOG_SNAPSHOT_PATH = `${import.meta.env.BASE_URL}catalog-snapshot.json`
@@ -40,9 +41,7 @@ export function parseCatalogSnapshot(raw: unknown): CatalogSnapshot {
 }
 
 export async function loadCatalogSnapshot(): Promise<CatalogSnapshot> {
-  const res = await fetch(CATALOG_SNAPSHOT_PATH)
-  if (!res.ok) throw new Error(`Catalog load failed: ${res.status}`)
-  return parseCatalogSnapshot(await res.json())
+  return parseCatalogSnapshot(await fetchJson<unknown>(CATALOG_SNAPSHOT_PATH))
 }
 
 export function thumbnailForMode(

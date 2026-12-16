@@ -25,8 +25,14 @@ export function AppShell() {
     window.history.replaceState(null, "", path)
   }, [state])
 
-  const plainSrc = useMemo(() => `/plain.html${iframeQuery(state)}`, [state])
-  const sketchSrc = useMemo(() => `/sketch.html${iframeQuery(state)}`, [state])
+  const plainSrc = useMemo(
+    () => `${import.meta.env.BASE_URL ?? '/'}plain.html${iframeQuery(state)}`,
+    [state],
+  )
+  const sketchSrc = useMemo(
+    () => `${import.meta.env.BASE_URL ?? "/"}sketch.html${iframeQuery(state)}`,
+    [state],
+  )
 
   const setScreen = useCallback((screen: ScreenId) => {
     setState((s) => ({ ...s, screen }))

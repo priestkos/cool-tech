@@ -1,5 +1,10 @@
 export type BackdropId = "photo" | "aurora" | "stripes"
 
+function publicUrl(path: string): string {
+  const rel = path.startsWith("/") ? path.slice(1) : path
+  return `${import.meta.env.BASE_URL ?? "/"}${rel}`
+}
+
 export type BackdropOption = {
   id: BackdropId
   label: string
@@ -11,7 +16,7 @@ export const BACKDROPS: BackdropOption[] = [
   {
     id: "photo",
     label: "Lab bokeh",
-    imageUrl: "/backdrops/lab-bokeh.jpg",
+    imageUrl: publicUrl("backdrops/lab-bokeh.jpg"),
   },
   {
     id: "aurora",

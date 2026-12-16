@@ -13,7 +13,7 @@ describe("vendored animated-sog decode", () => {
   test.each(Object.entries(CLIPS) as [keyof typeof CLIPS, (typeof CLIPS)[keyof typeof CLIPS]][])(
     "%s file bytes and manifest.count from real decoder",
     async (_id, clip) => {
-      const bytes = readFileSync(path.join(VENDOR, path.basename(clip.path)))
+      const bytes = readFileSync(path.join(VENDOR, path.basename(clip.file)))
       expect(bytes.byteLength).toBe(clip.expectedBytes)
       const file = await openAsog(bytes.buffer)
       const expected = _id === "rubloff-1s" ? 105_000 : 400_000

@@ -65,11 +65,10 @@ describe("VIEW_PRESETS", () => {
       if (!preset) throw new Error(`missing view preset ${id}`)
       return buildVendorOceanUrl(preset.view)
     }
-    expect(url("default")).toBe("/vendor/directed-ocean/index.html")
-    expect(url("webgl2")).toBe("/vendor/directed-ocean/index.html?backend=webgl2")
-    expect(url("hide-objects")).toBe("/vendor/directed-ocean/index.html?hide=barge%2Cisland")
-    expect(url("open-water")).toBe(
-      "/vendor/directed-ocean/index.html?hide=foam%2Cbuoy%2Cbarge%2Cisland",
-    )
+    const vendorIndex = `${import.meta.env.BASE_URL ?? "/"}vendor/directed-ocean/index.html`
+    expect(url("default")).toBe(vendorIndex)
+    expect(url("webgl2")).toBe(`${vendorIndex}?backend=webgl2`)
+    expect(url("hide-objects")).toBe(`${vendorIndex}?hide=barge%2Cisland`)
+    expect(url("open-water")).toBe(`${vendorIndex}?hide=foam%2Cbuoy%2Cbarge%2Cisland`)
   })
 })

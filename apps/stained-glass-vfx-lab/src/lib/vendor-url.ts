@@ -4,10 +4,12 @@ export type DemoQuery = {
   manual?: boolean
 }
 
+const VENDOR_INDEX = `${import.meta.env.BASE_URL ?? "/"}vendor/stained-glass-game-vfx/index.html`
+
 export function buildDemoUrl(query: DemoQuery = {}): string {
   const params = new URLSearchParams()
   if (query.manual) params.set("manual", "")
   if (query.webgl) params.set("webgl", "")
   const qs = params.toString()
-  return qs ? `/vendor/stained-glass-game-vfx/index.html?${qs}` : "/vendor/stained-glass-game-vfx/index.html"
+  return qs ? `${VENDOR_INDEX}?${qs}` : VENDOR_INDEX
 }

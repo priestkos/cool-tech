@@ -3,7 +3,7 @@ import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
 import { AsogThreePlayer } from "@animated-sog/three"
 import type { ClipId } from "./clips"
-import { CLIPS } from "./clips"
+import { CLIPS, clipUrl } from "./clips"
 import { createPlaybackClock } from "./playbackClock"
 import { CAMERA_FOV_DEG, frameOrbit } from "./frameOrbit"
 
@@ -164,7 +164,7 @@ export function useAsogPlayer(clipId: ClipId, canvasRef: RefObject<HTMLCanvasEle
 
     viewerRef.current = { renderer, scene, camera, controls, fps: 0, raf: 0 }
 
-    const src = CLIPS[clipId].path
+    const src = clipUrl(CLIPS[clipId])
 
     ;(async () => {
       try {

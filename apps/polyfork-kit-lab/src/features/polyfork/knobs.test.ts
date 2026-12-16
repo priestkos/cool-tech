@@ -61,7 +61,7 @@ describe("knob defaults and urls", () => {
   })
 
   test("params URL stays local offline and uses the CDN when live", () => {
-    expect(paramsUrlForAsset("cabin", false)).toBe("/data/cabin-params.json")
+    expect(paramsUrlForAsset("cabin", false)).toBe(`${import.meta.env.BASE_URL ?? "/"}data/cabin-params.json`)
     expect(paramsUrlForAsset("cabin", true)).toBe("https://polyfork.dev/cdn/cabin-params.json")
   })
 })

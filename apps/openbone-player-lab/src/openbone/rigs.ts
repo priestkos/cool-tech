@@ -1,3 +1,5 @@
+import { publicUrl } from "../lib/public-url"
+
 export type RigId = "knight" | "walker" | "button"
 
 export interface RigDef {
@@ -23,7 +25,7 @@ export const RIGS: Record<RigId, RigDef> = {
   knight: {
     id: "knight",
     label: "Knight",
-    src: "/examples/knight.obone",
+    src: publicUrl("examples/knight.obone"),
     stateMachine: "knight",
     animations: ["idle", "walk", "attack", "salute"],
     booleanInputs: [{ name: "walk", label: "Walk" }],
@@ -35,7 +37,7 @@ export const RIGS: Record<RigId, RigDef> = {
   walker: {
     id: "walker",
     label: "Walker",
-    src: "/examples/walker.obone",
+    src: publicUrl("examples/walker.obone"),
     stateMachine: "character",
     animations: ["idle", "walk", "jump"],
     booleanInputs: [{ name: "walk", label: "Walk" }],
@@ -47,7 +49,7 @@ export const RIGS: Record<RigId, RigDef> = {
   button: {
     id: "button",
     label: "Button",
-    src: "/examples/button.obone",
+    src: publicUrl("examples/button.obone"),
     stateMachine: "ui",
     animations: [],
     booleanInputs: [],

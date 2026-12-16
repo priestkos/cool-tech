@@ -1,6 +1,6 @@
 import { define_document_schema, type Document } from '@svedit/react'
 
-export const LAB_FIGURE_SRC = '/lab-figure.svg'
+export const LAB_FIGURE_SRC = `${import.meta.env.BASE_URL ?? "/"}lab-figure.svg`
 
 export const document_schema = define_document_schema({
   page: {

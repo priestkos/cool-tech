@@ -8,6 +8,7 @@ import { creditForScene, ScenePicker } from "@/components/scene-picker"
 import { SplatViewport, type ViewerStatsSnapshot } from "@/components/splat-viewport"
 import { StatsPanel } from "@/components/stats-panel"
 import { validateSplatFile } from "@/lib/file-validation"
+import { publicUrl } from "@/lib/public-url"
 import { catalogScene, DEFAULT_SCENE_ID, type SceneSource } from "@/lib/samples"
 import type { BackendPreference } from "@/lib/stats"
 
@@ -20,7 +21,15 @@ const EMPTY_STATS: ViewerStatsSnapshot = {
 }
 
 function defaultScene(): SceneSource {
-  return catalogScene(DEFAULT_SCENE_ID) ?? { kind: "vendored", id: "sparkling_water", label: "", url: "/samples/sparkling_water.spz", credit: "" }
+  return (
+    catalogScene(DEFAULT_SCENE_ID) ?? {
+      kind: "vendored",
+      id: "sparkling_water",
+      label: "",
+      url: publicUrl("samples/sparkling_water.spz"),
+      credit: "",
+    }
+  )
 }
 
 export default function App() {

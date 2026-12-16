@@ -7,7 +7,7 @@ export type ViewQuery = {
   hide?: HideId[]
 }
 
-const VENDOR_BASE = "/vendor/directed-ocean/index.html"
+const VENDOR_BASE = `${import.meta.env.BASE_URL ?? "/"}vendor/directed-ocean/index.html`
 
 export function buildVendorOceanUrl(query: ViewQuery = {}): string {
   const params = new URLSearchParams()

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { fetchJson } from "@/lib/fetch-json"
+import { publicUrl } from "@/lib/public-url"
 
 export type ThemeEntry = {
   name: string
@@ -23,9 +25,8 @@ export function ThemeBrowser() {
   const [selected, setSelected] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch("/themes/index.json")
-      .then((r) => r.json())
-      .then((data: ThemeIndex) => {
+    void fetchJson<ThemeIndex>(publicUrl("themes/index.json"))
+      .then((data) => {
         setThemes(data.themes)
         setSelected(data.themes[0]?.slug ?? null)
       })
@@ -67,7 +68,7 @@ export function ThemeBrowser() {
                   className={`flex w-full items-start gap-3 rounded-md border p-2 text-left text-sm ${selected === theme.slug ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}
                 >
                   <img
-                    src={`/themes/${theme.slug}.jpg`}
+                    src={publicUrl(`themes/${theme.slug}.jpg`)}
                     alt=""
                     className="h-12 w-16 rounded object-cover"
                     loading="lazy"
@@ -90,7 +91,7 @@ export function ThemeBrowser() {
           </CardHeader>
           <CardContent className="grid gap-3">
             <img
-              src={`/themes/${active.slug}.jpg`}
+              src={publicUrl(`themes/${active.slug}.jpg`)}
               alt={`${active.name} theme preview`}
               className="w-full rounded-md border border-border"
             />

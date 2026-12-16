@@ -1,3 +1,4 @@
+import { publicUrl } from "./public-url"
 import type { KnobDef, KnobKind, KnobValues } from "./types"
 
 type RawParam = {
@@ -62,5 +63,5 @@ export function mergeKnobValues(
 
 export function paramsUrlForAsset(assetId: string, live: boolean): string {
   if (live) return `https://polyfork.dev/cdn/${assetId}-params.json`
-  return `/data/${assetId}-params.json`
+  return publicUrl(`data/${assetId}-params.json`)
 }

@@ -5,6 +5,8 @@ import { GalleryRail, type GalleryItem } from "@/features/studio/GalleryRail"
 import { SlicerPanel, type SlicerFormState } from "@/features/studio/SlicerPanel"
 import { ViewerStage } from "@/features/studio/ViewerStage"
 import { UPSTREAM_PIN } from "@/constants"
+import { fetchJson } from "@/lib/fetch-json"
+import { publicUrl } from "@/lib/public-url"
 
 const defaultForm: SlicerFormState = {
   slices: 24,
@@ -28,13 +30,18 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch("/gallery-data/manifest.json")
-      .then((r) => r.json())
-      .then((data: { items: GalleryItem[] }) => {
-        setGallery(data.items ?? [])
-        if (data.items?.[0]) {
-          setActive(data.items[0])
-          setViewerUrl(data.items[0].viewerUrl)
+    void fetchJson<{ items: GalleryItem[] }>(publicUrl("gallery-data/manifest.json"))
+      .then((data) => {
+        const items = (data.items ?? []).map((item) => ({
+          ...item,
+          sheetUrl: publicUrl(item.sheetUrl),
+          stripUrl: publicUrl(item.stripUrl),
+          viewerUrl: publicUrl(item.viewerUrl),
+        }))
+        setGallery(items)
+        if (items[0]) {
+          setActive(items[0])
+          setViewerUrl(items[0].viewerUrl)
         }
       })
       .catch(() => setGallery([]))

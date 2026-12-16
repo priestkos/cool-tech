@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import type { BootProgress, KernelHandle } from "unkernel/web"
 import {
+  ALPINE_DISTRO_URL,
   buildCreateKernelOptions,
+  DEBIAN_DISTRO_URL,
   execFixture,
   formatBootProgress,
   probeAlpineHead,
@@ -26,12 +28,12 @@ describe("formatBootProgress", () => {
     const progress: BootProgress = {
       stage: "download",
       what: "initrd",
-      url: "/distros/alpine.erofs",
+      url: ALPINE_DISTRO_URL,
       loaded: 1,
       total: 4,
       done: 1 as unknown as boolean,
     }
-    expect(formatBootProgress(progress)).toBe("download /distros/alpine.erofs 1/4")
+    expect(formatBootProgress(progress)).toBe(`download ${ALPINE_DISTRO_URL} 1/4`)
   })
 
   test("download with stage only", () => {
@@ -84,7 +86,7 @@ describe("formatBootProgress", () => {
 describe("buildCreateKernelOptions", () => {
   test("alpine defaults", () => {
     const options = buildCreateKernelOptions(alpine)
-    expect(options.distro).toBe("/distros/alpine.erofs")
+    expect(options.distro).toBe(ALPINE_DISTRO_URL)
     expect(options.worker).toBe(false)
     expect(options.display).toBe(false)
     expect(options.vsock).toBe(true)
@@ -95,7 +97,7 @@ describe("buildCreateKernelOptions", () => {
   test("debian when the image is available", () => {
     expect(
       buildCreateKernelOptions({ ...alpine, distro: "debian", debianAvailable: true }).distro,
-    ).toBe("/distros/debian.erofs")
+    ).toBe(DEBIAN_DISTRO_URL)
   })
 
   test("debian without an image leaves distro unset", () => {
