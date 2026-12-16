@@ -13,8 +13,13 @@ import {
 
 export const UNKERNEL_VERSION = "0.2.0-261126-fd204d3" as const
 
-export const ALPINE_DISTRO_URL = "/distros/alpine.erofs"
-export const DEBIAN_DISTRO_URL = "/distros/debian.erofs"
+const publicUrl = (path: string) => {
+  const rel = path.startsWith("/") ? path.slice(1) : path
+  return `${import.meta.env.BASE_URL ?? "/"}${rel}`
+}
+
+export const ALPINE_DISTRO_URL = publicUrl("distros/alpine.erofs")
+export const DEBIAN_DISTRO_URL = publicUrl("distros/debian.erofs")
 
 export const ALPINE_SHA256 =
   "4253fdcaf3fe289f6a48eb565b5ca1eb43e147e6b9d9985ffbca865b3984a9a8"

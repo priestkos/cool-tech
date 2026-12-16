@@ -1,6 +1,8 @@
 import * as THREE from "three"
 import type { CatalogAsset, KnobValues, LoadTiming } from "./types"
+import { fetchJson } from "./fetch-json"
 import { guardedFetch } from "./network"
+import { publicUrl } from "./public-url"
 
 export type CreateAssetFn = (options?: KnobValues) => THREE.Object3D
 
@@ -8,7 +10,7 @@ export type CreateAssetFn = (options?: KnobValues) => THREE.Object3D
 export function ensureThreeImportMap(): void {
   const id = "polyfork-three-importmap"
   if (document.getElementById(id)) return
-  const threeUrl = `${import.meta.env.BASE_URL}three-import.js`
+  const threeUrl = `${import.meta.env.BASE_URL ?? "/"}three-import.js`
   const script = document.createElement("script")
   script.id = id
   script.type = "importmap"
@@ -25,16 +27,19 @@ export async function loadParamsSchema(
   const url =
     networkMode === "live"
       ? `https://polyfork.dev/cdn/${assetId}-params.json`
-      : `/data/${assetId}-params.json`
-  if (networkMode === "offline" && !url.startsWith("/")) {
-    throw new Error("Offline params must be local")
+      : publicUrl(`data/${assetId}-params.json`)
+  if (networkMode === "live") {
+    const res = await guardedFetch(networkMode, url)
+    if (!res.ok) throw new Error(`Params ${res.status}`)
+    const contentType = res.headers.get("content-type") ?? ""
+    if (!contentType.toLowerCase().includes("json")) {
+      throw new Error(
+        `Could not load ${url}: expected JSON, got ${contentType || "text/html"} (status ${res.status})`,
+      )
+    }
+    return res.json()
   }
-  const res =
-    networkMode === "live"
-      ? await guardedFetch(networkMode, url)
-      : await fetch(url)
-  if (!res.ok) throw new Error(`Params ${res.status}`)
-  return res.json()
+  return fetchJson<unknown>(url)
 }
 
 export async function loadParametricModule(

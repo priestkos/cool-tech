@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import type { LintFinding } from "@/lib/lint-types"
 import { selectorsForFindings } from "@/lib/highlight-map"
+import { publicUrl } from "@/lib/public-url"
 
 type FixtureId = "sloppy" | "cleaned"
 
@@ -11,8 +12,8 @@ type Props = {
 }
 
 const FIXTURE_SRC: Record<FixtureId, string> = {
-  sloppy: "/fixtures/sloppy/index.html",
-  cleaned: "/fixtures/cleaned/index.html",
+  sloppy: publicUrl("fixtures/sloppy/index.html"),
+  cleaned: publicUrl("fixtures/cleaned/index.html"),
 }
 
 const ALLOWED_SELECTORS = new Set([

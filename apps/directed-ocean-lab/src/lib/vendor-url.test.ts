@@ -1,36 +1,38 @@
 import { describe, expect, test } from "bun:test"
 import { buildVendorOceanUrl, parseVendorOceanUrl } from "./vendor-url"
 
+const VENDOR_INDEX = `${import.meta.env.BASE_URL ?? "/"}vendor/directed-ocean/index.html`
+
 describe("buildVendorOceanUrl", () => {
   test("default path", () => {
-    expect(buildVendorOceanUrl()).toBe("/vendor/directed-ocean/index.html")
+    expect(buildVendorOceanUrl()).toBe(VENDOR_INDEX)
   })
 
   test("webgl2 backend", () => {
     expect(buildVendorOceanUrl({ backend: "webgl2" })).toBe(
-      "/vendor/directed-ocean/index.html?backend=webgl2",
+      `${VENDOR_INDEX}?backend=webgl2`,
     )
   })
 
   test("hide query", () => {
     expect(buildVendorOceanUrl({ hide: ["barge", "island"] })).toBe(
-      "/vendor/directed-ocean/index.html?hide=barge%2Cisland",
+      `${VENDOR_INDEX}?hide=barge%2Cisland`,
     )
   })
 
   test("combined", () => {
     expect(buildVendorOceanUrl({ backend: "webgl2", hide: ["foam", "buoy"] })).toBe(
-      "/vendor/directed-ocean/index.html?backend=webgl2&hide=foam%2Cbuoy",
+      `${VENDOR_INDEX}?backend=webgl2&hide=foam%2Cbuoy`,
     )
   })
 
   test("empty hide list omits the query", () => {
-    expect(buildVendorOceanUrl({ hide: [] })).toBe("/vendor/directed-ocean/index.html")
+    expect(buildVendorOceanUrl({ hide: [] })).toBe(VENDOR_INDEX)
   })
 
   test("hide island then foam", () => {
     expect(buildVendorOceanUrl({ hide: ["island", "foam"] })).toBe(
-      "/vendor/directed-ocean/index.html?hide=island%2Cfoam",
+      `${VENDOR_INDEX}?hide=island%2Cfoam`,
     )
   })
 })

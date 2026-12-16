@@ -207,4 +207,14 @@ printf fresh > dist/index.html
             for slug in scripts:
                 self.assertEqual((out/'apps'/slug/'index.html').read_text(), 'fresh')
 
+class AppBasePathTest(unittest.TestCase):
+    def test_no_root_absolute_public_paths_in_sources(self):
+        r = subprocess.run(
+            ['node', '--test', str(ROOT / 'scripts/check-app-base-paths.test.mjs')],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 if __name__ == '__main__': unittest.main()

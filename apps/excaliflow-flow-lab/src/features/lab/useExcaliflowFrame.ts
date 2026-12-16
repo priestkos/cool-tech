@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { FlowModeId, OfficialTemplate } from "./constants"
 
-const ENGINE_SRC = "/excaliflow/index.html"
+const ENGINE_SRC = `${import.meta.env.BASE_URL ?? "/"}excaliflow/index.html`
 
 export function useExcaliflowFrame() {
   const frameRef = useRef<HTMLIFrameElement>(null)

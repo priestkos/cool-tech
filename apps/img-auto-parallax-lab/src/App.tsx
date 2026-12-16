@@ -25,15 +25,16 @@ import {
   strengthFromSlider,
   STRENGTH_DEFAULT,
 } from "@/lib/sliders"
+import { publicUrl } from "@/lib/public-url"
 import { buildTriggerAttribute, type TriggerToggles } from "@/lib/triggers"
 
 const GALLERY = [
-  { id: "lake", src: "/samples/lake.jpg", label: "Lake" },
-  { id: "city", src: "/samples/city.jpg", label: "City" },
-  { id: "flower", src: "/samples/flower.jpg", label: "Flower" },
+  { id: "lake", src: publicUrl("samples/lake.jpg"), label: "Lake" },
+  { id: "city", src: publicUrl("samples/city.jpg"), label: "City" },
+  { id: "flower", src: publicUrl("samples/flower.jpg"), label: "Flower" },
 ] as const
 
-const FALLBACK_DEPTH = "/samples/lake.depth.png"
+const FALLBACK_DEPTH = publicUrl("samples/lake.depth.png")
 
 type UserImage = { id: string; src: string; label: string }
 

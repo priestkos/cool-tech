@@ -78,8 +78,10 @@ export function validateComposition(html: string): CompositionValidation {
   return { ok: issues.length === 0, issues }
 }
 
+const DEFAULT_GSAP_URL = `${import.meta.env.BASE_URL ?? "/"}vendor/gsap.min.js`
+
 /** Rewrite GSAP path for in-browser srcdoc preview (same origin as Vite). */
-export function htmlForPreview(html: string, vendorGsapUrl = '/vendor/gsap.min.js'): string {
+export function htmlForPreview(html: string, vendorGsapUrl = DEFAULT_GSAP_URL): string {
   return html.replace(/src=["']\.\/gsap\.min\.js["']/g, `src="${vendorGsapUrl}"`)
 }
 

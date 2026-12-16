@@ -1,4 +1,6 @@
+import { fetchJson } from "./fetch-json"
 import type { FidelityComponent } from "./replay-fidelity"
+import { publicUrl } from "./public-url"
 
 export type InputSample = {
   t: number
@@ -109,8 +111,18 @@ export function parseLabFixture(raw: unknown): LabFixture {
   }
 }
 
-export async function loadLabFixture(url = "/fixtures/lab-fixture.json"): Promise<LabFixture> {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`Failed to load fixture: HTTP ${response.status}`)
-  return parseLabFixture(await response.json())
+function resolveBundledMedia(mediaPath: string): string {
+  if (mediaPath.startsWith("http://") || mediaPath.startsWith("https://")) return mediaPath
+  return publicUrl(mediaPath)
+}
+
+export async function loadLabFixture(
+  url = publicUrl("fixtures/lab-fixture.json"),
+): Promise<LabFixture> {
+  const fixture = parseLabFixture(await fetchJson<unknown>(url))
+  return {
+    ...fixture,
+    referenceVideo: resolveBundledMedia(fixture.referenceVideo),
+    candidateVideo: resolveBundledMedia(fixture.candidateVideo),
+  }
 }

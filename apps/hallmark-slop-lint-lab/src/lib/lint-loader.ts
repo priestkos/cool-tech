@@ -1,4 +1,6 @@
+import { fetchJson } from "@/lib/fetch-json"
 import type { FixtureId, LintReport } from "@/lib/lint-types"
+import { publicUrl } from "@/lib/public-url"
 
 const FIXTURE_IDS: FixtureId[] = ["sloppy", "cleaned"]
 
@@ -7,11 +9,8 @@ export function isFixtureId(value: string): value is FixtureId {
 }
 
 export async function loadLintReport(fixture: FixtureId): Promise<LintReport> {
-  const res = await fetch(`/lint/${fixture}.json`)
-  if (!res.ok) {
-    throw new Error(`Failed to load lint report for ${fixture}: HTTP ${res.status}`)
-  }
-  const data = (await res.json()) as LintReport
+  const url = publicUrl(`lint/${fixture}.json`)
+  const data = await fetchJson<LintReport>(url)
   if (!data.summary || !Array.isArray(data.findings)) {
     throw new Error(`Invalid lint report shape for ${fixture}`)
   }

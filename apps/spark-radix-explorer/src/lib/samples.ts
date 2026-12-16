@@ -1,3 +1,5 @@
+import { publicUrl } from "./public-url"
+
 export type SceneSource =
   | { kind: "vendored"; id: string; label: string; url: string; credit: string }
   | { kind: "streamed"; id: string; label: string; url: string; credit: string }
@@ -10,7 +12,7 @@ export const SCENE_CATALOG: SceneSource[] = [
     kind: "vendored",
     id: "sparkling_water",
     label: "Sparkling water (offline)",
-    url: "/samples/sparkling_water.spz",
+    url: publicUrl("samples/sparkling_water.spz"),
     credit:
       "CC0 1.0 — raymondyfei/SharedTestModels @ 92aec941 (sparkling_water.spz, 67,390 splats)",
   },
@@ -18,7 +20,7 @@ export const SCENE_CATALOG: SceneSource[] = [
     kind: "vendored",
     id: "a_cute_cat",
     label: "A cute cat (offline)",
-    url: "/samples/a_cute_cat_float32.spz",
+    url: publicUrl("samples/a_cute_cat_float32.spz"),
     credit:
       "CC0 1.0 — raymondyfei/SharedTestModels @ 92aec941 (a_cute_cat_float32.spz, 105,128 splats)",
   },
