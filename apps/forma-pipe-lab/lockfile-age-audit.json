@@ -1,5 +1,5 @@
 {
-  "auditedAtUtc": "2026-12-06T12:52:35.152Z",
+  "auditedAtUtc": "2026-12-16T22:17:51.830Z",
   "cutoffUtc": "2026-12-03T12:50:00.000Z",
   "note": "72h publish-age gate for Dec 6, 2026 ~12:50 UTC lab build",
   "pinnedForma": "forma-3d@0.4.2 (published 2026-12-03T01:00:38.707Z per npm)",

@@ -1,7 +1,7 @@
 {
-  "auditedAtUtc": "2026-12-13T01:06:32.733Z",
-  "cutoffUtc": "2026-12-10T01:06:20.278Z",
-  "packageCount": 405,
+  "auditedAtUtc": "2026-12-16T22:18:13.760Z",
+  "cutoffUtc": "2026-12-13T22:17:59.809Z",
+  "packageCount": 406,
   "ineligibleCount": 0,
   "allEligible": true,
   "ineligible": []
