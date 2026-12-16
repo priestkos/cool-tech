@@ -29,6 +29,10 @@ This lab uses **`public/vendor/explainer-video/styles-data.js`** (generated upst
 
 **Not vendored** (pruned): `core/` (CLI, Node server, Playwright render, MCP, Python audio), `skills/`, `styles/*/demo/` duplicates, `styles/*/STYLE.md`, `styles/INDEX.md`, `docs/cards/`, `docs/readme/`, `docs/trailer/`, `docs/index.html`, `docs/runtime/shaders.js`, `docs/runtime/sketch-fx.js`, `docs/vendor/jsm/math/ImprovedNoise.js`, plugin manifests, images outside demo data URIs.
 
+## Local patches (security / CodeQL)
+
+- `vendor/three.module.js` — `generateUUID()` uses `crypto.getRandomValues()` instead of `Math.random()` (CodeQL `js/insecure-randomness`; visual/demo behavior unchanged).
+
 ## Lab integration
 
 - Vite serves vendored demos under `BASE_URL/vendor/explainer-video/…`.
