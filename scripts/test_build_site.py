@@ -101,4 +101,74 @@ printf fresh > dist/index.html
             for slug in scripts:
                 self.assertEqual((out/'apps'/slug/'index.html').read_text(), 'fresh')
 
+    def test_injected_vite_build_prepends_local_bins(self):
+        """Custom `vite build &&` scripts run under bash -lc, which does not
+        inherit an app's node_modules/.bin unless build-site prepends it.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'scripts').mkdir(); (root/'apps').mkdir(); (root/'bin').mkdir()
+            (root/'scripts/build-site.sh').write_bytes((ROOT/'scripts/build-site.sh').read_bytes().replace(b'\r\n', b'\n'))
+            shutil.copy(ROOT/'scripts/publish-site.py', root/'scripts/publish-site.py')
+            shutil.copy(ROOT/'scripts/make-index.mjs', root/'scripts/make-index.mjs')
+            scripts = {
+                'app-bin': 'true && vite build && true',
+                'root-bin': 'true && vite build && true',
+                'app-wins': 'true && vite build && true',
+            }
+            for slug, build in scripts.items():
+                app = root/'apps'/slug
+                app.mkdir()
+                (app/'package.json').write_text(json.dumps({'scripts': {'build': build}}))
+            who = root/'who.tsv'
+
+            def vite_bin(which):
+                return (
+                    '#!/bin/sh\n'
+                    'printf \'%s\\t%s\\n\' "$(basename "$PWD")" ' + which + ' >> "$VITE_WHO"\n'
+                    'mkdir -p dist\n'
+                    'printf fresh > dist/index.html\n'
+                )
+
+            app_vite = root/'apps/app-bin/node_modules/.bin'
+            app_vite.mkdir(parents=True)
+            (app_vite/'vite').write_text(vite_bin('app'))
+            (app_vite/'vite').chmod(0o755)
+            root_vite = root/'node_modules/.bin'
+            root_vite.mkdir(parents=True)
+            (root_vite/'vite').write_text(vite_bin('root'))
+            (root_vite/'vite').chmod(0o755)
+            both_app = root/'apps/app-wins/node_modules/.bin'
+            both_app.mkdir(parents=True)
+            (both_app/'vite').write_text(vite_bin('app'))
+            (both_app/'vite').chmod(0o755)
+            # root-bin has no app-local bin; app-wins must prefer its own over the root bin.
+            (root/'bin/bun').write_text(
+                '#!/bin/sh\n'
+                '[ "$1" = install ] && exit 0\n'
+                'echo "bun should not build $PWD" >&2\n'
+                'exit 1\n'
+            )
+            (root/'bin/bun').chmod(0o755)
+            out = root/'site-dist'
+            env = {
+                **os.environ,
+                'PATH': str(root/'bin')+':'+os.environ['PATH'],
+                'VITE_WHO': str(who),
+            }
+            result = subprocess.run(
+                ['bash', str(root/'scripts/build-site.sh'), str(out)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            seen = {}
+            for line in who.read_text().splitlines():
+                slug, which = line.split('\t')
+                seen.setdefault(slug, []).append(which)
+            self.assertEqual(seen['app-bin'], ['app'])
+            self.assertEqual(seen['root-bin'], ['root'])
+            self.assertEqual(seen['app-wins'], ['app'])
+            for slug in scripts:
+                self.assertEqual((out/'apps'/slug/'index.html').read_text(), 'fresh')
+
 if __name__ == '__main__': unittest.main()
