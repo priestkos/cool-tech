@@ -2,6 +2,23 @@ import json, os, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
+def install_debian_profile_bash_wrapper(bin_dir: Path) -> None:
+    """Wrap bash so -lc runs after a PATH reset like Debian /etc/profile."""
+    real = shutil.which('bash') or '/usr/bin/bash'
+    wrapper = bin_dir / 'bash'
+    wrapper.write_text(
+        '#!/bin/bash\n'
+        f'REAL_BASH={json.dumps(real)}\n'
+        'if [ "$1" = "-lc" ]; then\n'
+        '  cmd=$2\n'
+        '  shift 2\n'
+        '  wrapped="PATH=/usr/local/bin:/usr/bin:/bin; export PATH; ${cmd}"\n'
+        '  exec "$REAL_BASH" -lc "$wrapped" "$@"\n'
+        'fi\n'
+        'exec "$REAL_BASH" "$@"\n'
+    )
+    wrapper.chmod(0o755)
+
 class SiteBuildTest(unittest.TestCase):
     def run_build(self, failure, existing=True):
         with tempfile.TemporaryDirectory() as tmp:
@@ -47,6 +64,11 @@ printf fresh > dist/index.html
                 self.assertEqual((rc,content,index),(0,'fresh',True))
 
     def test_base_flag_follows_build_script_shape(self):
+        for simulate_debian_profile in (False, True):
+          with self.subTest(simulate_debian_profile=simulate_debian_profile):
+            self._test_base_flag_follows_build_script_shape(simulate_debian_profile)
+
+    def _test_base_flag_follows_build_script_shape(self, simulate_debian_profile):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/'scripts').mkdir(); (root/'apps').mkdir(); (root/'bin').mkdir()
@@ -72,15 +94,22 @@ printf fresh > dist/index.html
                 'mkdir -p dist\n'
                 'printf fresh > dist/index.html\n'
             )
-            (root/'bin/vite').write_text(
+            vite_shim = (
                 '#!/bin/sh\n'
                 'slug=$(basename "$PWD")\n'
                 'printf \'%s\\tvite %s\\n\' "$slug" "$*" >> "$BUILD_TRACE"\n'
                 'mkdir -p dist\n'
                 'printf fresh > dist/index.html\n'
             )
+            (root/'bin/vite').write_text(vite_shim)
+            root_vite = root/'node_modules/.bin'
+            root_vite.mkdir(parents=True)
+            (root_vite/'vite').write_text(vite_shim)
             (root/'bin/bun').chmod(0o755)
             (root/'bin/vite').chmod(0o755)
+            (root_vite/'vite').chmod(0o755)
+            if simulate_debian_profile:
+                install_debian_profile_bash_wrapper(root/'bin')
             out = root/'site-dist'
             env = {**os.environ, 'PATH': str(root/'bin')+':'+os.environ['PATH'], 'BUILD_TRACE': str(trace)}
             result = subprocess.run(
@@ -105,6 +134,11 @@ printf fresh > dist/index.html
         """Custom `vite build &&` scripts run under bash -lc, which does not
         inherit an app's node_modules/.bin unless build-site prepends it.
         """
+        for simulate_debian_profile in (False, True):
+          with self.subTest(simulate_debian_profile=simulate_debian_profile):
+            self._test_injected_vite_build_prepends_local_bins(simulate_debian_profile)
+
+    def _test_injected_vite_build_prepends_local_bins(self, simulate_debian_profile):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/'scripts').mkdir(); (root/'apps').mkdir(); (root/'bin').mkdir()
@@ -150,6 +184,8 @@ printf fresh > dist/index.html
                 'exit 1\n'
             )
             (root/'bin/bun').chmod(0o755)
+            if simulate_debian_profile:
+                install_debian_profile_bash_wrapper(root/'bin')
             out = root/'site-dist'
             env = {
                 **os.environ,
