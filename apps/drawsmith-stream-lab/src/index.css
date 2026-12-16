@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@drawsmith/core/theme.css";
+@import "@drawsmith/core/fonts.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --background: oklch(0.97 0.008 250);
+  --foreground: oklch(0.2 0.02 255);
+  --card: oklch(0.99 0.004 250);
+  --card-foreground: oklch(0.2 0.02 255);
+  --primary: oklch(0.45 0.12 255);
+  --primary-foreground: oklch(0.98 0.01 250);
+  --secondary: oklch(0.93 0.015 250);
+  --secondary-foreground: oklch(0.26 0.03 255);
+  --muted: oklch(0.94 0.012 250);
+  --muted-foreground: oklch(0.46 0.03 255);
+  --accent: oklch(0.9 0.025 250);
+  --accent-foreground: oklch(0.26 0.03 255);
+  --border: oklch(0.87 0.018 250);
+  --input: oklch(0.87 0.018 250);
+  --ring: oklch(0.52 0.1 255);
+  --destructive: oklch(0.55 0.18 25);
+  --radius: 0.625rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.stream-lab-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.stream-lab-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.stream-lab-stream-pane,
+.stream-lab-diagram-pane {
+  min-height: 280px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.stream-lab-stream-text {
+  flex: 1;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stream-lab-diagram-host {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+}
+
+.stream-lab-diagram-host [data-drawsmith-root] {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .stream-lab-panels {
+    grid-template-columns: 1fr;
+  }
+}

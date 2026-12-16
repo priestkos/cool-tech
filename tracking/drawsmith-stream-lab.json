@@ -1,0 +1,21 @@
+{
+  "id": "drawsmith-stream-lab",
+  "title": "Drawsmith Stream Lab",
+  "url": "https://github.com/MohOulabi/drawsmith",
+  "date": "2026-12-16",
+  "sourceRefs": [
+    "https://github.com/MohOulabi/drawsmith",
+    "https://www.npmjs.com/package/@drawsmith/react",
+    "https://x.com/mhmdou1/status/2131968923335602182"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmPackages": {
+      "@drawsmith/react": { "version": "0.4.3", "published": "2026-12-13T00:10:20.183Z" },
+      "@drawsmith/core": { "version": "0.4.3", "published": "2026-12-13T00:09:32.588Z" },
+      "@drawsmith/dom": { "version": "0.4.3", "published": "2026-12-13T00:07:46.593Z" }
+    },
+    "license": "MIT",
+    "note": "Sai approved this on Dec 14, 2026, 6:49 PM IST (\"Build both\")."
+  }
+}
