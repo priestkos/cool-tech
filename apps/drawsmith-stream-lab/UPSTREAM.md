@@ -15,7 +15,7 @@
 | `@drawsmith/core` | 0.4.3 | 2026-12-13T00:09:32.588Z |
 | `@drawsmith/dom` | 0.4.3 | 2026-12-13T00:07:46.593Z |
 
-Direct engine deps (from `@drawsmith/core`): `zod@4.4.3`, `elkjs@0.12.1`, `flatbush@4.7.0` — pinned in `package.json`.
+Direct engine deps (from `@drawsmith/core`): `zod@4.6.7`, `elkjs@0.12.1`, `flatbush@4.7.0` — pinned in `package.json`.
 
 React peer: `react@19.3.1` / `react-dom@19.3.1`.
 
