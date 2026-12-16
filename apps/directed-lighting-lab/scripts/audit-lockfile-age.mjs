@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 
-const cutoff = new Date("2026-11-30T05:30:00.000Z")
+const MS_PER_DAY = 86_400_000
+const minimumAgeMs = 259_200_000
+const cutoff = new Date(Date.now() - minimumAgeMs)
 const lockText = fs.readFileSync(new URL("../bun.lock", import.meta.url), "utf8")
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
 const seen = new Set()
@@ -45,6 +47,7 @@ const ineligible = entries.filter((e) => !e.eligible)
 const summary = {
   auditedAtUtc: new Date().toISOString(),
   cutoffUtc: cutoff.toISOString(),
+  minimumAgeDays: minimumAgeMs / MS_PER_DAY,
   packageCount: entries.length,
   ineligibleCount: ineligible.length,
   allEligible: ineligible.length === 0,
@@ -58,5 +61,5 @@ console.log(
     packageCount: summary.packageCount,
     allEligible: summary.allEligible,
     ineligibleCount: summary.ineligibleCount,
-  })
+  }),
 )

@@ -93,7 +93,7 @@ describe("detect request guard", () => {
       { "content-type": "application/json" },
       { origin: "http://[::1]:5173", "content-type": "application/json" },
       { origin: "http://localhost:5173", "content-type": "application/json" },
-    ]) {
+    ] as Record<string, string>[]) {
       const response = await post(DETECT, { code: CLEAN, filename: "Zones.tsx" }, headers)
       expect(response.status).toBe(200)
     }
