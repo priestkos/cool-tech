@@ -1455,6 +1455,24 @@
         "license": "MIT (vendored three.js r170 MIT)",
         "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\"). Real doorlessai/explainer-video code at commit c07f287 with vendored style demos, runtime and three.js r170. Static-hostable. Demo slug explainer-video-style-lab (apps/explainer-video-style-lab); merged in PR #228 (b7fbe676)."
       }
+    },
+    {
+      "id": "daedala-sim-lab",
+      "title": "Daedala Sim Lab",
+      "url": "https://github.com/metavert-io/daedala",
+      "date": "2026-12-16",
+      "sourceRefs": [
+        "https://github.com/metavert-io/daedala",
+        "https://x.com/jradoff/status/2132244895167545369"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitTag": "v0.1.0",
+        "gitCommit": "bee70664879e530a549c17efc53a33090899f70e",
+        "committed": "2026-12-13T17:42:13Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 15, 2026 at 4:40 PM IST (\"Build both (each at its eligible time)\"). Real metavert-io/daedala code at tag v0.1.0 (bee7066). Static-hostable, six scenes, WebGPU verified with software rendering. Demo slug daedala-sim-lab (apps/daedala-sim-lab); merged in PR #232 (e6d98583)."
+      }
     }
   ],
   "skipped": [
