@@ -1,0 +1,66 @@
+{
+ "kind": "rigid",
+ "format": "u16",
+ "frames": 121,
+ "fps": 30,
+ "W": 48,
+ "H": 121,
+ "rowsPerFrame": 1,
+ "count": 24,
+ "points": 2840,
+ "pieces": 24,
+ "lo": [
+  -1.48324,
+  0.1223544,
+  -0.8987404
+ ],
+ "hi": [
+  1.045516,
+  3.98476,
+  0.5999274
+ ],
+ "loop": "clamp",
+ "sphere": {
+  "center": [
+   -0.2576079,
+   2.153356,
+   -0.01911718
+  ],
+  "radius": 2.872963
+ },
+ "bytes": 46464,
+ "error": {
+  "max": 0.00006165,
+  "mean": 0.00002153,
+  "rigidFit": 0.000001912
+ },
+ "version": 1,
+ "generator": "daedala-vat",
+ "bin": "debris.bin",
+ "buffers": {
+  "P": {
+   "offset": 0,
+   "length": 8520
+  },
+  "N": {
+   "offset": 34080,
+   "length": 8520
+  },
+  "index": {
+   "offset": 68160,
+   "length": 16752
+  },
+  "piece": {
+   "offset": 135168,
+   "length": 2840
+  },
+  "pivot": {
+   "offset": 146528,
+   "length": 8520
+  },
+  "data": {
+   "offset": 180608,
+   "length": 23232
+  }
+ }
+}

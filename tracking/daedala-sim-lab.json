@@ -1,0 +1,18 @@
+{
+  "id": "daedala-sim-lab",
+  "title": "Daedala Sim Lab",
+  "url": "https://github.com/metavert-io/daedala",
+  "date": "2026-12-16",
+  "sourceRefs": [
+    "https://github.com/metavert-io/daedala",
+    "https://x.com/jradoff/status/2132244895167545369"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitTag": "v0.1.0",
+    "gitCommit": "bee70664879e530a549c17efc53a33090899f70e",
+    "committed": "2026-12-13T17:42:13Z",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 15, 2026 at 4:40 PM IST (\"Build both (each at its eligible time)\")."
+  }
+}

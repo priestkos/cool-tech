@@ -1,0 +1,56 @@
+{
+ "made": "Daedala",
+ "size": 8192,
+ "res": 1024,
+ "sea": 0,
+ "snowline": 760,
+ "hmin": -715.4825439453125,
+ "hmax": 1286.119384765625,
+ "params": {
+  "seed": 7,
+  "uplift": 0.85,
+  "years": 3,
+  "erosion": 1,
+  "sea": 0,
+  "snowline": 760
+ },
+ "layout": "row = +z, col = +x; world x, z in [-size/2, size/2]; metres",
+ "light": {
+  "sun_dir": [
+   -0.9469980638158937,
+   0.29237170472273677,
+   0.13309189835023455
+  ],
+  "sun_color": [
+   1,
+   0.66,
+   0.36
+  ],
+  "sun_az": 172,
+  "sun_el": 17,
+  "amb_max": 0.1770000010728836
+ },
+ "counts": {
+  "trees": {
+   "conifer_a": 55887,
+   "conifer_b": 48580
+  },
+  "rocks": {
+   "boulder_a": 12985,
+   "boulder_b": 13015
+  }
+ },
+ "files": {
+  "height": "height.bin uint16 res^2: (h - hmin) / (hmax - hmin) * 65535",
+  "masks_a": "masks_a.bin rgba8 res^2: slope (0..75 degrees), scree, silt, snow",
+  "masks_b": "masks_b.bin rgba8 res^2: flow accumulation (log), sky visibility, fresh cuts, lake extent",
+  "flow": "flow.bin rgba8 res^2: direction x, z (0.5 + 0.5 d), accumulation, where the rain stops (sea, lakes)",
+  "lake_level": "lake_level.bin uint16 (res/2)^2: lake surface, same scale as height",
+  "light_sun": "light_sun.bin r8 res^2: soft sun visibility",
+  "light_amb": "light_amb.bin rgba8 (res/2)^2: sqrt(ambient / amb_max) rgb, forest cover a",
+  "trees": "trees.bin float32 x, y, z, height, turn, tint (metres): conifer_a then conifer_b",
+  "rocks": "rocks.bin float32 x, y, z, size, turn, tint (metres): boulder_a then boulder_b",
+  "assets": "assets.glb: conifer_a, conifer_b, boulder_a, boulder_b and their far copies (_lo); unit size"
+ },
+ "bytes": 20462216
+}

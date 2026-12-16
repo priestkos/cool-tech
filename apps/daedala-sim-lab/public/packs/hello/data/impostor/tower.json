@@ -1,0 +1,43 @@
+{
+ "kind": "daedala-impostor",
+ "version": 1,
+ "frames": 12,
+ "size": 96,
+ "height": 268,
+ "hemi": true,
+ "W": 1152,
+ "H": 3216,
+ "cols": 1,
+ "rows": 1,
+ "slots": [
+  {
+   "col": 0,
+   "row": 0,
+   "center": [
+    0,
+    21.66714,
+    0
+   ],
+   "radius": 23.26215,
+   "extent": [
+    8.31519,
+    23.26215
+   ]
+  }
+ ],
+ "center": [
+  0,
+  21.66714,
+  0
+ ],
+ "radius": 23.26215,
+ "extent": [
+  8.31519,
+  23.26215
+ ],
+ "files": {
+  "color": "tower.color.png",
+  "normal": "tower.normal.png",
+  "extra": "tower.extra.png"
+ }
+}
