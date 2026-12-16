@@ -1437,6 +1437,24 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 14, 2026, 6:49 PM IST (\"Build both\"). Real @drawsmith/react, @drawsmith/core and @drawsmith/dom 0.4.3 from npm. Static-hostable. Demo slug drawsmith-stream-lab (apps/drawsmith-stream-lab); merged in PR #225 (0c355f07)."
       }
+    },
+    {
+      "id": "explainer-video-style-lab",
+      "title": "Explainer Video Style Lab",
+      "url": "https://github.com/doorlessai/explainer-video",
+      "date": "2026-12-16",
+      "sourceRefs": [
+        "https://github.com/doorlessai/explainer-video",
+        "https://doorlessai.github.io/explainer-video/",
+        "https://x.com/mr_mofun/status/2132873219652935809"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "c07f287d3828deda3fcffb15ea1887cb532e1a01",
+        "committed": "2026-12-13T06:09:35Z",
+        "license": "MIT (vendored three.js r170 MIT)",
+        "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\"). Real doorlessai/explainer-video code at commit c07f287 with vendored style demos, runtime and three.js r170. Static-hostable. Demo slug explainer-video-style-lab (apps/explainer-video-style-lab); merged in PR #228 (b7fbe676)."
+      }
     }
   ],
   "skipped": [
