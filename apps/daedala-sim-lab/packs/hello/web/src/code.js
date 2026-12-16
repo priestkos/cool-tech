@@ -28,29 +28,42 @@ const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&g
 const KW = new Set(['import', 'export', 'from', 'default', 'function', 'return', 'const', 'let', 'var', 'for', 'if', 'else', 'new', 'of', 'in', 'while', 'true', 'false', 'null', 'Math', 'type']);
 // one pass over the text: comments, strings, numbers, g.<op>( calls, keywords; everything else as it is
 const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?(?:e[-+]?\d+)?\b)|\b(g)\.([A-Za-z_]\w*)(?=\()|\b([A-Za-z_]\w*)\b/g;
-function highlight(src) {
-  let out = '', last = 0;
-  src.replace(TOKEN, (m, cm, st, nu, g, op, word, at) => {
-    out += esc(src.slice(last, at)); last = at + m.length;
-    if (cm) out += `<span class="cm">${esc(cm)}</span>`;
-    else if (st) out += `<span class="st">${esc(st)}</span>`;
-    else if (nu) out += `<span class="nu">${nu}</span>`;
-    else if (op) out += `g.<span class="op">${op}</span>`;
-    else if (KW.has(word)) out += `<span class="kw">${word}</span>`;
-    else if (/^build[A-Z]|^graph$/.test(word)) out += `<span class="fn">${word}</span>`;
-    else out += word;
+const HL = new Set(['cm', 'st', 'nu', 'op', 'kw', 'fn']);
+
+/** @returns {Array<Array<{ c?: string, t: string }>>} */
+function highlightLine(line) {
+  /** @type {Array<{ c?: string, t: string }>} */
+  const parts = [];
+  let last = 0;
+  line.replace(TOKEN, (m, cm, st, nu, g, op, word, at) => {
+    if (at > last) parts.push({ t: line.slice(last, at) });
+    last = at + m.length;
+    if (cm) parts.push({ c: 'cm', t: cm });
+    else if (st) parts.push({ c: 'st', t: st });
+    else if (nu) parts.push({ c: 'nu', t: nu });
+    else if (op) { parts.push({ t: 'g.' }); parts.push({ c: 'op', t: op }); }
+    else if (KW.has(word)) parts.push({ c: 'kw', t: word });
+    else if (/^build[A-Z]|^graph$/.test(word)) parts.push({ c: 'fn', t: word });
+    else parts.push({ t: word });
     return m;
   });
-  out += esc(src.slice(last));
-  // split into lines, keeping spans that run over a line end (block comments, template strings) open on the next
-  const lines = [], open = [];
-  for (const line of out.split('\n')) {
-    let html = open.map(c => `<span class="${c}">`).join('') + line;
-    for (const m of line.matchAll(/<span class="(\w+)">|<\/span>/g)) { if (m[1]) open.push(m[1]); else open.pop(); }
-    html += '</span>'.repeat(open.length);
-    lines.push(html);
+  if (last < line.length) parts.push({ t: line.slice(last) });
+  return parts;
+}
+
+function highlight(src) {
+  return src.split('\n').map(highlightLine);
+}
+
+function appendHighlighted(parent, lineParts) {
+  for (const p of lineParts) {
+    if (p.c && HL.has(p.c)) {
+      const s = document.createElement('span');
+      s.className = p.c;
+      s.textContent = p.t;
+      parent.append(s);
+    } else parent.append(document.createTextNode(p.t));
   }
-  return lines;
 }
 const fmt = v => (typeof v === 'number' ? (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(2) : +v.toPrecision(4)) : Array.isArray(v) ? `[${v.map(fmt).join(', ')}]` : v && typeof v === 'object' ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${fmt(x)}`).join(', ')} }` : String(v));
 
@@ -82,9 +95,8 @@ export function createCodePanel() {
       const span = document.createElement('span');
       span.className = `l${assertLines.has(i) ? ' as' : ''}`;
       span.dataset.n = String(i + 1);
-      const frag = document.createElement('template');
-      frag.innerHTML = lines[i] || ' ';
-      span.append(...frag.content.childNodes);
+      appendHighlighted(span, lines[i]);
+      if (!span.childNodes.length) span.append(document.createTextNode(' '));
       pre.append(span);
     }
     const checksEl = $('#hx-checks');
