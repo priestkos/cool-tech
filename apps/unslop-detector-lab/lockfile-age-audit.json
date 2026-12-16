@@ -1,5 +1,5 @@
 {
-  "auditedAtUtc": "2026-12-12T04:28:28.129Z",
+  "auditedAtUtc": "2026-12-16T22:29:14.520Z",
   "cutoffUtc": "2026-12-09T04:23:00.000Z",
   "minimumAgeHours": 72,
   "upstreamPin": "unslop-anything@3.5.0",
