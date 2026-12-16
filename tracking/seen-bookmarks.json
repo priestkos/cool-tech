@@ -1410,6 +1410,33 @@
         "license": "MIT (vendored three.js r187 MIT, Fraunces OFL-1.1)",
         "note": "Sai approved this on Dec 12, 2026, 9:53 AM IST (\"Build both: unslop-anything now, Puppet Theatre on Dec 14\"). Real nqkane/puppet-theater kit at commit 40c7488 with vendored three.js r187. Static-hostable. Demo slug puppet-theater-lab (apps/puppet-theater-lab); merged in PR #217 (db247849)."
       }
+    },
+    {
+      "id": "drawsmith-stream-lab",
+      "title": "Drawsmith Stream Lab",
+      "url": "https://github.com/MohOulabi/drawsmith",
+      "date": "2026-12-16",
+      "sourceRefs": [
+        "https://github.com/MohOulabi/drawsmith",
+        "https://www.npmjs.com/package/@drawsmith/react",
+        "https://x.com/mhmdou1/status/2131968923335602182"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersions": {
+          "@drawsmith/react": "0.4.3",
+          "@drawsmith/core": "0.4.3",
+          "@drawsmith/dom": "0.4.3"
+        },
+        "npmPublishedUtc": {
+          "@drawsmith/react": "2026-12-13T00:10:20.183Z",
+          "@drawsmith/core": "2026-12-13T00:09:32.588Z",
+          "@drawsmith/dom": "2026-12-13T00:07:46.593Z"
+        },
+        "gitCommit": "cacdb02ed263fee4ba66f24b1d800c2106168c55",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 14, 2026, 6:49 PM IST (\"Build both\"). Real @drawsmith/react, @drawsmith/core and @drawsmith/dom 0.4.3 from npm. Static-hostable. Demo slug drawsmith-stream-lab (apps/drawsmith-stream-lab); merged in PR #225 (0c355f07)."
+      }
     }
   ],
   "skipped": [
