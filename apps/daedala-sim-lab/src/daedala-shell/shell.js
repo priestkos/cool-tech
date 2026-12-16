@@ -118,14 +118,33 @@ function progress() {
   }
 }
 
+/** Trusted static strings only; allows optional <code>…</code> from example messages. */
+function setFailMessage(el, html) {
+  el.replaceChildren();
+  const re = /<code>([\s\S]*?)<\/code>/g;
+  let last = 0;
+  for (const m of html.matchAll(re)) {
+    if (m.index > last) el.appendChild(document.createTextNode(html.slice(last, m.index)));
+    const code = document.createElement('code');
+    code.textContent = m[1];
+    el.appendChild(code);
+    last = m.index + m[0].length;
+  }
+  if (last < html.length) el.appendChild(document.createTextNode(html.slice(last)));
+}
+
+function failPlainText(html) {
+  return html.replace(/<code>([\s\S]*?)<\/code>/g, '$1');
+}
+
 export function fail(html) {
   if (ui.done || ui.failed) return;
   ui.failed = true;
   if (ui.fill) ui.fill.parentNode.style.display = 'none';
-  if (ui.msg) ui.msg.innerHTML = html;
-  else document.body.textContent = html.replace(/<[^>]+>/g, '');
+  if (ui.msg) setFailMessage(ui.msg, html);
+  else document.body.textContent = failPlainText(html);
   if (params.embed && window.parent !== window) {
-    window.parent.postMessage({ type: 'daedala-sim-lab', ready: false, error: html.replace(/<[^>]+>/g, ' ') }, '*');
+    window.parent.postMessage({ type: 'daedala-sim-lab', ready: false, error: failPlainText(html) }, '*');
   }
 }
 

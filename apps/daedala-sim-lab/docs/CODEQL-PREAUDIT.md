@@ -6,7 +6,7 @@ Audited Dec 16, 2026 across `apps/daedala-sim-lab/src/**`, `scripts/**`, and kep
 |---|------|--------|
 | 1 | `js/bad-code-sanitization` | **Pass** — no JSON/string interpolation into `<script>`; shell `fail()` uses `esc()` before `innerHTML`. |
 | 2 | `js/bad-tag-filter` | **Pass** — no regex tag stripping; upstream `esc()` entity map for static chrome. |
-| 3 | `js/incomplete-multi-character-sanitization` | **Pass** — no single-pass strip of `<script>` etc. |
+| 3 | `js/incomplete-multi-character-sanitization` | **Pass** — `fail()` builds DOM with `textContent` / `<code>` nodes only (no `innerHTML` or regex tag stripping). |
 | 4 | `js/double-escaping` | **Pass** — `esc()` maps `&` first via entity map. |
 | 5–6 | URL scheme / substring | **Pass** — no user URL validation in lab shell. |
 | 7 | `js/stack-trace-exposure` | **Pass** — static site, no HTTP error responses. |
