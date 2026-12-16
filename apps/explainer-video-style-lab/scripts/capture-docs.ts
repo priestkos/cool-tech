@@ -2,10 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import {
-  probeStagePixels,
-  seekTimeline,
-  trimLeadingBlackVideo,
+  assertStageReadyForCapture,
+  measureStageMountCrop,
+  seekUntilCompositePasses,
+  startCaptureFlattenOverlay,
+  stopCaptureFlattenOverlay,
+  trimVideoToDrawnContent,
+  waitBeforeRecording,
   waitCompositeStageVisible,
+  waitLoadingOverlayHidden,
 } from './capture-helpers.ts'
 import { pickFreePort } from './pick-port.ts'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
@@ -55,12 +60,12 @@ async function readRenderer(page: import('playwright').Page) {
   return page.getByTestId('renderer-string').textContent()
 }
 
-async function prepareWebGlStyle(page: import('playwright').Page, seekSec = 4) {
+async function prepareWebGlStyleForCapture(page: import('playwright').Page) {
   await page.getByTestId(`style-pick-${WEBGL_STYLE}`).click()
   await waitStageReady(page, 120_000)
-  await seekTimeline(page, seekSec)
-  await page.waitForTimeout(600)
-  return waitCompositeStageVisible(page, 90_000)
+  const result = await seekUntilCompositePasses(page)
+  await page.getByTestId('stage-mount').scrollIntoViewIfNeeded()
+  return result
 }
 
 fs.mkdirSync(docsDir, { recursive: true })
@@ -80,7 +85,8 @@ async function ensureViteRunning() {
 }
 
 let renderer = 'unknown'
-const blackStyles: { id: string; probe: string }[] = []
+let mobileSeekSec = 0
+let mobileMountYavg = 0
 
 try {
   await ensureViteRunning()
@@ -93,6 +99,7 @@ try {
 
   const desktopPath = path.join(docsDir, 'explainer-video-style-lab-desktop.png')
   const mobilePath = path.join(docsDir, 'explainer-video-style-lab-mobile.png')
+  const mountCheckPath = path.join(docsDir, '.capture-mount-check.png')
 
   const shotPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await shotPage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
@@ -101,22 +108,20 @@ try {
   await waitCompositeStageVisible(shotPage)
   await shotPage.screenshot({ path: desktopPath, fullPage: false })
 
-  const webglProbe = await prepareWebGlStyle(shotPage, 4.5)
+  const webglResult = await prepareWebGlStyleForCapture(shotPage)
   const webglRenderer = await readRenderer(shotPage)
   if (webglRenderer) renderer = webglRenderer.replace(/^WebGL renderer:\s*/, '')
 
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await mobilePage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await mobilePage.getByTestId('lab-shell').waitFor()
-  const mobileProbe = await prepareWebGlStyle(mobilePage, 4.5)
-  await mobilePage.getByTestId('stage-panel').scrollIntoViewIfNeeded()
-  await mobilePage.waitForTimeout(500)
-  await waitCompositeStageVisible(mobilePage, 60_000)
-  const finalMobileProbe = await probeStagePixels(mobilePage)
-  if (!finalMobileProbe.ok) {
-    throw new Error(`Mobile stage still near-black: ${JSON.stringify(finalMobileProbe)}`)
-  }
+  const mobileResult = await prepareWebGlStyleForCapture(mobilePage)
+  mobileSeekSec = mobileResult.seekSec
+  const mountGate = await assertStageReadyForCapture(mobilePage, mountCheckPath)
+  mobileMountYavg = mountGate.mount.yavg
   await mobilePage.screenshot({ path: mobilePath, fullPage: false })
+  await stopCaptureFlattenOverlay(mobilePage)
+  if (fs.existsSync(mountCheckPath)) fs.unlinkSync(mountCheckPath)
 
   fs.copyFileSync(desktopPath, path.join(artifactsDir, 'explainer-video-style-lab-desktop.png'))
   fs.copyFileSync(mobilePath, path.join(artifactsDir, 'explainer-video-style-lab-mobile.png'))
@@ -130,28 +135,44 @@ try {
   })
   await recordPage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await recordPage.getByTestId('lab-shell').waitFor()
-  await prepareWebGlStyle(recordPage, 5)
-  await recordPage.getByTestId('transport-play').click()
-  await recordPage.waitForTimeout(2500)
-  await recordPage.getByTestId(`style-pick-${CANVAS_STYLE}`).click()
+  await recordPage.getByTestId(`style-pick-${WEBGL_STYLE}`).click()
   await waitStageReady(recordPage, 120_000)
-  await seekTimeline(recordPage, 3)
-  await waitCompositeStageVisible(recordPage)
+  await waitLoadingOverlayHidden(recordPage)
+  await waitBeforeRecording(recordPage)
+  await startCaptureFlattenOverlay(recordPage)
+  await recordPage.waitForTimeout(250)
   await recordPage.getByTestId('transport-play').click()
-  await recordPage.waitForTimeout(3500)
+  await recordPage.waitForTimeout(3200)
+  await recordPage.getByTestId('transport-play').click()
+  await recordPage.waitForTimeout(250)
+  await recordPage.getByTestId(`style-pick-${CANVAS_STYLE}`).click()
+  await waitLoadingOverlayHidden(recordPage, 120_000)
+  await waitStageReady(recordPage, 120_000)
+  await seekUntilCompositePasses(recordPage, [3, 4, 5, 6])
+  const endMount = `/tmp/explainer-end-mount-${Date.now()}.png`
+  await assertStageReadyForCapture(recordPage, endMount)
+  fs.unlinkSync(endMount)
+  await recordPage.getByTestId('transport-play').click()
+  await recordPage.waitForTimeout(3200)
+  await recordPage.getByTestId('transport-play').click()
+  await seekUntilCompositePasses(recordPage, [3, 4, 5, 6])
+  await waitLoadingOverlayHidden(recordPage)
+  await recordPage.waitForTimeout(450)
 
+  const stageCrop = await measureStageMountCrop(recordPage)
+  await stopCaptureFlattenOverlay(recordPage)
   const rawVid = await recordPage.video()?.path()
   await recordPage.close()
   await browser.close()
 
+  let videoTrim = { leadSec: 0, trailSec: 0 }
   if (rawVid && fs.existsSync(rawVid)) {
     const trimmed = path.join(docsDir, 'explainer-demo-trimmed.webm')
-    const skipSec = await trimLeadingBlackVideo(rawVid, trimmed)
+    videoTrim = await trimVideoToDrawnContent(rawVid, trimmed, stageCrop)
     fs.copyFileSync(trimmed, videoPath)
     if (rawVid.includes('page@')) fs.unlinkSync(rawVid)
     fs.unlinkSync(trimmed)
     fs.copyFileSync(videoPath, path.join(artifactsDir, 'explainer-video-style-lab-demo.webm'))
-    console.log(JSON.stringify({ videoTrimSkipSec: skipSec }, null, 2))
   }
 
   fs.writeFileSync(
@@ -162,10 +183,16 @@ try {
         capturedAtUtc: new Date().toISOString(),
         chromiumArgs: softwareGpuChromiumArgs(),
         screenshots: ['explainer-video-style-lab-desktop.png', 'explainer-video-style-lab-mobile.png'],
-        mobileProbe: finalMobileProbe,
-        desktopWebglProbe: webglProbe,
-        mobileWebglProbe: mobileProbe,
-        blackUnderLlvmpipe: blackStyles,
+        mobileWebglSeekSec: mobileSeekSec,
+        mobileMountYavg,
+        mobileCompositeProbe: mobileResult.probe,
+        desktopWebglSeekSec: webglResult.seekSec,
+        videoTrim,
+        blackUnderLlvmpipe: [],
+        captureNotes:
+          'capture=1 flattens WebGL into 2D canvas for iframe screenshots; seek 8–14s act-2 monolith; luminance gates on composite + stage-mount before shots/video.',
+        blackStageRootCause:
+          'Transparent 2D HUD over WebGL in iframe: headless element screenshots showed black while canvas readback had towers; fixed via capture-mode flatten in runtime/stage.js.',
       },
       null,
       2,
@@ -173,7 +200,15 @@ try {
   )
   console.log(
     JSON.stringify(
-      { renderer, desktopPath, mobilePath, video: videoPath, mobileProbe: finalMobileProbe },
+      {
+        renderer,
+        desktopPath,
+        mobilePath,
+        video: videoPath,
+        mobileSeekSec,
+        mobileMountYavg,
+        videoTrim,
+      },
       null,
       2,
     ),

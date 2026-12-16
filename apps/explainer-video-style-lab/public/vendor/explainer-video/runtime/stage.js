@@ -572,6 +572,35 @@ export class ExplainerStage {
     ctx.restore();
   }
 
+  /**
+   * In capture mode, flatten WebGL/SVG-underlay + 2D HUD into the primary canvas so
+   * scaled iframe previews and headless screenshots see towers (not transparent→black).
+   */
+  _flattenCaptureComposite() {
+    if (!this.captureMode) return;
+    const glCanvas = this.glContainer?.querySelector("canvas");
+    if (!glCanvas || glCanvas.width < 1) return;
+
+    if (!this._flattenScratch) {
+      this._flattenScratch = document.createElement("canvas");
+    }
+    const tmp = this._flattenScratch;
+    if (tmp.width !== this.W || tmp.height !== this.H) {
+      tmp.width = this.W;
+      tmp.height = this.H;
+    }
+    const tctx = tmp.getContext("2d");
+    if (!tctx) return;
+
+    tctx.clearRect(0, 0, this.W, this.H);
+    tctx.drawImage(this.canvas, 0, 0);
+
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.clearRect(0, 0, this.W, this.H);
+    this.ctx.drawImage(glCanvas, 0, 0, this.W, this.H);
+    this.ctx.drawImage(tmp, 0, 0);
+  }
+
   seekTo(t) {
     this.currentTime = clamp(t, 0, this.meta.duration);
     this.frameTexts = [];
@@ -581,6 +610,7 @@ export class ExplainerStage {
     if (this.renderCallback) {
       this.renderCallback(this.currentTime, this);
     }
+    this._flattenCaptureComposite();
     this._drawSafeOverlay();
     if (this._hudUpdate) this._hudUpdate(this.currentTime);
     window.READY = true;

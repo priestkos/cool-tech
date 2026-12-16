@@ -136,7 +136,10 @@ export function ExplainerLabShell() {
 
   return (
     <div className="lab-shell flex min-h-dvh flex-col gap-3 p-3 lg:flex-row lg:p-4" data-testid="lab-shell">
-      <aside className="flex w-full shrink-0 flex-col gap-3 lg:w-[min(440px,38%)]" data-testid="lab-controls">
+      <aside
+        className="order-2 flex w-full shrink-0 flex-col gap-3 lg:order-1 lg:w-[min(440px,38%)]"
+        data-testid="lab-controls"
+      >
         <header>
           <h1 className="text-lg font-semibold tracking-tight">Explainer Video Style Lab</h1>
           <p className="text-muted-foreground text-xs leading-relaxed">
@@ -310,7 +313,10 @@ export function ExplainerLabShell() {
         ) : null}
       </aside>
 
-      <main className="flex min-h-[320px] flex-1 flex-col gap-2" data-testid="stage-panel">
+      <main
+        className="order-1 flex min-h-0 flex-1 flex-col gap-2 lg:order-2 lg:min-h-[320px]"
+        data-testid="stage-panel"
+      >
         {selected ? (
           <div className="text-xs">
             <div className="font-medium">{selected.titleEn}</div>
@@ -318,7 +324,7 @@ export function ExplainerLabShell() {
           </div>
         ) : null}
         <div
-          className="bg-background relative flex flex-1 items-center justify-center overflow-hidden rounded-lg border shadow-inner"
+          className="bg-background relative aspect-video w-full max-h-[min(52vh,440px)] min-h-[204px] overflow-hidden rounded-lg border shadow-inner"
           data-testid="stage-mount"
           data-stage-ready={state.stageReady ? 'true' : 'false'}
         >
@@ -327,7 +333,7 @@ export function ExplainerLabShell() {
               ref={iframeRef}
               key={demoSrc}
               title="Explainer style demo"
-              className="h-full max-h-[min(78vh,820px)] w-full max-w-full border-0"
+              className="absolute inset-0 size-full border-0"
               src={demoSrc}
               sandbox="allow-scripts allow-same-origin"
               data-testid="demo-iframe"

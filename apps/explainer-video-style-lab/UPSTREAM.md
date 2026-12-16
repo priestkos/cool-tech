@@ -32,6 +32,7 @@ This lab uses **`public/vendor/explainer-video/styles-data.js`** (generated upst
 ## Local patches (security / CodeQL)
 
 - `vendor/three.module.js` — `generateUUID()` uses `crypto.getRandomValues()` instead of `Math.random()` (CodeQL `js/insecure-randomness`; visual/demo behavior unchanged).
+- `runtime/stage.js` — in `capture=1` mode, flatten WebGL under the 2D HUD into `explainer-canvas` so scaled iframe previews and headless screenshots composite towers (transparent 2D over WebGL otherwise paints black in captures only).
 
 ## Lab integration
 
