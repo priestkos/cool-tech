@@ -26,4 +26,37 @@ describe('catalog', () => {
     expect(styleById('vox-halftone')?.titleEn.length).toBeGreaterThan(0)
     expect(styleById('bad')).toBeUndefined()
   })
+
+  test('style ids cannot be paths or mixed case', () => {
+    expect(isAllowedStyleId('')).toBe(false)
+    expect(isAllowedStyleId('Vox-Halftone')).toBe(false)
+    expect(isAllowedStyleId('vox.halftone')).toBe(false)
+    expect(isAllowedStyleId('vox/halftone')).toBe(false)
+    expect(isAllowedStyleId('vox-')).toBe(false)
+    expect(isAllowedStyleId('-vox')).toBe(false)
+    expect(styleById('../evil')).toBeUndefined()
+  })
+
+  test('blank search keeps a station and an unknown station matches nothing', () => {
+    const station = catalog.styles[0]?.station
+    expect(station).toBeTruthy()
+    const blank = filterStyles(catalog.styles, '   ', station ?? 'all')
+    expect(blank.length).toBeGreaterThan(0)
+    expect(blank.every((s) => s.station === station)).toBe(true)
+    expect(filterStyles(catalog.styles, '', 'not-a-station')).toEqual([])
+    const folded = filterStyles(catalog.styles, 'VOX', 'all')
+    expect(folded.some((s) => s.id === 'vox-halftone')).toBe(true)
+  })
+
+  test('groups an unknown station without dropping the catalog stations', () => {
+    const sample = catalog.styles[0]
+    expect(sample).toBeTruthy()
+    if (!sample) return
+    const map = groupStylesByStation([
+      { ...sample, id: 'orphan-late', station: 'missing-station', order: 2 },
+      { ...sample, id: 'orphan-early', station: 'missing-station', order: 1 },
+    ])
+    expect(map.get('missing-station')?.map((s) => s.id)).toEqual(['orphan-early', 'orphan-late'])
+    expect(map.has(catalog.stations[0]?.id ?? '')).toBe(true)
+  })
 })

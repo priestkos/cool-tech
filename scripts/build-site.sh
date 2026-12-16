@@ -11,7 +11,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Prepends an app's (and optional repo-root) node_modules/.bin for bash -lc custom builds.
+# Prefix for APP_BUILD_PATH: app node_modules/.bin, then repo root (app wins), trailing ':'.
 app_build_path() {
   local dir="$1"
   local path_prefix=""
@@ -28,6 +28,15 @@ app_build_path() {
   if [ -n "$path_prefix" ]; then
     printf '%s:' "$path_prefix"
   fi
+}
+
+# Login shells source /etc/profile, which on Debian may replace PATH. Prepend bins inside -lc.
+run_bash_lc_build() {
+  local app_dir="$1"
+  local cmd="$2"
+  export APP_BUILD_PATH="$(app_build_path "$app_dir")"
+  export APP_BUILD_CMD="$cmd"
+  bash -lc 'export PATH="${APP_BUILD_PATH}${PATH}"; bash -c "$APP_BUILD_CMD"'
 }
 
 OUT="${1:-$ROOT/site-dist}"
@@ -81,7 +90,7 @@ for dir in "$ROOT"/apps/*/; do
       echo "note: custom build with vite base injected: $augmented" >> "$log"
       (
         cd "$dir" || exit 1
-        PATH="$(app_build_path "$dir")${PATH}" bash -lc "$augmented" >> "$log" 2>&1
+        run_bash_lc_build "$dir" "$augmented" >> "$log" 2>&1
       )
       rc=$?
     else

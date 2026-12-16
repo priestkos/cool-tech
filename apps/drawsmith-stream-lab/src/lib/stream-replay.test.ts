@@ -4,6 +4,7 @@ import {
   isStreamComplete,
   replayPause,
   replayPlay,
+  replayProgress,
   replayRestart,
   replayStep,
   replayTick,
@@ -15,6 +16,7 @@ import {
 describe('tokenizeStream', () => {
   test('splits words and whitespace', () => {
     expect(tokenizeStream('hi there')).toEqual(['hi', ' ', 'there'])
+    expect(tokenizeStream('')).toEqual([])
   })
 })
 
@@ -54,5 +56,30 @@ describe('stream replay controls', () => {
     expect(state.intervalMs).toBe(8)
     const slow = setReplaySpeed(state, 900)
     expect(slow.intervalMs).toBe(500)
+  })
+
+  test('empty text does not play, step, or complete', () => {
+    const state = initReplay('', 30)
+    expect(replayPlay(state)).toBe(state)
+    expect(replayTick(state)).toBe(state)
+    expect(replayStep(state)).toBe(state)
+    expect(replayPause(state)).toBe(state)
+    expect(isStreamComplete(state)).toBe(false)
+    expect(replayProgress(state)).toBe(0)
+  })
+
+  test('pause is a no-op unless the replay is playing', () => {
+    const state = initReplay(text, 30)
+    expect(replayPause(state)).toBe(state)
+  })
+
+  test('play after the stream finishes restarts from the first token', () => {
+    let state = initReplay(text, 30)
+    while (!isStreamComplete(state)) state = replayStep(state)
+    expect(replayProgress(state)).toBe(1)
+    state = replayPlay(state)
+    expect(state.status).toBe('playing')
+    expect(state.tokenIndex).toBe(0)
+    expect(revealedText(state)).toBe('')
   })
 })

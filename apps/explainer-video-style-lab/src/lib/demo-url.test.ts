@@ -21,5 +21,33 @@ describe('buildDemoPagePath', () => {
         aspect: '16:9',
       }),
     ).toBeNull()
+    expect(
+      buildDemoPagePath({
+        baseUrl: '/',
+        styleId: '../evil',
+        aspect: '16:9',
+      }),
+    ).toBeNull()
+    expect(
+      buildDemoPagePath({
+        baseUrl: '/',
+        styleId: 'vox/halftone',
+        aspect: '9:16',
+      }),
+    ).toBeNull()
+  })
+
+  test('adds a trailing slash and omits the query when nothing is overridden', () => {
+    expect(
+      buildDemoPagePath({
+        baseUrl: '/apps/explainer-video-style-lab',
+        styleId: 'vox-halftone',
+        aspect: '16:9',
+        hud: true,
+        capture: false,
+      }),
+    ).toBe(
+      '/apps/explainer-video-style-lab/vendor/explainer-video/demos/vox-halftone/index.html',
+    )
   })
 })
