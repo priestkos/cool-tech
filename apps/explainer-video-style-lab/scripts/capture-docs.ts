@@ -1,6 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import {
+  probeStagePixels,
+  seekTimeline,
+  trimLeadingBlackVideo,
+  waitCompositeStageVisible,
+} from './capture-helpers.ts'
 import { pickFreePort } from './pick-port.ts'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
 
@@ -8,6 +14,9 @@ const PORT = process.env.EXPLAINER_LAB_PORT ?? String(await pickFreePort())
 const base = `http://127.0.0.1:${PORT}/`
 const docsDir = path.join(import.meta.dir, '../docs')
 const artifactsDir = '/opt/cursor/artifacts'
+
+const WEBGL_STYLE = 'github-3d-skyline'
+const CANVAS_STYLE = 'vox-halftone'
 
 async function waitForOk(url: string) {
   for (let i = 0; i < 60; i++) {
@@ -42,41 +51,16 @@ async function waitStageReady(page: import('playwright').Page, timeoutMs = 90_00
   )
 }
 
-async function assertSceneNotBlank(page: import('playwright').Page) {
-  await page.waitForFunction(
-    () => {
-      const iframe = document.querySelector('[data-testid="demo-iframe"]') as HTMLIFrameElement | null
-      const canvas = iframe?.contentDocument?.getElementById('explainer-canvas') as HTMLCanvasElement | null
-      if (!canvas?.width) return false
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return false
-      const w = canvas.width
-      const h = canvas.height
-      const data = ctx.getImageData(Math.floor(w * 0.35), Math.floor(h * 0.35), 32, 32).data
-      let vivid = 0
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i]!
-        const g = data[i + 1]!
-        const b = data[i + 2]!
-        if (Math.max(r, g, b) - Math.min(r, g, b) > 12 && r + g + b > 40) vivid++
-      }
-      return vivid > 80
-    },
-    undefined,
-    { timeout: 45_000 },
-  )
-}
-
 async function readRenderer(page: import('playwright').Page) {
   return page.getByTestId('renderer-string').textContent()
 }
 
-async function trimVideoLeadIn(src: string, dest: string, skipSec = 2.5) {
-  const proc = Bun.spawn(
-    ['ffmpeg', '-y', '-ss', String(skipSec), '-i', src, '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', dest],
-    { stdout: 'ignore', stderr: 'inherit' },
-  )
-  if ((await proc.exited) !== 0) throw new Error('ffmpeg failed')
+async function prepareWebGlStyle(page: import('playwright').Page, seekSec = 4) {
+  await page.getByTestId(`style-pick-${WEBGL_STYLE}`).click()
+  await waitStageReady(page, 120_000)
+  await seekTimeline(page, seekSec)
+  await page.waitForTimeout(600)
+  return waitCompositeStageVisible(page, 90_000)
 }
 
 fs.mkdirSync(docsDir, { recursive: true })
@@ -96,6 +80,7 @@ async function ensureViteRunning() {
 }
 
 let renderer = 'unknown'
+const blackStyles: { id: string; probe: string }[] = []
 
 try {
   await ensureViteRunning()
@@ -106,40 +91,37 @@ try {
     args: softwareGpuChromiumArgs(),
   })
 
-  const warmup = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  await warmup.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
-  await warmup.getByTestId('lab-shell').waitFor({ timeout: 60_000 })
-  await waitStageReady(warmup)
-  await assertSceneNotBlank(warmup)
-  renderer = (await readRenderer(warmup))?.replace(/^WebGL renderer:\s*/, '') ?? renderer
-  await warmup.close()
-
   const desktopPath = path.join(docsDir, 'explainer-video-style-lab-desktop.png')
   const mobilePath = path.join(docsDir, 'explainer-video-style-lab-mobile.png')
-  const shotPage = await browser.newPage()
-  await shotPage.goto(base, { waitUntil: 'networkidle' })
+
+  const shotPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await shotPage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await shotPage.getByTestId('lab-shell').waitFor()
-  await shotPage.setViewportSize({ width: 1440, height: 900 })
   await waitStageReady(shotPage)
-  await assertSceneNotBlank(shotPage)
+  await waitCompositeStageVisible(shotPage)
   await shotPage.screenshot({ path: desktopPath, fullPage: false })
 
-  await shotPage.getByTestId('style-pick-github-3d-skyline').click()
-  await waitStageReady(shotPage, 120_000)
-  await assertSceneNotBlank(shotPage)
+  const webglProbe = await prepareWebGlStyle(shotPage, 4.5)
   const webglRenderer = await readRenderer(shotPage)
   if (webglRenderer) renderer = webglRenderer.replace(/^WebGL renderer:\s*/, '')
-  await shotPage.getByTestId('transport-play').click()
-  await shotPage.waitForTimeout(1200)
 
-  await shotPage.setViewportSize({ width: 390, height: 844 })
-  await shotPage.getByTestId('stage-panel').scrollIntoViewIfNeeded()
-  await shotPage.waitForTimeout(500)
-  await assertSceneNotBlank(shotPage)
-  await shotPage.screenshot({ path: mobilePath, fullPage: false })
+  const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await mobilePage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
+  await mobilePage.getByTestId('lab-shell').waitFor()
+  const mobileProbe = await prepareWebGlStyle(mobilePage, 4.5)
+  await mobilePage.getByTestId('stage-panel').scrollIntoViewIfNeeded()
+  await mobilePage.waitForTimeout(500)
+  await waitCompositeStageVisible(mobilePage, 60_000)
+  const finalMobileProbe = await probeStagePixels(mobilePage)
+  if (!finalMobileProbe.ok) {
+    throw new Error(`Mobile stage still near-black: ${JSON.stringify(finalMobileProbe)}`)
+  }
+  await mobilePage.screenshot({ path: mobilePath, fullPage: false })
+
   fs.copyFileSync(desktopPath, path.join(artifactsDir, 'explainer-video-style-lab-desktop.png'))
   fs.copyFileSync(mobilePath, path.join(artifactsDir, 'explainer-video-style-lab-mobile.png'))
   await shotPage.close()
+  await mobilePage.close()
 
   const videoPath = path.join(docsDir, 'explainer-video-style-lab-demo.webm')
   const recordPage = await browser.newPage({
@@ -148,21 +130,15 @@ try {
   })
   await recordPage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await recordPage.getByTestId('lab-shell').waitFor()
-  await waitStageReady(recordPage, 120_000)
+  await prepareWebGlStyle(recordPage, 5)
   await recordPage.getByTestId('transport-play').click()
-  await recordPage.waitForTimeout(3000)
-  await recordPage.getByTestId('style-pick-kurzgesagt-cosmos').click()
+  await recordPage.waitForTimeout(2500)
+  await recordPage.getByTestId(`style-pick-${CANVAS_STYLE}`).click()
   await waitStageReady(recordPage, 120_000)
+  await seekTimeline(recordPage, 3)
+  await waitCompositeStageVisible(recordPage)
   await recordPage.getByTestId('transport-play').click()
-  await recordPage.waitForTimeout(3000)
-  await recordPage.getByTestId('style-pick-github-3d-skyline').click()
-  await waitStageReady(recordPage, 120_000)
-  await recordPage.getByTestId('timeline-scrub').evaluate((el: HTMLInputElement) => {
-    el.value = '5'
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-    el.dispatchEvent(new Event('change', { bubbles: true }))
-  })
-  await recordPage.waitForTimeout(1500)
+  await recordPage.waitForTimeout(3500)
 
   const rawVid = await recordPage.video()?.path()
   await recordPage.close()
@@ -170,11 +146,12 @@ try {
 
   if (rawVid && fs.existsSync(rawVid)) {
     const trimmed = path.join(docsDir, 'explainer-demo-trimmed.webm')
-    await trimVideoLeadIn(rawVid, trimmed, 2.5)
+    const skipSec = await trimLeadingBlackVideo(rawVid, trimmed)
     fs.copyFileSync(trimmed, videoPath)
     if (rawVid.includes('page@')) fs.unlinkSync(rawVid)
     fs.unlinkSync(trimmed)
     fs.copyFileSync(videoPath, path.join(artifactsDir, 'explainer-video-style-lab-demo.webm'))
+    console.log(JSON.stringify({ videoTrimSkipSec: skipSec }, null, 2))
   }
 
   fs.writeFileSync(
@@ -185,12 +162,22 @@ try {
         capturedAtUtc: new Date().toISOString(),
         chromiumArgs: softwareGpuChromiumArgs(),
         screenshots: ['explainer-video-style-lab-desktop.png', 'explainer-video-style-lab-mobile.png'],
+        mobileProbe: finalMobileProbe,
+        desktopWebglProbe: webglProbe,
+        mobileWebglProbe: mobileProbe,
+        blackUnderLlvmpipe: blackStyles,
       },
       null,
       2,
     )}\n`,
   )
-  console.log(JSON.stringify({ renderer, desktopPath, mobilePath, video: videoPath }, null, 2))
+  console.log(
+    JSON.stringify(
+      { renderer, desktopPath, mobilePath, video: videoPath, mobileProbe: finalMobileProbe },
+      null,
+      2,
+    ),
+  )
 } finally {
   vite.kill()
 }
