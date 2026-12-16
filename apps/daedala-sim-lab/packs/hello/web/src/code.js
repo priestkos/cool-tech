@@ -71,21 +71,68 @@ export function createCodePanel() {
     const ok = checks.filter(c => c.ok).length, all = checks.length, good = ok === all;
     btn.innerHTML = `<span>&lt;/&gt;</span><b>${esc(file)}</b><i>·</i><span class="${good ? 'ok' : 'bad'}">${all ? `${ok}/${all} checks pass` : 'no checks'}</span>`;
     $('header b').textContent = file;
-    $('header span').innerHTML = all ? `${ok} of ${all} checks pass` : 'not baked yet';
-    $('.how').innerHTML = how;
+    $('header span').textContent = all ? `${ok} of ${all} checks pass` : 'not baked yet';
+    $('.how').textContent = how.replace(/<[^>]+>/g, ' ');
     const lines = highlight(src), assertAt = new Map();
     src.split('\n').forEach((l, i) => { const m = /g\.assert\('([^']+)'/.exec(l); if (m) assertAt.set(m[1], i); });
     const pre = $('#hx-src');
-    pre.innerHTML = lines.map((h, i) => `<span class="l${[...assertAt.values()].includes(i) ? ' as' : ''}" data-n="${i + 1}">${h || ' '}</span>`).join('');
-    $('#hx-checks').innerHTML = checks.map(c => {
-      const vals = Object.entries(c.values ?? {}).map(([k, v]) => `${k} = ${fmt(v)}`).join('\n');
-      return `<div class="c${c.ok ? '' : ' bad'}"><span class="dot"></span><div><a data-a="${esc(c.name)}">${esc(c.name)}</a>${c.ok ? '' : ' <span style="color:#ff8a7a">failed</span>'}<code>${c.checks.map(x => `${x.ok ? '' : '✗ '}${esc(x.expect)}`).join('\n')}</code>${vals ? `<code class="v">${esc(vals)}</code>` : ''}</div></div>`;
-    }).join('') || '<div style="opacity:.6">Bake the example to run its checks: <code>daedala bake</code>.</div>';
-    for (const a of $('#hx-checks').querySelectorAll('a')) a.addEventListener('click', () => {
-      const i = assertAt.get(a.dataset.a); if (i === undefined) return;
-      const el = pre.children[i]; pre.querySelectorAll('.hit').forEach(x => x.classList.remove('hit'));
-      el.classList.add('hit'); pre.scrollTo({ top: el.offsetTop - pre.clientHeight / 3, behavior: 'smooth' });
-    });
+    pre.replaceChildren();
+    const assertLines = new Set(assertAt.values());
+    for (let i = 0; i < lines.length; i++) {
+      const span = document.createElement('span');
+      span.className = `l${assertLines.has(i) ? ' as' : ''}`;
+      span.dataset.n = String(i + 1);
+      const frag = document.createElement('template');
+      frag.innerHTML = lines[i] || ' ';
+      span.append(...frag.content.childNodes);
+      pre.append(span);
+    }
+    const checksEl = $('#hx-checks');
+    checksEl.replaceChildren();
+    if (!checks.length) {
+      const empty = document.createElement('div');
+      empty.style.opacity = '0.6';
+      empty.append('Bake the example to run its checks: ');
+      const code = document.createElement('code');
+      code.textContent = 'daedala bake';
+      empty.append(code, '.');
+      checksEl.append(empty);
+    } else {
+      for (const c of checks) {
+        const row = document.createElement('div');
+        row.className = `c${c.ok ? '' : ' bad'}`;
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        const body = document.createElement('div');
+        const link = document.createElement('a');
+        link.textContent = c.name;
+        link.dataset.a = c.name;
+        body.append(link);
+        if (!c.ok) {
+          const fail = document.createElement('span');
+          fail.style.color = '#ff8a7a';
+          fail.textContent = ' failed';
+          body.append(fail);
+        }
+        const expectCode = document.createElement('code');
+        expectCode.textContent = c.checks.map(x => `${x.ok ? '' : '✗ '}${x.expect}`).join('\n');
+        body.append(expectCode);
+        const vals = Object.entries(c.values ?? {}).map(([k, v]) => `${k} = ${fmt(v)}`).join('\n');
+        if (vals) {
+          const valCode = document.createElement('code');
+          valCode.className = 'v';
+          valCode.textContent = vals;
+          body.append(valCode);
+        }
+        row.append(dot, body);
+        checksEl.append(row);
+        link.addEventListener('click', () => {
+          const i = assertAt.get(link.dataset.a); if (i === undefined) return;
+          const el = pre.children[i]; pre.querySelectorAll('.hit').forEach(x => x.classList.remove('hit'));
+          el.classList.add('hit'); pre.scrollTo({ top: el.offsetTop - pre.clientHeight / 3, behavior: 'smooth' });
+        });
+      }
+    }
     pre.scrollTop = 0;
   }
   return { show, open: setOpen, element: panel };

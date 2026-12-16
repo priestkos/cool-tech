@@ -1,7 +1,0 @@
-name: cool-tech CodeQL
-# Demo apps vendor upstream runtimes; scan first-party lab code only.
-paths:
-  - apps
-paths-ignore:
-  - '**/vendor/**'
-  - apps/daedala-sim-lab/packs/**
