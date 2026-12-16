@@ -1,6 +1,6 @@
 {
-  "auditedAtUtc": "2026-12-16T00:36:17.694Z",
-  "cutoffUtc": "2026-12-13T00:36:04.592Z",
+  "auditedAtUtc": "2026-12-16T06:25:07.323Z",
+  "cutoffUtc": "2026-12-13T06:24:56.004Z",
   "packageCount": 411,
   "ineligibleCount": 0,
   "allEligible": true,
@@ -2191,8 +2191,8 @@
     },
     {
       "name": "zod",
-      "version": "4.4.3",
-      "published": "2026-05-04T07:06:40.819Z",
+      "version": "4.6.7",
+      "published": "2026-10-12T16:29:37.778Z",
       "eligible": true
     },
     {
