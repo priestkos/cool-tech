@@ -53,13 +53,19 @@ export function withRunContext(over, fn) {
   return als.run({ ...parent, run: newRunId(), ...over }, fn);
 }
 
-const isCacheUnderDot = dir => dir && dir.replace(/[\\/]+$/, '').endsWith(join('.daedala', 'cache'));
+function stripTrailingSeparators(path) {
+  let end = path.length;
+  while (end > 0 && (path[end - 1] === '/' || path[end - 1] === '\\')) end -= 1;
+  return end === path.length ? path : path.slice(0, end);
+}
+
+const isCacheUnderDot = dir => dir && stripTrailingSeparators(dir).endsWith(join('.daedala', 'cache'));
 
 // Where a cook's project and state are. root: the folder holding daedala.json (null outside a project). state: the
 // .daedala folder its log, cache index, graph snapshots and outputs record live in: the project's, else the one holding the
 // cache, else (a cache folder given explicitly, as tests do) the cache folder itself.
 export function cookLocation(graph, cacheDir, explicit) {
-  const clean = cacheDir.replace(/[\\/]+$/, '');
+  const clean = stripTrailingSeparators(cacheDir);
   const anchor = graph.file ? dirname(graph.file) : isCacheUnderDot(clean) ? dirname(dirname(clean)) : explicit ? null : process.cwd();
   const root = anchor ? findProjectRoot(anchor) : null;
   const state = root ? join(root, '.daedala') : isCacheUnderDot(clean) ? dirname(clean) : clean;

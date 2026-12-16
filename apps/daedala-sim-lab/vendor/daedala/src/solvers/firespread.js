@@ -249,7 +249,11 @@ const GALLONS = 3.785411784 / (100 * FT * FT);
 export function retardantCoverage(model) {
   const m = fuelModel(model);
   if (!m.burnable) return 0;
-  const c = m.code ?? '', n = +c.replace(/^[A-Z]+/, '') || 0, g = c.replace(/[0-9]+$/, '');
+  const c = m.code ?? '';
+  let letters = 0;
+  while (letters < c.length && c.charCodeAt(letters) >= 65 && c.charCodeAt(letters) <= 90) letters += 1;
+  const g = c.slice(0, letters);
+  const n = Number(c.slice(letters)) || 0;
   const level = g === 'FM' ? ({ 1: 1, 2: 2, 8: 2, 3: 3, 9: 3, 5: 4, 6: 4, 7: 4, 4: 6, 10: 6 })[n] ?? 8
     : g === 'GR' ? (n <= 2 ? 1 : 3) : g === 'GS' ? 3 : g === 'SH' ? (n >= 5 ? 6 : 4) : g === 'TU' ? 6
     : g === 'TL' ? ([6, 7, 9].includes(n) ? 3 : 2) : g === 'SB' ? 8 : 4;

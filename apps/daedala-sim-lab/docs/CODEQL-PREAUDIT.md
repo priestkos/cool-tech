@@ -15,4 +15,4 @@ Audited Dec 16, 2026 across `apps/daedala-sim-lab/src/**`, `scripts/**`, and kep
 | 10 | `js/insecure-randomness` | **Pass with note** — `three@0.187.0` from npm (not vendored); vendored `sound/events.js` uses `Math.random()` only for procedural SFX probability, not tokens/IDs. |
 | 11 | Vendored hygiene | **Pass** — pruned per `UPSTREAM.md`; no `bin/`, `test/`, `console/` shipped. |
 
-**Deviations:** none required for merge; upstream example `code.js` (hello) syntax-highlights with escaped line HTML (same as Daedala upstream).
+**Deviations:** minimal vendored patches (trailing-path trim and fuel-code parse in `context.js`, `cacheindex.js`, `firespread.js`) to satisfy CodeQL redos rules without changing behavior; upstream example `code.js` (hello) syntax-highlights with escaped line HTML (medium warnings only).

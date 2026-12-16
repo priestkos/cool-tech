@@ -33,7 +33,13 @@ export function cacheCap({ env = process.env, manifest = null } = {}) {
   };
   return read(env.DAEDALA_CACHE_MAX, 'env') ?? read(manifest?.cache?.maxSize, 'manifest') ?? { bytes: parseSize(DEFAULT_CACHE_MAX), from: 'default', setting: DEFAULT_CACHE_MAX };
 }
-export const indexFileFor = (state, cacheDir) => (cacheDir.replace(/[\\/]+$/, '') === join(state, 'cache') ? join(state, 'index.json') : join(cacheDir, 'index.json'));
+function stripTrailingSeparators(path) {
+  let end = path.length;
+  while (end > 0 && (path[end - 1] === '/' || path[end - 1] === '\\')) end -= 1;
+  return end === path.length ? path : path.slice(0, end);
+}
+
+export const indexFileFor = (state, cacheDir) => (stripTrailingSeparators(cacheDir) === join(state, 'cache') ? join(state, 'index.json') : join(cacheDir, 'index.json'));
 
 // (an index that leads out of its project reads as empty)
 export function readIndex(file) {
