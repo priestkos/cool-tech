@@ -1,0 +1,124 @@
+{
+ "made": "Daedala (scenes/temple.ts, collapse.ts, weather.ts; bake.mjs)",
+ "fps": 15,
+ "frames": 121,
+ "pieces": 1809,
+ "verts": 326057,
+ "tris": 270590,
+ "dust": 17655,
+ "dust_release": 6425,
+ "dust_impact": 11230,
+ "params": {
+  "piecesPerStone": 8,
+  "boulderSpeed": 31,
+  "glueStrength": 1000000
+ },
+ "boulder": {
+  "piece": 1808,
+  "start": [
+   15.5,
+   4.55,
+   2.62
+  ],
+  "velocity": [
+   -30.969,
+   0.599,
+   -1.249
+  ],
+  "radius": 1.108,
+  "tonnes": 10.4
+ },
+ "temple": {
+  "width": 11.5,
+  "depth": 4.6,
+  "apex": 11.125,
+  "columns": 14,
+  "stones": 178
+ },
+ "bounds": [
+  [
+   -6.710000038146973,
+   0.8999999761581421,
+   -3.2899999618530273
+  ],
+  [
+   6.710000038146973,
+   11.124419212341309,
+   3.2899999618530273
+  ]
+ ],
+ "broken": 408,
+ "field": [
+  {
+   "vertex": 0,
+   "vertices": 62,
+   "index": 0,
+   "indices": 360,
+   "halfHeight": 0.4
+  },
+  {
+   "vertex": 62,
+   "vertices": 61,
+   "index": 360,
+   "indices": 354,
+   "halfHeight": 0.425
+  },
+  {
+   "vertex": 123,
+   "vertices": 69,
+   "index": 714,
+   "indices": 399,
+   "halfHeight": 0.45
+  },
+  {
+   "vertex": 192,
+   "vertices": 272,
+   "index": 1113,
+   "indices": 966,
+   "halfHeight": 0.4
+  },
+  {
+   "vertex": 464,
+   "vertices": 268,
+   "index": 2079,
+   "indices": 1059,
+   "halfHeight": 0.425
+  },
+  {
+   "vertex": 732,
+   "vertices": 241,
+   "index": 3138,
+   "indices": 837,
+   "halfHeight": 0.35
+  },
+  {
+   "vertex": 973,
+   "vertices": 275,
+   "index": 3975,
+   "indices": 927,
+   "halfHeight": 0.35
+  },
+  {
+   "vertex": 1248,
+   "vertices": 186,
+   "index": 4902,
+   "indices": 858,
+   "halfHeight": 0.425
+  }
+ ],
+ "files": {
+  "mesh_pos": "f32 x3 piece-local",
+  "mesh_nrm": "i8 x4 (normal, flags: bit0 inside, bits1-2 kind: 0 marble, 1 boulder, 2 platform)",
+  "mesh_col": "u8 x4 (ao, grime, tint, 0)",
+  "mesh_piece": "u16",
+  "mesh_idx": "u32",
+  "pivot": "f32 x3 per piece",
+  "xf_disp": "f16 x4 [frame][piece] (dx,dy,dz,speed)",
+  "xf_quat": "f16 x4 [frame][piece]",
+  "dust": "f16 x8 (pos, t0, vel, size)",
+  "field_pos": "f32 x3 about each stone's middle",
+  "field_nrm": "i8 x4",
+  "field_idx": "u16 per stone (meta.field)"
+ },
+ "bytes": 14262410
+}

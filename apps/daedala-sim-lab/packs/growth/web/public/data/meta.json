@@ -1,0 +1,204 @@
+{
+ "made": "Daedala (examples/growth: scenes/host.ts, growth.ts, set.ts)",
+ "params": {
+  "tips": 3200,
+  "roots": 3,
+  "seed": 7
+ },
+ "counts": {
+  "tips": 3077,
+  "veinPoints": 13868,
+  "veinCurves": 2169,
+  "roots": 3,
+  "hostPoints": 60335,
+  "hostTris": 120670,
+  "blossoms": 2169,
+  "spores": 15904
+ },
+ "scale": {
+  "birthMax": 2.6965584754943848,
+  "arrivalMax": 2.9860196113586426,
+  "widthMax": 16.16794204711914,
+  "veinDistMax": 0.25
+ },
+ "spread": 4,
+ "bbox": {
+  "min": [
+   -0.710568368434906,
+   2.8538499563524056e-8,
+   -0.4002956449985504
+  ],
+  "max": [
+   0.7599124908447266,
+   1.9999300241470337,
+   0.387776255607605
+  ]
+ },
+ "hasAO": true,
+ "plinth": {
+  "top": 0.019999999552965164
+ },
+ "files": {
+  "vein_pos.bin": {
+   "dtype": "float32",
+   "count": 41604,
+   "bytes": 166416
+  },
+  "vein_nrm.bin": {
+   "dtype": "int16",
+   "count": 41604,
+   "bytes": 83208
+  },
+  "vein_birth.bin": {
+   "dtype": "uint16",
+   "count": 13868,
+   "bytes": 27736
+  },
+  "vein_width.bin": {
+   "dtype": "uint16",
+   "count": 13868,
+   "bytes": 27736
+  },
+  "vein_depth.bin": {
+   "dtype": "uint8",
+   "count": 13868,
+   "bytes": 13868
+  },
+  "vein_curve_idx.bin": {
+   "dtype": "uint32",
+   "count": 16034,
+   "bytes": 64136
+  },
+  "vein_curve_count.bin": {
+   "dtype": "uint16",
+   "count": 2169,
+   "bytes": 4338
+  },
+  "vein_curve_depth.bin": {
+   "dtype": "uint8",
+   "count": 2169,
+   "bytes": 2169
+  },
+  "host_pos.bin": {
+   "dtype": "float32",
+   "count": 181005,
+   "bytes": 724020
+  },
+  "host_nrm.bin": {
+   "dtype": "int16",
+   "count": 181005,
+   "bytes": 362010
+  },
+  "host_idx.bin": {
+   "dtype": "uint16",
+   "count": 362010,
+   "bytes": 724020
+  },
+  "host_arrival.bin": {
+   "dtype": "uint16",
+   "count": 60335,
+   "bytes": 120670
+  },
+  "host_veindist.bin": {
+   "dtype": "uint16",
+   "count": 60335,
+   "bytes": 120670
+  },
+  "host_ao.bin": {
+   "dtype": "uint8",
+   "count": 60335,
+   "bytes": 60335
+  },
+  "blossom_pos.bin": {
+   "dtype": "float32",
+   "count": 6507,
+   "bytes": 26028
+  },
+  "blossom_nrm.bin": {
+   "dtype": "int16",
+   "count": 6507,
+   "bytes": 13014
+  },
+  "blossom_birth.bin": {
+   "dtype": "uint16",
+   "count": 2169,
+   "bytes": 4338
+  },
+  "blossom_rand.bin": {
+   "dtype": "uint16",
+   "count": 2169,
+   "bytes": 4338
+  },
+  "blossom_size.bin": {
+   "dtype": "uint16",
+   "count": 2169,
+   "bytes": 4338
+  },
+  "spore_pos.bin": {
+   "dtype": "float32",
+   "count": 47712,
+   "bytes": 190848
+  },
+  "spore_nrm.bin": {
+   "dtype": "int16",
+   "count": 47712,
+   "bytes": 95424
+  },
+  "spore_birth.bin": {
+   "dtype": "uint16",
+   "count": 15904,
+   "bytes": 31808
+  },
+  "spore_rand.bin": {
+   "dtype": "uint16",
+   "count": 15904,
+   "bytes": 31808
+  },
+  "spore_size.bin": {
+   "dtype": "uint16",
+   "count": 15904,
+   "bytes": 31808
+  },
+  "plinth_pos.bin": {
+   "dtype": "float32",
+   "count": 5766,
+   "bytes": 23064
+  },
+  "plinth_nrm.bin": {
+   "dtype": "int16",
+   "count": 5766,
+   "bytes": 11532
+  },
+  "plinth_idx.bin": {
+   "dtype": "uint16",
+   "count": 11520,
+   "bytes": 23040
+  },
+  "flower_pos.bin": {
+   "dtype": "float32",
+   "count": 5439,
+   "bytes": 21756
+  },
+  "flower_nrm.bin": {
+   "dtype": "int16",
+   "count": 5439,
+   "bytes": 10878
+  },
+  "flower_part.bin": {
+   "dtype": "uint8",
+   "count": 1813,
+   "bytes": 1813
+  },
+  "flower_shade.bin": {
+   "dtype": "uint8",
+   "count": 1813,
+   "bytes": 1813
+  },
+  "flower_idx.bin": {
+   "dtype": "uint16",
+   "count": 9174,
+   "bytes": 18348
+  }
+ },
+ "bytes": 3047328
+}

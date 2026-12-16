@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --color-background: #090b10;
+  --color-foreground: #eef1f6;
+  --color-card: #10131b;
+  --color-muted: #1a1f2b;
+  --color-muted-foreground: #9aa7bc;
+  --color-border: #242b3a;
+  --color-input: #242b3a;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-background);
+  color: var(--color-foreground);
+}

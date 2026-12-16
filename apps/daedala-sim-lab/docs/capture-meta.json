@@ -1,0 +1,11 @@
+{
+  "renderer": "WebGPU adapter",
+  "capturedAtUtc": "2026-12-16T20:40:21.800Z",
+  "chromiumArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu",
+    "--use-gl=angle",
+    "--use-angle=gl"
+  ]
+}

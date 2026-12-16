@@ -1,0 +1,371 @@
+{
+ "made": "daedala",
+ "scenes": {
+  "hello": {
+   "files": [
+    "hello/ground.glb",
+    "hello/rocks.glb",
+    "hello/vine.glb",
+    "hello/pond.glb"
+   ],
+   "bytes": 5175804,
+   "checks": [
+    {
+     "name": "hills_are_gentle",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "bbox.size.y < 4",
+       "ok": true
+      }
+     ],
+     "values": {
+      "bbox.size.y": 1.221836
+     }
+    },
+    {
+     "name": "pond_holds_water",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.pond.freeboard > 0.03",
+       "ok": true
+      },
+      {
+       "expect": "approx(detail.pond.volume, detail.pond.expected, 0.03)",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.pond.volume": 4.3879267021715656,
+      "detail.pond.expected": 4.388292023978642
+     }
+    },
+    {
+     "name": "rocks_are_watertight",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "mesh.openEdges == 0",
+       "ok": true
+      },
+      {
+       "expect": "points > 1000",
+       "ok": true
+      }
+     ],
+     "values": {}
+    },
+    {
+     "name": "vine_lies_low",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "bbox.size.y < 3",
+       "ok": true
+      },
+      {
+       "expect": "bbox.min.y > -1.5",
+       "ok": true
+      }
+     ],
+     "values": {
+      "bbox.min.y": -0.2621939,
+      "bbox.max.y": 0.4471779
+     }
+    },
+    {
+     "name": "ripple_stays_small",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "within(bbox.max.y, -0.35, 0.08)",
+       "ok": true
+      },
+      {
+       "expect": "within(bbox.min.y, -0.35, 0.08)",
+       "ok": true
+      }
+     ],
+     "values": {
+      "bbox.min.y": -0.3869748,
+      "bbox.max.y": -0.2916003
+     }
+    }
+   ],
+   "pond": {
+    "x": 3.5,
+    "z": -3.5,
+    "radius": 2.6,
+    "level": -0.35,
+    "depth": 0.45,
+    "volume": 4.3879267021715656
+   },
+   "ripple": {
+    "k": 4,
+    "amplitude": 0.08
+   },
+   "rocks": 70,
+   "triangles": {
+    "ground": 51200,
+    "rocks": 36400,
+    "vine": 63176,
+    "pond": 8192
+   }
+  },
+  "city": {
+   "files": [
+    "city/block.glb"
+   ],
+   "bytes": 5075032,
+   "checks": [
+    {
+     "name": "block_built",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.facade.buildings >= 8",
+       "ok": true
+      },
+      {
+       "expect": "detail.facade.windows > 500",
+       "ok": true
+      },
+      {
+       "expect": "detail.facade.shopfronts > 3",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.facade.buildings": 9,
+      "detail.facade.windows": 1886,
+      "detail.facade.shopfronts": 9,
+      "detail.facade.polygons": 25390
+     }
+    },
+    {
+     "name": "block_in_bounds",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "within(bbox.min.y, 0, 0.01)",
+       "ok": true
+      },
+      {
+       "expect": "bbox.max.y < 80",
+       "ok": true
+      },
+      {
+       "expect": "point.mat.max <= 13",
+       "ok": true
+      }
+     ],
+     "values": {
+      "bbox.size": [
+       34.012,
+       70,
+       61.711
+      ]
+     }
+    }
+   ],
+   "buildings": 9,
+   "windows": 1886,
+   "shopfronts": 9,
+   "polygons": 25390
+  },
+  "impostor": {
+   "files": [
+    "impostor/tower.json",
+    "impostor/tower.color.png",
+    "impostor/tower.normal.png",
+    "impostor/tower.extra.png"
+   ],
+   "bytes": 2186237,
+   "checks": [
+    {
+     "name": "baked",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.impostor.W == 1152",
+       "ok": true
+      },
+      {
+       "expect": "detail.impostor.H > detail.impostor.W",
+       "ok": true
+      },
+      {
+       "expect": "detail.impostor.coverage > 0.2",
+       "ok": true
+      },
+      {
+       "expect": "detail.impostor.radius > 19",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.impostor.H": 3216,
+      "detail.impostor.coverage": 0.6139,
+      "detail.impostor.radius": 23.26215,
+      "detail.impostor.extent": [
+       8.31519,
+       23.26215
+      ]
+     }
+    }
+   ],
+   "frames": 12,
+   "size": 96,
+   "W": 1152,
+   "H": 3216,
+   "radius": 23.26215,
+   "extent": [
+    8.31519,
+    23.26215
+   ],
+   "triangles": 6930
+  },
+  "vat": {
+   "files": [
+    "vat/banner.json",
+    "vat/banner.bin",
+    "vat/debris.json",
+    "vat/debris.bin"
+   ],
+   "bytes": 608814,
+   "checks": [
+    {
+     "name": "banner_blown",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.cloth.stretch < 0.01",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.cloth.stretch": 0.003501119349555548
+     }
+    },
+    {
+     "name": "banner_played",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.vat.kind == 'soft'",
+       "ok": true
+      },
+      {
+       "expect": "detail.vat.hi[2] > 0.4",
+       "ok": true
+      },
+      {
+       "expect": "detail.vat.lo[2] > -0.05",
+       "ok": true
+      },
+      {
+       "expect": "detail.vat.error.max < 1e-4",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.vat.hi": [
+       0.02836835,
+       0.9912199,
+       1.714825
+      ],
+      "detail.vat.lo": [
+       -0.00800246,
+       -0.0000576973,
+       0
+      ],
+      "detail.vat.error": {
+       "max": 0.00001533,
+       "mean": 0.000007838
+      },
+      "detail.vat.bytes": 360000
+     }
+    },
+    {
+     "name": "pieces_fill_the_block",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "approx(detail.fracture.piecesVolume, detail.fracture.volume, 1e-4)",
+       "ok": true
+      },
+      {
+       "expect": "detail.fracture.pieces == 24",
+       "ok": true
+      }
+     ],
+     "values": {}
+    },
+    {
+     "name": "block_broke_and_settled",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.rigid.broken > 8",
+       "ok": true
+      },
+      {
+       "expect": "detail.rigid.maxSpeed < 0.05",
+       "ok": true
+      },
+      {
+       "expect": "bbox.min.y > -0.01",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.rigid.broken": 14,
+      "detail.rigid.maxSpeed": 0,
+      "bbox.min.y": -0.002703215
+     }
+    },
+    {
+     "name": "debris_played",
+     "ok": true,
+     "checks": [
+      {
+       "expect": "detail.vat.kind == 'rigid'",
+       "ok": true
+      },
+      {
+       "expect": "detail.vat.pieces == 24",
+       "ok": true
+      },
+      {
+       "expect": "detail.vat.error.max < 2e-3",
+       "ok": true
+      }
+     ],
+     "values": {
+      "detail.vat.error": {
+       "max": 0.00006165,
+       "mean": 0.00002153,
+       "rigidFit": 0.000001912
+      },
+      "detail.vat.bytes": 46464
+     }
+    }
+   ],
+   "banner": {
+    "frames": 120,
+    "fps": 30,
+    "points": 375,
+    "loop": "pingpong"
+   },
+   "debris": {
+    "frames": 121,
+    "fps": 30,
+    "pieces": 24,
+    "loop": "clamp",
+    "broken": 14
+   }
+  }
+ },
+ "bytes": 13045887
+}

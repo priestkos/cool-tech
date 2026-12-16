@@ -1,0 +1,1 @@
+export const DATA = `${import.meta.env.BASE_URL}packs/hello/data/`;

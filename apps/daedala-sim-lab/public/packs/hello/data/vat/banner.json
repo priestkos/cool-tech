@@ -1,0 +1,61 @@
+{
+ "kind": "soft",
+ "format": "u16",
+ "frames": 120,
+ "fps": 30,
+ "W": 375,
+ "H": 120,
+ "rowsPerFrame": 1,
+ "count": 375,
+ "points": 375,
+ "pieces": 1,
+ "lo": [
+  -0.00800246,
+  -0.0000576973,
+  0
+ ],
+ "hi": [
+  0.02836835,
+  0.9912199,
+  1.714825
+ ],
+ "loop": "pingpong",
+ "sphere": {
+  "center": [
+   0.007888198,
+   2.997671,
+   0.8604345
+  ],
+  "radius": 1.456511
+ },
+ "bytes": 360000,
+ "error": {
+  "max": 0.00001533,
+  "mean": 0.000007838
+ },
+ "version": 1,
+ "generator": "daedala-vat",
+ "bin": "banner.bin",
+ "buffers": {
+  "P": {
+   "offset": 0,
+   "length": 1125
+  },
+  "N": {
+   "offset": 4500,
+   "length": 1125
+  },
+  "uv": {
+   "offset": 9000,
+   "length": 750
+  },
+  "index": {
+   "offset": 12000,
+   "length": 2016
+  },
+  "data": {
+   "offset": 20064,
+   "length": 180000
+  }
+ }
+}
