@@ -39,7 +39,7 @@
     "concurrently": "9.2.5",
     "oxlint": "1.88.0",
     "typescript": "5.8.3",
-    "vite": "8.3.5"
+    "vite": "8.3.7"
   },
   "overrides": {
     "@hono/node-server": "2.1.11",
