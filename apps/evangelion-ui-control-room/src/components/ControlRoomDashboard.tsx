@@ -134,7 +134,15 @@ export function ControlRoomDashboard({ theme, onThemeChange }: DashProps) {
           <header className="eu-dash-card-head">
             <h2 className="eu-dash-card-title">TOPO / TIME</h2>
           </header>
-          <EvaTopoMap surface="flat" height={280} controls telemetry footer="MAGNETIC TOPO — FLAT REFERENCE GRID" />
+          <div data-testid="topo-map">
+            <EvaTopoMap
+              surface="flat"
+              height={280}
+              controls
+              telemetry
+              footer="MAGNETIC TOPO — FLAT REFERENCE GRID"
+            />
+          </div>
           <CountdownPanel telemetry={telemetry} power={alarm.phase === 'warning' ? 'external' : 'internal'} />
         </article>
       </div>

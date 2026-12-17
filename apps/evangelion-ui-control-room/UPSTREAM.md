@@ -11,8 +11,20 @@ Vendoring is performed by `scripts/vendor-evangelion-registry.mjs`, which verifi
 
 ## Vendored layout
 
-- `vendor/evangelion/components/evangelion/**` — 44 files from 26 registry items (see `vendor-manifest.json`).
-- **Excluded:** `eva-post` (optional WebGPU post-processing; age not proven).
+- `vendor/evangelion/components/evangelion/**` — **32 kept files** (see `vendor-manifest.json`).
+- **Excluded at vendoring:** `eva-post` (optional WebGPU post-processing; age not proven).
+
+### Pruned after install (not used by this dashboard)
+
+The registry closure included blocks the demo does not import. These were removed from the tree so CodeQL does not scan dead code:
+
+- `flow.tsx`, `styles/evangelion-flow.css` (`@xyflow/react` flow graph)
+- `connectors.tsx`, `styles/evangelion-connectors.css`
+- `hex-field.tsx`, `styles/evangelion-hex-field.css`
+- `system-map.tsx`, `styles/evangelion-system-map.css`
+- `area-chart.tsx`, `bar-chart.tsx`, `line-chart.tsx`, `styles/evangelion-area-chart.css`, `styles/evangelion-charts.css`
+
+`@xyflow/react` was removed from `package.json` after pruning `flow.tsx`.
 
 ## Demo adaptations (not in upstream tarball)
 
@@ -26,8 +38,7 @@ Vendoring is performed by `scripts/vendor-evangelion-registry.mjs`, which verifi
 
 | Package | Version | Notes |
 |---------|---------|--------|
-| `@ui-sdk/core` / `@ui-sdk/react` | `0.1.0-beta.24` | Registry pin; beta.25 not required for this demo |
-| `@xyflow/react` | `13.1.0` | For `EvaFlow` registry component (available if extended) |
+| `@ui-sdk/core` / `@ui-sdk/react` | `0.1.0-beta.25` | Newest eligible release (2026-12-10); build, unit tests, and vendored `EvaMeter` / `EvaEmergency` / dialog primitives verified on beta.25 |
 | `three` | `0.187.0` | Topo map; patched UUID |
 | `vite` | `8.4.2` | ≥8.3.7 security floor; eligible on Dec 17 morning |
 
