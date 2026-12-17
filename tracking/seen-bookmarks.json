@@ -1492,6 +1492,23 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 14, 2026 at 6:49 PM IST (\"Build both\"). Official Evangelion UI shadcn registry snapshot. Demo slug evangelion-ui-control-room (apps/evangelion-ui-control-room); merged in PR #238 (4cc749c7)."
       }
+    },
+    {
+      "id": "glsl-studies-lab",
+      "title": "glsl-studies Lab",
+      "url": "https://github.com/gokayfem/glsl-studies",
+      "date": "2026-12-17",
+      "sourceRefs": [
+        "https://github.com/gokayfem/glsl-studies",
+        "https://x.com/gokayfem/status/2132155118778757339"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "1dd7db63d48a661fd8d94471dfb5574ec6803c52",
+        "committed": "2026-12-13T17:18:50Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 17, 2026 at 9:27 AM IST (\"Build both\"). Real gokayfem/glsl-studies code at 1dd7db6. Demo slug glsl-studies-lab (apps/glsl-studies-lab); merged in PR #239 (7b405942)."
+      }
     }
   ],
   "skipped": [
