@@ -1,0 +1,19 @@
+{
+  "id": "evangelion-ui-control-room",
+  "title": "Evangelion UI Control Room",
+  "url": "https://www.ff.bio/ui/evangelion",
+  "date": "2026-12-17",
+  "sourceRefs": [
+    "https://www.ff.bio/ui/evangelion",
+    "https://www.ff.bio/r/eva-all.json",
+    "https://x.com/spaces_sc/status/2130716210744483935"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "registrySnapshotSha256": "ecdfbcb79d5b4b7a3612b2dd238161946a78f6507fa3b518c603914f91a31a36",
+    "registryLockCommit": "cad96b820d48c0192f1bd20af5a51cef0cc6f15f",
+    "registryLockCommitted": "2026-12-11T22:42:20Z",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 14, 2026 at 6:49 PM IST (\"Build both\")."
+  }
+}
