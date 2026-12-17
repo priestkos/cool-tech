@@ -68,7 +68,7 @@ function lineAndCol(content, index) {
   return { line, col }
 }
 
-function scanApp(appDir, slug) {
+export function scanApp(appDir, slug) {
   const hits = []
   for (const sub of SOURCE_DIRS) {
     for (const file of walkSourceFiles(path.join(appDir, sub))) {

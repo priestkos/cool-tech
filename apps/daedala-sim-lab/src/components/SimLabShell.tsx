@@ -8,18 +8,11 @@ import {
   type SceneEntry,
 } from '@/lib/scene-catalog'
 import { clampParam, initialLabState, labReducer } from '@/lib/lab-state'
+import { summarizeChecks } from '@/lib/viewer-checks'
 import { cn } from '@/lib/utils'
 
 function defaultsForScene(entry: SceneEntry): Record<string, number> {
   return Object.fromEntries(entry.params.map((p) => [p.id, p.default]))
-}
-
-function summarizeChecks(raw: unknown): string | null {
-  if (!raw || typeof raw !== 'object') return null
-  const checks = (raw as { checks?: Array<{ ok?: boolean }> }).checks
-  if (!Array.isArray(checks) || checks.length === 0) return null
-  const ok = checks.filter((c) => c.ok).length
-  return `${ok}/${checks.length} in-graph checks passed`
 }
 
 export function SimLabShell() {

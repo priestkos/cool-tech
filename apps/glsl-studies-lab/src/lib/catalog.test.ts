@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { getCatalog, listCollections, listStudies } from "./catalog"
+import { getCatalog, listCollections, listStudies, resolveShaderUrl } from "./catalog"
 
 describe("catalog assembly", () => {
   test("loads vendored study catalog", () => {
@@ -14,5 +14,13 @@ describe("catalog assembly", () => {
     expect(collections.length).toBeGreaterThan(10)
     expect(collections).toContain("animal")
     expect(collections).toContain("terrain")
+  })
+})
+
+describe("resolveShaderUrl", () => {
+  test("prefixes the vite base and strips one leading slash", () => {
+    const base = import.meta.env.BASE_URL
+    expect(resolveShaderUrl("shaders/animal-04.glsl")).toBe(`${base}shaders/animal-04.glsl`)
+    expect(resolveShaderUrl("/shaders/animal-04.glsl")).toBe(`${base}shaders/animal-04.glsl`)
   })
 })

@@ -27,4 +27,23 @@ describe("playback state", () => {
     const next = advanceTime(state, 1)
     expect(next.timeSeconds).toBeCloseTo(0.5, 5)
   })
+
+  test("pause and advance leave a paused clock untouched", () => {
+    const paused = createPlayback(1)
+    expect(pausePlayback(paused)).toBe(paused)
+    expect(advanceTime(paused, LOOP_SECONDS)).toBe(paused)
+    expect(advanceTime(paused, -1)).toBe(paused)
+  })
+
+  test("a full loop lands on zero and scrub below zero pauses at the start", () => {
+    expect(advanceTime({ playing: true, timeSeconds: 0 }, LOOP_SECONDS).timeSeconds).toBe(0)
+    expect(advanceTime({ playing: true, timeSeconds: 1 }, 0)).toEqual({
+      playing: true,
+      timeSeconds: 1,
+    })
+    expect(scrubTime({ playing: true, timeSeconds: 1 }, -0.4)).toEqual({
+      playing: false,
+      timeSeconds: 0,
+    })
+  })
 })

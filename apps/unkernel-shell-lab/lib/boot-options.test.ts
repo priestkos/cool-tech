@@ -19,6 +19,14 @@ const alpine: LabBootOptions = {
   debianAvailable: false,
 }
 
+describe("distro urls", () => {
+  test("stay under the vite base", () => {
+    const base = import.meta.env.BASE_URL ?? "/"
+    expect(ALPINE_DISTRO_URL).toBe(`${base}distros/alpine.erofs`)
+    expect(DEBIAN_DISTRO_URL).toBe(`${base}distros/debian.erofs`)
+  })
+})
+
 describe("formatBootProgress", () => {
   test("worker", () => {
     expect(formatBootProgress({ stage: "worker", jspi: true })).toBe("worker (jspi=true)")

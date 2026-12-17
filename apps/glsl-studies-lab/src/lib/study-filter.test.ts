@@ -31,4 +31,12 @@ describe("filterStudies", () => {
     const result = filterStudies(sample, "glacial", "")
     expect(result.map((s) => s.id)).toEqual(["terrain/32"])
   })
+
+  test("requires every token and treats blank queries as match-all", () => {
+    expect(filterStudies(sample, "snow leopard", "").map((s) => s.id)).toEqual(["animal/04"])
+    expect(filterStudies(sample, "snow terrain", "")).toEqual([])
+    expect(filterStudies(sample, "   ", "")).toEqual(sample)
+    expect(filterStudies(sample, "GLACIAL", "terrain").map((s) => s.id)).toEqual(["terrain/32"])
+    expect(filterStudies(sample, "glacial", "animal")).toEqual([])
+  })
 })

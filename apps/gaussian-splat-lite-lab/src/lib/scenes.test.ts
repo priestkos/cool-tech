@@ -11,4 +11,12 @@ describe("bundled scenes", () => {
     expect(getBundledScene("orbital-ply")?.format).toBe("ply")
     expect(getBundledScene("missing" as never)).toBeUndefined()
   })
+
+  test("bundled urls keep the vite base and a single slash", () => {
+    const base = import.meta.env.BASE_URL ?? "/"
+    expect(BUNDLED_SCENES.map((scene) => scene.url)).toEqual([
+      `${base}assets/orbital-lab.ply`,
+      `${base}assets/orbital-lab.rad`,
+    ])
+  })
 })
