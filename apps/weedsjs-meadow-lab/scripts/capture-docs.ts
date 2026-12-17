@@ -3,6 +3,7 @@ import path from 'node:path'
 import { PNG } from 'pngjs'
 import { chromium } from 'playwright'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
+import { trimMeadowDemoVideo } from './trim-meadow-video.mjs'
 
 const PORT = process.env.MEADOW_LAB_PORT ?? '5295'
 const base = `http://127.0.0.1:${PORT}/`
@@ -161,8 +162,11 @@ try {
   await browser.close()
 
   if (recorded && fs.existsSync(recorded)) {
-    fs.copyFileSync(recorded, videoPath)
-    fs.copyFileSync(recorded, path.join(artifactsDir, 'meadow-demo.webm'))
+    const rawPath = path.join(docsDir, 'meadow-demo-raw.webm')
+    fs.copyFileSync(recorded, rawPath)
+    report.videoTrim = trimMeadowDemoVideo(rawPath, videoPath)
+    fs.unlinkSync(rawPath)
+    fs.copyFileSync(videoPath, path.join(artifactsDir, 'meadow-demo.webm'))
   }
   report.video = videoPath
   console.log(JSON.stringify(report, null, 2))
