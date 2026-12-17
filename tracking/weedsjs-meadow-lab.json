@@ -1,0 +1,18 @@
+{
+  "id": "weedsjs-meadow-lab",
+  "title": "WeedsJS Meadow Lab",
+  "url": "https://github.com/maxliebscher/WeedsJS",
+  "date": "2026-12-17",
+  "sourceRefs": [
+    "https://github.com/maxliebscher/WeedsJS",
+    "https://x.com/maxliebscher/status/2132439504799543640"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "538864c34746df720b21ff773b566e55bbe3af21",
+    "committed": "2026-12-14T11:28:12Z",
+    "license": "MIT",
+    "version": "0.14.0",
+    "note": "Sai approved this on Dec 15, 2026 at 4:40 PM IST (\"Build both\")."
+  }
+}
