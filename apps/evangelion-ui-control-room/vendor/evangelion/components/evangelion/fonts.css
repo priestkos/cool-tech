@@ -1,0 +1,24 @@
+@import "@fontsource/shippori-mincho-b1/800.css";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/league-gothic/latin.css";
+@import "@fontsource/newsreader/600.css";
+@import "@fontsource/newsreader/700.css";
+@import "@fontsource/share-tech-mono/400.css";
+@import "@fontsource/archivo/latin.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/geist/latin.css";
+@import "@fontsource/geist-mono/latin.css";
+
+.eva-root {
+  --eva-mincho: "Shippori Mincho B1", serif;
+  --eva-telop: "Barlow Condensed", sans-serif;
+  --eva-display: "League Gothic", sans-serif;
+  --eva-serif: "Newsreader", serif;
+  --eva-mono: "Share Tech Mono", monospace;
+  --eva-wide: "Archivo", sans-serif;
+  --eva-type: "Courier Prime", monospace;
+  --eva-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-geist-mono: "Geist Mono", ui-monospace, monospace;
+}

@@ -1,0 +1,776 @@
+{
+  "auditedAtUtc": "2026-12-17T04:19:06.116Z",
+  "cutoffUtc": "2026-12-14T04:18:59.799Z",
+  "packageCount": 127,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "packages": [
+    {
+      "name": "@dimforge/rapier3d-compat",
+      "version": "0.12.0",
+      "published": "2024-01-28T17:44:33.982Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/archivo",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:05:00.736Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/barlow-condensed",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:05:27.103Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/courier-prime",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:07:00.689Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/geist",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:08:10.400Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/geist-mono",
+      "version": "5.2.7",
+      "published": "2025-09-17T09:08:12.060Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/league-gothic",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:09:57.432Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/newsreader",
+      "version": "5.2.8",
+      "published": "2025-06-01T01:39:28.978Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/share-tech-mono",
+      "version": "5.2.7",
+      "published": "2025-09-17T09:15:16.051Z",
+      "eligible": true
+    },
+    {
+      "name": "@fontsource/shippori-mincho-b1",
+      "version": "5.2.8",
+      "published": "2025-09-17T09:15:30.746Z",
+      "eligible": true
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "published": "2025-08-12T06:43:21.134Z",
+      "eligible": true
+    },
+    {
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "published": "2025-08-12T06:43:35.321Z",
+      "eligible": true
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "published": "2026-11-13T04:00:07.343Z",
+      "eligible": true
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "published": "2026-08-28T01:14:47.331Z",
+      "eligible": true
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "published": "2025-09-10T20:12:49.468Z",
+      "eligible": true
+    },
+    {
+      "name": "@oxc-project/types",
+      "version": "0.161.0",
+      "published": "2026-11-30T10:07:20.737Z",
+      "eligible": true
+    },
+    {
+      "name": "@radix-ui/react-compose-refs",
+      "version": "1.1.5",
+      "published": "2026-07-24T23:51:13.955Z",
+      "eligible": true
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "version": "1.5.0",
+      "published": "2026-10-12T00:48:46.238Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-android-arm-eabi",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:33.583Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-android-arm64",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:15:51.876Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-darwin-arm64",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:15:36.993Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:17:42.346Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-freebsd-x64",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:22:32.241Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:42.965Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:15:34.462Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:16.276Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:48.551Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:58.250Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:18:08.941Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:17:16.020Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-openharmony-arm64",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:25.154Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-wasm32-wasi",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:17:04.751Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:15:57.630Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:16:50.799Z",
+      "eligible": true
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.2",
+      "published": "2026-12-09T05:04:10.703Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/node",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:45.588Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:29.017Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-android-arm64",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:16.125Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-arm64",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:23.502Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-x64",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:30.305Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-freebsd-x64",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:38.773Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm-gnueabihf",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:44.010Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-gnu",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:50.692Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-musl",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:02:58.961Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-gnu",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:09.029Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-musl",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:15.491Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-wasm32-wasi",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:04:17.028Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-arm64-msvc",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:19.935Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-x64-msvc",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:24.526Z",
+      "eligible": true
+    },
+    {
+      "name": "@tailwindcss/vite",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:04:06.316Z",
+      "eligible": true
+    },
+    {
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "published": "2024-07-25T19:17:37.794Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/bun",
+      "version": "1.4.4",
+      "published": "2026-10-23T00:09:43.191Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/node",
+      "version": "24.19.2",
+      "published": "2026-10-09T18:44:25.189Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/react",
+      "version": "19.3.0",
+      "published": "2026-09-09T18:08:49.750Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "published": "2026-09-09T18:07:51.886Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "published": "2025-05-05T20:35:37.130Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/three",
+      "version": "0.187.0",
+      "published": "2026-10-30T18:05:26.397Z",
+      "eligible": true
+    },
+    {
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "published": "2025-09-29T18:40:23.545Z",
+      "eligible": true
+    },
+    {
+      "name": "@ui-sdk/core",
+      "version": "0.1.0-beta.25",
+      "published": "2026-12-10T10:25:54.324Z",
+      "eligible": true
+    },
+    {
+      "name": "@ui-sdk/react",
+      "version": "0.1.0-beta.25",
+      "published": "2026-12-10T10:24:01.666Z",
+      "eligible": true
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "6.1.2",
+      "published": "2026-10-05T10:08:27.143Z",
+      "eligible": true
+    },
+    {
+      "name": "bun-types",
+      "version": "1.4.4",
+      "published": "2026-10-22T10:17:50.170Z",
+      "eligible": true
+    },
+    {
+      "name": "class-variance-authority",
+      "version": "0.7.1",
+      "published": "2024-11-26T08:20:34.604Z",
+      "eligible": true
+    },
+    {
+      "name": "clsx",
+      "version": "2.1.1",
+      "published": "2024-04-23T05:26:04.645Z",
+      "eligible": true
+    },
+    {
+      "name": "csstype",
+      "version": "3.2.4",
+      "published": "2026-11-17T09:43:05.615Z",
+      "eligible": true
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "published": "2025-10-05T12:46:33.077Z",
+      "eligible": true
+    },
+    {
+      "name": "enhanced-resolve",
+      "version": "5.27.2",
+      "published": "2026-12-04T00:03:50.123Z",
+      "eligible": true
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "published": "2025-08-14T16:56:03.948Z",
+      "eligible": true
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.4",
+      "published": "2026-12-07T05:46:00.168Z",
+      "eligible": true
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "published": "2023-08-21T16:24:22.854Z",
+      "eligible": true
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "published": "2026-11-12T12:06:24.936Z",
+      "eligible": true
+    },
+    {
+      "name": "jiti",
+      "version": "2.7.0",
+      "published": "2026-05-05T21:02:47.918Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:11:09.509Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:36.404Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:38.380Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:40.758Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:43.067Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:45.198Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:47.355Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:49.830Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:52.507Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:54.935Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:57.219Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "published": "2026-07-20T05:10:59.727Z",
+      "eligible": true
+    },
+    {
+      "name": "lucide-react",
+      "version": "1.73.0",
+      "published": "2026-11-14T06:15:14.805Z",
+      "eligible": true
+    },
+    {
+      "name": "magic-string",
+      "version": "0.30.21",
+      "published": "2025-10-24T00:59:47.122Z",
+      "eligible": true
+    },
+    {
+      "name": "meshoptimizer",
+      "version": "1.1.1",
+      "published": "2026-04-15T17:58:39.131Z",
+      "eligible": true
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.20",
+      "published": "2026-10-05T09:44:40.679Z",
+      "eligible": true
+    },
+    {
+      "name": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "published": "2026-11-13T09:02:07.442Z",
+      "eligible": true
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "published": "2024-10-16T18:20:03.921Z",
+      "eligible": true
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "published": "2026-08-24T14:36:23.690Z",
+      "eligible": true
+    },
+    {
+      "name": "playwright",
+      "version": "1.64.1",
+      "published": "2026-10-14T11:54:49.998Z",
+      "eligible": true
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.64.1",
+      "published": "2026-10-14T11:54:58.323Z",
+      "eligible": true
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.35",
+      "published": "2026-12-11T16:43:24.584Z",
+      "eligible": true
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "published": "2026-10-14T16:47:15.290Z",
+      "eligible": true
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "published": "2026-10-14T16:49:10.081Z",
+      "eligible": true
+    },
+    {
+      "name": "rolldown",
+      "version": "1.4.0",
+      "published": "2026-12-02T13:28:41.793Z",
+      "eligible": true
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0",
+      "published": "2026-09-09T17:17:30.281Z",
+      "eligible": true
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.3.0",
+      "published": "2026-11-29T22:53:22.256Z",
+      "eligible": true
+    },
+    {
+      "name": "tailwind-merge",
+      "version": "3.7.0",
+      "published": "2026-09-12T20:10:15.257Z",
+      "eligible": true
+    },
+    {
+      "name": "tailwindcss",
+      "version": "4.3.3",
+      "published": "2026-07-16T12:03:35.267Z",
+      "eligible": true
+    },
+    {
+      "name": "tapable",
+      "version": "2.3.6",
+      "published": "2026-12-05T10:35:44.413Z",
+      "eligible": true
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "published": "2026-10-30T08:09:24.504Z",
+      "eligible": true
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "published": "2026-05-30T19:57:21.717Z",
+      "eligible": true
+    },
+    {
+      "name": "tw-animate-css",
+      "version": "1.4.0",
+      "published": "2025-09-24T05:25:53.055Z",
+      "eligible": true
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "published": "2026-04-16T23:38:27.905Z",
+      "eligible": true
+    },
+    {
+      "name": "undici-types",
+      "version": "7.24.6",
+      "published": "2026-03-25T16:01:36.357Z",
+      "eligible": true
+    },
+    {
+      "name": "vite",
+      "version": "8.4.2",
+      "published": "2026-12-08T08:02:45.290Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:43.754Z",
+      "eligible": true
+    },
+    {
+      "name": "@emnapi/core",
+      "version": "1.11.3",
+      "published": "2026-07-25T07:00:26.679Z",
+      "eligible": true
+    },
+    {
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "published": "2026-07-25T07:00:08.497Z",
+      "eligible": true
+    },
+    {
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.3",
+      "published": "2026-07-25T06:53:39.713Z",
+      "eligible": true
+    },
+    {
+      "name": "@napi-rs/wasm-runtime",
+      "version": "1.3.0",
+      "published": "2026-12-07T14:47:15.187Z",
+      "eligible": true
+    },
+    {
+      "name": "@tybys/wasm-util",
+      "version": "0.10.5",
+      "published": "2026-11-16T07:34:12.094Z",
+      "eligible": true
+    },
+    {
+      "name": "tslib",
+      "version": "2.9.1",
+      "published": "2026-10-30T20:20:28.741Z",
+      "eligible": true
+    },
+    {
+      "name": "undici-types",
+      "version": "8.14.1",
+      "published": "2026-12-04T12:39:46.359Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:04.650Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:07.357Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:10.192Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:12.887Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:15.620Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:18.594Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:21.203Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:24.274Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:27.400Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:30.176Z",
+      "eligible": true
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.32.0",
+      "published": "2026-03-09T04:23:33.073Z",
+      "eligible": true
+    }
+  ],
+  "ineligible": [],
+  "bunAudit": {
+    "checkedAtUtc": "2026-12-17T04:19:30.000Z",
+    "vulnerabilities": 0
+  }
+}

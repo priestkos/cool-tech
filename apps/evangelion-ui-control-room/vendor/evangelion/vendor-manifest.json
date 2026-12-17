@@ -1,0 +1,149 @@
+{
+  "vendoredAt": "2026-12-17T04:20:00Z",
+  "pruned": [
+    "components/evangelion/flow.tsx",
+    "components/evangelion/styles/evangelion-flow.css",
+    "components/evangelion/connectors.tsx",
+    "components/evangelion/styles/evangelion-connectors.css",
+    "components/evangelion/hex-field.tsx",
+    "components/evangelion/styles/evangelion-hex-field.css",
+    "components/evangelion/system-map.tsx",
+    "components/evangelion/styles/evangelion-system-map.css",
+    "components/evangelion/area-chart.tsx",
+    "components/evangelion/bar-chart.tsx",
+    "components/evangelion/line-chart.tsx",
+    "components/evangelion/styles/evangelion-area-chart.css",
+    "components/evangelion/styles/evangelion-charts.css"
+  ],
+  "fileCount": 32,
+  "files": [
+    {
+      "path": "components/evangelion/alert-flash.tsx",
+      "sha256": "2766de2766e1bffb54fcf9b73f940467c9ff82650041cd4fc21365440b0d46bf"
+    },
+    {
+      "path": "components/evangelion/emergency-hex.tsx",
+      "sha256": "8f2793efa9f5b9f6a1899b5985854da991034104a7f41444fe5f3a421d1eec18"
+    },
+    {
+      "path": "components/evangelion/emergency.tsx",
+      "sha256": "e3fb3a719f6c2457f7998f7d5defb38f966d6286d9653131cdaadb272399313f"
+    },
+    {
+      "path": "components/evangelion/fonts.css",
+      "sha256": "9e038124fbc9335d26eca1822dc31584a6699fcb068ec87421d4519021c99aae"
+    },
+    {
+      "path": "components/evangelion/fonts.ts",
+      "sha256": "b4b951304b5d57027dcf53e8acdae83e5baebecb07a9b4eed6926acc9ce75600"
+    },
+    {
+      "path": "components/evangelion/level-bars.tsx",
+      "sha256": "23396d514e6c0422aa5f8c0ea61f4525e780b34d5e95d4abf27c5f5df959277c"
+    },
+    {
+      "path": "components/evangelion/meter.tsx",
+      "sha256": "c592890fa6ab65747db9000b8dd77189154b7c67fbbef7b2d2247e13d6190786"
+    },
+    {
+      "path": "components/evangelion/post-sync.ts",
+      "sha256": "438abfaa9017c2a76833f16fcca98c940356137363158d6c948c795ae296c5a0"
+    },
+    {
+      "path": "components/evangelion/progress.tsx",
+      "sha256": "e981b84fd7547159275050d4a6d28ceeda61430a294b9c5ed5d0271bf94f3d07"
+    },
+    {
+      "path": "components/evangelion/seven-seg.tsx",
+      "sha256": "ff3a12bf2af1aeabfb5fa2599b23649a16e1330a93a825d30d3db9410dbd914d"
+    },
+    {
+      "path": "components/evangelion/sfx.ts",
+      "sha256": "efeefbb4db88d38ec55f6b4abf11a588696dd9e18647d8b1d11c19aa52682932"
+    },
+    {
+      "path": "components/evangelion/shell.tsx",
+      "sha256": "c3b6820082d3b878d0b004e564b78b4b20fd2b3f536d8d3c01c3dc0f27aeda9d"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-alert-flash.css",
+      "sha256": "ed848fc2be698ea3d0c430040a0b1555aca23136bf0da228daca5e2a84846f63"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-emergency.css",
+      "sha256": "c813d8f9db6cc55189d08bd8f016beb61011bf816dde84318785852d0c7facb5"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-meter.css",
+      "sha256": "2daf68c349092f8cb5bfa75fa0ac516589f2b3c6cecb509e79ad4bdc02dc060d"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-sync.css",
+      "sha256": "2d24b3d50ff620efaf4c4ffbf089a1f8dbaeff8c27e50e3be1799843eb5b2ddf"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-themes.css",
+      "sha256": "bcb4a89a9dfb0d8c2933bff7ce35f1356834aa4b563927904798b04ca4fe0209"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-topo-map.css",
+      "sha256": "6e31368d4d61c05f3d1ef3a52f4c1aa47264ece50fef382c36f9a5a38c6e3085"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion-waveform.css",
+      "sha256": "a074f3539255cd07c8dbb23cf5131d14ffba9e725750ac9f2d332c2b5329570e"
+    },
+    {
+      "path": "components/evangelion/styles/evangelion.css",
+      "sha256": "7d8abac3fa3b72fd0e7ef6d3a7a8ffad1cc61d8a713fba8d0168545ec8e062b6"
+    },
+    {
+      "path": "components/evangelion/styles/index.ts",
+      "sha256": "d77f05517e4d5f6f77f6371ec9eff22665d0cea4a2a2aa06392311d2896b49e4"
+    },
+    {
+      "path": "components/evangelion/sync/index.ts",
+      "sha256": "5cc2eaad24cea09b55c9d502780b5662815388c6bb52d5b19b7f22ab5ceb6ee3"
+    },
+    {
+      "path": "components/evangelion/sync/model.ts",
+      "sha256": "e57cdde0ebcc80c02987380c14f06567881ca644158bb6df342c0a4fb61263dd"
+    },
+    {
+      "path": "components/evangelion/sync/offset-strips.tsx",
+      "sha256": "68cab9c409272515b9fbe84889719ba69ec46680e025bff0581e0b02ae53480d"
+    },
+    {
+      "path": "components/evangelion/sync/phase-plot.tsx",
+      "sha256": "a70de12d1f191ed5cd9009e2ea66a923c462f6031e7198a8f0dea6a4981404fa"
+    },
+    {
+      "path": "components/evangelion/sync/scope.tsx",
+      "sha256": "af7666350edcef3e928591bc43e582b7609d5ac163c7c14963c64121f723542f"
+    },
+    {
+      "path": "components/evangelion/sync/stat-tile.tsx",
+      "sha256": "f1ac84116ee65214ea68d8d71185f83114be0e8f8b2d74ce89af736a2ee7c4aa"
+    },
+    {
+      "path": "components/evangelion/sync/status-plate.tsx",
+      "sha256": "9786d2832f2d46e230be229ddfbb77687ddd39d4889a89b432484e4337b1c3e9"
+    },
+    {
+      "path": "components/evangelion/sync/sync-block.tsx",
+      "sha256": "b09623a00c5195e5d4f1c63f664136b89a6a74c2fe897d0c86e29a8cbc9ecc24"
+    },
+    {
+      "path": "components/evangelion/theme.tsx",
+      "sha256": "8760698ba1a68c7fb7ca19c0e4beda916a98fa08e820898bddcc29f8ef6bf9a9"
+    },
+    {
+      "path": "components/evangelion/topo-map.tsx",
+      "sha256": "e1d1752af3c0079c5073259fe02662ba58dbddc6307a18a4ade27026ced387b3"
+    },
+    {
+      "path": "components/evangelion/waveform.tsx",
+      "sha256": "5d32ca542199c75db4398a3ebdc8b5061cd2fdf0888d41dd78092206f243a89c"
+    }
+  ]
+}
