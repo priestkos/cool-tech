@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vendor glsl-studies @ pin and emit catalog + assembled shader files (no preview JPGs)."""
+"""Emit catalog + public assembled shaders from upstream pin; vendor only legal + renderer."""
 from __future__ import annotations
 
 import json
@@ -25,28 +25,6 @@ def slug_key(key: str) -> str:
     return key.replace("/", "-")
 
 
-def collect_glsl_paths(studies: dict, root: Path) -> set[str]:
-    groups = {key.split("/")[0] for key in studies}
-    files: set[str] = set()
-    for group in groups:
-        base = root / group
-        if not base.is_dir():
-            continue
-        for path in base.rglob("*.glsl"):
-            files.add(path.relative_to(root).as_posix())
-    common = root / "common"
-    if common.is_dir():
-        for path in common.rglob("*.glsl"):
-            files.add(path.relative_to(root).as_posix())
-    for key in studies:
-        item = studies[key]
-        for field in ("path", "live"):
-            rel = item.get(field)
-            if rel and (root / rel).is_file():
-                files.add(rel)
-    return files
-
-
 def ensure_upstream() -> None:
     if (UPSTREAM / ".git").is_dir():
         return
@@ -63,32 +41,44 @@ def ensure_upstream() -> None:
     subprocess.run(["git", "checkout", PIN_COMMIT], cwd=UPSTREAM, check=True)
 
 
-def main() -> None:
-    ensure_upstream()
+def prune_vendor_glsl() -> int:
+    removed = 0
+    if not VENDOR.is_dir():
+        return removed
+    for path in VENDOR.rglob("*.glsl"):
+        path.unlink()
+        removed += 1
+    for path in sorted(VENDOR.rglob("*"), reverse=True):
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    manifest = VENDOR / "VENDOR_MANIFEST.json"
+    if manifest.is_file():
+        manifest.unlink()
+        removed += 1
+    return removed
 
-    studies = catalog()
-    glsl_paths = collect_glsl_paths(studies, UPSTREAM)
 
-    if VENDOR.exists():
-        shutil.rmtree(VENDOR)
-    VENDOR.mkdir(parents=True)
-
+def sync_vendor_legal_and_renderer() -> None:
+    VENDOR.mkdir(parents=True, exist_ok=True)
     for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "credit.md"):
         src = UPSTREAM / name
         if src.is_file():
             shutil.copy2(src, VENDOR / name)
 
     tools = VENDOR / "tools"
-    tools.mkdir(parents=True)
+    tools.mkdir(parents=True, exist_ok=True)
     renderer_src = (UPSTREAM / "tools" / "renderer.js").read_text(encoding="utf-8")
     if "export" not in renderer_src:
         renderer_src = renderer_src.rstrip() + "\nexport { StudyRenderer };\n"
     (tools / "renderer.js").write_text(renderer_src, encoding="utf-8")
 
-    for rel in sorted(glsl_paths):
-        dest = VENDOR / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(UPSTREAM / rel, dest)
+
+def main() -> None:
+    ensure_upstream()
+    studies = catalog()
+
+    prune_vendor_glsl()
+    sync_vendor_legal_and_renderer()
 
     SHADERS.mkdir(parents=True, exist_ok=True)
     for old in SHADERS.glob("*.glsl"):
@@ -118,23 +108,11 @@ def main() -> None:
         "studyCount": len(entries),
         "studies": entries,
     }
-    catalog_path = META / "catalog.json"
-    catalog_path.write_text(json.dumps(catalog_doc, ensure_ascii=False), encoding="utf-8")
-
-    manifest = VENDOR / "VENDOR_MANIFEST.json"
-    manifest.write_text(
-        json.dumps(
-            {
-                "commit": PIN_COMMIT,
-                "glslFileCount": len(glsl_paths),
-                "studiesInCatalog": len(entries),
-                "glslPaths": sorted(glsl_paths),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    (META / "catalog.json").write_text(json.dumps(catalog_doc, ensure_ascii=False), encoding="utf-8")
+    print(
+        f"Generated {len(entries)} public shaders + catalog; vendor keeps legal + renderer only "
+        f"({VENDOR.relative_to(APP_ROOT)})"
     )
-    print(f"Vendored {len(glsl_paths)} GLSL files, {len(entries)} studies -> {VENDOR.relative_to(APP_ROOT)}")
 
 
 if __name__ == "__main__":

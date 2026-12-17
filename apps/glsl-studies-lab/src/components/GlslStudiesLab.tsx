@@ -49,6 +49,7 @@ export function GlslStudiesLab() {
   const [fps, setFps] = useState(0)
   const [copyHint, setCopyHint] = useState<string | null>(null)
   const [rendererInfo, setRendererInfo] = useState("")
+  const [shaderReadyForId, setShaderReadyForId] = useState<string | null>(null)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<StudyRenderer | null>(null)
@@ -109,6 +110,7 @@ export function GlslStudiesLab() {
     stopAnimation()
     setPlayback(createPlayback(selected.defaults.uTime as number | undefined ?? 1.2))
     setLoadError(null)
+    setShaderReadyForId(null)
 
     const load = async () => {
       try {
@@ -133,9 +135,11 @@ export function GlslStudiesLab() {
           }
         }
         drawFrame()
+        if (!cancelled) setShaderReadyForId(selected.id)
       } catch (error) {
         if (!cancelled) {
           setLoadError(error instanceof Error ? error.message : "Shader failed to compile.")
+          setShaderReadyForId(null)
         }
       }
     }
@@ -330,6 +334,8 @@ export function GlslStudiesLab() {
             <canvas
               ref={canvasRef}
               data-testid="study-canvas"
+              data-shader-ready={shaderReadyForId === selectedId ? "1" : "0"}
+              data-study-id={selectedId ?? ""}
               className="aspect-[4/3] w-full rounded-md border border-border bg-black"
             />
             <div className="flex flex-wrap items-center gap-2">

@@ -9,7 +9,7 @@
 
 Verified ≥72h before vendoring (Dec 17, 2026 UTC). Not used: `532fec6`, `fbd8580`.
 
-## Vendored paths
+## Vendored paths (committed)
 
 | Path | Purpose |
 |------|---------|
@@ -18,18 +18,18 @@ Verified ≥72h before vendoring (Dec 17, 2026 UTC). Not used: `532fec6`, `fbd85
 | `vendor/glsl-studies/LICENSE` | MIT |
 | `vendor/glsl-studies/THIRD_PARTY_NOTICES.md` | Third-party shader notices |
 | `vendor/glsl-studies/credit.md` | Attribution index |
-| `vendor/glsl-studies/**` | 775 `.glsl` files required for gallery studies (hosted layers, volumes/interfaces/sculpt assemblies, `common/`) |
-| `public/shaders/*.glsl` | 653 pre-assembled runnable fragments (`tools/studies.py` `animated` output) |
+| `public/shaders/*.glsl` | 653 pre-assembled runnable fragments (`tools/studies.py` `animated` output at pin) |
 | `src/generated/catalog.json` | Study titles, collections, kinds, defaults, shader paths |
 
-## Pruned (not vendored)
+## Not vendored in-tree (pruned)
 
-- `previews/` JPG posters (~190MB), animated preview WEBPs, `.github/`, Python tooling (`tools/studies.py`, `tools/webgl.py`, `tools/gallery.*`), review notes, collections with zero gallery entries, unused `.glsl` outside the 775-file dependency closure.
+- **775 upstream `.glsl` source modules** under collection trees — assembled only at `prebuild` into `public/shaders/` via ephemeral clone (`GLSL_UPSTREAM` / auto-clone in `scripts/generate-vendor-catalog.py`). The runtime app does not fetch or import these files.
+- `previews/` JPG posters, animated preview WEBPs, `.github/`, upstream Python/HTML gallery tooling, `VENDOR_MANIFEST.json`.
 
 ## Lab integration
 
-- `scripts/generate-vendor-catalog.py` runs upstream `catalog()`, `animated()`, and `defaults()` against a full clone at `GLSL_UPSTREAM` (default `/tmp/glsl-studies-upstream` at pin) so assembly matches upstream.
-- Runtime fetches shaders with `import.meta.env.BASE_URL`; no network calls.
+- `scripts/generate-vendor-catalog.py` runs upstream `catalog()`, `animated()`, and `defaults()` against the pin clone; refreshes `public/shaders/` and `src/generated/catalog.json`; syncs legal + `renderer.js` only.
+- Runtime loads shaders from `public/shaders/` with `import.meta.env.BASE_URL`; renderer from `vendor/glsl-studies/tools/renderer.js`.
 
 ## Patches
 

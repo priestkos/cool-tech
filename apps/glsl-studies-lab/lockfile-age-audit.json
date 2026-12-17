@@ -1,11 +1,11 @@
 {
-  "auditedAtUtc": "2026-12-17T04:08:21.331Z",
-  "cutoffUtc": "2026-12-14T04:08:08.017Z",
+  "auditedAtUtc": "2026-12-17T04:22:44.819Z",
+  "cutoffUtc": "2026-12-14T04:22:33.978Z",
   "packageCount": 401,
   "ineligibleCount": 0,
   "allEligible": true,
   "bunAudit": {
-    "auditedAtUtc": "2026-12-17T04:10:00.000Z",
+    "auditedAtUtc": "2026-12-17T04:23:00.000Z",
     "tool": "bun audit v1.4.3",
     "vulnerabilitiesFound": 0,
     "packagesChecked": 361

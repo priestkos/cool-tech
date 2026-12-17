@@ -1,9 +1,15 @@
 {
   "base": "http://127.0.0.1:5295/apps/glsl-studies-lab/",
+  "videoSize": "1280x720",
   "renderer": "Google Inc. (Mesa) · ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
   "desktopVideo": "/agent/repos/cool-tech/apps/glsl-studies-lab/docs/glsl-studies-lab-demo-desktop.webm",
   "luminance": {
     "animalMean": 64.98575028225777,
     "terrainMean": 127.01327770425368
+  },
+  "videoFrameAudit": {
+    "frameCount": 71,
+    "minMean": 22.321332103587963,
+    "maxRightEdge": 3.6666666666666665
   }
 }

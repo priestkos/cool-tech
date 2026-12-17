@@ -7,7 +7,7 @@ Static Vite + React lab around vendored **gokayfem/glsl-studies** @ `1dd7db6`: s
 ## MVP
 
 - 653 catalog studies (upstream gallery set) with collection + text search.
-- Assembled GLSL served from `public/shaders/` (upstream `animated` + `assemble` path); renderer from `vendor/glsl-studies/tools/renderer.js`.
+- Assembled GLSL served from `public/shaders/` (generated at prebuild from pin clone); renderer + legal docs only under `vendor/glsl-studies/`.
 - Play/pause and `uTime` scrub; WebGL2 fallback message; software-GPU docs capture.
 
 ## Stack
