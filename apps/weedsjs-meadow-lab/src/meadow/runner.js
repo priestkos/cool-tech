@@ -11,6 +11,7 @@ import { labBackdrop } from './horizon.js'
 import { controls } from './controls.js'
 import { flowerStrip, labHeight, vineRows } from './plots.js'
 import { createMeadowTuning } from './tuning-core.js'
+import { countPlantInstances } from '../lib/instance-count.ts'
 
 const grassStyleIndex = { meadow: 0, painterly: 1, lawn: 2 }
 
@@ -281,13 +282,7 @@ export async function createMeadowRunner(mount, hooks = {}) {
     renderer.render(scene, camera)
 
     const { triangles } = renderer.info.render
-    let instances = 0
-    if (field?.group) {
-      field.group.traverse((obj) => {
-        if (obj.isInstancedMesh) instances += obj.count
-      })
-    }
-    if (instances === 0) instances = triangles
+    const instances = countPlantInstances(field?.group)
 
     hooks.onStats?.({
       triangles,

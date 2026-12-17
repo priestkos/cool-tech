@@ -45,26 +45,48 @@ async function adapterString(page: import('playwright').Page) {
   })
 }
 
-async function captureViewport(
+async function readHudCounts(page: import('playwright').Page) {
+  const instances = await page.getByTestId('instance-count').innerText()
+  const triangles = await page.getByTestId('triangle-count').innerText()
+  return { instances, triangles }
+}
+
+async function waitForMeadowReady(page: import('playwright').Page, timeoutMs = 120_000) {
+  await page.getByTestId('lab-shell').waitFor({ timeout: 90_000 })
+  await page.getByTestId('meadow-canvas').waitFor({ timeout: 90_000 })
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    const dims = await page.getByTestId('meadow-canvas').evaluate((canvas) => {
+      const el = canvas as HTMLCanvasElement
+      return { w: el.width, h: el.height }
+    })
+    const hud = await page.getByTestId('instance-count').innerText().catch(() => '0 instances')
+    const instances = Number.parseInt(hud.replace(/[^\d]/g, ''), 10)
+    const triText = await page.getByTestId('triangle-count').innerText().catch(() => '')
+    const triangles = Number.parseInt(triText.replace(/[^\d]/g, ''), 10)
+  const distinct = instances > 0 && triangles > 0 && instances !== triangles
+    if (dims.w > 8 && dims.h > 8 && instances > 100 && distinct) return
+    await page.waitForTimeout(800)
+  }
+  throw new Error('meadow never became visible (canvas or instance count)')
+}
+
+async function captureFullPage(
   page: import('playwright').Page,
   width: number,
   height: number,
   pngOut: string,
+  setup?: (page: import('playwright').Page) => Promise<void>,
 ) {
   await page.setViewportSize({ width, height })
   await page.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
-  await page.getByTestId('lab-shell').waitFor({ timeout: 90_000 })
-  await page.waitForTimeout(14_000)
-  await page.getByTestId('biome-select').selectOption('reeds')
-  await page.waitForTimeout(6000)
-  await page.getByTestId('lod-select').selectOption('near')
-  await page.waitForTimeout(5000)
-  await page.getByTestId('roll-ball').click()
-  await page.waitForTimeout(4000)
-  await page.getByTestId('meadow-canvas').screenshot({ path: pngOut })
+  await waitForMeadowReady(page)
+  if (setup) await setup(page)
+  await page.waitForTimeout(2000)
+  await page.screenshot({ path: pngOut, fullPage: false })
   const mean = pngMeanLuminance(pngOut)
   if (mean < 12) throw new Error(`capture too dark (${mean}) at ${pngOut}`)
-  return mean
+  return { mean, hud: await readHudCounts(page) }
 }
 
 fs.mkdirSync(docsDir, { recursive: true })
@@ -76,49 +98,74 @@ const vite = Bun.spawn(['bun', 'run', 'vite', '--port', PORT, '--host', '127.0.0
   stderr: 'inherit',
 })
 
-let renderer = 'unknown'
+const report: Record<string, unknown> = {}
 try {
   await waitForOk(base)
-  const videoPath = path.join(docsDir, 'meadow-demo.webm')
   const browser = await chromium.launch({
     executablePath: chromiumExecutable,
     args: softwareGpuChromiumArgs(),
   })
-  const context = await browser.newContext({
-    recordVideo: { dir: docsDir, size: { width: 1280, height: 720 } },
-  })
-  const page = await context.newPage()
-  renderer = await adapterString(page)
+
+  const shotPage = await browser.newPage()
+  report.renderer = await adapterString(shotPage)
 
   const desktopDoc = path.join(docsDir, 'meadow-desktop.png')
   const mobileDoc = path.join(docsDir, 'meadow-mobile.png')
-  await captureViewport(page, 1440, 900, desktopDoc)
-  await captureViewport(page, 390, 844, mobileDoc)
 
-  const desktopArt = path.join(artifactsDir, 'weedsjs-meadow-desktop.png')
-  const mobileArt = path.join(artifactsDir, 'weedsjs-meadow-mobile.png')
-  fs.copyFileSync(desktopDoc, desktopArt)
-  fs.copyFileSync(mobileDoc, mobileArt)
+  report.desktop = await captureFullPage(shotPage, 1440, 900, desktopDoc, async (p) => {
+    await p.getByTestId('biome-select').selectOption('reeds')
+    await p.waitForTimeout(5000)
+    await p.getByTestId('lod-select').selectOption('near')
+    await p.waitForTimeout(3000)
+  })
 
-  await page.getByRole('tab', { name: 'Crops' }).click()
-  await page.waitForTimeout(1500)
-  await page.getByTestId('crop-select').selectOption('wheat')
-  await page.waitForTimeout(6000)
-  await page.getByTestId('roll-ball').click()
-  await page.waitForTimeout(6000)
+  report.mobile = await captureFullPage(shotPage, 390, 844, mobileDoc, async (p) => {
+    await p.getByTestId('biome-select').selectOption('dry')
+    await p.waitForTimeout(4000)
+  })
 
-  const video = page.video()
-  await page.close()
+  fs.copyFileSync(desktopDoc, path.join(artifactsDir, 'meadow-desktop.png'))
+  fs.copyFileSync(mobileDoc, path.join(artifactsDir, 'meadow-mobile.png'))
+  await shotPage.close()
+
+  const videoW = 1440
+  const videoH = 900
+  const videoPath = path.join(docsDir, 'meadow-demo.webm')
+  const context = await browser.newContext({
+    viewport: { width: videoW, height: videoH },
+    recordVideo: { dir: docsDir, size: { width: videoW, height: videoH } },
+  })
+  const videoPage = await context.newPage()
+  await videoPage.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
+  await waitForMeadowReady(videoPage)
+  await videoPage.waitForTimeout(1500)
+
+  await videoPage.getByTestId('biome-select').selectOption('meadow')
+  await videoPage.waitForTimeout(4000)
+  report.lodDesign = await readHudCounts(videoPage)
+  await videoPage.getByTestId('lod-select').selectOption('far')
+  await videoPage.waitForTimeout(4000)
+  report.lodFar = await readHudCounts(videoPage)
+  await videoPage.getByTestId('biome-select').selectOption('floodplain')
+  await videoPage.waitForTimeout(5000)
+  await videoPage.getByTestId('lod-select').selectOption('near')
+  await videoPage.waitForTimeout(3000)
+  report.lodNear = await readHudCounts(videoPage)
+  await videoPage.getByTestId('roll-ball').click()
+  await videoPage.waitForTimeout(8000)
+
+  const video = videoPage.video()
+  await videoPage.close()
   await context.close()
   const recorded = video ? await video.path() : null
   await browser.close()
+
   if (recorded && fs.existsSync(recorded)) {
     fs.copyFileSync(recorded, videoPath)
-    fs.copyFileSync(recorded, path.join(artifactsDir, 'weedsjs-meadow-demo.webm'))
+    fs.copyFileSync(recorded, path.join(artifactsDir, 'meadow-demo.webm'))
   }
-  console.log(
-    JSON.stringify({ renderer, desktopDoc, mobileDoc, video: videoPath }, null, 2),
-  )
+  report.video = videoPath
+  console.log(JSON.stringify(report, null, 2))
 } finally {
   vite.kill()
 }

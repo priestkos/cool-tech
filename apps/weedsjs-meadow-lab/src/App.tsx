@@ -223,7 +223,9 @@ function MotionHud({
       <Badge variant="outline" data-testid="instance-count">
         {instances.toLocaleString()} instances
       </Badge>
-      <Badge variant="outline">{(triangles / 1e6).toFixed(2)} M △</Badge>
+      <Badge variant="outline" data-testid="triangle-count">
+        {triangles.toLocaleString()} △ ({(triangles / 1e6).toFixed(2)} M)
+      </Badge>
     </div>
   )
 }
