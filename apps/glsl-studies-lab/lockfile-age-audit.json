@@ -1,15 +1,9 @@
 {
-  "auditedAtUtc": "2026-12-17T04:22:44.819Z",
-  "cutoffUtc": "2026-12-14T04:22:33.978Z",
+  "auditedAtUtc": "2026-12-17T04:30:50.830Z",
+  "cutoffUtc": "2026-12-14T04:30:39.150Z",
   "packageCount": 401,
   "ineligibleCount": 0,
   "allEligible": true,
-  "bunAudit": {
-    "auditedAtUtc": "2026-12-17T04:23:00.000Z",
-    "tool": "bun audit v1.4.3",
-    "vulnerabilitiesFound": 0,
-    "packagesChecked": 361
-  },
   "packages": [
     {
       "name": "@babel/code-frame",

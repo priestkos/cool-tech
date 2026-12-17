@@ -50,6 +50,7 @@ export function GlslStudiesLab() {
   const [copyHint, setCopyHint] = useState<string | null>(null)
   const [rendererInfo, setRendererInfo] = useState("")
   const [shaderReadyForId, setShaderReadyForId] = useState<string | null>(null)
+  const [committedTitle, setCommittedTitle] = useState("")
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<StudyRenderer | null>(null)
@@ -90,6 +91,26 @@ export function GlslStudiesLab() {
     }
   }, [])
 
+  const markStudyPainted = useCallback((studyId: string) => {
+    const renderer = rendererRef.current
+    const canvas = canvasRef.current
+    if (!renderer || !canvas) return
+    const gl = renderer.gl
+    gl.finish()
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const pw = Math.min(96, canvas.width || 96)
+        const ph = Math.min(72, canvas.height || 72)
+        const pixels = new Uint8Array(pw * ph * 4)
+        gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+        let sum = 0
+        for (let i = 0; i < pixels.length; i++) sum += pixels[i]
+        canvas.setAttribute("data-pixel-sum", String(sum))
+        setShaderReadyForId(studyId)
+      })
+    })
+  }, [])
+
   const drawFrame = useCallback(() => {
     const renderer = rendererRef.current
     const canvas = canvasRef.current
@@ -103,6 +124,12 @@ export function GlslStudiesLab() {
       `WebGL2 · ${width}×${height} · ${playback.timeSeconds.toFixed(2)}s / ${LOOP_SECONDS}s`,
     )
   }, [playback.timeSeconds])
+
+  useEffect(() => {
+    if (shaderReadyForId === selectedId && selected) {
+      setCommittedTitle(selected.title)
+    }
+  }, [shaderReadyForId, selectedId, selected])
 
   useEffect(() => {
     if (!webglOk || !selected) return
@@ -135,7 +162,7 @@ export function GlslStudiesLab() {
           }
         }
         drawFrame()
-        if (!cancelled) setShaderReadyForId(selected.id)
+        if (!cancelled) markStudyPainted(selected.id)
       } catch (error) {
         if (!cancelled) {
           setLoadError(error instanceof Error ? error.message : "Shader failed to compile.")
@@ -148,7 +175,7 @@ export function GlslStudiesLab() {
     return () => {
       cancelled = true
     }
-  }, [drawFrame, rendererInfo, selected, stopAnimation, webglOk])
+  }, [drawFrame, markStudyPainted, rendererInfo, selected, stopAnimation, webglOk])
 
   useEffect(() => {
     drawFrame()
@@ -309,7 +336,11 @@ export function GlslStudiesLab() {
         <Card>
           <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
             <div>
-              <CardTitle data-testid="study-title">{selected?.title ?? "No study selected"}</CardTitle>
+              <CardTitle data-testid="study-title">
+                {selectedId && shaderReadyForId === selectedId && selected
+                  ? selected.title
+                  : committedTitle || (selectedId ? "Loading shader…" : "No study selected")}
+              </CardTitle>
               <p className="text-[11px] text-muted-foreground" data-testid="status-line">
                 {loadError ?? status}
               </p>

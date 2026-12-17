@@ -2,14 +2,48 @@
   "base": "http://127.0.0.1:5295/apps/glsl-studies-lab/",
   "videoSize": "1280x720",
   "renderer": "Google Inc. (Mesa) · ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5)",
+  "canvasCropBox": [
+    638,
+    153,
+    1183,
+    562
+  ],
+  "lastFrame": {
+    "title": "Bismuth hopper crystal",
+    "canvasMean": 51.78701689060362,
+    "t": 17.5
+  },
+  "videoSegments": [
+    {
+      "title": "Ridged butterfly wing scales",
+      "studyId": "animal/04",
+      "canvasMean": 64.98575028225777,
+      "startSec": 0,
+      "endSec": 3.5
+    },
+    {
+      "title": "Backlit upland tree stand",
+      "studyId": "terrain/32",
+      "canvasMean": 127.01327770425368,
+      "startSec": 6,
+      "endSec": 9.5
+    },
+    {
+      "title": "Bismuth hopper crystal",
+      "studyId": "minerals/13",
+      "canvasMean": 51.78701689060362,
+      "startSec": 12,
+      "endSec": 15.5
+    }
+  ],
   "desktopVideo": "/agent/repos/cool-tech/apps/glsl-studies-lab/docs/glsl-studies-lab-demo-desktop.webm",
   "luminance": {
     "animalMean": 64.98575028225777,
     "terrainMean": 127.01327770425368
   },
   "videoFrameAudit": {
-    "frameCount": 71,
-    "minMean": 22.321332103587963,
+    "frameCount": 35,
+    "minMean": 22.29342484085648,
     "maxRightEdge": 3.6666666666666665
   }
 }

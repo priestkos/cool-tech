@@ -8,6 +8,23 @@ const base = `http://127.0.0.1:${PORT}/apps/glsl-studies-lab/`
 const docsDir = path.join(import.meta.dir, "../docs")
 const VIDEO_WIDTH = 1280
 const VIDEO_HEIGHT = 720
+const VIDEO_HOLD_MS = 3500
+const VIDEO_FRAME_MS = 500
+
+type StudyCalib = {
+  studyId: string
+  title: string
+  canvasMean: number
+  pixelSum: number
+}
+
+type VideoSegment = {
+  title: string
+  studyId: string
+  canvasMean: number
+  startSec: number
+  endSec: number
+}
 
 async function waitForOk(url: string) {
   for (let i = 0; i < 80; i++) {
@@ -44,39 +61,91 @@ print(sum(sum(p) for p in strip) / (len(strip) * 3))
   return Number(proc.stdout.toString().trim())
 }
 
-async function rendererString(page: import("playwright").Page) {
+async function readPixelSum(page: import("playwright").Page): Promise<number> {
   return page.evaluate(() => {
     const canvas = document.querySelector("[data-testid=study-canvas]") as HTMLCanvasElement | null
+    const attr = canvas?.getAttribute("data-pixel-sum")
+    if (attr) return Number(attr)
     const gl = canvas?.getContext("webgl2")
-    if (!gl) return "no WebGL2 context"
-    const dbg = gl.getExtension("WEBGL_debug_renderer_info")
-    if (!dbg) return "WebGL2 (no debug_renderer_info)"
-    const vendor = gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)
-    const renderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
-    return `${vendor} · ${renderer}`
+    if (!canvas || !gl) return 0
+    gl.finish()
+    const pw = Math.min(96, canvas.width || 96)
+    const ph = Math.min(72, canvas.height || 72)
+    const pixels = new Uint8Array(pw * ph * 4)
+    gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+    let sum = 0
+    for (let i = 0; i < pixels.length; i++) sum += pixels[i]
+    return sum
   })
 }
 
-async function waitForShaderReady(page: import("playwright").Page, studyId: string) {
+async function waitForRaf(page: import("playwright").Page, count = 2) {
+  await page.evaluate(
+    (n) =>
+      new Promise<void>((resolve) => {
+        let left = n
+        const step = () => {
+          left -= 1
+          if (left <= 0) resolve()
+          else requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      }),
+    count,
+  )
+}
+
+async function waitForStableCanvas(
+  page: import("playwright").Page,
+  studyId: string,
+  expectedTitle: string,
+  previousPixelSum: number | null,
+) {
+  await page.getByTestId("study-title").filter({ hasText: expectedTitle }).waitFor({ timeout: 90_000 })
   await page.waitForFunction(
     (id) => {
       const canvas = document.querySelector("[data-testid=study-canvas]")
-      if (!canvas) return false
       return (
-        canvas.getAttribute("data-shader-ready") === "1" &&
-        canvas.getAttribute("data-study-id") === id
+        canvas?.getAttribute("data-shader-ready") === "1" &&
+        canvas?.getAttribute("data-study-id") === id
       )
     },
     studyId,
     { timeout: 90_000 },
   )
-  await page.getByTestId("status-line").waitFor({ state: "visible" })
-  await page.waitForFunction(() => {
-    const line = document.querySelector("[data-testid=status-line]")
-    const text = line?.textContent ?? ""
-    return text.startsWith("WebGL2 ·") && !text.toLowerCase().includes("failed")
-  })
-  await page.waitForTimeout(600)
+
+  const minDelta = 25_000
+  for (let attempt = 0; attempt < 150; attempt++) {
+    await waitForRaf(page, 2)
+    const sum = await readPixelSum(page)
+    if (sum <= 0) {
+      await page.waitForTimeout(80)
+      continue
+    }
+    if (previousPixelSum != null && Math.abs(sum - previousPixelSum) < minDelta) {
+      await page.waitForTimeout(80)
+      continue
+    }
+    const stableA = sum
+    await page.waitForTimeout(200)
+    await waitForRaf(page, 2)
+    const stableB = await readPixelSum(page)
+    await page.waitForTimeout(200)
+    await waitForRaf(page, 2)
+    const stableC = await readPixelSum(page)
+    if (
+      Math.abs(stableB - stableA) < 1500 &&
+      Math.abs(stableC - stableB) < 1500 &&
+      (previousPixelSum == null || Math.abs(stableC - previousPixelSum) >= minDelta)
+    ) {
+      const title = await page.getByTestId("study-title").textContent()
+      if (title?.trim() !== expectedTitle) {
+        throw new Error(`Title drift during stable wait: ${title}`)
+      }
+      return stableC
+    }
+  }
+  throw new Error(`Canvas pixels did not stabilize for ${studyId} (${expectedTitle})`)
 }
 
 async function selectStudyAndAssert(
@@ -84,19 +153,16 @@ async function selectStudyAndAssert(
   testId: string,
   studyId: string,
   expectedTitle: string,
-) {
+  previousPixelSum: number | null,
+): Promise<StudyCalib> {
   await page.getByTestId(testId).click()
-  await page.getByTestId("study-title").waitFor({ state: "visible" })
-  const title = await page.getByTestId("study-title").textContent()
-  if (title?.trim() !== expectedTitle) {
-    throw new Error(`Title mismatch for ${studyId}: got "${title}", expected "${expectedTitle}"`)
-  }
-  await waitForShaderReady(page, studyId)
+  await waitForStableCanvas(page, studyId, expectedTitle, previousPixelSum)
   const probe = path.join(docsDir, "_probe.png")
   await page.getByTestId("study-canvas").screenshot({ path: probe })
-  const mean = pngMeanLuminance(probe)
-  if (mean < 12) throw new Error(`Study ${studyId} rendered black (mean=${mean})`)
-  return mean
+  const canvasMean = pngMeanLuminance(probe)
+  if (canvasMean < 12) throw new Error(`Study ${studyId} rendered black (mean=${canvasMean})`)
+  const pixelSum = await readPixelSum(page)
+  return { studyId, title: expectedTitle, canvasMean, pixelSum }
 }
 
 function inspectVideoFrames(webmPath: string): { frameCount: number; minMean: number; maxRightEdge: number } {
@@ -136,6 +202,8 @@ const preview = Bun.spawn(
 )
 
 const meta: Record<string, unknown> = { base, videoSize: `${VIDEO_WIDTH}x${VIDEO_HEIGHT}` }
+const videoSegments: VideoSegment[] = []
+let videoPixelSum: number | null = null
 
 try {
   await waitForOk(base)
@@ -147,25 +215,41 @@ try {
   const shotPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await shotPage.goto(base, { waitUntil: "domcontentloaded", timeout: 120_000 })
   await shotPage.getByTestId("lab-shell").waitFor({ timeout: 60_000 })
-  meta.renderer = await rendererString(shotPage)
+  meta.renderer = await shotPage.evaluate(() => {
+    const canvas = document.querySelector("[data-testid=study-canvas]") as HTMLCanvasElement | null
+    const gl = canvas?.getContext("webgl2")
+    if (!gl) return "no WebGL2"
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info")
+    if (!dbg) return "WebGL2"
+    const vendor = gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)
+    const renderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
+    return `${vendor} · ${renderer}`
+  })
 
-  const animalMean = await selectStudyAndAssert(
+  let shotPixelSum: number | null = null
+  const animalCalib = await selectStudyAndAssert(
     shotPage,
     "study-animal-04",
     "animal/04",
     "Ridged butterfly wing scales",
+    null,
   )
+  shotPixelSum = animalCalib.pixelSum
+  const animalMean = animalCalib.canvasMean
   await shotPage.screenshot({
     path: path.join(docsDir, "glsl-studies-lab-desktop-animal.png"),
     fullPage: true,
   })
 
-  const terrainMean = await selectStudyAndAssert(
-    shotPage,
-    "study-terrain-32",
-    "terrain/32",
-    "Backlit upland tree stand",
-  )
+  const terrainMean = (
+    await selectStudyAndAssert(
+      shotPage,
+      "study-terrain-32",
+      "terrain/32",
+      "Backlit upland tree stand",
+      shotPixelSum,
+    )
+  ).canvasMean
   await shotPage.screenshot({
     path: path.join(docsDir, "glsl-studies-lab-desktop-terrain.png"),
     fullPage: true,
@@ -174,12 +258,16 @@ try {
 
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await mobilePage.goto(base, { waitUntil: "domcontentloaded", timeout: 120_000 })
-  await selectStudyAndAssert(
-    mobilePage,
-    "study-animal-04",
-    "animal/04",
-    "Ridged butterfly wing scales",
-  )
+  let mobilePixelSum: number | null = null
+  mobilePixelSum = (
+    await selectStudyAndAssert(
+      mobilePage,
+      "study-animal-04",
+      "animal/04",
+      "Ridged butterfly wing scales",
+      null,
+    )
+  ).pixelSum
   await mobilePage.screenshot({
     path: path.join(docsDir, "glsl-studies-lab-mobile-animal.png"),
     fullPage: true,
@@ -189,6 +277,7 @@ try {
     "study-plants-15",
     "plants/15",
     "Strawberry",
+    mobilePixelSum,
   )
   await mobilePage.screenshot({
     path: path.join(docsDir, "glsl-studies-lab-mobile-plants.png"),
@@ -198,59 +287,127 @@ try {
 
   const videoPage = await browser.newPage({
     viewport: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT },
-    recordVideo: { dir: docsDir, size: { width: VIDEO_WIDTH, height: VIDEO_HEIGHT } },
   })
   await videoPage.goto(base, { waitUntil: "domcontentloaded", timeout: 120_000 })
   await videoPage.getByTestId("lab-shell").waitFor({ timeout: 60_000 })
+  const canvasBox = await videoPage.getByTestId("study-canvas").boundingBox()
+  if (!canvasBox) throw new Error("Missing canvas box")
+  meta.canvasCropBox = [
+    Math.floor(canvasBox.x),
+    Math.floor(canvasBox.y),
+    Math.ceil(canvasBox.x + canvasBox.width),
+    Math.ceil(canvasBox.y + canvasBox.height),
+  ]
 
-  await selectStudyAndAssert(
-    videoPage,
-    "study-animal-04",
-    "animal/04",
-    "Ridged butterfly wing scales",
-  )
+  const framesDir = path.join(docsDir, "_video-shots")
+  fs.rmSync(framesDir, { recursive: true, force: true })
+  fs.mkdirSync(framesDir, { recursive: true })
+  let frameIndex = 0
+  let timelineSec = 0
+
+  const captureFrames = async (ms: number, calib?: StudyCalib) => {
+    const shots = Math.max(1, Math.round(ms / VIDEO_FRAME_MS))
+    for (let i = 0; i < shots; i++) {
+      const framePath = path.join(framesDir, `shot-${String(frameIndex).padStart(4, "0")}.png`)
+      await videoPage.screenshot({ path: framePath })
+      const title = (await videoPage.getByTestId("study-title").textContent())?.trim() ?? ""
+      const probe = path.join(docsDir, "_frame-probe.png")
+      await videoPage.getByTestId("study-canvas").screenshot({ path: probe })
+      const canvasMean = pngMeanLuminance(probe)
+      if (canvasMean < 12) throw new Error(`Black frame at ${timelineSec}s`)
+      if (calib) {
+        if (title !== calib.title) {
+          throw new Error(`Frame title "${title}" != "${calib.title}" at t=${timelineSec}s`)
+        }
+        if (Math.abs(canvasMean - calib.canvasMean) > 28) {
+          throw new Error(
+            `Frame canvas mean ${canvasMean} != ${calib.canvasMean} for ${calib.title} at t=${timelineSec}s`,
+          )
+        }
+      }
+      frameIndex += 1
+      timelineSec += VIDEO_FRAME_MS / 1000
+    }
+  }
+
+  const pushSegment = (calib: StudyCalib, startSec: number, endSec: number) => {
+    videoSegments.push({
+      title: calib.title,
+      studyId: calib.studyId,
+      canvasMean: calib.canvasMean,
+      startSec,
+      endSec,
+    })
+  }
+
+  const recordStudy = async (testId: string, studyId: string, title: string) => {
+    const segStart = timelineSec
+    const calib = await selectStudyAndAssert(videoPage, testId, studyId, title, videoPixelSum)
+    await captureFrames(VIDEO_HOLD_MS, calib)
+    pushSegment(calib, segStart, timelineSec)
+    videoPixelSum = calib.pixelSum
+    return calib
+  }
+
+  await recordStudy("study-animal-04", "animal/04", "Ridged butterfly wing scales")
   await videoPage.getByTestId("play-pause").click()
-  await videoPage.waitForTimeout(2500)
+  await captureFrames(2500)
 
-  await selectStudyAndAssert(
-    videoPage,
-    "study-terrain-32",
-    "terrain/32",
-    "Backlit upland tree stand",
-  )
-  await videoPage.waitForTimeout(2000)
+  await recordStudy("study-terrain-32", "terrain/32", "Backlit upland tree stand")
   await videoPage.getByTestId("play-pause").click()
-  await videoPage.waitForTimeout(2500)
+  await captureFrames(2500)
 
-  await selectStudyAndAssert(
-    videoPage,
-    "study-minerals-13",
-    "minerals/13",
-    "Bismuth hopper crystal",
-  )
-  await videoPage.waitForTimeout(2000)
+  await recordStudy("study-minerals-13", "minerals/13", "Bismuth hopper crystal")
+  await captureFrames(2000)
 
-  const rawVideo = await videoPage.video()?.path()
   await videoPage.close()
   await browser.close()
 
-  if (!rawVideo || !fs.existsSync(rawVideo)) throw new Error("Missing Playwright video output")
   const target = path.join(docsDir, "glsl-studies-lab-demo-desktop.webm")
-  fs.copyFileSync(rawVideo, target)
+  const fps = 1000 / VIDEO_FRAME_MS
+  const encode = Bun.spawnSync(
+    [
+      "ffmpeg",
+      "-y",
+      "-framerate",
+      String(fps),
+      "-i",
+      path.join(framesDir, "shot-%04d.png"),
+      "-c:v",
+      "libvpx-vp9",
+      "-pix_fmt",
+      "yuv420p",
+      target,
+    ],
+    { stdout: "pipe", stderr: "pipe" },
+  )
+  if (encode.exitCode !== 0) {
+    throw new Error(`ffmpeg encode failed: ${encode.stderr.toString()}`)
+  }
+  fs.rmSync(framesDir, { recursive: true, force: true })
   const videoCheck = inspectVideoFrames(target)
   if (videoCheck.minMean < 12) {
     throw new Error(`Video has black frames (min mean=${videoCheck.minMean})`)
   }
   if (videoCheck.maxRightEdge > 40 && videoCheck.maxRightEdge < 200) {
-    throw new Error(
-      `Video shows gray letterbox band on right (edge mean=${videoCheck.maxRightEdge})`,
-    )
+    throw new Error(`Video gray letterbox band (edge mean=${videoCheck.maxRightEdge})`)
   }
 
+  meta.videoSegments = videoSegments
   meta.desktopVideo = target
   meta.luminance = { animalMean, terrainMean }
   meta.videoFrameAudit = videoCheck
-  fs.writeFileSync(path.join(docsDir, "capture-meta.json"), `${JSON.stringify(meta, null, 2)}\n`)
+  const metaPath = path.join(docsDir, "capture-meta.json")
+  fs.writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`)
+
+  const audit = Bun.spawnSync(["python3", path.join(import.meta.dir, "audit-video-sync.py"), metaPath, target], {
+    stdout: "pipe",
+    stderr: "pipe",
+  })
+  if (audit.exitCode !== 0) {
+    throw new Error(audit.stderr.toString() || audit.stdout.toString())
+  }
+  console.log(audit.stdout.toString())
   console.log(JSON.stringify(meta, null, 2))
 } finally {
   preview.kill()
