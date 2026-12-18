@@ -38,7 +38,9 @@ import {
 import { createLoadProgressState, downloadPercent, reduceLoadProgress, type LoadProgressState } from '@/lib/load-progress'
 import { paramsFromCheckpoint, validateParams, type GenerationParams } from '@/lib/params'
 import {
+  formatAdapterDisplayName,
   formatAvailabilityForDisplay,
+  formatLimitsSummary,
   formatWebGpuSummary,
   probeWebGpu,
   type ModelAvailabilityState,
@@ -46,9 +48,18 @@ import {
 } from '@/lib/webgpu-diagnostics'
 
 const PRESET_PROMPTS = [
-  'A lantern-lit alley in Kyoto after rain, reflections, 35mm photo',
-  'An icy bonsai tree in a misty forest, snowy mountains beyond, photorealistic',
-  'Flat vector icon of a rocket leaving a planet, teal and coral palette',
+  {
+    label: 'Kyoto alley',
+    prompt: 'A lantern-lit alley in Kyoto after rain, reflections, 35mm photo',
+  },
+  {
+    label: 'Icy bonsai',
+    prompt: 'An icy bonsai tree in a misty forest, snowy mountains beyond, photorealistic',
+  },
+  {
+    label: 'Rocket icon',
+    prompt: 'Flat vector icon of a rocket leaving a planet, teal and coral palette',
+  },
 ] as const
 
 export function DiffusersLab() {
@@ -246,7 +257,9 @@ export function DiffusersLab() {
           <Card data-testid="diagnostics-card">
             <CardHeader>
               <CardTitle className="text-lg">WebGPU & availability</CardTitle>
-              <CardDescription>Adapter limits and `DiffusionPipeline.checkAvailability`</CardDescription>
+              <CardDescription>
+                Adapter limits and <code>DiffusionPipeline.checkAvailability</code>
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <dl className="grid gap-1">
@@ -257,7 +270,13 @@ export function DiffusersLab() {
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">Adapter</dt>
                   <dd className="text-right" data-testid="adapter-description">
-                    {webGpu?.adapterDescription ?? webGpu?.adapterDevice ?? '—'}
+                    {webGpu ? formatAdapterDisplayName(webGpu) : '—'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-muted-foreground">Limits</dt>
+                  <dd className="text-right text-xs" data-testid="adapter-limits">
+                    {webGpu ? formatLimitsSummary(webGpu.limits) : '—'}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -360,14 +379,14 @@ export function DiffusersLab() {
                 <div className="flex flex-wrap gap-2">
                   {PRESET_PROMPTS.map((preset) => (
                     <Button
-                      key={preset}
+                      key={preset.label}
                       type="button"
                       variant="secondary"
                       size="sm"
                       data-testid="preset-prompt"
-                      onClick={() => setParams((p) => ({ ...p, prompt: preset }))}
+                      onClick={() => setParams((p) => ({ ...p, prompt: preset.prompt }))}
                     >
-                      Preset
+                      {preset.label}
                     </Button>
                   ))}
                 </div>

@@ -6,6 +6,7 @@ export interface GpuAdapterLimitsSummary {
 
 export interface WebGpuDiagnosticState {
   hasNavigatorGpu: boolean
+  hasAdapter: boolean
   adapterDescription: string | null
   adapterVendor: string | null
   adapterArchitecture: string | null
@@ -14,6 +15,12 @@ export interface WebGpuDiagnosticState {
   limits: GpuAdapterLimitsSummary
   fallbackMessage: string | null
   errorMessage: string | null
+}
+
+function trimOrNull(value: string | null | undefined): string | null {
+  if (value == null) return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
 }
 
 function formatLimits(adapter: GPUAdapter): GpuAdapterLimitsSummary {
@@ -25,9 +32,35 @@ function formatLimits(adapter: GPUAdapter): GpuAdapterLimitsSummary {
   }
 }
 
+export function formatAdapterDisplayName(state: WebGpuDiagnosticState): string {
+  if (!state.hasAdapter) return '—'
+  const vendorArch = [state.adapterVendor, state.adapterArchitecture].filter(Boolean).join(' / ')
+  return (
+    state.adapterDescription ||
+    state.adapterDevice ||
+    vendorArch ||
+    (state.hasAdapter ? 'WebGPU adapter' : '—')
+  )
+}
+
+export function formatLimitsSummary(limits: GpuAdapterLimitsSummary): string {
+  const parts: string[] = []
+  if (limits.maxTextureDimension2D != null) {
+    parts.push(`tex2D ${limits.maxTextureDimension2D.toLocaleString()}`)
+  }
+  if (limits.maxBufferSize != null) {
+    parts.push(`buf ${limits.maxBufferSize.toLocaleString()}`)
+  }
+  if (limits.maxStorageBufferBindingSize != null) {
+    parts.push(`storage ${limits.maxStorageBufferBindingSize.toLocaleString()}`)
+  }
+  return parts.length > 0 ? parts.join(' · ') : '—'
+}
+
 export async function probeWebGpu(): Promise<WebGpuDiagnosticState> {
   const base: WebGpuDiagnosticState = {
     hasNavigatorGpu: typeof navigator !== 'undefined' && 'gpu' in navigator,
+    hasAdapter: false,
     adapterDescription: null,
     adapterVendor: null,
     adapterArchitecture: null,
@@ -51,11 +84,12 @@ export async function probeWebGpu(): Promise<WebGpuDiagnosticState> {
       base.fallbackMessage = 'No WebGPU adapter was returned. Update GPU drivers or try another browser.'
       return base
     }
+    base.hasAdapter = true
     const info = adapter.info
-    base.adapterDescription = info.description ?? null
-    base.adapterVendor = info.vendor ?? null
-    base.adapterArchitecture = info.architecture ?? null
-    base.adapterDevice = info.device ?? null
+    base.adapterDescription = trimOrNull(info.description)
+    base.adapterVendor = trimOrNull(info.vendor)
+    base.adapterArchitecture = trimOrNull(info.architecture)
+    base.adapterDevice = trimOrNull(info.device)
     base.features = [...adapter.features].sort()
     base.limits = formatLimits(adapter)
     if (!base.features.includes('shader-f16')) {
@@ -85,9 +119,8 @@ export function formatAvailabilityForDisplay(state: ModelAvailabilityState | nul
 export function formatWebGpuSummary(state: WebGpuDiagnosticState): string {
   if (!state.hasNavigatorGpu) return 'WebGPU: missing'
   if (state.errorMessage) return `WebGPU error: ${state.errorMessage}`
-  if (!state.adapterDescription && !state.adapterDevice) return 'WebGPU: no adapter'
-  const name =
-    state.adapterDescription || state.adapterDevice || state.adapterVendor || 'adapter'
+  if (!state.hasAdapter) return 'WebGPU: no adapter'
+  const name = formatAdapterDisplayName(state)
   const f16 = state.features.includes('shader-f16') ? 'shader-f16' : 'no shader-f16'
   return `${name} · ${f16}`
 }

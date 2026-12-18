@@ -1,6 +1,6 @@
 {
-  "auditedAtUtc": "2026-12-18T17:11:21.948Z",
-  "cutoffUtc": "2026-12-15T17:11:10.183Z",
+  "auditedAtUtc": "2026-12-18T17:17:49.469Z",
+  "cutoffUtc": "2026-12-15T17:17:38.730Z",
   "packageCount": 408,
   "ineligibleCount": 0,
   "allEligible": true,
@@ -2457,7 +2457,7 @@
   "ineligible": [],
   "bunAudit": {
     "status": 0,
-    "stdout": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 366 packages) [106.00ms]",
+    "stdout": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 366 packages) [109.00ms]",
     "stderr": ""
   }
 }
