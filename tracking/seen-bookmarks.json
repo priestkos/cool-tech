@@ -1527,6 +1527,24 @@
         "version": "0.14.0",
         "note": "Sai approved this on Dec 15, 2026 at 4:40 PM IST (\"Build both\"). Real maxliebscher/WeedsJS code at 538864c (0.14.0). Demo slug weedsjs-meadow-lab (apps/weedsjs-meadow-lab); merged in PR #243 (c19a4921)."
       }
+    },
+    {
+      "id": "diffusers-browser-lab",
+      "title": "Diffusers.js Browser Lab",
+      "url": "https://github.com/huggingface/diffusers.js",
+      "date": "2026-12-18",
+      "sourceRefs": [
+        "https://github.com/huggingface/diffusers.js",
+        "https://www.npmjs.com/package/@huggingface/diffusers",
+        "https://x.com/xenovacom/status/2132896217134682610"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "package": "@huggingface/diffusers@0.0.1-preview.1",
+        "published": "2026-12-15T16:55:57.829Z",
+        "license": "Apache-2.0",
+        "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\"). Real @huggingface/diffusers@0.0.1-preview.1. Demo slug diffusers-browser-lab (apps/diffusers-browser-lab); merged in PR #246 (93ddfcd)."
+      }
     }
   ],
   "skipped": [
