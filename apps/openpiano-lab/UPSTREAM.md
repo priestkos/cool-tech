@@ -26,11 +26,13 @@
 
 ## Vendored source files (import graph)
 
+Pruned from upstream `score` (not used by MIDI-only lab): `abc/compile.ts`, `midi/write.ts`, `theory.ts`.
+
 ```
 vendor/openpiano/audio/ (src + synth-sample.ts)
 vendor/openpiano/fingering/src/
 vendor/openpiano/motion/src/
-vendor/openpiano/score/src/
+vendor/openpiano/score/src/ (types, midi/parse, catalogue only)
 vendor/openpiano/stage/src/
 src/ (player shell from apps/web)
 ```
