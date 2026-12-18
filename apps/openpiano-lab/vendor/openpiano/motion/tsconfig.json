@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist-types"
+  },
+  "references": [
+    {
+      "path": "../score"
+    }
+  ],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.json"
+  ]
+}

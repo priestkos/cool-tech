@@ -1,0 +1,82 @@
+[
+  {
+    "path": "classics/015.mid",
+    "composer": "Johann Sebastian Bach",
+    "title": "Prelude and Fugue in C major, WTC Book 1 No. 1, BWV 846",
+    "seconds": 227,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/bach.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/029.mid",
+    "composer": "Ludwig van Beethoven",
+    "title": "Moonlight Sonata, Op. 27 No. 2: I. Adagio sostenuto",
+    "seconds": 368,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/beeth.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/041.mid",
+    "composer": "Ludwig van Beethoven",
+    "title": "Für Elise",
+    "seconds": 167,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/beeth.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/088.mid",
+    "composer": "Frédéric Chopin",
+    "title": "Nocturne in D-flat major, Op. 27 No. 2",
+    "seconds": 310,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/chopin.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/103.mid",
+    "composer": "Frédéric Chopin",
+    "title": "Prelude in D-flat major, Op. 28 No. 15 (Raindrop)",
+    "seconds": 273,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/chopin.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/141.mid",
+    "composer": "Claude Debussy",
+    "title": "Clair de lune",
+    "seconds": 250,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/debuss.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/192.mid",
+    "composer": "Franz Liszt",
+    "title": "Liebestraum No. 3",
+    "seconds": 250,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/liszt.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  },
+  {
+    "path": "classics/231.mid",
+    "composer": "Wolfgang Amadeus Mozart",
+    "title": "Sonata in A major, K. 331: III. Alla turca",
+    "seconds": 191,
+    "author": "Bernd Krueger",
+    "source": "http://www.piano-midi.de/mozart.htm",
+    "license": "CC BY-SA 3.0 DE",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  }
+]

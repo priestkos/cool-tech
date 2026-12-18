@@ -1,0 +1,17 @@
+{
+  "id": "openpiano-lab",
+  "title": "OpenPiano Lab",
+  "url": "https://github.com/qiao/openpiano",
+  "date": "2026-12-18",
+  "sourceRefs": [
+    "https://x.com/xueqiaoxu/status/2132955113333629352",
+    "https://github.com/qiao/openpiano"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "fd63b7a01c65d2092565641944ad454b2d78f7a4",
+    "commitDate": "2026-12-15T22:36:03Z",
+    "license": "MIT",
+    "note": "Vendored score/fingering/motion/stage/audio from fd63b7a. Salamander FLAC omitted; Web Audio synth fallback. Static Vite app (not listed in make-index PENDING)."
+  }
+}
