@@ -33,6 +33,34 @@ describe('instance count', () => {
     expect(usedTriangleCountAsInstances(rendererTriangles, rendererTriangles)).toBe(true)
   })
 
+  test('null field counts as zero', () => {
+    expect(countPlantInstances(null)).toBe(0)
+    expect(countPlantInstances(undefined)).toBe(0)
+  })
+
+  test('InstancedMesh count is used once and non-instanced meshes are ignored', () => {
+    const root = {
+      traverse(fn: (obj: unknown) => void) {
+        fn({
+          isInstancedMesh: true,
+          count: 10,
+          isMesh: true,
+          geometry: { isInstancedBufferGeometry: true, instanceCount: 99 },
+        })
+        fn({
+          isMesh: true,
+          geometry: { isInstancedBufferGeometry: true, instanceCount: 4 },
+        })
+        fn({
+          isMesh: true,
+          geometry: { isInstancedBufferGeometry: true },
+        })
+        fn({ isMesh: true, geometry: { instanceCount: 500 } })
+      },
+    }
+    expect(countPlantInstances(root)).toBe(14)
+  })
+
   test('legacy fallback would have matched triangles exactly', () => {
     const instances = countPlantInstances(mockField(0))
     const triangles = 4_953_220

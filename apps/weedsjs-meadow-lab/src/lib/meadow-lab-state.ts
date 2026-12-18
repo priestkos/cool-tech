@@ -95,6 +95,12 @@ export const defaultMeadowLabState = (): MeadowLabState => ({
   ballStrength: 0,
 })
 
+export function sliderValue(v: number | readonly number[]): number {
+  if (typeof v === 'number') return v
+  const first = v[0]
+  return typeof first === 'number' ? first : 0
+}
+
 export function parseSeedInput(raw: string | number): number {
   const n = typeof raw === 'number' ? raw : Number.parseInt(raw, 10)
   if (!Number.isFinite(n)) return DEFAULT_SEED

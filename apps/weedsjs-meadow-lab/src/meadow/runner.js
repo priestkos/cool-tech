@@ -12,6 +12,7 @@ import { controls } from './controls.js'
 import { flowerStrip, labHeight, vineRows } from './plots.js'
 import { createMeadowTuning } from './tuning-core.js'
 import { countPlantInstances } from '../lib/instance-count.ts'
+import { requiresFieldRebuild } from '../lib/meadow-lab-state.ts'
 
 const grassStyleIndex = { meadow: 0, painterly: 1, lawn: 2 }
 
@@ -306,23 +307,10 @@ export async function createMeadowRunner(mount, hooks = {}) {
     setState(patch) {
       const prev = { ...labState }
       labState = { ...labState, ...patch }
-      if (
-        prev.collection !== labState.collection ||
-        prev.biome !== labState.biome ||
-        prev.crop !== labState.crop ||
-        prev.grassStyle !== labState.grassStyle ||
-        prev.seed !== labState.seed ||
-        prev.density !== labState.density
-      ) {
+      if (requiresFieldRebuild(prev, labState)) {
         rebuild()
       } else {
         if (
-          prev.density !== labState.density &&
-          tuning
-        ) {
-          tuning.setDensity(labState.density)
-          buildField()
-        } else if (
           prev.windStrength !== labState.windStrength ||
           prev.windBearingDeg !== labState.windBearingDeg
         ) {
