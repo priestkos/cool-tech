@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {vec3,sin,mix,smoothstep,min,max,varying} from 'three/tsl'
+import { labHeight } from '../lib/lab-height.ts'
 import {
   createCrop,
   createGrass,
@@ -10,8 +11,7 @@ import {
   vineyardProfile,
 } from '../../vendor/weedsjs/field.js'
 
-export const labHeight=(x,z)=>.19*Math.sin(.63*x+.26*z)+.115*Math.sin(z*.84)+.06*Math.cos(x*1.1-z*.6)
-  -.014*Math.max(0,Math.hypot(x,z)-19)**2
+export { labHeight }
 
 // The lab reuses a single terrain. Replace edgeAt with a signed distance
 // from a project's path or parcel, and moistureAt with its own soil map.

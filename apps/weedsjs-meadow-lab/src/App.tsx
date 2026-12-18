@@ -19,6 +19,7 @@ import {
   lodLabel,
   parseSeedInput,
   patchMeadowLabState,
+  sliderValue,
 } from '@/lib/meadow-lab-state'
 import { probeGpuCapability } from '@/lib/gpu-capability'
 import { cn } from '@/lib/utils'
@@ -27,12 +28,6 @@ const base = import.meta.env.BASE_URL
 
 const selectClass =
   'border-input bg-background ring-offset-background flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
-
-function sliderValue(v: number | readonly number[]): number {
-  if (typeof v === 'number') return v
-  const first = v[0]
-  return typeof first === 'number' ? first : 0
-}
 
 export default function App() {
   const gpu = useMemo(() => probeGpuCapability(), [])
