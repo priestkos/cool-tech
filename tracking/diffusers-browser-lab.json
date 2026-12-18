@@ -1,0 +1,18 @@
+{
+  "id": "diffusers-browser-lab",
+  "title": "Diffusers.js Browser Lab",
+  "url": "https://github.com/huggingface/diffusers.js",
+  "date": "2026-12-18",
+  "sourceRefs": [
+    "https://github.com/huggingface/diffusers.js",
+    "https://www.npmjs.com/package/@huggingface/diffusers",
+    "https://x.com/xenovacom/status/2132896217134682610"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "package": "@huggingface/diffusers@0.0.1-preview.1",
+    "published": "2026-12-15T16:55:57.829Z",
+    "license": "Apache-2.0",
+    "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\")."
+  }
+}
