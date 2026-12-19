@@ -136,6 +136,13 @@ const PENDING = [
     reason:
       "Runs the real unslop-anything detector (scanSource) via Bun.serve on loopback; the static bundle cannot load the Node detector module.",
   },
+  {
+    group: "process",
+    slug: "tla-ts-lab",
+    title: "TLA-ts Lab",
+    reason:
+      "TLA-ts compile() records a Node 26 host realm and cannot run in the browser or on Bun; verification is POST /api/verify via Bun.serve spawning a Node 26 worker.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
