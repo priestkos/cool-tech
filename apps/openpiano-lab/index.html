@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080909" />
+    <title>OpenPiano Lab</title>
+    <meta name="description" content="3D WebGL piano player with biomechanical hands and curated classical MIDI." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="player" class="pending boot">
+      <div id="screen">
+        <canvas id="scene" role="img" width="1280" height="720" aria-label="OpenPiano 3D upright piano performance"></canvas>
+      </div>
+<header class="chrome">
+        <div class="identity">
+          <svg
+            class="mark"
+            viewBox="0 0 632 460"
+            shape-rendering="geometricPrecision"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="mark-o" x1=".13" x2=".85" y2="1">
+                <stop stop-color="#fff2d5" />
+                <stop offset=".28" stop-color="#e9c58d" />
+                <stop offset=".57" stop-color="#c49b66" />
+                <stop offset=".83" stop-color="#e8c38b" />
+                <stop offset="1" stop-color="#fff0d0" />
+              </linearGradient>
+              <linearGradient id="mark-stem" x2=".25" y2="1">
+                <stop stop-color="#a77e4d" />
+                <stop offset=".24" stop-color="#d6ae77" />
+                <stop offset=".72" stop-color="#e4bf85" />
+                <stop offset="1" stop-color="#f6d9a4" />
+              </linearGradient>
+              <linearGradient id="mark-sweep" y1=".7" y2=".3">
+                <stop stop-color="#d1ad78" />
+                <stop offset=".28" stop-color="#fff1d0" />
+                <stop offset=".57" stop-color="#fff5df" />
+                <stop offset=".75" stop-color="#f2d5a3" />
+                <stop offset=".9" stop-color="#c69e6a" />
+                <stop offset="1" stop-color="#e4bc83" />
+              </linearGradient>
+              <g id="mark-shape">
+                <path
+                  fill="url(#mark-o)"
+                  d="M243 0c104 0 187 85 187 189s-83 187-186 187S52 293 52 190 141 0 243 0Zm0 14c-86 0-155 79-155 176s70 172 156 172 154-78 154-173S329 14 243 14Z"
+                />
+                <path
+                  fill="url(#mark-stem)"
+                  d="M398 163l27-17c4 14 5 28 5 43v218c0 31 9 41 51 42v11H347v-11c42-1 51-11 51-42Z"
+                />
+                <path
+                  fill="url(#mark-sweep)"
+                  d="M0 267c22 50 56 68 109 60 95-10 181-114 289-170 43-22 85-32 121-30 67 1 112 38 112 91 0 67-56 109-130 109h-71v-14h71c55 0 95-35 95-94 0-46-32-78-78-78-44-2-80 11-116 29-109 56-193 159-291 166C57 343 23 324 0 267Z"
+                />
+              </g>
+            </defs>
+            <use href="#mark-shape" />
+          </svg>
+          OpenPiano Lab
+        </div>
+        <div class="files">
+          <input type="file" accept=".mid,.midi,.kar,audio/midi,audio/x-midi" id="file" hidden />
+          <button class="pill" id="open" aria-label="Open MIDI" title="Open a MIDI file">
+            <i data-lucide="upload"></i><span>Open MIDI</span>
+          </button>
+          <span class="header-sep" aria-hidden="true"></span>
+          <button class="pill" id="about" aria-label="About" title="About OpenPiano">
+            <i data-lucide="info"></i><span>About</span>
+          </button>
+          <a
+            class="pill icon-pill"
+            id="github"
+            href="https://github.com/qiao/openpiano"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub repository"
+            title="View on GitHub"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2C6.48 2 2 6.58 2 12.24c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.24C22 6.58 17.52 2 12 2Z"
+              />
+            </svg>
+          </a>
+        </div>
+        </header>
+
+      <div class="transport chrome">
+        <div class="timeline">
+          <time id="elapsed">0:00</time>
+          <div class="track">
+            <span id="played"></span>
+            <input
+              id="seek"
+              type="range"
+              aria-label="Seek"
+              min="0"
+              max="100"
+              value="0"
+              step="0.001"
+            />
+            <output id="hoverTime" hidden></output>
+          </div>
+          <time id="total">0:00</time>
+        </div>
+        <div class="controls">
+          <div class="deck">
+            <div class="playback">
+              <button id="previous" aria-label="Previous piece" title="Previous piece (P)">
+                <i data-lucide="skip-back"></i>
+              </button>
+              <button id="play" aria-label="Play" title="Play (Space)" disabled>
+                <i data-lucide="play"></i><i data-lucide="pause"></i>
+              </button>
+              <button id="restart" aria-label="Restart" title="Restart (R)">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+              <button id="next" aria-label="Next piece" title="Next piece (N)">
+                <i data-lucide="skip-forward"></i>
+              </button>
+            </div>
+            <div class="select chooser">
+              <button
+                class="piece"
+                id="score"
+                aria-controls="library"
+                aria-expanded="false"
+                title="Choose a piece (L)"
+              >
+                <span class="name"
+                  ><span id="title"></span><i data-lucide="chevrons-up-down"></i
+                ></span>
+                <span id="composer" hidden></span>
+              </button>
+              <div class="pop up" id="library" role="group" aria-label="Pieces" hidden>
+                <label class="find">
+                  <i data-lucide="search"></i>
+                  <input
+                    id="find"
+                    type="search"
+                    placeholder="Find a composer or a piece"
+                    aria-label="Find a composer or a piece"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span id="count" aria-live="polite"></span>
+                </label>
+                <div id="pieces"></div>
+                <p id="none" role="status" aria-live="polite" hidden>No piece matches.</p>
+              </div>
+            </div>
+          </div>
+          <div class="tools">
+            <div class="tool-group tool-audio">
+              <div class="sound">
+                <button id="mute" aria-label="Mute" title="Mute (M)">
+                  <i data-lucide="volume-2"></i><i data-lucide="volume-x"></i>
+                </button>
+                <input
+                  id="volume"
+                  aria-label="Volume"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.85"
+                />
+              </div>
+              <div class="select speed-select">
+                <button class="chip" id="speed" aria-controls="speeds" aria-expanded="false">
+                  <span id="rateName">1×</span>
+                </button>
+                <div class="pop up" id="speeds" role="group" aria-labelledby="rateTitle" hidden>
+                  <h3 id="rateTitle">Speed</h3>
+                  <div
+                    id="rates"
+                    class="segments"
+                    role="radiogroup"
+                    aria-labelledby="rateTitle"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <span class="tool-sep" aria-hidden="true"></span>
+            <div class="tool-group tool-stage">
+              <div class="select">
+                <button class="chip" id="camera" aria-controls="cameras" aria-expanded="false">
+                  <i data-lucide="video"></i><span id="angleName">Auto</span>
+                </button>
+                <div class="pop up" id="cameras" role="group" aria-labelledby="angleTitle" hidden>
+                  <h3 id="angleTitle">Camera</h3>
+                  <div id="angles" role="radiogroup" aria-labelledby="angleTitle"></div>
+                </div>
+              </div>
+              <button id="hands" aria-label="Hands" aria-pressed="true">
+                <i data-lucide="hand"></i>
+              </button>
+            </div>
+            <span class="tool-sep" aria-hidden="true"></span>
+            <div class="tool-group tool-view">
+              <button class="chip" id="frame" aria-pressed="false">Cinematic</button>
+              <button id="full" aria-label="Full screen" title="Full screen (F)">
+                <i data-lucide="maximize"></i><i data-lucide="minimize"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside id="noteReadout" class="note-readout" aria-live="polite" hidden>
+        <p class="note-readout-label">Active notes</p>
+        <ul id="noteList"></ul>
+      </aside>
+      <div id="drop" hidden>
+        <i data-lucide="file-music"></i>
+        <h2>Drop your MIDI file</h2>
+        <p>The file stays on this device.</p>
+      </div>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+      <div id="busy" role="status">
+        <span class="meter"></span><span id="status">Preparing the piano</span>
+      </div>
+      <dialog id="details" aria-labelledby="aboutTitle">
+        <button aria-label="Close" class="close" data-close><i data-lucide="x"></i></button>
+        <h2 id="aboutTitle">OpenPiano Lab</h2>
+        <p class="about-lead">
+          Interactive demo of OpenPiano: WebGL upright piano, biomechanical hands, curated classical
+          MIDI, and local file upload. Audio uses a Web Audio synthesizer in this build (no Salamander FLAC bank).
+        </p>
+        <section class="about-score" aria-labelledby="detailTitle">
+          <span class="about-eyebrow">Current score</span>
+          <h3 id="detailTitle">Score</h3>
+          <p id="caption"></p>
+          <p id="credit" hidden></p>
+          <div id="permalink" hidden></div>
+          <p id="warnings" hidden></p>
+        </section>
+        <div class="buttons">
+          <button class="secondary" data-open>Open MIDI</button>
+        </div>
+        <footer>
+          <a href="https://github.com/qiao/openpiano" target="_blank" rel="noopener">Upstream</a>
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en" target="_blank" rel="noopener">MIDI licence (CC BY-SA 3.0 DE)</a>
+        </footer>
+      </dialog>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker"],
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "paths": {
+      "@openpiano/score": ["./vendor/openpiano/score/src/index.ts"],
+      "@openpiano/fingering": ["./vendor/openpiano/fingering/src/index.ts"],
+      "@openpiano/motion": ["./vendor/openpiano/motion/src/index.ts"],
+      "@openpiano/stage": ["./vendor/openpiano/stage/src/index.ts"],
+      "@openpiano/audio": ["./vendor/openpiano/audio/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "vendor/openpiano/**/src/**/*.ts"],
+  "exclude": ["tests/**"]
+}
