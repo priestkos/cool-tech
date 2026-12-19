@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   averageStepMs,
   createGenerationTimingState,
+  elapsedMs,
   finishGenerationTiming,
   recordDenoiseStep,
   startGenerationTiming,
@@ -16,5 +17,22 @@ describe('generation timing', () => {
     state = finishGenerationTiming(state, 'done')
     expect(state.samples).toHaveLength(2)
     expect(averageStepMs(state)).toBe(100)
+  })
+
+  test('elapsed and average stay null until timing starts', () => {
+    const idle = createGenerationTimingState()
+    expect(elapsedMs(idle)).toBeNull()
+    expect(averageStepMs(idle)).toBeNull()
+  })
+
+  test('a later loading start keeps the original startedAt', () => {
+    let state = startGenerationTiming(createGenerationTimingState(), 'loading')
+    const startedAt = state.startedAt
+    state = startGenerationTiming(state, 'generating')
+    expect(state.startedAt).toBe(startedAt)
+    expect(state.samples).toEqual([])
+    state = finishGenerationTiming(state, 'cancelled')
+    expect(state.stage).toBe('cancelled')
+    expect(elapsedMs(state)).toBeGreaterThanOrEqual(0)
   })
 })
