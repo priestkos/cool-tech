@@ -1562,6 +1562,25 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 17, 2026 at 9:27 AM IST (\"Build both\"). Real qiao/openpiano code at fd63b7a. Demo slug openpiano-lab (apps/openpiano-lab); merged in PR #248 (42c568b)."
       }
+    },
+    {
+      "id": "tla-ts-lab",
+      "title": "TLA-ts Lab",
+      "url": "https://github.com/aidenybai/tla-ts",
+      "date": "2026-12-19",
+      "sourceRefs": [
+        "https://github.com/aidenybai/tla-ts",
+        "https://www.npmjs.com/package/tla/v/0.0.21",
+        "https://x.com/aidenybai/status/2133966772025901418"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "npmVersion": "0.0.21",
+        "npmPublishedUtc": "2026-12-10T16:33:21.224Z",
+        "gitCommit": "b823721c2abe89310a0e3473aec1cdb603b52f23",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\"). Real tla@0.0.21 code (Node 26 worker behind Bun API; listed in PENDING). Demo slug tla-ts-lab (apps/tla-ts-lab); merged in PR #250 (1c2bebb)."
+      }
     }
   ],
   "skipped": [
