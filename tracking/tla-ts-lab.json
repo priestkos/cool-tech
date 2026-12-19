@@ -1,0 +1,19 @@
+{
+  "id": "tla-ts-lab",
+  "title": "TLA-ts Lab",
+  "url": "https://github.com/aidenybai/tla-ts",
+  "date": "2026-12-19",
+  "sourceRefs": [
+    "https://github.com/aidenybai/tla-ts",
+    "https://www.npmjs.com/package/tla/v/0.0.21",
+    "https://x.com/aidenybai/status/2133966772025901418"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersion": "0.0.21",
+    "npmPublishedUtc": "2026-12-10T16:33:21.224Z",
+    "gitCommit": "b823721c2abe89310a0e3473aec1cdb603b52f23",
+    "license": "MIT",
+    "note": "Sai approved this on Sat Dec 19, 2026 at 9:21 AM IST (\"Build both\"). Node 26 worker required for compile; not static-hostable."
+  }
+}
