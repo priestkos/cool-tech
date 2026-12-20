@@ -1,0 +1,18 @@
+{
+  "id": "allweatherjs-storm-lab",
+  "title": "AllWeatherJS Storm Lab",
+  "url": "https://github.com/maxliebscher/AllWeatherJS",
+  "date": "2026-12-20",
+  "sourceRefs": [
+    "https://github.com/maxliebscher/AllWeatherJS",
+    "https://x.com/maxliebscher/status/2133482793682309494"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "4876307de96e7be156c8932195aa4bba9bb71f4f",
+    "committed": "2026-12-17T08:31:00Z",
+    "license": "MIT",
+    "version": "0.2.1",
+    "note": "Sai approved this on Dec 18, 2026 at 10:28 AM IST (\"Build both, schedule Gelatin 1.7.3 and Allweatherjs\")."
+  }
+}
