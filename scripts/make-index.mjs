@@ -143,6 +143,13 @@ const PENDING = [
     reason:
       "TLA-ts compile() records a Node 26 host realm and cannot run in the browser or on Bun; verification is POST /api/verify via Bun.serve spawning a Node 26 worker.",
   },
+  {
+    group: "process",
+    slug: "anagram-detector-lab",
+    title: "Anagram Detector Lab",
+    reason:
+      "Runs the vendored MIT cal-data-audit/anagram Ettin 400M detector on Python 3.11+ / PyTorch CPU behind POST /api/analyze; first run downloads ~1.58 GB Hugging Face weights at runtime.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))

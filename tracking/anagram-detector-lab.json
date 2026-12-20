@@ -1,0 +1,18 @@
+{
+  "id": "anagram-detector-lab",
+  "title": "Anagram Detector Lab",
+  "url": "https://github.com/cal-data-audit/anagram",
+  "date": "2026-12-20",
+  "sourceRefs": [
+    "https://x.com/CoderBak/status/2133593355460423973",
+    "https://github.com/cal-data-audit/anagram",
+    "https://huggingface.co/cal-data-audit/anagram-detector"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "pinnedCommit": "78fec08c52a7c0d83512bc1a415ef3088eafc368",
+    "license": "MIT",
+    "weightsRevision": "68493e3c88e4ff439c3d73a3d28a55f0ba00657c",
+    "note": "Python/PyTorch CPU backend; HF Ettin 400M weights downloaded at runtime with no stated HF license."
+  }
+}
