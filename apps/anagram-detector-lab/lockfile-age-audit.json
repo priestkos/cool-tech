@@ -1,0 +1,36 @@
+{
+  "auditedAtUtc": "2026-12-20T16:00:38.332Z",
+  "cutoffUtc": "2026-12-17T15:55:00.000Z",
+  "minimumAgeHours": 72,
+  "upstreamPin": "cal-data-audit/anagram@78fec08c52a7c0d83512bc1a415ef3088eafc368",
+  "bun": {
+    "packageCount": 398,
+    "ineligibleCount": 0,
+    "allEligible": true,
+    "auditCommand": "bun audit",
+    "auditOk": true,
+    "ineligible": []
+  },
+  "python": {
+    "requirements": [
+      "numpy==2.3.5",
+      "markdown-it-py==4.2.0",
+      "regex==2026.11.7",
+      "PyYAML==6.0.3",
+      "torch==2.14.0",
+      "numba==0.65.0",
+      "fasttext-numpy2-wheel==0.9.2",
+      "safetensors==0.8.0",
+      "scikit-learn==1.9.1",
+      "huggingface-hub==1.33.0",
+      "filelock==4.6.1",
+      "transformers==5.19.0",
+      "tokenizers==0.23.3",
+      "typer==0.29.4"
+    ],
+    "pipAuditExitCode": 0,
+    "pipAuditOk": true,
+    "pipAuditStdout": "",
+    "pipAuditStderr": "No known vulnerabilities found"
+  }
+}
