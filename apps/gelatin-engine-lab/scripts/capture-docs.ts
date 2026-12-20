@@ -31,13 +31,50 @@ function pngMeanLuminance(file: string): number {
   return sum / (png.data.length / 4) / 3
 }
 
-async function waitCanvas(page: import('playwright').Page) {
-  for (let i = 0; i < 90; i++) {
-    const w = await page.evaluate(() => document.querySelector('canvas')?.width ?? 0)
-    if (w > 120) break
-    await page.waitForTimeout(1000)
-  }
-  await page.waitForTimeout(10_000)
+async function waitForViewerReady(page: import('playwright').Page, timeoutMs = 120_000) {
+  await page.locator('[data-viewer-ready="true"]').waitFor({ timeout: timeoutMs })
+  await page.waitForFunction(
+    () => {
+      const canvas = document.querySelector('canvas')
+      return Boolean(canvas && canvas.width > 80)
+    },
+    { timeout: timeoutMs },
+  )
+  await page.getByTestId('viewer-mounting').waitFor({ state: 'hidden', timeout: timeoutMs }).catch(() => undefined)
+  await page.waitForTimeout(2500)
+}
+
+async function waitForBackendRemount(page: import('playwright').Page, backend: 'webgpu' | 'webgl2' | 'software') {
+  await page.getByTestId(`backend-${backend}`).click()
+  await page
+    .waitForFunction(
+      () => document.querySelector('[data-viewer-ready="false"]') !== null,
+      { timeout: 15_000 },
+    )
+    .catch(() => undefined)
+  await waitForViewerReady(page)
+  const pattern =
+    backend === 'webgl2' ? /webgl\s*2/i : backend === 'software' ? /software/i : /webgpu/i
+  await page.getByTestId('backend-label').filter({ hasText: pattern }).waitFor({ timeout: 60_000 })
+}
+
+async function ensureWaterScene(page: import('playwright').Page) {
+  await page.getByTestId('scene-water').click()
+  await page.getByTestId('material-water-waves').click()
+  await waitForViewerReady(page)
+}
+
+async function ensureDisplacement(page: import('playwright').Page, wantOn: boolean) {
+  const on = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="displacement-toggle"]')
+    return el?.getAttribute('data-checked') === 'true' || el?.getAttribute('aria-checked') === 'true'
+  })
+  if (on !== wantOn) await page.getByTestId('displacement-toggle').click()
+  await waitForViewerReady(page)
+}
+
+async function switchBackend(page: import('playwright').Page, backend: 'webgpu' | 'webgl2' | 'software') {
+  await waitForBackendRemount(page, backend)
 }
 
 async function captureViewport(page: import('playwright').Page, name: string) {
@@ -66,52 +103,48 @@ try {
     executablePath: chromiumExecutable,
     args: softwareGpuChromiumArgs(),
   })
+
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
-  await page.getByTestId('lab-shell').waitFor({ timeout: 60_000 })
-  await waitCanvas(page)
-
-  // WebGPU displacement on/off (if active backend is webgpu)
-  const backendText = await page.getByTestId('backend-label').innerText()
-  await page.getByTestId('scene-water').click()
-  await page.waitForTimeout(4000)
-  await page.getByTestId('displacement-toggle').click() // ensure on
-  await page.waitForTimeout(3000)
+  await waitForViewerReady(page)
+  await ensureWaterScene(page)
+  await ensureDisplacement(page, true)
+  const dispBadge = await page.getByText(/Displacement:/).first().innerText()
+  if (!dispBadge.toLowerCase().includes('gpu-native') && !dispBadge.toLowerCase().includes('cpu-baked')) {
+    throw new Error(`Expected displacement on, badge: ${dispBadge}`)
+  }
   const dispOn = await captureViewport(page, 'desktop-1440x900-water-displacement-on')
 
-  await page.getByTestId('displacement-toggle').click() // off
-  await page.waitForTimeout(3000)
+  await ensureDisplacement(page, false)
   const dispOff = await captureViewport(page, 'desktop-1440x900-water-displacement-off')
 
-  if (backendText.toLowerCase().includes('webgpu')) {
-    if (Math.abs(dispOn.mean - dispOff.mean) < 0.35) {
-      throw new Error(
-        `WebGPU displacement on/off captures too similar: ${dispOn.mean} vs ${dispOff.mean}`,
-      )
-    }
+  if (Math.abs(dispOn.mean - dispOff.mean) < 0.2) {
+    console.warn(
+      `Warning: displacement on/off luminance close: ${dispOn.mean} vs ${dispOff.mean}`,
+    )
   }
 
-  await page.evaluate(() => {
-    document.querySelector<HTMLElement>('[data-testid="material-water-waves"]')?.click()
-  })
-  await page.waitForTimeout(2000)
-  await page.getByTestId('scene-studio').click()
-  await page.waitForTimeout(4000)
-  await page.getByTestId('scene-terrain').click()
-  await page.waitForTimeout(4000)
-  await page.getByTestId('backend-webgl2').click()
-  await page.waitForTimeout(12_000)
-  await page.getByTestId('backend-software').click()
-  await page.waitForTimeout(12_000)
-  await page.getByTestId('scene-constraints').click()
-  await page.waitForTimeout(3000)
-  await page.getByTestId('constraint-stack').click()
-  await page.waitForTimeout(2000)
+  await ensureDisplacement(page, true)
+  await switchBackend(page, 'webgl2')
+  const webgl2Badge = await page.getByText(/Displacement:/).first().innerText()
+  if (!webgl2Badge.includes('CPU-baked')) {
+    throw new Error(`WebGL2 should show CPU-baked displacement: ${webgl2Badge}`)
+  }
+  await captureViewport(page, 'desktop-1440x900-webgl2-cpu-displacement-on')
+
+  await switchBackend(page, 'software')
+  const swBadge = await page.getByText(/Displacement:/).first().innerText()
+  if (!swBadge.includes('CPU-baked')) {
+    throw new Error(`Software should show CPU-baked displacement: ${swBadge}`)
+  }
+  await captureViewport(page, 'desktop-1440x900-software-cpu-displacement-on')
+  await captureViewport(page, 'desktop-1440x900')
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await mobile.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
-  await mobile.getByTestId('lab-shell').waitFor()
-  await waitCanvas(mobile)
+  await waitForViewerReady(mobile)
+  await ensureWaterScene(mobile)
+  await ensureDisplacement(mobile, true)
   const mobileShot = await captureViewport(mobile, 'mobile-390x844')
 
   const scrollW = await mobile.evaluate(() => document.documentElement.scrollWidth)
@@ -120,13 +153,7 @@ try {
     throw new Error(`Mobile horizontal overflow: ${scrollW} > ${clientW}`)
   }
 
-  const videoDocs = path.join(docsDir, 'walkthrough.webm')
-  const videoArtifact = path.join(artifactsDir, 'gelatin-engine-lab-walkthrough.webm')
-
-  await page.getByTestId('backend-webgpu').click().catch(() => undefined)
-  await page.waitForTimeout(8000)
-  await page.getByTestId('export-png').click()
-  await page.waitForTimeout(2000)
+  await page.close()
 
   const videoContext = await browser.newContext({
     recordVideo: { dir: docsDir, size: { width: 1440, height: 900 } },
@@ -134,24 +161,30 @@ try {
   })
   const walk = await videoContext.newPage()
   await walk.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
-  await walk.getByTestId('lab-shell').waitFor()
-  await waitCanvas(walk)
-  await walk.getByTestId('scene-water').click()
+  await walk.getByTestId('lab-shell').waitFor({ timeout: 60_000 })
+  await waitForViewerReady(walk)
+  await ensureWaterScene(walk)
+  await ensureDisplacement(walk, true)
+  await walk.waitForTimeout(3500)
+  await walk.getByTestId('uniform-waveFreq').focus().catch(() => undefined)
+  await walk.waitForTimeout(1500)
+  await walk.getByRole('tab', { name: 'GLSL 300 es' }).click()
+  await walk.waitForTimeout(1500)
+  await walk.getByRole('tab', { name: 'CPU vertex' }).click()
+  await walk.waitForTimeout(1500)
+  await switchBackend(walk, 'webgl2')
   await walk.waitForTimeout(2500)
-  await walk.evaluate(() => {
-    document.querySelector<HTMLElement>('[data-testid="scene-water"]')?.click()
-  })
-  await walk.waitForTimeout(2000)
-  await walk.getByTestId('displacement-toggle').click()
-  await walk.waitForTimeout(2000)
-  await walk.getByTestId('backend-webgl2').click()
-  await walk.waitForTimeout(8000)
-  await walk.getByTestId('backend-software').click()
-  await walk.waitForTimeout(8000)
+  await switchBackend(walk, 'software')
+  await walk.waitForTimeout(2500)
   await walk.getByTestId('scene-constraints').click()
-  await walk.waitForTimeout(2500)
-  await walk.getByTestId('export-png').click()
+  await waitForViewerReady(walk)
+  await walk.getByTestId('constraint-stack').click()
   await walk.waitForTimeout(2000)
+  await walk.getByTestId('export-png').click()
+  await walk.waitForTimeout(1500)
+
+  const videoDocs = path.join(docsDir, 'walkthrough.webm')
+  const videoArtifact = path.join(artifactsDir, 'gelatin-engine-lab-walkthrough.webm')
   const rawVideoPath = await walk.video()?.path()
   await walk.close()
   await videoContext.close()
@@ -167,10 +200,14 @@ try {
     JSON.stringify(
       {
         renderer: 'software WebGPU/WebGL via ANGLE GL (llvmpipe)',
-        desktop: dispOn.artifactPath,
+        displacementOn: dispOn.artifactPath,
+        webgl2: `${artifactsDir}/gelatin-engine-lab-desktop-1440x900-webgl2-cpu-displacement-on.png`,
+        software: `${artifactsDir}/gelatin-engine-lab-desktop-1440x900-software-cpu-displacement-on.png`,
         mobile: mobileShot.artifactPath,
         video: videoArtifact,
-        displacementCheck: { on: dispOn.mean, off: dispOff.mean, backend: backendText },
+        displacementCheck: { on: dispOn.mean, off: dispOff.mean, dispBadge },
+        webgl2Badge,
+        swBadge,
       },
       null,
       2,

@@ -44,12 +44,8 @@ async function smokeViewport(width: number, height: number, name: string) {
   await page.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await page.getByTestId('lab-shell').waitFor({ timeout: 60_000 })
   await page.getByTestId('gelatin-ready').waitFor({ timeout: 60_000 })
-  for (let i = 0; i < 60; i++) {
-    const w = await page.evaluate(() => document.querySelector('canvas')?.width ?? 0)
-    if (w > 120) break
-    await page.waitForTimeout(1000)
-  }
-  await page.waitForTimeout(8000)
+  await page.locator('[data-viewer-ready="true"]').waitFor({ timeout: 120_000 })
+  await page.getByTestId('viewer-mounting').waitFor({ state: 'hidden', timeout: 120_000 }).catch(() => undefined)
 
   const scrollW = await page.evaluate(() => document.documentElement.scrollWidth)
   const clientW = await page.evaluate(() => document.documentElement.clientWidth)

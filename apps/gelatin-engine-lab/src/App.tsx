@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   backendLabel,
   displacementModeLabel,
@@ -111,7 +110,9 @@ export default function App() {
   const displacementLabel = displacementModeLabel(
     activeBackend === 'failed' ? null : activeBackend,
     displacementOn,
-    activeBackend === 'webgl2' || activeBackend === 'software',
+    displacementOn &&
+      materialMeta.supportsVertexDisplacement &&
+      (activeBackend === 'webgl2' || activeBackend === 'software'),
   )
 
   const fieldHref = `${base}field/index.html`
@@ -219,27 +220,99 @@ export default function App() {
                 ) : null}
               </CardContent>
             </Card>
+
+            {scenePreset === 'constraints' ? (
+              <Card data-testid="constraints-panel">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base">Spatial constraints</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {(
+                    [
+                      ['ground', 'Ground (floor)'],
+                      ['stack', 'On / stack'],
+                      ['clearance', 'Clearance & avoid'],
+                      ['align', 'Align axes'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <div key={key} className="flex items-center justify-between gap-2">
+                      <Label>{label}</Label>
+                      <Switch
+                        checked={constraintToggles[key]}
+                        data-testid={`constraint-${key}`}
+                        onCheckedChange={(checked) =>
+                          setConstraintToggles((prev) => ({ ...prev, [key]: checked }))
+                        }
+                      />
+                    </div>
+                  ))}
+                  <ScrollArea className="h-32 rounded border p-2 text-xs font-mono">
+                    {constraintSummary
+                      ? JSON.stringify(
+                          {
+                            errors: constraintSummary.errors.length,
+                            warnings: constraintSummary.warnings.length,
+                            positions: constraintSummary.nodes.map((n) => ({
+                              id: n.id,
+                              pos: n.pos,
+                            })),
+                          },
+                          null,
+                          2,
+                        )
+                      : '—'}
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            ) : null}
+
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center justify-between gap-2">
+                <CardTitle className="text-base">Compiled inspector</CardTitle>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="export-png"
+                  onClick={() => setCaptureNonce((n) => n + 1)}
+                >
+                  Export PNG
+                </Button>
+              </CardHeader>
+              <CardContent className="overflow-visible">
+                {lastCapture ? (
+                  <p className="text-xs text-muted-foreground mb-2" data-testid="capture-meta">
+                    Last capture backend: {lastCapture.backend}
+                    {lastCapture.reason ? ` (reason: ${lastCapture.reason})` : ''}
+                  </p>
+                ) : null}
+                <CodeInspector snapshot={inspector} />
+              </CardContent>
+            </Card>
           </div>
 
           <aside className="flex flex-col gap-4 min-w-0">
             {page === 'home' ? (
-              <Card>
+              <Card className="overflow-visible">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">Scene preset</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <Tabs
-                    value={scenePreset}
-                    onValueChange={(v) => onSceneChange(v as ScenePresetId)}
-                  >
-                    <TabsList className="flex h-auto flex-wrap gap-1">
-                      {SCENE_OPTIONS.map((s) => (
-                        <TabsTrigger key={s.id} value={s.id} data-testid={`scene-${s.id}`}>
-                          {s.label}
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
-                  </Tabs>
+                <CardContent className="pb-4">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {SCENE_OPTIONS.map((s) => (
+                      <Button
+                        key={s.id}
+                        type="button"
+                        size="sm"
+                        variant={scenePreset === s.id ? 'default' : 'outline'}
+                        className="h-auto min-h-9 py-2 whitespace-normal text-left leading-snug"
+                        data-testid={`scene-${s.id}`}
+                        onClick={() => onSceneChange(s.id)}
+                      >
+                        {s.label}
+                      </Button>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             ) : null}
@@ -298,74 +371,6 @@ export default function App() {
               </CardContent>
             </Card>
 
-            {scenePreset === 'constraints' ? (
-              <Card data-testid="constraints-panel">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Constraints</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {(
-                    [
-                      ['ground', 'Ground (floor)'],
-                      ['stack', 'On / stack'],
-                      ['clearance', 'Clearance & avoid'],
-                      ['align', 'Align axes'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <div key={key} className="flex items-center justify-between gap-2">
-                      <Label>{label}</Label>
-                      <Switch
-                        checked={constraintToggles[key]}
-                        data-testid={`constraint-${key}`}
-                        onCheckedChange={(checked) =>
-                          setConstraintToggles((prev) => ({ ...prev, [key]: checked }))
-                        }
-                      />
-                    </div>
-                  ))}
-                  <ScrollArea className="h-32 rounded border p-2 text-xs font-mono">
-                    {constraintSummary
-                      ? JSON.stringify(
-                          {
-                            errors: constraintSummary.errors.length,
-                            warnings: constraintSummary.warnings.length,
-                            positions: constraintSummary.nodes.map((n) => ({
-                              id: n.id,
-                              pos: n.pos,
-                            })),
-                          },
-                          null,
-                          2,
-                        )
-                      : '—'}
-                  </ScrollArea>
-                </CardContent>
-              </Card>
-            ) : null}
-
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                <CardTitle className="text-base">Compiled inspector</CardTitle>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  data-testid="export-png"
-                  onClick={() => setCaptureNonce((n) => n + 1)}
-                >
-                  Export PNG
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {lastCapture ? (
-                  <p className="text-xs text-muted-foreground mb-2" data-testid="capture-meta">
-                    Last capture backend: {lastCapture.backend}
-                    {lastCapture.reason ? ` (reason: ${lastCapture.reason})` : ''}
-                  </p>
-                ) : null}
-                <CodeInspector snapshot={inspector} />
-              </CardContent>
-            </Card>
           </aside>
         </div>
 

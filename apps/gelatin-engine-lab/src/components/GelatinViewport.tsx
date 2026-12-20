@@ -1,5 +1,5 @@
 import { mountViewer } from '@gelatin/engine'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ViewerBackend } from '@/lib/backend'
 import {
   bakeVertexDisplacement,
@@ -77,134 +77,141 @@ export function GelatinViewport({
   >(undefined)
   const rafRef = useRef<number>(0)
   const timeRef = useRef(0)
+  const mountGenRef = useRef(0)
   const [ready, setReady] = useState(false)
+  const [mounting, setMounting] = useState(true)
 
-  const effectiveMaterial =
-    scenePreset === 'constraints' || scenePreset === 'studio'
-      ? materialPreset
-      : (PRESET_MATERIAL[scenePreset] ?? materialPreset)
+  const propsRef = useRef({
+    scenePreset,
+    materialPreset,
+    uniformValues,
+    displacementOn,
+    constraintToggles,
+  })
+  propsRef.current = {
+    scenePreset,
+    materialPreset,
+    uniformValues,
+    displacementOn,
+    constraintToggles,
+  }
 
-  const rebuildScene = useCallback(() => {
-    const built = buildSceneForPreset(
-      scenePreset,
-      effectiveMaterial,
-      displacementOn,
-      constraintToggles,
-      timeRef.current,
-    )
+  const callbacksRef = useRef({
+    onBackendActive,
+    onInspectorSnapshot,
+    onMountError,
+    onCaptureResult,
+  })
+  callbacksRef.current = { onBackendActive, onInspectorSnapshot, onMountError, onCaptureResult }
+
+  function effectiveMaterialId(): MaterialPresetId {
+    const { scenePreset: sp, materialPreset: mp } = propsRef.current
+    if (sp === 'constraints' || sp === 'studio') return mp
+    return PRESET_MATERIAL[sp] ?? mp
+  }
+
+  function syncSceneFromBuilt(
+    built: ReturnType<typeof buildSceneForPreset>,
+    viewer: ViewerHandle,
+  ) {
     meshRef.current = built.meshRef
-    materialIdRef.current = built.material.id ?? built.material.name ?? effectiveMaterial
+    materialIdRef.current = built.material.id ?? built.material.name ?? effectiveMaterialId()
     evalVertexRef.current = built.material.fieldGraph.evalVertexCpu
     if (built.meshBuffersSource) {
       buffersRef.current = captureBaseMesh(built.meshBuffersSource)
     } else {
       buffersRef.current = null
     }
-    return built.scene
-  }, [constraintToggles, displacementOn, effectiveMaterial, scenePreset])
-
-  const emitInspector = useCallback(() => {
-    const built = buildSceneForPreset(
-      scenePreset,
-      effectiveMaterial,
-      displacementOn,
-      constraintToggles,
-      timeRef.current,
+    viewer.setScene(built.scene)
+    applyUniformsToViewer(viewer)
+    maybeBakeOnViewer(viewer)
+    callbacksRef.current.onInspectorSnapshot(
+      snapshotFromFieldGraph(built.material.fieldGraph as never),
     )
-    onInspectorSnapshot(snapshotFromFieldGraph(built.material.fieldGraph as never))
-  }, [
-    constraintToggles,
-    displacementOn,
-    effectiveMaterial,
-    onInspectorSnapshot,
-    scenePreset,
-  ])
+  }
 
-  const applyUniforms = useCallback(
-    (viewer: ViewerHandle) => {
-      const refs = [meshRef.current, materialIdRef.current, effectiveMaterial].filter(
-        Boolean,
-      ) as string[]
-      const values = { ...defaultUniformValues(effectiveMaterial), ...uniformValues }
-      for (const [name, value] of Object.entries(values)) {
-        for (const ref of refs) {
-          try {
-            viewer.setUniform(ref, name, value)
-            break
-          } catch {
-            /* try next ref */
-          }
-        }
-      }
-    },
-    [effectiveMaterial, uniformValues],
-  )
+  function applyUniformsToViewer(viewer: ViewerHandle) {
+    const meshId = meshRef.current
+    if (!meshId) return
+    const matId = effectiveMaterialId()
+    const values = { ...defaultUniformValues(matId), ...propsRef.current.uniformValues }
+    viewer.setUniform(meshId, values)
+  }
 
-  const maybeBake = useCallback(
-    (viewer: ViewerHandle) => {
-      const backend = viewer.backend as ViewerBackend
-      const buffers = buffersRef.current
-      const meshId = meshRef.current
-      const evalVertex = evalVertexRef.current
-      if (!buffers || !meshId || !evalVertex) return
-      if (!needsCpuDisplacementBake(backend, displacementOn, true)) {
-        if (buffers.positions !== buffers.basePositions) {
-          buffers.positions.set(buffers.basePositions)
-          buffers.normals.set(buffers.baseNormals)
-          viewer.updateMeshVertices(meshId, {
-            positions: buffers.basePositions,
-            normals: buffers.baseNormals,
-          })
-        }
-        return
-      }
-      const values = { ...defaultUniformValues(effectiveMaterial), ...uniformValues }
-      const baked = bakeVertexDisplacement(buffers, evalVertex, values, timeRef.current)
-      buffersRef.current = baked
+  function maybeBakeOnViewer(viewer: ViewerHandle) {
+    const backend = viewer.backend as ViewerBackend
+    const buffers = buffersRef.current
+    const meshId = meshRef.current
+    const evalVertex = evalVertexRef.current
+    const { displacementOn: disp } = propsRef.current
+    if (!buffers || !meshId || !evalVertex) return
+    if (!needsCpuDisplacementBake(backend, disp, true)) {
+      buffers.positions.set(buffers.basePositions)
+      buffers.normals.set(buffers.baseNormals)
       viewer.updateMeshVertices(meshId, {
-        positions: baked.positions,
-        normals: baked.normals,
+        positions: buffers.basePositions,
+        normals: buffers.baseNormals,
       })
-    },
-    [displacementOn, effectiveMaterial, uniformValues],
-  )
+      return
+    }
+    const matId = effectiveMaterialId()
+    const values = { ...defaultUniformValues(matId), ...propsRef.current.uniformValues }
+    const baked = bakeVertexDisplacement(buffers, evalVertex, values, timeRef.current)
+    buffersRef.current = baked
+    viewer.updateMeshVertices(meshId, {
+      positions: baked.positions,
+      normals: baked.normals,
+    })
+  }
 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
+    const gen = ++mountGenRef.current
     let cancelled = false
     setReady(false)
+    setMounting(true)
     viewerRef.current?.dispose()
     viewerRef.current = null
+    el.replaceChildren()
 
     ;(async () => {
       try {
-        const scene = rebuildScene()
-        const handle = await mountViewer(el, scene, {
+        const built = buildSceneForPreset(
+          propsRef.current.scenePreset,
+          effectiveMaterialId(),
+          propsRef.current.displacementOn,
+          propsRef.current.constraintToggles,
+          timeRef.current,
+        )
+        const handle = await mountViewer(el, built.scene, {
           preferredBackend: backendPreference,
           strictBackend: true,
           autoFrame: true,
           grid: true,
           environment: { exposure: 1 },
           onBackendSelected: (backend) => {
-            onBackendActive(backend as ViewerBackend)
+            callbacksRef.current.onBackendActive(backend as ViewerBackend)
           },
         })
-        if (cancelled) {
+        if (cancelled || gen !== mountGenRef.current) {
           handle.dispose()
           return
         }
         viewerRef.current = handle
         await handle.whenReady()
-        applyUniforms(handle)
-        maybeBake(handle)
-        onBackendActive(handle.backend as ViewerBackend)
-        emitInspector()
+        if (cancelled || gen !== mountGenRef.current) return
+        syncSceneFromBuilt(built, handle)
+        callbacksRef.current.onBackendActive(handle.backend as ViewerBackend)
         setReady(true)
+        setMounting(false)
       } catch (err) {
+        if (cancelled || gen !== mountGenRef.current) return
         const msg = err instanceof Error ? err.message : String(err)
-        onMountError(msg)
-        onBackendActive('failed')
+        callbacksRef.current.onMountError(msg)
+        callbacksRef.current.onBackendActive('failed')
+        setReady(false)
+        setMounting(false)
       }
     })()
 
@@ -214,25 +221,29 @@ export function GelatinViewport({
       viewerRef.current?.dispose()
       viewerRef.current = null
     }
-  }, [
-    applyUniforms,
-    backendPreference,
-    emitInspector,
-    maybeBake,
-    onBackendActive,
-    onMountError,
-    rebuildScene,
-  ])
+    // Remount viewer only when backend changes — never on uniform/scene tweaks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional narrow mount surface
+  }, [backendPreference])
 
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer || !ready) return
-    const scene = rebuildScene()
-    viewer.setScene(scene)
-    applyUniforms(viewer)
-    maybeBake(viewer)
-    emitInspector()
-  }, [applyUniforms, emitInspector, maybeBake, ready, rebuildScene])
+    const built = buildSceneForPreset(
+      scenePreset,
+      effectiveMaterialId(),
+      displacementOn,
+      constraintToggles,
+      timeRef.current,
+    )
+    syncSceneFromBuilt(built, viewer)
+  }, [ready, scenePreset, materialPreset, displacementOn, constraintToggles])
+
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer || !ready) return
+    applyUniformsToViewer(viewer)
+    maybeBakeOnViewer(viewer)
+  }, [ready, uniformValues])
 
   useEffect(() => {
     const viewer = viewerRef.current
@@ -240,20 +251,13 @@ export function GelatinViewport({
     const tick = (now: number) => {
       timeRef.current = now * 0.001
       viewer.advance(1 / 60)
-      applyUniforms(viewer)
-      maybeBake(viewer)
+      applyUniformsToViewer(viewer)
+      maybeBakeOnViewer(viewer)
       rafRef.current = requestAnimationFrame(tick)
     }
     rafRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafRef.current)
-  }, [applyUniforms, maybeBake, ready])
-
-  useEffect(() => {
-    const viewer = viewerRef.current
-    if (!viewer || !ready) return
-    applyUniforms(viewer)
-    maybeBake(viewer)
-  }, [applyUniforms, maybeBake, ready, uniformValues])
+  }, [ready])
 
   useEffect(() => {
     const viewer = viewerRef.current
@@ -270,15 +274,23 @@ export function GelatinViewport({
       a.download = `gelatin-lab-${backend}.png`
       a.click()
       URL.revokeObjectURL(url)
-      onCaptureResult({ backend: String(backend), reason })
+      callbacksRef.current.onCaptureResult({ backend: String(backend), reason })
     })()
-  }, [captureNonce, onCaptureResult, ready])
+  }, [captureNonce, ready])
 
   return (
     <div className="relative min-h-[240px] w-full overflow-hidden rounded-lg border bg-black/90">
-      <div ref={containerRef} className="h-[min(52vh,520px)] w-full" data-testid="gelatin-canvas-host" />
-      {!ready ? (
-        <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+      <div
+        ref={containerRef}
+        className="h-[min(52vh,520px)] w-full"
+        data-testid="gelatin-canvas-host"
+        data-viewer-ready={ready ? 'true' : 'false'}
+      />
+      {mounting ? (
+        <p
+          className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
+          data-testid="viewer-mounting"
+        >
           Mounting viewer…
         </p>
       ) : null}

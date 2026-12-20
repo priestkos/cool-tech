@@ -6,13 +6,16 @@ import type { CompiledInspectorSnapshot } from '@/lib/lab-types'
 
 function CodeBlock({ text }: { text: string }) {
   return (
-    <ScrollArea className="h-[min(42vh,360px)] w-full rounded-md border bg-muted/40">
+    <ScrollArea className="h-[min(36vh,320px)] w-full rounded-md border bg-muted/40">
       <pre className="p-3 text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono">
         <code>{text || '—'}</code>
       </pre>
     </ScrollArea>
   )
 }
+
+const tabTriggerClass =
+  'flex-none flex-initial shrink-0 px-2 py-1 h-auto min-h-7 whitespace-normal text-center leading-tight'
 
 export function CodeInspector({ snapshot }: { snapshot: CompiledInspectorSnapshot | null }) {
   const meta = useMemo(() => {
@@ -43,33 +46,41 @@ export function CodeInspector({ snapshot }: { snapshot: CompiledInspectorSnapsho
         )}
       </div>
       <CodeBlock text={meta ?? ''} />
-      <Tabs defaultValue="wgsl">
-        <TabsList className="flex flex-wrap h-auto gap-1">
-          <TabsTrigger value="wgsl">WGSL surface</TabsTrigger>
-          <TabsTrigger value="wgsl-vertex" disabled={!snapshot.wgslVertex}>
+      <Tabs defaultValue="wgsl" className="gap-3">
+        <TabsList className="!h-auto !min-h-0 w-full max-w-full grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-5">
+          <TabsTrigger value="wgsl" className={tabTriggerClass}>
+            WGSL surface
+          </TabsTrigger>
+          <TabsTrigger value="wgsl-vertex" className={tabTriggerClass} disabled={!snapshot.wgslVertex}>
             WGSL vertex
           </TabsTrigger>
-          <TabsTrigger value="glsl">GLSL 300 es</TabsTrigger>
-          <TabsTrigger value="cpu">CPU surface</TabsTrigger>
-          <TabsTrigger value="cpu-vertex" disabled={!snapshot.evalVertexCpuSource}>
+          <TabsTrigger value="glsl" className={tabTriggerClass}>
+            GLSL 300 es
+          </TabsTrigger>
+          <TabsTrigger value="cpu" className={tabTriggerClass}>
+            CPU surface
+          </TabsTrigger>
+          <TabsTrigger value="cpu-vertex" className={tabTriggerClass} disabled={!snapshot.evalVertexCpuSource}>
             CPU vertex
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="wgsl">
-          <CodeBlock text={snapshot.wgslSurface} />
-        </TabsContent>
-        <TabsContent value="wgsl-vertex">
-          <CodeBlock text={snapshot.wgslVertex} />
-        </TabsContent>
-        <TabsContent value="glsl">
-          <CodeBlock text={snapshot.glsl} />
-        </TabsContent>
-        <TabsContent value="cpu">
-          <CodeBlock text={snapshot.cpuSource} />
-        </TabsContent>
-        <TabsContent value="cpu-vertex">
-          <CodeBlock text={snapshot.evalVertexCpuSource} />
-        </TabsContent>
+        <div className="pt-1">
+          <TabsContent value="wgsl" className="mt-0">
+            <CodeBlock text={snapshot.wgslSurface} />
+          </TabsContent>
+          <TabsContent value="wgsl-vertex" className="mt-0">
+            <CodeBlock text={snapshot.wgslVertex} />
+          </TabsContent>
+          <TabsContent value="glsl" className="mt-0">
+            <CodeBlock text={snapshot.glsl} />
+          </TabsContent>
+          <TabsContent value="cpu" className="mt-0">
+            <CodeBlock text={snapshot.cpuSource} />
+          </TabsContent>
+          <TabsContent value="cpu-vertex" className="mt-0">
+            <CodeBlock text={snapshot.evalVertexCpuSource} />
+          </TabsContent>
+        </div>
       </Tabs>
     </div>
   )
