@@ -1581,6 +1581,24 @@
         "license": "MIT",
         "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\"). Real tla@0.0.21 code (Node 26 worker behind Bun API; listed in PENDING). Demo slug tla-ts-lab (apps/tla-ts-lab); merged in PR #250 (1c2bebb)."
       }
+    },
+    {
+      "id": "allweatherjs-storm-lab",
+      "title": "AllWeatherJS Storm Lab",
+      "url": "https://github.com/maxliebscher/AllWeatherJS",
+      "date": "2026-12-20",
+      "sourceRefs": [
+        "https://github.com/maxliebscher/AllWeatherJS",
+        "https://x.com/maxliebscher/status/2133482793682309494"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "4876307de96e7be156c8932195aa4bba9bb71f4f",
+        "committed": "2026-12-17T08:31:00Z",
+        "license": "MIT",
+        "version": "0.2.1",
+        "note": "Sai approved this on Dec 18, 2026 at 10:28 AM IST (\"Build both, schedule Gelatin 1.7.3 and Allweatherjs\"). Real maxliebscher/AllWeatherJS code at 4876307 (v0.2.1). Demo slug allweatherjs-storm-lab (apps/allweatherjs-storm-lab); merged in PR #253 (a127e57)."
+      }
     }
   ],
   "skipped": [
