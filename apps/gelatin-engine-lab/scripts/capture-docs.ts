@@ -31,6 +31,59 @@ function pngMeanLuminance(file: string): number {
   return sum / (png.data.length / 4) / 3
 }
 
+/** Heuristic: displaced water uses cyan-ish viewport pixels (not empty grey sky). */
+function pngCyanPixelCount(file: string): number {
+  const png = PNG.sync.read(fs.readFileSync(file))
+  let count = 0
+  for (let i = 0; i < png.data.length; i += 4) {
+    const r = png.data[i]
+    const g = png.data[i + 1]
+    const b = png.data[i + 2]
+    if (g > 90 && b > 110 && b >= r && g >= r * 0.85) count++
+  }
+  return count
+}
+
+function assertDisplacedWaterVisible(file: string, label: string) {
+  const cyan = pngCyanPixelCount(file)
+  if (cyan < 400) {
+    throw new Error(
+      `${label}: expected visible cyan water mesh (cyan pixels=${cyan}, file=${file})`,
+    )
+  }
+}
+
+async function trimWalkthroughVideo(
+  inputPath: string,
+  outputPath: string,
+  skipSeconds: number,
+  maxDurationSeconds = 38,
+) {
+  const skip = Math.max(0, skipSeconds - 0.25).toFixed(2)
+  const proc = Bun.spawn(
+    [
+      'ffmpeg',
+      '-y',
+      '-ss',
+      skip,
+      '-i',
+      inputPath,
+      '-t',
+      String(maxDurationSeconds),
+      '-c:v',
+      'libvpx-vp9',
+      '-b:v',
+      '1M',
+      outputPath,
+    ],
+    { stdout: 'inherit', stderr: 'inherit' },
+  )
+  const code = await proc.exited
+  if (code !== 0) {
+    throw new Error(`ffmpeg trim failed with exit ${code}`)
+  }
+}
+
 async function waitForViewerReady(page: import('playwright').Page, timeoutMs = 120_000) {
   await page.locator('[data-viewer-ready="true"]').waitFor({ timeout: timeoutMs })
   await page.waitForFunction(
@@ -114,6 +167,9 @@ try {
     throw new Error(`Expected displacement on, badge: ${dispBadge}`)
   }
   const dispOn = await captureViewport(page, 'desktop-1440x900-water-displacement-on')
+  assertDisplacedWaterVisible(dispOn.docsPath, 'WebGPU displacement on')
+  fs.copyFileSync(dispOn.docsPath, path.join(docsDir, 'desktop-1440x900.png'))
+  fs.copyFileSync(dispOn.docsPath, path.join(artifactsDir, 'gelatin-engine-lab-desktop-1440x900.png'))
 
   await ensureDisplacement(page, false)
   const dispOff = await captureViewport(page, 'desktop-1440x900-water-displacement-off')
@@ -130,15 +186,16 @@ try {
   if (!webgl2Badge.includes('CPU-baked')) {
     throw new Error(`WebGL2 should show CPU-baked displacement: ${webgl2Badge}`)
   }
-  await captureViewport(page, 'desktop-1440x900-webgl2-cpu-displacement-on')
+  const webgl2Shot = await captureViewport(page, 'desktop-1440x900-webgl2-cpu-displacement-on')
+  assertDisplacedWaterVisible(webgl2Shot.docsPath, 'WebGL2 CPU displacement on')
 
   await switchBackend(page, 'software')
   const swBadge = await page.getByText(/Displacement:/).first().innerText()
   if (!swBadge.includes('CPU-baked')) {
     throw new Error(`Software should show CPU-baked displacement: ${swBadge}`)
   }
-  await captureViewport(page, 'desktop-1440x900-software-cpu-displacement-on')
-  await captureViewport(page, 'desktop-1440x900')
+  const softwareShot = await captureViewport(page, 'desktop-1440x900-software-cpu-displacement-on')
+  assertDisplacedWaterVisible(softwareShot.docsPath, 'Software CPU displacement on')
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await mobile.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
@@ -155,17 +212,20 @@ try {
 
   await page.close()
 
+  const videoScratch = fs.mkdtempSync(path.join(import.meta.dir, '../.tmp-video-'))
   const videoContext = await browser.newContext({
-    recordVideo: { dir: docsDir, size: { width: 1440, height: 900 } },
+    recordVideo: { dir: videoScratch, size: { width: 1440, height: 900 } },
     viewport: { width: 1440, height: 900 },
   })
   const walk = await videoContext.newPage()
+  const videoRecordStart = Date.now()
   await walk.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await walk.getByTestId('lab-shell').waitFor({ timeout: 60_000 })
   await waitForViewerReady(walk)
   await ensureWaterScene(walk)
   await ensureDisplacement(walk, true)
-  await walk.waitForTimeout(3500)
+  const trimSkipSeconds = (Date.now() - videoRecordStart) / 1000
+  await walk.waitForTimeout(2000)
   await walk.getByTestId('uniform-waveFreq').focus().catch(() => undefined)
   await walk.waitForTimeout(1500)
   await walk.getByRole('tab', { name: 'GLSL 300 es' }).click()
@@ -191,8 +251,12 @@ try {
   if (!rawVideoPath || !fs.existsSync(rawVideoPath)) {
     throw new Error('No walkthrough webm was recorded')
   }
-  fs.copyFileSync(rawVideoPath, videoDocs)
+  const trimmedTemp = path.join(docsDir, 'walkthrough-trimmed.webm')
+  await trimWalkthroughVideo(rawVideoPath, trimmedTemp, trimSkipSeconds, 38)
+  fs.copyFileSync(trimmedTemp, videoDocs)
   fs.copyFileSync(videoDocs, videoArtifact)
+  fs.unlinkSync(trimmedTemp)
+  fs.rmSync(videoScratch, { recursive: true, force: true })
 
   await browser.close()
 

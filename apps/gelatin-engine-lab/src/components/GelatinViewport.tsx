@@ -60,20 +60,7 @@ export function GelatinViewport({
   const materialIdRef = useRef<string | null>(null)
   const buffersRef = useRef<MeshBuffers | null>(null)
   const evalVertexRef = useRef<
-    | ((
-        uniforms: Record<string, number>,
-        inputs: {
-          position: [number, number, number]
-          normal: [number, number, number]
-          uv: [number, number]
-          time: number
-        },
-      ) => {
-        positionOffset?: [number, number, number]
-        displacedPosition?: [number, number, number]
-        vertexNormal?: [number, number, number]
-      })
-    | undefined
+    Parameters<typeof bakeVertexDisplacement>[1] | undefined
   >(undefined)
   const rafRef = useRef<number>(0)
   const timeRef = useRef(0)
@@ -148,20 +135,22 @@ export function GelatinViewport({
     if (!needsCpuDisplacementBake(backend, disp, true)) {
       buffers.positions.set(buffers.basePositions)
       buffers.normals.set(buffers.baseNormals)
-      viewer.updateMeshVertices(meshId, {
-        positions: buffers.basePositions,
-        normals: buffers.baseNormals,
-      })
+      viewer.updateMeshVertices(
+        meshId,
+        { positions: buffers.basePositions, normals: buffers.baseNormals },
+        { tightBounds: true },
+      )
       return
     }
     const matId = effectiveMaterialId()
     const values = { ...defaultUniformValues(matId), ...propsRef.current.uniformValues }
     const baked = bakeVertexDisplacement(buffers, evalVertex, values, timeRef.current)
     buffersRef.current = baked
-    viewer.updateMeshVertices(meshId, {
-      positions: baked.positions,
-      normals: baked.normals,
-    })
+    viewer.updateMeshVertices(
+      meshId,
+      { positions: baked.positions, normals: baked.normals },
+      { tightBounds: true, resetTaa: true },
+    )
   }
 
   useEffect(() => {

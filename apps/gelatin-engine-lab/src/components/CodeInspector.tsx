@@ -4,7 +4,14 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { CompiledInspectorSnapshot } from '@/lib/lab-types'
 
-function CodeBlock({ text }: { text: string }) {
+function CodeBlock({ text, tight }: { text: string; tight?: boolean }) {
+  if (tight) {
+    return (
+      <pre className="w-full rounded-md border bg-muted/40 p-2 text-[11px] leading-snug whitespace-pre-wrap break-words font-mono">
+        <code>{text || '—'}</code>
+      </pre>
+    )
+  }
   return (
     <ScrollArea className="h-[min(36vh,320px)] w-full rounded-md border bg-muted/40">
       <pre className="p-3 text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono">
@@ -45,7 +52,7 @@ export function CodeInspector({ snapshot }: { snapshot: CompiledInspectorSnapsho
           <Badge variant="secondary">CPU via fn.toString()</Badge>
         )}
       </div>
-      <CodeBlock text={meta ?? ''} />
+      <CodeBlock text={meta ?? ''} tight />
       <Tabs defaultValue="wgsl" className="gap-3">
         <TabsList className="!h-auto !min-h-0 w-full max-w-full grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-5">
           <TabsTrigger value="wgsl" className={tabTriggerClass}>
