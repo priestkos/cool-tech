@@ -1599,6 +1599,24 @@
         "version": "0.2.1",
         "note": "Sai approved this on Dec 18, 2026 at 10:28 AM IST (\"Build both, schedule Gelatin 1.7.3 and Allweatherjs\"). Real maxliebscher/AllWeatherJS code at 4876307 (v0.2.1). Demo slug allweatherjs-storm-lab (apps/allweatherjs-storm-lab); merged in PR #253 (a127e57)."
       }
+    },
+    {
+      "id": "anagram-detector-lab",
+      "title": "Anagram Detector Lab",
+      "url": "https://github.com/cal-data-audit/anagram",
+      "date": "2026-12-20",
+      "sourceRefs": [
+        "https://x.com/CoderBak/status/2133593355460423973",
+        "https://github.com/cal-data-audit/anagram",
+        "https://huggingface.co/cal-data-audit/anagram-detector"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "78fec08c52a7c0d83512bc1a415ef3088eafc368",
+        "committed": "2026-12-17T13:24:23Z",
+        "license": "MIT",
+        "note": "Sai approved this on Dec 20, 2026 (\"Build Anagram Detector Lab as a PENDING Python backend demo downloading the weights at runtime\"). Real cal-data-audit/anagram code at 78fec08 (MIT); Python/PyTorch CPU backend with HF Ettin 400M weights downloaded at runtime (no stated HF license); listed in PENDING. Demo slug anagram-detector-lab (apps/anagram-detector-lab); merged in PR #255 (27fb7aa)."
+      }
     }
   ],
   "skipped": [
