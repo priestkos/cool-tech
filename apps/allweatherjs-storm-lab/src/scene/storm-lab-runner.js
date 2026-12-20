@@ -15,6 +15,7 @@ import { moments } from '../../vendor/allweatherjs/demo/start.js'
 import { createLabRunoffProbe } from '../lib/runoff-probe'
 import { wetnessReadoutFromState } from '../lib/storm-lab-state'
 import { stereoPanFromFlash, thunderArrivalDelaySeconds } from '../lib/thunder'
+import { strokeAt } from '../../vendor/allweatherjs/src/weather/lightning.js'
 
 function unit(seed) {
   seed = Math.imul(seed ^ (seed >>> 16), 0x7feb352d)
@@ -29,6 +30,9 @@ export async function createStormLabRunner(mount, options = {}) {
     onReadout = () => {},
     onThunder = () => {},
     onError = (message) => console.error(message),
+    onContextLoss = () => {},
+    onContextRestored = () => {},
+    onFirstFrame = () => {},
   } = options
 
   const canvas = document.createElement('canvas')
@@ -61,6 +65,13 @@ export async function createStormLabRunner(mount, options = {}) {
   let stormFront
   let disposed = false
   let dirty = true
+  let contextLost = false
+  let lightningHold = 0
+  let manualFlash = null
+  const manualStroke = {}
+  const LIGHTNING_HOLD_FRAMES = 150
+  let painted = false
+  let tearingDown = false
   let ro
   let previous
   let deadline
@@ -200,14 +211,14 @@ export async function createStormLabRunner(mount, options = {}) {
     if (!renderer) return
     const width = Math.max(1, mount.clientWidth)
     const height = Math.max(1, mount.clientHeight)
-    const ratio = Math.min(devicePixelRatio, quality === 'high' ? 1.5 : 1.25)
+    const ratio = Math.min(devicePixelRatio, quality === 'high' ? 1.25 : 1)
     renderer.setDrawingBufferSize(width, height, ratio)
     placeCamera()
     dirty = true
   }
 
   function draw(dt) {
-    if (disposed || !weather) return
+    if (disposed || !weather || contextLost) return
     const steps = Math.max(1, Math.ceil(dt / 0.1))
     const tick = dt / steps
     let state
@@ -225,7 +236,35 @@ export async function createStormLabRunner(mount, options = {}) {
     runoffProbe.update(state, tick)
     const readout = wetnessReadoutFromState(weather.state, runoffProbe.count)
     onReadout(readout)
-  if (!disposed && (state.passage || state.strike || (lightning && state.storm > 0.15))) {
+    if (manualFlash && lightningHold > 0) {
+      const t = 1 - lightningHold / LIGHTNING_HOLD_FRAMES
+      const age = -0.04 + t * 0.72
+      const flash = manualFlash
+      Object.assign(state.flash, flash)
+      strokeAt(age, flash.strength, flash.id - 1, manualStroke)
+      manualStroke.source = flash
+      manualStroke.id = flash.id
+      const bearing = 2 * Math.PI * unit(seed + 11 * flash.id + 5)
+      manualStroke.cloudX = flash.x + flash.y * 0.36 * Math.sin(bearing)
+      manualStroke.cloudZ = flash.z + flash.y * 0.36 * Math.cos(bearing)
+      state.strike = manualStroke
+      state.charge = manualStroke.charge ?? manualStroke.bolt ?? 0
+    } else if (manualFlash) {
+      manualFlash = null
+      state.strike = null
+      state.charge = 0
+      state.flash.strength = 0
+      if (lightning) {
+        lightning.dispose()
+        lightning = undefined
+      }
+    }
+    const bolt = Math.max(
+      state.strike?.bolt ?? 0,
+      state.passage?.bolt ?? 0,
+      manualFlash && lightningHold > 0 ? 1 : 0,
+    )
+    if (!disposed && (lightningHold > 0 || state.passage || bolt > 0.0001)) {
       lightning ??= createLightning({
         scene,
         seed: moments[theme]?.channel ?? moments[theme]?.seed ?? seed,
@@ -236,6 +275,7 @@ export async function createStormLabRunner(mount, options = {}) {
       lightning.dispose()
       lightning = undefined
     }
+    if (lightningHold > 0) lightningHold--
     if (audio && audioActive) {
       right.setFromMatrixColumn(camera.matrixWorld, 0)
       const p = state.passage
@@ -248,6 +288,10 @@ export async function createStormLabRunner(mount, options = {}) {
       audio.update(Object.assign(mixSound, state))
     }
     valley.frame(camera, state, theme)
+  if (!painted && valley && renderer.domElement.width > 200) {
+      painted = true
+      onFirstFrame()
+    }
     dirty = false
     return state
   }
@@ -299,6 +343,25 @@ export async function createStormLabRunner(mount, options = {}) {
     activeCanvas.addEventListener('lostpointercapture', () => {
       dragLook = undefined
     })
+    const onContextLost = (event) => {
+      if (tearingDown) return
+      event.preventDefault()
+      contextLost = true
+      if (painted) onContextLoss()
+    }
+    activeCanvas.addEventListener('webglcontextlost', onContextLost)
+    activeCanvas.addEventListener('webglcontextrestored', async () => {
+      contextLost = false
+      try {
+        await bootValley()
+        sky.invalidateHistory()
+        resize()
+        dirty = true
+        onContextRestored()
+      } catch (error) {
+        onError(error instanceof Error ? error.message : String(error))
+      }
+    })
 
     renderer.setAnimationLoop(animate)
     draw(0)
@@ -313,10 +376,20 @@ export async function createStormLabRunner(mount, options = {}) {
     },
     setSeason(season) {
       stormFront = null
+      theme = season
       createSimulation(season)
+      const moment = moments[season]
+      if (valley) {
+        valley.place(season, camera, homeYaw(), quality)
+        weather.state.season = moment.season
+        for (const key of ['leafWater', 'wetness', 'snowCover']) {
+          if (moment[key] !== undefined) weather.state[key] = moment[key]
+        }
+      }
       particles(quality)
       sky.invalidateHistory()
       placeCamera()
+      playing = true
       dirty = true
     },
     setControls({ windMps, precipPercent, snowMode }) {
@@ -344,9 +417,14 @@ export async function createStormLabRunner(mount, options = {}) {
       dirty = true
     },
     playStormFront(fromSeconds = 0) {
-      stormFront = createStormFront({ seed: moments[theme].seed })
-      weather.setStormFront(stormFront)
-      weather.update(fromSeconds, camera.position)
+      const elapsed = weather.state.passage?.phase ?? fromSeconds
+      if (!stormFront || !weather.stormFront) {
+        stormFront = createStormFront({ seed: moments[theme].seed })
+        weather.setStormFront(stormFront)
+        weather.update(fromSeconds, camera.position)
+      } else if (Math.abs(elapsed - fromSeconds) > 0.05) {
+        weather.update(fromSeconds, camera.position)
+      }
       playing = true
       dirty = true
     },
@@ -364,22 +442,36 @@ export async function createStormLabRunner(mount, options = {}) {
     },
     triggerLightning() {
       const s = weather.state
-      s.storm = Math.max(s.storm, 0.92)
-      weather.set({ storm: s.storm, rain: Math.max(s.rain, 0.75) }, { immediate: true })
+      weather.set({ storm: 1, rain: 1 }, { immediate: true })
       const index = s.flash.id + 1
       const k = seed + 11 * index
       const a = 2 * Math.PI * unit(k + 1)
-      const radius = 420 + 1590 * unit(k + 2)
+      const radius = 780 + 1180 * unit(k + 2)
       const flash = {
         x: camera.position.x + radius * Math.sin(a),
         z: camera.position.z - radius * Math.cos(a),
-        y: 385 + unit(k + 3) * 197,
-        strength: s.storm * (0.62 + 0.38 * unit(k + 4)),
+        y: 372 + unit(k + 3) * 168,
+        strength: Math.min(1, 0.94 + 0.06 * unit(k + 4)),
         time: s.time,
         id: index,
       }
+      manualFlash = flash
+      lightningHold = LIGHTNING_HOLD_FRAMES
+      strokeAt(0, flash.strength, flash.id - 1, manualStroke)
+      manualStroke.source = flash
+      manualStroke.id = flash.id
+      const bearing = 2 * Math.PI * unit(k + 5)
+      manualStroke.cloudX = flash.x + flash.y * 0.36 * Math.sin(bearing)
+      manualStroke.cloudZ = flash.z + flash.y * 0.36 * Math.cos(bearing)
       Object.assign(s.flash, flash)
-      weather.update(0, camera.position)
+      s.strike = manualStroke
+      s.charge = manualStroke.charge ?? manualStroke.bolt ?? 0
+      lightning ??= createLightning({
+        scene,
+        seed: moments[theme]?.channel ?? moments[theme]?.seed ?? seed,
+        groundAt: valley.groundAt,
+      })
+      lightning.update(camera, weather.state)
       if (audioActive && audio) {
         right.setFromMatrixColumn(camera.matrixWorld, 0)
         const arrival = audio.lightning(flash, camera.position, right)
@@ -408,6 +500,7 @@ export async function createStormLabRunner(mount, options = {}) {
     dispose() {
       if (disposed) return
       disposed = true
+      tearingDown = true
       ro?.disconnect()
       renderer.setAnimationLoop(null)
       lightning?.dispose()

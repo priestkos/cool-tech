@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { StormViewport } from '@/components/StormViewport'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,18 +23,53 @@ export default function App() {
   const [controls, setControls] = useState<StormLabControls>(() => defaultStormLabControls())
   const [backend, setBackend] = useState('…')
   const [readout, setReadout] = useState<WetnessReadout | null>(null)
-  const [forceWebGL, setForceWebGL] = useState(false)
+  const [forceWebGL, setForceWebGL] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('webgl'),
+  )
   const [audioOn, setAudioOn] = useState(false)
   const [lightningNonce, setLightningNonce] = useState(0)
   const [thunderDelay, setThunderDelay] = useState<number | null>(null)
-  const [ready, setReady] = useState(false)
+  const [valleyStatus, setValleyStatus] = useState<'starting' | 'live' | 'lost'>('starting')
   const [fatal, setFatal] = useState<string | null>(null)
+  const contextLossCount = useRef(0)
+
+  const handleReady = useCallback(() => {
+    setValleyStatus('live')
+  }, [])
+
+  const handleContextLoss = useCallback(() => {
+    contextLossCount.current += 1
+    setValleyStatus('lost')
+    if (typeof document !== 'undefined') {
+      document.body.dataset.webglContextLossCount = String(contextLossCount.current)
+    }
+  }, [])
+
+  const handleContextRestored = useCallback(() => {
+    setValleyStatus('live')
+  }, [])
+
+  const handleReadout = useCallback((r: WetnessReadout) => {
+    setReadout(r)
+    setValleyStatus((status) => (status === 'lost' ? 'live' : status))
+  }, [])
+
+  const handleThunder = useCallback(({ expectedDelay }: { expectedDelay: number }) => {
+    setThunderDelay(expectedDelay)
+    const ms = Math.max(2800, expectedDelay * 1000 + 1200)
+    window.setTimeout(() => {
+      setThunderDelay((current) => (current === expectedDelay ? null : current))
+    }, ms)
+  }, [])
 
   const patch = useCallback((partial: Partial<StormLabControls>) => {
     setControls((prev) => {
       const next = { ...prev, ...partial }
       if (partial.season) {
         next.snowMode = partial.season === 'winter'
+        next.stormFrontAutoplay = false
+        next.stormFrontActive = false
+        if (partial.season === 'winter') next.precipPercent = Math.max(next.precipPercent, 55)
       }
       return next
     })
@@ -63,9 +98,13 @@ export default function App() {
           <Badge variant="secondary" data-testid="backend-label">
             {backend}
           </Badge>
-          {ready ? (
+          {valleyStatus === 'live' ? (
             <Badge variant="outline" data-testid="storm-ready">
               Valley live
+            </Badge>
+          ) : valleyStatus === 'lost' ? (
+            <Badge variant="destructive" data-testid="valley-lost">
+              Valley lost
             </Badge>
           ) : (
             <Badge variant="outline">Starting…</Badge>
@@ -87,10 +126,12 @@ export default function App() {
           audioEnabled={audioOn}
           lightningNonce={lightningNonce}
           onBackend={setBackend}
-          onReadout={setReadout}
-          onThunder={({ expectedDelay }) => setThunderDelay(expectedDelay)}
+          onReadout={handleReadout}
+          onThunder={handleThunder}
           onError={setFatal}
-          onReady={() => setReady(true)}
+          onReady={handleReady}
+          onContextLoss={handleContextLoss}
+          onContextRestored={handleContextRestored}
         />
         <p className="text-xs text-muted-foreground">
           Real AllWeatherJS storm front, precipitation, lightning, and runoff. Base:{' '}
