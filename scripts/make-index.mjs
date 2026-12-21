@@ -150,6 +150,13 @@ const PENDING = [
     reason:
       "Runs the vendored MIT cal-data-audit/anagram Ettin 400M detector on Python 3.11+ / PyTorch CPU behind POST /api/analyze; first run downloads ~1.58 GB Hugging Face weights at runtime.",
   },
+  {
+    group: "process",
+    slug: "swash-beach-lab",
+    title: "Swash Beach Lab",
+    reason:
+      "Excluded from Cloudflare Pages deployment because of a verification limitation on our end: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash needs 17-20 sampled fragment textures, so its WebGPU rendering could not be visually verified here.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))

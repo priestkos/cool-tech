@@ -1,0 +1,31 @@
+{
+  "id": "swash-beach-lab",
+  "title": "Swash Beach Lab",
+  "url": "https://github.com/Zicore/swash",
+  "date": "2026-12-21",
+  "sourceRefs": [
+    "https://github.com/Zicore/swash",
+    "https://zicore.github.io/swash/",
+    "https://x.com/ZicoreNeo/status/2133893869582352856"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "339d120f44c268ef43c3d9b30b94b7cc63fcadc8",
+    "committed": "2026-12-18T17:59:19Z",
+    "license": "MIT",
+    "npmPackage": "none",
+    "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\")."
+  },
+  "verification": {
+    "status": "not-completed",
+    "cause": "limitation on our end",
+    "detail": "Headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16); Swash needs 17-20 sampled fragment textures.",
+    "evidence": "apps/swash-beach-lab/docs/SOFTWARE_GPU.md"
+  },
+  "deployment": {
+    "status": "pending",
+    "cloudflarePages": false,
+    "list": "PENDING in scripts/make-index.mjs",
+    "note": "Per Sai's instruction on Dec 22, 2026 at 12:40 AM IST, merged despite the missing WebGPU visual capture and excluded from the Cloudflare Pages deploy."
+  }
+}

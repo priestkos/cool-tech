@@ -1,0 +1,104 @@
+{
+  "auditedAtUtc": "2026-12-21T19:00:00.000Z",
+  "outcome": "blocked",
+  "softwareGpu": true,
+  "blockedReason": "Chromium Dawn/WebGPU remains SwiftShader (maxSampledTexturesPerShaderStage=16) despite Lavapipe-only VK_ICD_FILENAMES and --use-vulkan=native flag matrix.",
+  "lavapipeVulkan": {
+    "icd": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "deviceName": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "vendorID": "0x10005",
+    "maxPerStageDescriptorSampledImages": 1000000,
+    "vulkaninfoArtifact": "docs/vulkaninfo-lvp-summary.txt"
+  },
+  "chromium": {
+    "executable": "/opt/google/chrome/chrome",
+    "versionNote": "Google Chrome 154.x on cloud agent VM"
+  },
+  "environment": {
+    "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "VK_LOADER_DRIVERS_SELECT": "*lvp*",
+    "VK_DRIVER_FILES": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "MESA_VK_DEVICE_SELECT": "10005:0 (tried)"
+  },
+  "chromiumFlagSetsTested": [
+    {
+      "name": "vulkan-native",
+      "args": [
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan",
+        "--use-vulkan=native",
+        "--ignore-gpu-blocklist",
+        "--no-sandbox",
+        "--disable-gpu-sandbox"
+      ]
+    },
+    {
+      "name": "vulkan-native-angle-vulkan",
+      "args": [
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan",
+        "--use-vulkan=native",
+        "--use-angle=vulkan",
+        "--ignore-gpu-blocklist",
+        "--no-sandbox",
+        "--disable-gpu-sandbox"
+      ]
+    },
+    {
+      "name": "full-vulkan-dawn-angle-stack",
+      "args": [
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE,GraphiteDawnVulkan,webgpu_on_vk_via_gl_interop",
+        "--use-vulkan=native",
+        "--use-angle=vulkan",
+        "--ignore-gpu-blocklist",
+        "--no-sandbox",
+        "--disable-gpu-sandbox"
+      ]
+    },
+    {
+      "name": "disable-swiftshader-fallback",
+      "args": [
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan,GraphiteDawnVulkan",
+        "--use-vulkan=native",
+        "--use-angle=vulkan",
+        "--disable-features=AllowSwiftShaderFallback",
+        "--disable-software-rasterizer",
+        "--ignore-gpu-blocklist",
+        "--no-sandbox",
+        "--disable-gpu-sandbox"
+      ]
+    },
+    {
+      "name": "chrome-bundled-swiftshader-icd-renamed",
+      "note": "Temporarily renamed /opt/google/chrome/vk_swiftshader_icd.json; WebGPU adapter unchanged"
+    }
+  ],
+  "webgpuAdapterEveryRun": {
+    "info": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "device": "",
+      "description": ""
+    },
+    "limits": {
+      "maxSampledTexturesPerShaderStage": 16
+    },
+    "windowReady": false,
+    "swashConsoleError": "sampled textures (17|20) in Fragment stage exceeds maximum per-stage limit (16)"
+  },
+  "luminanceChecks": null,
+  "passingCaptures": false,
+  "blockedArtifacts": {
+    "screenshot": "/opt/cursor/artifacts/swash-beach-lab-desktop-blocked.png",
+    "video": "/opt/cursor/artifacts/swash-beach-lab-demo-blocked.mp4",
+    "docsScreenshot": "docs/swash-beach-lab-blocked-desktop.png"
+  },
+  "verifiedBuild": {
+    "typecheck": "bun run check",
+    "audit": "bun audit — 0 advisories",
+    "buildRoot": "bun run build",
+    "buildSubpath": "bun run build -- --base=/apps/swash-beach-lab/"
+  }
+}
