@@ -5,7 +5,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
+import {
+  chromiumExecutable,
+  lavapipeChromiumEnv,
+  lavapipeWebGpuChromiumArgs,
+} from './software-chromium-args.ts'
 import { verifySwashCanvasHasContent } from './verify-canvas-luminance.ts'
 
 const base = (process.env.LAB_URL ?? 'http://127.0.0.1:5180').replace(/\/$/, '')
@@ -75,7 +79,8 @@ async function runSwashDemo(page: import('playwright').Page): Promise<void> {
 async function captureViewport(width: number, height: number, name: string) {
   const browser = await chromium.launch({
     ...(chromePath ? { executablePath: chromePath } : {}),
-    args: softwareGpuChromiumArgs(),
+    args: lavapipeWebGpuChromiumArgs(),
+    env: lavapipeChromiumEnv(),
   })
   const context = await browser.newContext({ viewport: { width, height } })
   const page = await context.newPage()
@@ -100,7 +105,8 @@ const mobile = await captureViewport(390, 844, 'mobile-390x844')
 
 const browser = await chromium.launch({
   ...(chromePath ? { executablePath: chromePath } : {}),
-  args: softwareGpuChromiumArgs(),
+  args: lavapipeWebGpuChromiumArgs(),
+  env: lavapipeChromiumEnv(),
 })
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
@@ -138,7 +144,11 @@ if (videoSrc) {
 
 const report = {
   softwareGpu: true,
-  chromiumArgs: softwareGpuChromiumArgs(),
+  chromiumArgs: lavapipeWebGpuChromiumArgs(),
+  lavapipeEnv: {
+    VK_ICD_FILENAMES: lavapipeChromiumEnv().VK_ICD_FILENAMES,
+    VK_LOADER_DRIVERS_SELECT: lavapipeChromiumEnv().VK_LOADER_DRIVERS_SELECT,
+  },
   labUrl: pageUrl,
   gpu: { desktop: desktop.gpu, mobile: mobile.gpu, video: videoGpu },
   captures: { desktop, mobile, videoCanvasCheck },
