@@ -1,51 +1,67 @@
 .lab-chrome {
   position: fixed;
-  top: 0;
-  right: 0;
-  z-index: 9999;
-  max-width: min(22rem, 92vw);
-  margin: 0.5rem;
-  padding: 0.65rem 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  right: auto;
+  top: auto;
+  z-index: 40;
+  max-width: min(20rem, 88vw);
+  margin: 0;
+  padding: 0.55rem 0.7rem;
   font-family: var(--font-ui, system-ui, sans-serif);
   font-size: 0.72rem;
   line-height: 1.35;
-  color: #e8eaef;
-  background: rgb(13 14 17 / 0.92);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 0.5rem;
+  color: #4b5563;
+  background: rgb(255 255 255 / 0.96);
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
   pointer-events: none;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  box-shadow: 0 4px 18px rgb(15 23 42 / 0.12);
 }
 
 .lab-chrome strong {
   display: block;
-  font-size: 0.8rem;
-  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.15rem;
+  color: #1f2937;
 }
 
 .lab-chrome p {
-  margin: 0.2rem 0;
-  opacity: 0.92;
+  margin: 0.15rem 0;
 }
 
 .lab-links a {
   pointer-events: auto;
-  color: #8ecbb8;
+  color: #0f766e;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
+/* Editor: stay clear of header actions and mobile bottom panel */
+body:has(#workspace:not([hidden])) .lab-chrome {
+  bottom: 0.65rem;
+  left: 0.65rem;
+}
+
+@media (max-width: 760px) {
+  body:has(#workspace:not([hidden])) .lab-chrome {
+    top: calc(57px + 0.35rem);
+    bottom: auto;
+    left: 0.35rem;
+    max-width: min(17rem, 78vw);
+    font-size: 0.65rem;
+    border-radius: 0.45rem;
+  }
+}
+
 @media (max-width: 480px) {
-  .lab-chrome {
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+  body:has(#landing:not([hidden])) .lab-chrome,
+  body:not(:has(#workspace:not([hidden]))) .lab-chrome {
+    bottom: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
     max-width: none;
-    margin: 0;
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
+    border-radius: 0.45rem;
   }
 }

@@ -74,7 +74,7 @@ No vendored `three` sources; `MathUtils.generateUUID` patch not required.
 
 | File | Change |
 | --- | --- |
-| `src/safe-keys.js` | **New** shared guards: `isSafeKey`, bounded node/accessor index helpers, whitelisted `setAccessorProp`, safe mesh/doc/mobile replacements. |
+| `src/safe-keys.js` | **New** shared guards: `isSafeKey`, bounded index checks, `switch`/literal accessor fields, `Object.defineProperty` / `Reflect.deleteProperty` (no dynamic `obj[key]=`), `setMaterialMazatIndex`. |
 | `src/fit.js` | Replace dynamic typed-array / component-count maps with `switch`; route `min`/`max`/`count` through `setAccessorProp`. |
 | `src/chibi.js` | `setNodeTranslation` for scene graph writes. |
 | `src/sculpt.js` | `setNodeTranslation` for bone offset writes. |
@@ -84,5 +84,5 @@ No vendored `three` sources; `MathUtils.generateUUID` patch not required.
 | `src/catalog.js` | `cast` trimmed to Raya + Yvette-Proto (Lumi base + starter). |
 | `src/controls.js` | Hair cast tiles only when rig exists in slim `lib.rigs`. |
 | `src/style.css` | Mobile workspace: fixed-height preview stage so WebGL viewport frames full body. |
-| `src/lab.css` | Lab chrome docked to bottom on narrow screens. |
+| `src/lab.css` | Lab badge: bottom-left pill, light surface + dark text; editor/mobile positions avoid header and controls. |
 | `scripts/curate-library.mjs` | Physique + piece preview WebPs; rigs limited to Raya / Yvette-Proto. |

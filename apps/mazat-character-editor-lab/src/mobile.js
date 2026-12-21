@@ -11,6 +11,7 @@ import {
   remapAttributeFields,
   replaceMobileDoc,
   setAccessorProp,
+  setMaterialMazatIndex,
 } from "./safe-keys.js";
 
 // Preserve snug layers that can reveal skin after independent reduction.
@@ -284,7 +285,7 @@ export async function mobileAvatar(bytes) {
       const old = p.material;
       p.material = keep(materials, doc.materials, old);
       const m = materials[p.material];
-      if (old !== p.material) m.extras = { ...m.extras, mazatIndex: old };
+      if (old !== p.material) setMaterialMazatIndex(m, old);
       remap(p.attributes);
       p.indices = accessor(p.indices);
       for (const target of p.targets ?? []) {

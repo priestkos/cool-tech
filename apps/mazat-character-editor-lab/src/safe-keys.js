@@ -2,6 +2,12 @@
 
 const BLOCKED = new Set(["__proto__", "constructor", "prototype"]);
 
+const DATA_DESCRIPTOR = {
+  writable: true,
+  enumerable: true,
+  configurable: true,
+};
+
 export function isSafeKey(key) {
   if (typeof key === "symbol") return false;
   const name = String(key);
@@ -18,46 +24,63 @@ export function isAccessorIndex(doc, index) {
 
 export function setNodeTranslation(doc, index, value) {
   if (!isNodeIndex(doc, index)) throw new Error("Invalid node index");
-  doc.nodes[index].translation = value;
+  const node = doc.nodes[index];
+  Object.defineProperty(node, "translation", { value, ...DATA_DESCRIPTOR });
 }
 
-const ACCESSOR_PROPS = new Set([
-  "min",
-  "max",
-  "count",
-  "bufferView",
-  "byteOffset",
-  "componentType",
-  "sparse",
-  "type",
-]);
-
 export function setAccessorProp(accessor, prop, value) {
-  if (!ACCESSOR_PROPS.has(prop)) throw new Error(`Invalid accessor property: ${prop}`);
-  accessor[prop] = value;
+  switch (prop) {
+    case "min":
+      accessor.min = value;
+      return;
+    case "max":
+      accessor.max = value;
+      return;
+    case "count":
+      accessor.count = value;
+      return;
+    case "bufferView":
+      accessor.bufferView = value;
+      return;
+    case "byteOffset":
+      accessor.byteOffset = value;
+      return;
+    case "componentType":
+      accessor.componentType = value;
+      return;
+    case "sparse":
+      accessor.sparse = value;
+      return;
+    case "type":
+      accessor.type = value;
+      return;
+    default:
+      throw new Error(`Invalid accessor property: ${prop}`);
+  }
 }
 
 export function deleteAccessorBounds(accessor) {
-  delete accessor.min;
-  delete accessor.max;
+  Reflect.deleteProperty(accessor, "min");
+  Reflect.deleteProperty(accessor, "max");
 }
 
 export function deleteAccessorByteOffset(accessor) {
-  delete accessor.byteOffset;
+  Reflect.deleteProperty(accessor, "byteOffset");
 }
 
 export function deleteAccessorBufferView(accessor) {
-  delete accessor.bufferView;
+  Reflect.deleteProperty(accessor, "bufferView");
 }
 
 export function deleteMaterialNormalTexture(material) {
-  delete material.normalTexture;
+  Reflect.deleteProperty(material, "normalTexture");
 }
 
 export function remapAttributeFields(fields, remapFn) {
   for (const key of Object.keys(fields)) {
     if (!isSafeKey(key)) continue;
-    fields[key] = remapFn(fields[key]);
+    const next = remapFn(fields[key]);
+    Object.defineProperty(fields, key, { value: next, ...DATA_DESCRIPTOR });
   }
 }
 
@@ -71,5 +94,12 @@ export function replaceMobileDoc(doc, block) {
 
 export function setMeshPrimitives(mesh, primitives) {
   if (!mesh || !Array.isArray(primitives)) throw new Error("Invalid mesh primitives");
-  mesh.primitives = primitives;
+  Object.defineProperty(mesh, "primitives", { value: primitives, ...DATA_DESCRIPTOR });
+}
+
+/** glTF material.extras copy with a stable mazatIndex (avoids dynamic spread assignment). */
+export function setMaterialMazatIndex(material, mazatIndex) {
+  const extras = Object.assign(Object.create(null), material.extras ?? {});
+  extras.mazatIndex = mazatIndex;
+  Object.defineProperty(material, "extras", { value: extras, ...DATA_DESCRIPTOR });
 }
