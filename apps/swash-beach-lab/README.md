@@ -29,3 +29,7 @@ bun run preview
 - `bun run audit:lockfile` refreshes `lockfile-age-audit.json`.
 
 See `UPSTREAM.md` for vendored paths, LFS verification, and pruned upstream tree.
+
+## Deployment status
+
+The WebGPU visual verification (screenshots and video) is missing because of a limitation on our end, not a problem in the demo: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash's fragment shaders sample 17-20 textures, so the scene never reaches window.__ready here. See docs/SOFTWARE_GPU.md for the Lavapipe probe. Per Sai's instruction on Dec 22, 2026 at 12:40 AM IST ("Mark it as a limitation on our end and merge it anyway, adding it on the list of apps that do not get deployed on our routine to cloudflare"), this app is listed in PENDING in scripts/make-index.mjs and is not deployed to Cloudflare Pages.

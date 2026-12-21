@@ -15,5 +15,17 @@
     "license": "MIT",
     "npmPackage": "none",
     "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\")."
+  },
+  "verification": {
+    "status": "not-completed",
+    "cause": "limitation on our end",
+    "detail": "Headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16); Swash needs 17-20 sampled fragment textures.",
+    "evidence": "apps/swash-beach-lab/docs/SOFTWARE_GPU.md"
+  },
+  "deployment": {
+    "status": "pending",
+    "cloudflarePages": false,
+    "list": "PENDING in scripts/make-index.mjs",
+    "note": "Per Sai's instruction on Dec 22, 2026 at 12:40 AM IST, merged despite the missing WebGPU visual capture and excluded from the Cloudflare Pages deploy."
   }
 }
