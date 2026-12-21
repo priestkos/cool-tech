@@ -1655,6 +1655,25 @@
         "npmPackage": "none",
         "note": "Sai approved this on Dec 21, 2026 at 10:26 AM IST (\"Approve Sakuga VFX\"). Real finktheartist/sakuga-vfx code at 7528b25 (MIT). Demo slug sakuga-vfx-lab (apps/sakuga-vfx-lab); merged in PR #259 (d58ef86) on Dec 21, 2026."
       }
+    },
+    {
+      "id": "swash-beach-lab",
+      "title": "Swash Beach Lab",
+      "url": "https://github.com/Zicore/swash",
+      "date": "2026-12-21",
+      "sourceRefs": [
+        "https://github.com/Zicore/swash",
+        "https://zicore.github.io/swash/",
+        "https://x.com/ZicoreNeo/status/2133893869582352856"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "339d120f44c268ef43c3d9b30b94b7cc63fcadc8",
+        "committed": "2026-12-18T17:59:19Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\"). Real Zicore/swash code at 339d120 (MIT). Demo slug swash-beach-lab (apps/swash-beach-lab); merged in PR #261 (b6a7f05) on Dec 22, 2026. The WebGPU visual capture is missing because of a software-GPU limitation on our end (headless Chromium Dawn falls back to SwiftShader, maxSampledTexturesPerShaderStage = 16, while Swash needs 17-20 sampled fragment textures); per Sai's Dec 22, 2026 instruction it was merged anyway and listed in PENDING, so it is excluded from the Cloudflare Pages deploy."
+      }
     }
   ],
   "skipped": [
