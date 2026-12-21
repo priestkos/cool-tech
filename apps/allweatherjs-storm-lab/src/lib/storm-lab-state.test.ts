@@ -18,6 +18,11 @@ describe('stormFrontProgressFromSeconds', () => {
     const { progress } = stormFrontProgressFromSeconds(99, 30)
     expect(progress).toBe(1)
   })
+
+  test('clamps negative seconds and treats a zero duration as idle', () => {
+    expect(stormFrontProgressFromSeconds(-4, 30)).toEqual({ progress: 0, phase: 0 })
+    expect(stormFrontProgressFromSeconds(12, 0)).toEqual({ progress: 0, phase: 0 })
+  })
 })
 
 describe('weatherPatchFromControls', () => {
@@ -41,6 +46,23 @@ describe('weatherPatchFromControls', () => {
     })
     expect(patch.snow).toBeCloseTo(0.6)
     expect(patch.rain).toBe(0)
+    expect(patch.storm).toBe(0)
+  })
+
+  test('caps storm intensity at 1', () => {
+    const patch = weatherPatchFromControls({
+      ...defaultStormLabControls('summer'),
+      precipPercent: 200,
+      snowMode: false,
+    })
+    expect(patch.storm).toBe(1)
+  })
+})
+
+describe('defaultStormLabControls', () => {
+  test('winter starts in snow mode', () => {
+    expect(defaultStormLabControls('winter').snowMode).toBe(true)
+    expect(defaultStormLabControls('autumn').snowMode).toBe(false)
   })
 })
 
@@ -52,5 +74,16 @@ describe('wetnessReadoutFromState', () => {
     )
     expect(readout.runoffDrops).toBe(3)
     expect(readout.rainSkinWet).toBeCloseTo(0.55)
+  })
+
+  test('rain-skin wetness follows the wetter of leaf water and surface wetness', () => {
+    const readout = wetnessReadoutFromState({
+      wetness: 0.8,
+      leafWater: 0.2,
+      fabric: 0.1,
+      snowCover: 0,
+    })
+    expect(readout.rainSkinWet).toBeCloseTo(0.8)
+    expect(readout.runoffDrops).toBe(0)
   })
 })
