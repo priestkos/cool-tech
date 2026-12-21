@@ -9,7 +9,7 @@ Interactive **TLA-ts Formal Verification Workbench** for `priestkos/cool-tech`. 
 ## Requirements
 
 - [Bun](https://bun.sh) ≥ 1.4.4
-- **Node.js 26.x** on `PATH` or `TLA_TS_NODE_BIN` (TLA-ts host capture)
+- **Node.js 26.x** for `compile()` host capture. `resolveNode26Bin()` uses `TLA_TS_NODE_BIN` when that path exists, then `~/.nvm/versions/node/v26.15.1/bin/node`, `~/.nvm/versions/node/v26.14.0/bin/node`, and `/usr/local/bin/node26`. It does not search `PATH`.
 
 ## Develop
 
@@ -19,7 +19,16 @@ bun install
 bun run dev
 ```
 
-Open the Vite URL (default `http://127.0.0.1:5173`). API listens on `http://127.0.0.1:3951`.
+`bun run dev` starts the Bun API and Vite. The API listens on `http://127.0.0.1:3951` (`TLA_TS_LAB_API_PORT`). Vite proxies `/api` to that port.
+
+`bun run preview` starts the same API and `vite preview` on `127.0.0.1:4173`. `vite.config.ts` sets `server.proxy` only, so preview does not forward `/api`.
+
+## API
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/status` | `ready` is true when a Node 26 binary was resolved. Reports `tla@0.0.21`. |
+| POST | `/api/verify` | JSON `{ source, fileName }`. `Content-Length` over 120_000 returns 413. Source over 96 KB is rejected. At most two verify jobs run at once. |
 
 ## Scripts
 
@@ -27,6 +36,7 @@ Open the Vite URL (default `http://127.0.0.1:5173`). API listens on `http://127.
 |--------|---------|
 | `bun run dev` | Bun API + Vite |
 | `bun run build` | Production frontend build |
+| `bun run preview` | Bun API + `vite preview` on port 4173 |
 | `bun run test` | Preset verification + unit tests (Node 26) |
 | `bun run smoke` | Playwright smoke (dev server must be running) |
 | `bun run audit:lockfile` | 72h lockfile age audit |

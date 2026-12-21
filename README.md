@@ -64,6 +64,17 @@ Some labs need more than the dev server:
 | `apps/ultra-text-lab/` | `ultra-text@1.3.0` renders on WebGPU. Headless captures use `--enable-unsafe-webgpu` (Lavapipe-class). `--use-angle=swiftshader` has produced all-black frames; see `apps/ultra-text-lab/docs/SOFTWARE_GPU.md`. |
 | `apps/nedo-sim-lab/` | Vendored Atelier and Gelée scenes use WebGPU. Missing `shader-f16` drops the lab to FP32. Weights stay under `vendor/NeDO-Web-Sim/assets/weights/`. |
 | `apps/svedit-canvas-lab/` | Static `@svedit/react@0.16.0` editor. The sample figure `src` is `import.meta.env.BASE_URL` + `lab-figure.svg` (`public/lab-figure.svg`), so it works under `/apps/svedit-canvas-lab/`. |
+| `apps/puppet-theater-lab/` | Vendored puppet-theater stage uses `THREE.WebGLRenderer`. Scene Play calls `sound.unlock()`. `bun test` does not need a GPU. |
+| `apps/daedala-sim-lab/` | `prebuild` runs `node scripts/bake-all.mjs` (Node + `webgpu`). If `VK_ICD_FILENAMES` is unset and Lavapipe's ICD exists, bake points Vulkan at it. Viewers prefer WebGPU and fall back with `forceWebGL`. Pack data under `public/packs/*/data/` is committed; `bun run dev` does not rebake. |
+| `apps/glsl-studies-lab/` | Vite `base` is `/apps/glsl-studies-lab/`. Open `http://127.0.0.1:5173/apps/glsl-studies-lab/`. `StudyRenderer` needs WebGL2. `prebuild` runs `python3 scripts/generate-vendor-catalog.py`; a missing upstream checkout clones `gokayfem/glsl-studies` at the pin. |
+| `apps/weedsjs-meadow-lab/` | Needs WebGPU or WebGL 2. The meadow runner uses `THREE.WebGPURenderer` and can force the WebGL backend. |
+| `apps/allweatherjs-storm-lab/` | Needs WebGPU or WebGL 2. Spatial audio starts only after a user gesture. |
+| `apps/diffusers-browser-lab/` | WebGPU browser. Checkpoints download from Hugging Face at runtime (footprints in `src/lib/checkpoints.ts`). Ideogram ids are gated; the token field stays in the page session. Gallery images live in IndexedDB. |
+| `apps/openpiano-lab/` | Vite `base` is `/`. Site builds pass `--base=/apps/openpiano-lab/`. `build:subpath` is the local equivalent. Playback needs a user gesture (`piano.unlock()`). MIDI input is file upload; there is no `requestMIDIAccess`. |
+| `apps/evangelion-ui-control-room/` | Topo map uses `THREE.WebGLRenderer`. `postinstall` rewrites three's `generateUUID` to `crypto.getRandomValues`. |
+| `apps/tla-ts-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:3951` (`TLA_TS_LAB_API_PORT`). Verify spawns Node 26 (`TLA_TS_NODE_BIN`, or nvm `v26.15.1` / `v26.14.0`, or `/usr/local/bin/node26`). PENDING. |
+| `apps/anagram-detector-lab/` | `bun run dev` starts Vite and Python `-m server` on `127.0.0.1:5199` (`ANAGRAM_LAB_API_PORT`). First analyze downloads ~1.58 GB Hugging Face weights plus fastText `lid.176.bin`. PENDING. |
+| `apps/sprite-stack-studio/` | `predev`, `prebuild`, and `pretest` run `scripts/ensure-venv.ts`, which creates `.venv` with `python3` when `.venv/bin/python` is missing. PENDING. |
 
 ## Deploy
 
@@ -79,7 +90,7 @@ npx wrangler pages deploy site-dist --project-name cool-tech
 `--base=/apps/<slug>/` follows `scripts.build`:
 
 - Exactly `tsc -b && vite build`: `bun run build -- --base=/apps/<slug>/`.
-- The script contains `vite build` and a later `&&`: each `vite build` is rewritten to `vite build --base="/apps/<slug>/"` and the whole string runs under bash. `apps/pele-diagram-race/` is this case, so `node scripts/measure-bundles.mjs` still runs after Vite.
+- The script contains `vite build` and a later `&&`: each `vite build` is rewritten to `vite build --base="/apps/<slug>/"` and the whole string runs under `bash -lc`. Login shells on Debian may replace `PATH`, so the script prepends the app `node_modules/.bin` and the repo-root `node_modules/.bin` inside that shell (`app_build_path` / `run_bash_lc_build`). `apps/pele-diagram-race/` is this case, so `node scripts/measure-bundles.mjs` still runs after Vite.
 - The script contains `vite build` as its last step: `bun run build -- --base=/apps/<slug>/`. Leading commands run, and the extra flag is appended for Vite. That covers Hallmark (`lint:generate`, needs Chrome), Recreate-AAA (`fixtures:media`, needs `ffmpeg`), Gaussian Splat Lite (`prepare:assets`, local PLY/RAD via `gsl-build-rad`), diagram-design (copies vendored assets, then writes the manifest and verify cache), and Motion Previs (`tsc -p vendor/upstream/tsconfig.json && vite build`).
 - The script has no `vite build`: `bun run build` unchanged. `apps/openui-agent-ui/` uses `next build` and is also PENDING, so the loop skips it before this branch.
 
@@ -120,4 +131,4 @@ The demos below do not include the project's original code. A demo that does shi
 
 ## Not yet deployed
 
-Eighteen apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#not-yet-deployed) shows that list after the next Pages deploy. Three need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`). Fourteen need a local process or runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`). `img-auto-parallax-lab` is static locally, and its asyncify WASM file is over the Pages per-file cap. No paid backend is enabled for any of them.
+Twenty apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#not-yet-deployed) shows that list after the next Pages deploy. Three need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`). Sixteen need a local process or runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`, `tla-ts-lab`, `anagram-detector-lab`). `img-auto-parallax-lab` is static locally, and its asyncify WASM file is over the Pages per-file cap. No paid backend is enabled for any of them.

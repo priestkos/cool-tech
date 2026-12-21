@@ -10,7 +10,7 @@ bun install
 bun run dev
 ```
 
-Field-focused page: `field/index.html` (same bundle, `/field` entry).
+Field-focused page: `field/index.html` (same bundle, `/field` entry). The field link is `` `${import.meta.env.BASE_URL}field/index.html` ``. Vite `base` is `./`.
 
 ## Checks
 

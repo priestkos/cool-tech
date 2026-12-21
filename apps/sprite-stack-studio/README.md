@@ -19,6 +19,8 @@ bun install
 bun run prepare:gallery
 ```
 
+`predev`, `prebuild`, and `pretest` run `scripts/ensure-venv.ts`. If `.venv/bin/python` is missing, that script creates `.venv` with `python3 -m venv` and installs `requirements.txt` (Pillow and NumPy). It does not check the Python 3.12+ prerequisite. The slicer API listens on `127.0.0.1:3924` (`SPRITE_STACK_STUDIO_API_PORT`).
+
 ## Commands
 
 | Command | Purpose |

@@ -10,18 +10,20 @@ bun install
 bun run dev
 ```
 
-Production build (relative base for Pages subpaths):
+Vite `base` is `./`. Production build:
 
 ```bash
 bun run build
 bun run preview
-# or explicit subpath:
+# explicit Pages subpath:
 bun run build:subpath
 ```
 
+The site build runs `bun run build -- --base=/apps/sakuga-vfx-lab/` because `vite build` is the last step of `tsc -p tsconfig.json --noEmit && vite build`.
+
 ## What’s inside
 
-- **Gallery** — 31 cards (30 controls; button shown as primary + secondary) with live event readouts, per-card intensity, and source viewer.
+- **Gallery** — 31 cards (30 controls; button shown as primary + secondary) with live event readouts, per-card intensity, and source viewer. Upstream defines 30 custom elements; see `UPSTREAM.md`.
 - **Global tuning** — `SakugaFX.tune.fxScale`, stiffness, sfx size, and reduced-motion override via patched `core.js`.
 - **Panel builder** — compose form-associated Sakuga controls in a real `<form>`.
 - **Katakana specimen** — 38-word bar using `SakugaFX.paint()`.

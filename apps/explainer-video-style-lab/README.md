@@ -30,7 +30,9 @@ bun run preview -- --base=/apps/explainer-video-style-lab/
 
 ## Styles
 
-All **132** vendored demos from commit `c07f287` are included. If a style fails to load in your browser, check the devtools console for that demo page path under `public/vendor/explainer-video/demos/`.
+All **132** vendored demos from commit `c07f287` are included. The iframe `src` is built from `import.meta.env.BASE_URL` plus `vendor/explainer-video/demos/<styleId>/index.html` (`src/lib/demo-url.ts`), so it works under `/apps/explainer-video-style-lab/`. If a style fails to load, check the demo path under `public/vendor/explainer-video/demos/`.
+
+WebM export needs `MediaRecorder` and `HTMLCanvasElement.captureStream`. Without them the lab shows `WebM export is not supported in this browser. Try Chrome or Firefox with MediaRecorder.`
 
 ## Upstream
 

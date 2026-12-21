@@ -1,54 +1,37 @@
-# React + TypeScript + Vite
+# Puppet Theatre Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Static Vite lab around vendored [nqkane/puppet-theater](https://github.com/nqkane/puppet-theater) at commit `40c7488`. Explore mode drives the real Theatre API. Scene mode runs the real `play()` show runner. Pin, vendored paths, and prune list are in [UPSTREAM.md](./UPSTREAM.md).
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+cd apps/puppet-theater-lab
+bun install
+bun run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```bash
+bun run typecheck
+bun test src/lib
+bun run build
+bun run build -- --base=/apps/puppet-theater-lab/
+bun run smoke
+bun run capture:docs
+bun run audit:lockfile
 ```
+
+## What it does
+
+- Six theatres: carnival, woodland, abyss, midnight, clockwork, frost
+- Nine places plus a night toggle
+- Four puppets: wanderer, usher, rook, pim
+- Expressions, gestures, and loops from the upstream kit
+- Scene mode plays `src/show/lab-scene.js` through `play()`
+
+Vite aliases `three` and `@puppet-kit` to `vendor/puppet-theater/skills/puppet-theater/assets/`. The stage constructs `THREE.WebGLRenderer`. Sound is synthesized in the vendored `sound.js`; there are no audio files.
+
+## Constraints
+
+- The canvas needs a WebGL browser. `bun test` does not.
+- Scene Play calls `sound.unlock()` before `begin(0)`. Explore mode starts with sound on and does not call `unlock()`.
+- The lab is a static bundle. The site build uses `tsc -b && vite build` with `--base=/apps/puppet-theater-lab/`.

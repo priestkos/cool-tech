@@ -22,6 +22,6 @@ bun run dev
 | `bun run smoke` | Playwright smoke (software GPU) |
 | `bun run capture:docs` | Screenshots + demo video under `docs/` |
 
-Static Vite app — no backend. Audio starts only after **Enable spatial audio** or **Trigger branching lightning** (user gesture).
+Static Vite app — no backend. `probeGpuCapability()` requires WebGPU or WebGL 2. The runner tries a WebGPU adapter first and otherwise constructs the vendored `WebGLRenderer`. Audio starts only after **Enable spatial audio** or **Trigger branching lightning** (user gesture).
 
 See `UPSTREAM.md` for vendored commit, paths, and pruning.

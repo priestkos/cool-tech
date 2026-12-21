@@ -14,11 +14,15 @@ bun run dev
 
 ```bash
 bun run typecheck
-bun test
+bun test src
 bun run build
+bun run build -- --base=/apps/drawsmith-stream-lab/
 bun run audit:lockfile
 bun run smoke
+bun run capture:docs
 ```
+
+The lab is offline: fixtures and the live editor stay in the page. There is no API key and no runtime call to a model host. The site build uses `tsc -b && vite build` with `--base=/apps/drawsmith-stream-lab/`.
 
 ## MVP
 
