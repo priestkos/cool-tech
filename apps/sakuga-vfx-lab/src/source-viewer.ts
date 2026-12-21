@@ -1,4 +1,5 @@
 import { scriptUrlByRelativePath } from './sakuga/load-scripts'
+import { formatSourceForDisplay } from './lib/format-source'
 import { el } from './lib/dom'
 
 let panel: HTMLElement | null = null
@@ -36,8 +37,13 @@ export async function openSourceViewer(relativePath: string, title: string): Pro
       text = await res.text()
       sourceCache.set(relativePath, text)
     }
-    codeEl.textContent = text
-    statusEl.textContent = `${text.length.toLocaleString()} characters`
+    const { text: display, truncatedLineCount } = formatSourceForDisplay(text)
+    codeEl.textContent = display
+    const truncatedNote =
+      truncatedLineCount > 0
+        ? ` · ${truncatedLineCount} long line(s) truncated for display (max 1,000 chars/line)`
+        : ''
+    statusEl.textContent = `${text.length.toLocaleString()} characters${truncatedNote}`
   } catch (err) {
     statusEl.textContent = 'Could not load source.'
     codeEl.textContent = String(err)
