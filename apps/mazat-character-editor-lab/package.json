@@ -1,0 +1,30 @@
+{
+  "name": "mazat-character-editor-lab",
+  "private": true,
+  "version": "1.0.2-lab",
+  "type": "module",
+  "description": "Mazat Character Editor Lab — vendored maravillalabs/mazat with curated library",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "audit": "bun audit",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "5.3.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/cinzel": "5.3.1",
+    "@pixiv/three-vrm": "3.6.1",
+    "fast-png": "8.0.0",
+    "fflate": "0.8.4",
+    "lucide": "1.94.0",
+    "meshoptimizer": "1.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "vite": "8.4.4"
+  }
+}

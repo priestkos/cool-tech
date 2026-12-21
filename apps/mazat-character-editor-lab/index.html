@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0e11" />
+    <link rel="icon" href="/src/marks/mazat.ico" />
+    <link rel="preload" as="image" href="/docs/media/marigold/Harvest.webp" />
+    <title>Mazat Character Editor Lab</title>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <button class="brand" id="home" aria-label="Mazat home" title="Home">
+          <img src="/src/marks/fawn.svg" alt="" />
+        </button>
+        <div id="home-actions" class="row">
+          <small id="app-version" class="version" dir="ltr"></small>
+          <div class="split">
+            <button class="quiet" id="agent">
+              <i data-lucide="sparkles"></i>Build with agent
+            </button>
+            <button
+              class="icon"
+              id="copy-agent"
+              title="Copy agent instructions"
+              aria-label="Copy agent instructions"
+            >
+              <i data-lucide="copy"></i>
+            </button>
+          </div>
+          <button class="quiet" id="integrate" title="Integrate with agent" aria-label="Integrate with agent" disabled>
+            <i data-lucide="boxes"></i>Integrate with agent
+          </button>
+        </div>
+        <div id="editor-actions" hidden>
+          <div class="naming">
+            <input
+              id="name"
+              aria-label="Character name"
+              maxlength="70"
+              autocomplete="off"
+            /><i data-lucide="pencil"></i>
+          </div>
+          <div class="row">
+            <button
+              id="undo"
+              class="icon"
+              aria-label="Undo"
+              title="Undo (Ctrl / ⌘ Z)"
+            >
+              <i data-lucide="undo-2"></i>
+            </button>
+            <button
+              id="redo"
+              class="icon"
+              aria-label="Redo"
+              title="Redo (Ctrl / ⌘ Shift Z)"
+            >
+              <i data-lucide="redo-2"></i>
+            </button>
+            <button
+              class="outline"
+              id="save"
+              title="Save project"
+              aria-label="Save project"
+            >
+              <i data-lucide="save"></i>Save
+            </button>
+            <button
+              class="primary"
+              id="export"
+              title="Export VRM"
+              aria-label="Export VRM"
+            >
+              <i data-lucide="download"></i>Export VRM
+            </button>
+          </div>
+        </div>
+        <button
+          id="settings"
+          class="icon"
+          title="Settings"
+          aria-label="Settings"
+        >
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </header>
+    <main id="landing" class="wrap">
+      <section class="hero">
+        <div class="mural" aria-hidden="true"></div>
+        <div id="embers" aria-hidden="true"></div>
+        <div class="copy">
+          <div class="crest" aria-hidden="true">
+            <b></b><img src="/src/marks/fawn.svg" alt="" /><b></b>
+          </div>
+          <h1 aria-label="Mazat">
+            <span>M</span><span>a</span><span>z</span><span>a</span
+            ><span>t</span>
+          </h1>
+          <div class="subtitle"><b></b>Character Studio<b></b></div>
+          <div class="row">
+            <button class="primary" id="create">
+              <i data-lucide="plus"></i>New character</button
+            ><button class="glass" id="open">
+              <i data-lucide="folder-open"></i>Open character
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="recent" hidden>
+        <div class="section-heading">
+          <h2>Recent characters</h2>
+          <button id="all-recent" class="quiet" hidden>
+            View all <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+        <div id="saved" class="cards"></div>
+      </section>
+      <section id="templates">
+        <div class="section-heading">
+          <h2>Templates</h2>
+          <button class="quiet" id="all-templates">
+            Full looks <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+        <div class="cards" id="gallery"></div>
+      </section>
+    </main>
+    <main id="workspace" hidden>
+      <nav id="categories" aria-label="Appearance"></nav>
+      <section class="stage" id="stage">
+        <div class="studio-light" aria-hidden="true">
+          <div class="day"></div>
+          <div class="golden"></div>
+          <div class="night"></div>
+        </div>
+        <div class="backgrounds" role="group" aria-label="Preview background">
+          <button
+            data-bg="slate"
+            aria-pressed="true"
+            title="Slate"
+            aria-label="Slate"
+          ></button>
+          <button
+            data-bg="pearl"
+            aria-pressed="false"
+            title="Pearl"
+            aria-label="Pearl"
+          ></button>
+          <button
+            data-bg="sand"
+            aria-pressed="false"
+            title="Sand"
+            aria-label="Sand"
+          ></button>
+          <button
+            data-bg="sage"
+            aria-pressed="false"
+            title="Sage"
+            aria-label="Sage"
+          ></button>
+          <button
+            data-bg="day"
+            aria-label="Studio · Day"
+            title="Studio · Day"
+            aria-pressed="false"
+          >
+            <i data-lucide="sun"></i>
+          </button>
+          <button
+            data-bg="golden"
+            aria-label="Studio · Golden hour"
+            title="Studio · Golden hour"
+            aria-pressed="false"
+          >
+            <i data-lucide="sunset"></i>
+          </button>
+          <button
+            data-bg="night"
+            aria-label="Studio · Night"
+            title="Studio · Night"
+            aria-pressed="false"
+          >
+            <i data-lucide="moon-star"></i>
+          </button>
+        </div>
+        <canvas aria-label="3D character preview"></canvas>
+        <div class="tools">
+          <button
+            class="icon"
+            id="playback"
+            aria-label="Pause animation"
+            title="Pause animation"
+          >
+            <i data-lucide="pause"></i>
+          </button>
+          <button
+            class="icon"
+            id="reset-view"
+            title="Reset camera"
+            aria-label="Reset camera"
+          >
+            <i data-lucide="scan"></i>
+          </button>
+          <button
+            class="icon"
+            id="pose"
+            aria-label="Toggle T-pose"
+            title="Toggle T-pose"
+          >
+            <i data-lucide="person-standing"></i>
+          </button>
+          <button
+            class="icon"
+            id="turn"
+            aria-label="Auto rotate"
+            title="Auto rotate"
+          >
+            <i data-lucide="rotate-3d"></i>
+          </button>
+        </div>
+        <div id="camera" class="row">
+          <button data-camera="face">Face</button
+          ><button data-camera="torso">Torso</button
+          ><button data-camera="full">Full body</button>
+        </div>
+        <div id="loading" role="status" hidden>Loading character…</div>
+      </section>
+      <aside>
+        <div class="panel-head">
+          <h2 id="heading">Face</h2>
+          <button class="quiet" id="reset">
+            <i data-lucide="rotate-ccw"></i>Reset
+          </button>
+        </div>
+        <div id="controls"></div>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="modal-heading">
+        <h2 id="title"></h2>
+        <button aria-label="Close" class="icon" id="dismiss">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <dialog id="library">
+      <div class="modal-heading">
+        <h2>Asset library</h2>
+        <button id="close" aria-label="Close library" class="icon">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="search">
+        <select id="collection" aria-label="Collection">
+          <option value="items">Saved custom items</option>
+          <option value="stock">Studio factory resources</option></select
+        ><input
+          id="filter"
+          placeholder="Search names or categories"
+          aria-label="Search items"
+        />
+      </div>
+      <p id="count" role="status"></p>
+      <div id="items"></div>
+      <button id="more" class="outline" hidden>Show more</button>
+    </dialog>
+    <input id="file" type="file" accept=".vrm,.json" hidden />
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/src/editor.js"></script>
+  </body>
+</html>

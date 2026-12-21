@@ -1,0 +1,19 @@
+{
+  "id": "mazat-character-editor-lab",
+  "title": "Mazat Character Editor Lab",
+  "url": "https://github.com/maravillalabs/mazat",
+  "date": "2026-12-21",
+  "sourceRefs": [
+    "https://github.com/maravillalabs/mazat",
+    "https://mazat.maravilla.fun/studio/",
+    "https://x.com/Machinedelusion/status/2134455492038598775"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "235ef9f24057759fb42347df7ea4d60bb1aef7cd",
+    "committed": "2026-12-18T22:37:26Z",
+    "license": "MIT",
+    "npmPackage": "none",
+    "note": "Sai approved this on Dec 20, 2026 at 11:00 AM IST (\"Build both\") and approved a curated slim asset subset under ~50 MB on Dec 22, 2026 at 4:25 AM IST."
+  }
+}

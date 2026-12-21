@@ -1,0 +1,49 @@
+.lab-chrome {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 9999;
+  max-width: min(22rem, 92vw);
+  margin: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #e8eaef;
+  background: rgb(13 14 17 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.5rem;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.lab-chrome strong {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.lab-chrome p {
+  margin: 0.2rem 0;
+  opacity: 0.92;
+}
+
+.lab-links a {
+  pointer-events: auto;
+  color: #8ecbb8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .lab-chrome {
+    left: 0;
+    right: 0;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+}
