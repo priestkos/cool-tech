@@ -1,0 +1,28 @@
+{
+  "softwareGpu": true,
+  "blocked": true,
+  "reason": "Chromium WebGPU adapter is SwiftShader (maxSampledTexturesPerShaderStage=16). Swash materials need 17–20 sampled fragment textures; validation fails before window.__ready.",
+  "chromiumArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu",
+    "--use-gl=angle",
+    "--use-angle=gl"
+  ],
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "maxSampledTexturesPerShaderStage": 16
+  },
+  "attemptedArtifacts": [
+    "/opt/cursor/artifacts/swash-desktop-manual.png",
+    "/opt/cursor/artifacts/swash-desktop-manual-blank-webgpu-limit-failure.mp4"
+  ],
+  "verifiedBuild": {
+    "typecheck": "bun run check",
+    "audit": "bun audit — 0 advisories",
+    "buildRoot": "bun run build",
+    "buildSubpath": "bun run build -- --base=/apps/swash-beach-lab/",
+    "subpathHttpCheck": "200 for index, main JS, stone_block.glb under /apps/swash-beach-lab/"
+  }
+}
