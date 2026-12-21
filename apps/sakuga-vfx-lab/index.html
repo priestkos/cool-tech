@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sakuga VFX Lab</title>
+    <meta
+      name="description"
+      content="Interactive lab for vendored Sakuga VFX web components — gallery, intensity tuning, form playground, and source viewer."
+    />
+  </head>
+  <body class="booting">
+    <div id="lab-shell" class="shell">
+      <header class="top">
+        <div>
+          <h1>Sakuga VFX Lab</h1>
+          <p class="lede">
+            Real upstream controls (30 custom elements, 31 gallery cards) loaded as classic scripts with a shared
+            <code>core.js</code> canvas. Built for <code>priestkos/cool-tech</code>.
+          </p>
+          <p id="boot-status" class="status" hidden></p>
+        </div>
+        <nav class="app-tabs" role="tablist" aria-label="Lab sections">
+          <button class="pill active" type="button" data-app-tab="gallery" role="tab" aria-selected="true">Gallery</button>
+          <button class="pill" type="button" data-app-tab="playground" role="tab" aria-selected="false">Panel builder</button>
+          <button class="pill" type="button" data-app-tab="source" role="tab" aria-selected="false">Source</button>
+        </nav>
+      </header>
+
+      <section class="tuning" aria-label="Global tuning">
+        <div class="tuning-grid">
+          <label>
+            Global effect intensity
+            <input id="global-fx" type="range" min="0.35" max="1.6" step="0.05" value="1" />
+            <output id="global-fx-out">1.00</output>
+          </label>
+          <label>
+            Spring stiffness
+            <input id="global-stiff" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+          </label>
+          <label>
+            SFX lettering size
+            <input id="global-sfx" type="range" min="0.6" max="1.4" step="0.05" value="1" />
+          </label>
+          <label class="calm-row">
+            <input id="calm-toggle" type="checkbox" />
+            Force reduced motion (overrides OS until cleared)
+          </label>
+          <p class="calm-readout">OS: <span id="calm-os">…</span> · SakugaFX.calm: <span id="calm-live">…</span></p>
+        </div>
+        <p id="intensity-note" class="note"></p>
+      </section>
+
+      <div data-app-panel="gallery">
+        <div class="filters" role="tablist" aria-label="Gallery filters">
+          <button class="pill active" type="button" data-filter="all" role="tab" aria-selected="true">All (31)</button>
+          <button class="pill" type="button" data-filter="v2" role="tab" aria-selected="false">New in v2</button>
+          <button class="pill" type="button" data-filter="v1" role="tab" aria-selected="false">Classic</button>
+          <button class="pill" type="button" data-filter="sfx" role="tab" aria-selected="false">Katakana SFX</button>
+        </div>
+
+        <div class="sec-head" data-sec="v2">
+          <h2>New in v2</h2>
+          <span>19 controls</span>
+        </div>
+        <main class="grid" id="grid-v2" data-sec="v2"></main>
+
+        <div class="sec-head" data-sec="v1">
+          <h2>Classic collection</h2>
+          <span>12 cards (button shown twice)</span>
+        </div>
+        <section class="grid" id="grid-v1" data-sec="v1"></section>
+
+        <div class="sec-head" data-sec="sfx">
+          <h2>Brushed Katakana SFX</h2>
+          <span>38 words via SakugaFX.paint()</span>
+        </div>
+        <section class="sfx-bar" data-sec="sfx" id="sfx-grid-wrap" aria-label="Katakana specimen"></section>
+      </div>
+
+      <div data-app-panel="playground" hidden id="playground">
+        <h2>Build your own panel</h2>
+        <p class="note">Compose Sakuga controls inside a real form. Reorder or remove rows; form-associated controls show live values.</p>
+        <div class="panel-builder">
+          <div class="panel-picker">
+            <label>
+              Add control
+              <select id="panel-picker"></select>
+            </label>
+            <button class="pill" type="button" data-panel-add>Add</button>
+          </div>
+          <form id="panel-form" class="panel-form">
+            <div id="panel-list"></div>
+            <p id="panel-readout" class="readout" aria-live="polite"></p>
+            <p id="panel-submit-note" class="readout" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <div data-app-panel="source" hidden>
+        <h2>Source shortcuts</h2>
+        <p class="note">Fetches the same vendored asset URLs the page loads as scripts (text via <code>textContent</code>).</p>
+        <div id="source-shortcuts" class="source-shortcuts"></div>
+      </div>
+
+      <aside id="source-panel" class="source-panel" hidden>
+        <header>
+          <h3 data-source-title>Source</h3>
+          <button class="pill" type="button" data-source-close>Close</button>
+        </header>
+        <p data-source-status class="note"></p>
+        <pre class="source-pre"><code data-source-code></code></pre>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
