@@ -1,0 +1,18 @@
+{
+  "id": "sakuga-vfx-lab",
+  "title": "Sakuga VFX Lab",
+  "url": "https://github.com/finktheartist/sakuga-vfx",
+  "date": "2026-12-21",
+  "sourceRefs": [
+    "https://github.com/finktheartist/sakuga-vfx",
+    "https://sakuga-vfx.vercel.app"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "7528b254aad27dbb60273ad37961457139da6680",
+    "committed": "2026-12-10T21:37:35Z",
+    "license": "MIT",
+    "npmPackage": "none",
+    "note": "Sai approved this on Dec 21, 2026 at 10:26 AM IST (\"Approve Sakuga VFX\")."
+  }
+}

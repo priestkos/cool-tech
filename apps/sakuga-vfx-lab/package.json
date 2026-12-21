@@ -1,0 +1,22 @@
+{
+  "name": "sakuga-vfx-lab",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:subpath": "vite build --base=/apps/sakuga-vfx-lab/",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "audit": "bun audit",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "smoke": "bun run scripts/capture-verification.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "playwright": "1.64.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

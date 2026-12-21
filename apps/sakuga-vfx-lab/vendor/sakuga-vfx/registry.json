@@ -1,0 +1,658 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "sakuga-vfx",
+  "homepage": "https://sakuga-vfx.vercel.app",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:file",
+      "title": "Sakuga Button",
+      "description": "A button that reacts like an anime impact frame: it squashes when pressed, inverts for one frame on release, and a burst goes off behind it with clouds and ドン!. A secondary variant is quieter. One file, no dependencies, defines <sakuga-button>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "button",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "button/button.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/button.js"
+        }
+      ],
+      "docs": "Sakuga Button is a plain script that registers a custom element. Load /sakuga-vfx/button.js with a script tag (not a module), then use <sakuga-button>Confirm</sakuga-button> (variant=\"secondary\" for the quiet one). Listen for click; call el.done() when the action worked to land a check on it. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "toggle",
+      "type": "registry:file",
+      "title": "Sakuga Toggle",
+      "description": "A switch whose flip is 43 painted frames: the knob smears across, slams into the end, throws up a splash, and the track floods and settles. The frames are inside the file (about 500 KB). One file, no dependencies, defines <sakuga-toggle>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "switch",
+        "toggle",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "toggle/toggle.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/toggle.js"
+        }
+      ],
+      "docs": "Sakuga Toggle is a plain script that registers a custom element. Load /sakuga-vfx/toggle.js with a script tag (not a module), then use <sakuga-toggle label=\"Notifications\"></sakuga-toggle>. Read el.checked and listen for change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "slider",
+      "type": "registry:file",
+      "title": "Sakuga Slider",
+      "description": "A range slider whose thumb stretches and lags on a spring, with cumulus rolling up behind a fast drag and a crescent thrown ahead on release. One file, no dependencies, defines <sakuga-slider>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "slider",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "slider/slider.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/slider.js"
+        }
+      ],
+      "docs": "Sakuga Slider is a plain script that registers a custom element. Load /sakuga-vfx/slider.js with a script tag (not a module), then use <sakuga-slider value=\"30\" label=\"Volume\"></sakuga-slider>, with min, max, step and unit. Read el.value; it fires input and change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:file",
+      "title": "Sakuga Checkbox",
+      "description": "A checkbox that slashes: crescents swing round the box, crystals fly, the tick draws itself, and ズザッ lands in dotted letters. One file, no dependencies, defines <sakuga-checkbox>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "checkbox",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "checkbox/checkbox.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/checkbox.js"
+        }
+      ],
+      "docs": "Sakuga Checkbox is a plain script that registers a custom element. Load /sakuga-vfx/checkbox.js with a script tag (not a module), then use <sakuga-checkbox>Remember me</sakuga-checkbox>. Read el.checked and listen for change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "radio",
+      "type": "registry:file",
+      "title": "Sakuga Radio",
+      "description": "A radio group whose picked dot springs in with a fan of wedges, two puffs and a hollow ポン. One file, no dependencies, defines <sakuga-radio>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "radio",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "radio/radio.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/radio.js"
+        }
+      ],
+      "docs": "Sakuga Radio is a plain script that registers a custom element. Load /sakuga-vfx/radio.js with a script tag (not a module), then use <sakuga-radio label=\"Plan\"><option value=\"a\" selected>Option A</option><option value=\"b\">Option B</option></sakuga-radio>. Read el.value and listen for change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "input",
+      "type": "registry:file",
+      "title": "Sakuga Input",
+      "description": "A text field that kicks up a puff of dust from the caret on every key. One file, no dependencies, defines <sakuga-input>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "input",
+        "text",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "input/input.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/input.js"
+        }
+      ],
+      "docs": "Sakuga Input is a plain script that registers a custom element. Load /sakuga-vfx/input.js with a script tag (not a module), then use <sakuga-input label=\"Name\" placeholder=\"Type something\"></sakuga-input>. Read and set el.value; it fires input and change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "tabs",
+      "type": "registry:file",
+      "title": "Sakuga Tabs",
+      "description": "Tabs where the raised tab slides to the one you pick, stretching, and lands with wedges and a puff. One file, no dependencies, defines <sakuga-tabs>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "tabs",
+        "navigation",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "tabs/tabs.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/tabs.js"
+        }
+      ],
+      "docs": "Sakuga Tabs is a plain script that registers a custom element. Load /sakuga-vfx/tabs.js with a script tag (not a module), then use <sakuga-tabs label=\"Sections\"><option>Home</option><option>Profile</option></sakuga-tabs>. Listen for change (e.detail: index, value, label) and show the panel yourself. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "progress",
+      "type": "registry:file",
+      "title": "Sakuga Progress",
+      "description": "A loading bar with a storm cloud riding its leading edge, pebbles lifting off the ground and ゴゴゴゴ; at the end a burst, ドン! and a check. One file, no dependencies, defines <sakuga-progress>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "progress",
+        "loading",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "progress/progress.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/progress.js"
+        }
+      ],
+      "docs": "Sakuga Progress is a plain script that registers a custom element. Load /sakuga-vfx/progress.js with a script tag (not a module), then use <sakuga-progress label=\"Loading\"></sakuga-progress>, then el.set(n) with progress from 0 to 1. Listen for sakuga:done (fires once). el.reset() for the next task. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "rating",
+      "type": "registry:file",
+      "title": "Sakuga Rating",
+      "description": "Five stars that pop in one after another, with wedges and a hollow ポン on the last; five gets a burst. One file, no dependencies, defines <sakuga-rating>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "rating",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "rating/rating.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/rating.js"
+        }
+      ],
+      "docs": "Sakuga Rating is a plain script that registers a custom element. Load /sakuga-vfx/rating.js with a script tag (not a module), then use <sakuga-rating label=\"Rating\"></sakuga-rating>. Read el.value (0 to 5) and listen for change. Works in forms with a name. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "toast",
+      "type": "registry:file",
+      "title": "Sakuga Toast",
+      "description": "A notification that streaks in as a smear, lands in dust with ズザッ, wobbles and leaves by shrinking. One file, no dependencies, defines <sakuga-toast>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "toast",
+        "notification",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "toast/toast.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/toast.js"
+        }
+      ],
+      "docs": "Sakuga Toast is a plain script that registers a custom element. Load /sakuga-vfx/toast.js with a script tag (not a module), then use Put <sakuga-toast></sakuga-toast> where toasts should appear and call el.show(\"Saved\"). It stays for the duration attribute (2.6 s) or until el.hide(). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:file",
+      "title": "Sakuga Tooltip",
+      "description": "A help button whose hint springs out like a speech bubble, with puffs and a hollow カチッ. One file, no dependencies, defines <sakuga-tooltip>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "tooltip",
+        "help",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "tooltip/tooltip.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/tooltip.js"
+        }
+      ],
+      "docs": "Sakuga Tooltip is a plain script that registers a custom element. Load /sakuga-vfx/tooltip.js with a script tag (not a module), then use <sakuga-tooltip text=\"Helpful hint!\"></sakuga-tooltip>. Opens on hover, focus and tap; Escape closes it. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:file",
+      "title": "Sakuga Dropzone",
+      "description": "A file dropzone with levitating 3D rocks (ゴゴゴゴ) on hover and a Yutapon crater slam (ドゴォン!!) on drop. One file, no dependencies, defines <sakuga-dropzone>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "upload",
+        "dropzone",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "dropzone/dropzone.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/dropzone.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/dropzone.js with a script tag (not a module), then use <sakuga-dropzone></sakuga-dropzone>. Listen for change (e.detail.name). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "command",
+      "type": "registry:file",
+      "title": "Sakuga Command Palette",
+      "description": "A ⌘K command palette that pops open with manga focus lines (バシッ!), slices across rows (スパッ!), and executes with a starburst (ドン!). One file, no dependencies, defines <sakuga-command>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "command",
+        "palette",
+        "navigation",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "command/command.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/command.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/command.js with a script tag, then use <sakuga-command></sakuga-command>. Listen for execute (e.detail.item). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "agent-status",
+      "type": "registry:file",
+      "title": "Sakuga AI Agent Status",
+      "description": "An AI agent status pill cycling from thinking aura (ゴゴゴゴ) to Kutsuna lightning tool calls (バチッ!), streaming speed-lines (シュババ), and sparkle done (キラッ!). One file, no dependencies, defines <sakuga-agent-status>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "status",
+        "ai",
+        "badge",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "agent-status/agent-status.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/agent-status.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/agent-status.js with a script tag, then use <sakuga-agent-status></sakuga-agent-status>. Set el.state or call el.runTurn(); listen for statechange. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "select",
+      "type": "registry:file",
+      "title": "Sakuga Select",
+      "description": "A dropdown that slices open along the seam with a katana crescent (シュパッ!), fans out on smear frames (パタパタ), and claps shut with a smoke ring (パチン!). One file, no dependencies, defines <sakuga-select>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "select",
+        "dropdown",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "select/select.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/select.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/select.js with a script tag, then use <sakuga-select placeholder=\"Choose model\"><option value=\"flash\">Flash</option></sakuga-select>. Read el.value and listen for change. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "pull-refresh",
+      "type": "registry:file",
+      "title": "Sakuga Pull-to-Refresh",
+      "description": "A feed header that stretches into one elastic liquid silhouette on downward drag and snaps back with surrounding liquid splashes (バシャッ!). One file, no dependencies, defines <sakuga-pull-refresh>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "refresh",
+        "gesture",
+        "mobile",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "pull-refresh/pull-refresh.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/pull-refresh.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/pull-refresh.js with a script tag, then use <sakuga-pull-refresh></sakuga-pull-refresh>. Listen for refresh (e.detail.count). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "swipe-deck",
+      "type": "registry:file",
+      "title": "Sakuga Swipe Deck",
+      "description": "A draggable card stack with Nakamura dry-brush smear fangs, curling cel wind ribbons, and ヒュン! on flick. One file, no dependencies, defines <sakuga-swipe-deck>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "cards",
+        "swipe",
+        "gesture",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "swipe-deck/swipe-deck.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/swipe-deck.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/swipe-deck.js with a script tag, then use <sakuga-swipe-deck></sakuga-swipe-deck>. Listen for swipe (e.detail: dir, index, card). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "stepper",
+      "type": "registry:file",
+      "title": "Sakuga Stepper",
+      "description": "A kinetic numeric counter whose digits roll on stepped flat-lavender afterimage echoes and motion lines with カチャッ!. One file, no dependencies, defines <sakuga-stepper>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "stepper",
+        "counter",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "stepper/stepper.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/stepper.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/stepper.js with a script tag, then use <sakuga-stepper value=\"4\" min=\"0\" max=\"99\"></sakuga-stepper>. Read el.value and listen for change. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "copy",
+      "type": "registry:file",
+      "title": "Sakuga Copy Pill",
+      "description": "A copy-to-clipboard pill that snaps into a 2-frame B&W impact flash starburst (カシャッ!) with diagonal slashes and 3D debris cubes. One file, no dependencies, defines <sakuga-copy>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "copy",
+        "clipboard",
+        "button",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "copy/copy.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/copy.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/copy.js with a script tag, then use <sakuga-copy value=\"npm i sakuga-vfx\"></sakuga-copy>. Listen for copy (e.detail.value). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "accordion",
+      "type": "registry:file",
+      "title": "Sakuga Accordion",
+      "description": "A folding accordion that cracks open (シュッ!) into a cape-whip unfold with twin curling wind ribbons (バサッ!) and claps shut (パチン!). One file, no dependencies, defines <sakuga-accordion>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "accordion",
+        "disclosure",
+        "layout",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "accordion/accordion.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/accordion.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/accordion.js with a script tag, then use <sakuga-accordion heading=\"Tool trace · 3 steps\"></sakuga-accordion>. Listen for toggle (e.detail.open). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "segmented",
+      "type": "registry:file",
+      "title": "Sakuga Segmented Bar",
+      "description": "A segmented control whose active pill dashes across three Shunpo flat-lavender afterimages (シュンッ!) into a tilted skid-brake (キュッ!). One file, no dependencies, defines <sakuga-segmented>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "segmented",
+        "tabs",
+        "navigation",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "segmented/segmented.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/segmented.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/segmented.js with a script tag, then use <sakuga-segmented options=\"All,FX,Genga,UI\"></sakuga-segmented>. Listen for change (e.detail: index, value). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "composer",
+      "type": "registry:file",
+      "title": "Sakuga AI Composer",
+      "description": "An AI prompt bar with lively keystroke pulses (カタカタ) that ignites its send orb into a vertical cel exhaust rocket launch (ドーン!!) and rising smoke ring. One file, no dependencies, defines <sakuga-composer>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "composer",
+        "ai",
+        "chat",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "composer/composer.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/composer.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/composer.js with a script tag, then use <sakuga-composer placeholder=\"Ask anything...\"></sakuga-composer>. Listen for send (e.detail.text). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "otp",
+      "type": "registry:file",
+      "title": "Sakuga OTP Combo",
+      "description": "A 4-digit PIN/OTP lock where every digit escalates a combo chain with stamp hits (カッ!), lightning links (バチッ!), and a full-row finisher (ドン!). One file, no dependencies, defines <sakuga-otp>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "otp",
+        "pin",
+        "auth",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "otp/otp.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/otp.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/otp.js with a script tag, then use <sakuga-otp></sakuga-otp>. Listen for complete (e.detail.code). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "dialog",
+      "type": "registry:file",
+      "title": "Sakuga Modal Dialog",
+      "description": "A modal dialog that sky-drops (ヒュン!) into a Yoshinari ground-slam crater (ズドン!) and dismisses upward as a unified 3D blade vortex (シュッ!). One file, no dependencies, defines <sakuga-dialog>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "dialog",
+        "modal",
+        "overlay",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "dialog/dialog.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/dialog.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/dialog.js with a script tag, then use <sakuga-dialog heading=\"Deploy release?\"></sakuga-dialog>. Call el.open(); listen for open and close. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "hold-button",
+      "type": "registry:file",
+      "title": "Sakuga Hold-to-Confirm",
+      "description": "A power-charge hold button with inward suction speed lines, levitating 3D rocks (ギギギ...), stress cracks, and a giga shatter burst (ズバァン!!). One file, no dependencies, defines <sakuga-hold-button>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "button",
+        "hold",
+        "confirm",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "hold-button/hold-button.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/hold-button.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/hold-button.js with a script tag, then use <sakuga-hold-button label=\"Hold to deploy\" done-label=\"Deployed\"></sakuga-hold-button>. Listen for confirm. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "star-rating",
+      "type": "registry:file",
+      "title": "Sakuga Combo Star Rating",
+      "description": "A 5-star rating pill with wind-charge hover, a chained hot-pink Z-slash (シャキン!), and a Gainax cross-nova gleam (キラァン!!) on 5 stars. One file, no dependencies, defines <sakuga-star-rating>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "rating",
+        "stars",
+        "input",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "star-rating/star-rating.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/star-rating.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/star-rating.js with a script tag, then use <sakuga-star-rating></sakuga-star-rating>. Read el.value (0-5) and listen for change. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "notify-stack",
+      "type": "registry:file",
+      "title": "Sakuga Itano Notification Stack",
+      "description": "A toast stack where incoming alerts swoop in on corkscrew contrails (ヒュルル!) and Clear All launches every card into tip-aligned Yoshinari bursts (シュババ → ボンッ!!). One file, no dependencies, defines <sakuga-notify-stack>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "toast",
+        "notifications",
+        "stack",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "notify-stack/notify-stack.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/notify-stack.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/notify-stack.js with a script tag, then use <sakuga-notify-stack></sakuga-notify-stack>. Call el.incoming(\"Build passed\") or el.clearAll(). More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "popover",
+      "type": "registry:file",
+      "title": "Sakuga Ninja-Scroll Popover",
+      "description": "An action popover that parts seam smoke (ポン) into a 60fps lockstep 3D scroll roller unfurl (シュルル!) and rolls smoothly back up into a hollow O-ring cloud (シュッ!). One file, no dependencies, defines <sakuga-popover>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "popover",
+        "menu",
+        "dropdown",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "popover/popover.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/popover.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/popover.js with a script tag, then use <sakuga-popover label=\"Actions\"></sakuga-popover>. Listen for action and toggle. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "sortable",
+      "type": "registry:file",
+      "title": "Sakuga Mecha-Lock Sortable List",
+      "description": "A direct pointer drag-and-drop sortable list with 3D lift (フワッ), live-tracking hot-pink target brackets, hop-smearing siblings, and a mecha exhaust slam (ガチャン!!). One file, no dependencies, defines <sakuga-sortable>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "sortable",
+        "drag",
+        "list",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "sortable/sortable.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/sortable.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/sortable.js with a script tag, then use <sakuga-sortable></sakuga-sortable>. Drag rows or press ArrowUp/Down; listen for reorder. More: https://sakuga-vfx.vercel.app"
+    },
+    {
+      "name": "dial",
+      "type": "registry:file",
+      "title": "Sakuga Overdrive Dial",
+      "description": "A draggable overdrive tachometer dial whose needle shakes harder with live sparks and lightning as RPM climbs (ビュン! → ブォン!!), detonating a big Overdrive burst (ドドド!!) and roaring redline shake at MAX. One file, no dependencies, defines <sakuga-dial>.",
+      "author": "Justin Finkelman <https://github.com/finktheartist>",
+      "categories": [
+        "dial",
+        "knob",
+        "gauge",
+        "slider",
+        "anime",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "dial/dial.js",
+          "type": "registry:file",
+          "target": "~/public/sakuga-vfx/dial.js"
+        }
+      ],
+      "docs": "Load /sakuga-vfx/dial.js with a script tag, then use <sakuga-dial value=\"0.4\"></sakuga-dial>. Drag or call el.simulateOverdrive(); listen for change. More: https://sakuga-vfx.vercel.app"
+    }
+  ]
+}
