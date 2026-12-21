@@ -56,6 +56,27 @@ const browser = await chromium.launch({
   args: glArgs,
 });
 
+function attachDiagnostics(page) {
+  const consoleErrors = [];
+  const failed = [];
+  page.on("console", (msg) => {
+    if (msg.type() !== "error") return;
+    const text = msg.text();
+    if (text.includes("workspace.json")) return;
+    consoleErrors.push(text);
+  });
+  page.on("pageerror", (err) => consoleErrors.push(String(err)));
+  page.on("response", (res) => {
+    const url = res.url();
+    if (res.status() === 404) {
+      if (url.includes("/library/")) failed.push(url);
+      else if (!url.includes("favicon") && !url.includes("workspace.json"))
+        consoleErrors.push(`404 ${url}`);
+    }
+  });
+  return { consoleErrors, failed };
+}
+
 async function gpuInfo(page) {
   return page.evaluate(() => {
     const c = document.createElement("canvas");
@@ -75,6 +96,34 @@ async function gpuInfo(page) {
   });
 }
 
+async function waitForStage(page) {
+  await page.waitForFunction(
+    () => {
+      const canvas = document.querySelector(".stage canvas");
+      return (
+        canvas &&
+        canvas.clientWidth >= 120 &&
+        canvas.clientHeight >= 120
+      );
+    },
+    { timeout: 120_000 },
+  );
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
+  await page.waitForTimeout(1200);
+}
+
+async function frameCharacter(page) {
+  const bodyTab = page.locator('nav button[data-tab="Body"]');
+  if (await bodyTab.isVisible()) await bodyTab.click();
+  const full = page.locator('button[data-camera="full"]');
+  if (await full.isVisible()) await full.click();
+  const resetView = page.locator("#reset-view");
+  if (await resetView.isVisible()) await resetView.click();
+  await waitForStage(page);
+}
+
 async function openLumi(page) {
   await page.goto(base, { waitUntil: "networkidle", timeout: 120_000 });
   await page.waitForSelector("#gallery .card", { timeout: 60_000 });
@@ -86,7 +135,7 @@ async function openLumi(page) {
       document.getElementById("loading")?.hidden,
     { timeout: 120_000 },
   );
-  await page.waitForTimeout(2000);
+  await frameCharacter(page);
 }
 
 function copyOut(tmp, name) {
@@ -97,6 +146,10 @@ function copyOut(tmp, name) {
   return art;
 }
 
+function pageWait(page, ms) {
+  return page.waitForTimeout(ms);
+}
+
 const desktop = await browser.newPage({
   viewport: { width: 1440, height: 900 },
   recordVideo: {
@@ -104,6 +157,7 @@ const desktop = await browser.newPage({
     size: { width: 1440, height: 900 },
   },
 });
+const deskDiag = attachDiagnostics(desktop);
 
 await openLumi(desktop);
 const gpu = await gpuInfo(desktop);
@@ -128,16 +182,54 @@ await desktop.click("#export", { force: true });
 await pageWait(desktop, 500);
 
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const mobDiag = attachDiagnostics(mobile);
 await openLumi(mobile);
+await mobile.evaluate(() => window.scrollTo(0, 0));
 const mobShot = path.join(artifacts, "mazat-mobile-390x844.png");
 await mobile.screenshot({ path: mobShot, fullPage: false });
 copyOut(mobShot, "mazat-mobile-390x844.png");
+
+const headed = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const headDiag = attachDiagnostics(headed);
+await headed.goto(base, { waitUntil: "networkidle", timeout: 120_000 });
+await pageWait(headed, 1500);
+const headShot = path.join(artifacts, "mazat-headed.png");
+await headed.screenshot({ path: headShot, fullPage: false });
+copyOut(headShot, "mazat-headed.png");
+await headed.close();
+
 await mobile.close();
+
+const report = {
+  desktop: {
+    consoleErrors: deskDiag.consoleErrors,
+    library404: deskDiag.failed,
+  },
+  mobile: {
+    consoleErrors: mobDiag.consoleErrors,
+    library404: mobDiag.failed,
+  },
+  landing: {
+    consoleErrors: headDiag.consoleErrors,
+    library404: headDiag.failed,
+  },
+};
+const reportPath = path.join(artifacts, "mazat-verification-report.json");
+fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
+if (
+  report.desktop.consoleErrors.length ||
+  report.mobile.consoleErrors.length ||
+  report.desktop.library404.length ||
+  report.mobile.library404.length
+) {
+  console.error("verification issues", report);
+  process.exitCode = 1;
+}
 
 await desktop.close();
 const videoPath = fs
   .readdirSync(artifacts)
-  .find((f) => f.endsWith(".webm"));
+  .find((f) => f.endsWith(".webm") && f !== "mazat-walkthrough.webm");
 if (videoPath) {
   const src = path.join(artifacts, videoPath);
   const dest = path.join(artifacts, "mazat-walkthrough.webm");
@@ -150,7 +242,3 @@ if (videoPath) {
 console.log("gpu", gpu);
 preview.kill();
 await browser.close();
-
-function pageWait(page, ms) {
-  return page.waitForTimeout(ms);
-}

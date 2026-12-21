@@ -37,6 +37,8 @@
 
 @media (max-width: 480px) {
   .lab-chrome {
+    top: auto;
+    bottom: 0;
     left: 0;
     right: 0;
     max-width: none;
@@ -44,6 +46,6 @@
     border-radius: 0;
     border-left: none;
     border-right: none;
-    border-top: none;
+    border-bottom: none;
   }
 }

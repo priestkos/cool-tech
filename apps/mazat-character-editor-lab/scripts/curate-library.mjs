@@ -160,14 +160,13 @@ const keepPieceRows = piecesFull.filter(
     [...files].some((f) => f.includes(row.id)),
 );
 
-const usedBases = new Set([
-  "Raya",
-  "Ella",
-  "Samira",
-  "Yvette-Proto",
-  "Tio",
-  "Rimor",
-]);
+const usedBases = new Set(["Raya", "Yvette-Proto"]);
+const FEMALE_PHYSIQUE_PREVIEWS = [
+  "Slim",
+  "Athletic",
+  "Curvy",
+  "Hourglass",
+];
 const curatedRigs = {};
 for (const [id, rig] of Object.entries(fullLib.rigs)) {
   if (usedBases.has(id)) curatedRigs[id] = rig;
@@ -178,6 +177,35 @@ const curatedLib = {
   items: [],
   rigs: curatedRigs,
 };
+
+for (const preset of FEMALE_PHYSIQUE_PREVIEWS) {
+  const rel = `models/sculpt-Female-${preset}.webp`;
+  if (existsSync(libRoot + rel)) files.add(rel);
+}
+for (const row of keepPieceRows) {
+  const rel = `pieces/${row.id}.webp`;
+  if (existsSync(libRoot + rel)) files.add(rel);
+  const maleRel = `pieces/${row.id}-male.webp`;
+  if (existsSync(libRoot + maleRel)) files.add(maleRel);
+}
+for (const id of usedBases) {
+  const rel = `pieces/${id}.webp`;
+  if (existsSync(libRoot + rel)) files.add(rel);
+}
+for (const portrait of ["chibi-portrait.webp", "ps2-portrait.webp", "sculpt-portrait.webp"]) {
+  const rel = `models/${portrait}`;
+  if (existsSync(libRoot + rel)) files.add(rel);
+}
+
+// Re-copy preview assets that were added after the first pass.
+for (const rel of [...files].sort()) {
+  if (rel === "index.json" || rel.endsWith("/index.json")) continue;
+  const src = libRoot + rel;
+  const dest = join(outDir, rel);
+  if (!existsSync(src)) continue;
+  mkdirSync(dirname(dest), { recursive: true });
+  cpSync(src, dest);
+}
 
 writeFileSync(join(outDir, "index.json"), JSON.stringify(curatedLib));
 writeFileSync(join(outDir, "pieces/index.json"), JSON.stringify(keepPieceRows));

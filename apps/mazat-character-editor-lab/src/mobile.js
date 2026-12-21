@@ -2,6 +2,16 @@ import { MeshoptSimplifier as simplify } from "meshoptimizer/simplifier";
 import { convertIndexedToRgb, decode, encode } from "fast-png";
 import { readAvatar, packAvatar } from "./avatar.js";
 import { stream, syncBounds } from "./fit.js";
+import {
+  deleteAccessorBounds,
+  deleteAccessorBufferView,
+  deleteAccessorByteOffset,
+  deleteMaterialNormalTexture,
+  isAccessorIndex,
+  remapAttributeFields,
+  replaceMobileDoc,
+  setAccessorProp,
+} from "./safe-keys.js";
 
 // Preserve snug layers that can reveal skin after independent reduction.
 function matIsFitted(material) {
@@ -88,9 +98,8 @@ async function reduce(model, retro) {
           if (remap[from] < 0) remap[from] = count++;
           idx[i] = remap[from];
         }
-        a.count = used.length;
-        delete a.min;
-        delete a.max;
+        setAccessorProp(a, "count", used.length);
+        deleteAccessorBounds(a);
       }
       for (const i of new Set(
         group.flatMap((p) => [
@@ -172,12 +181,13 @@ function compactSkins(model) {
     for (const [from, to] of palette)
       data.set(source.subarray(from * 16, from * 16 + 16), to * 16);
     skin.joints = Array.from(palette.keys(), (i) => skin.joints[i]);
-    a.count = palette.size;
+    setAccessorProp(a, "count", palette.size);
     if (palette.size <= 256)
       for (const i of seen) {
         const ids = stream(model, i);
         new Uint8Array(ids.buffer, ids.byteOffset, ids.length).set(ids);
-        doc.accessors[i].componentType = 5121;
+        if (!isAccessorIndex(doc, i)) continue;
+        setAccessorProp(doc.accessors[i], "componentType", 5121);
       }
   }
 }
@@ -267,7 +277,7 @@ export async function mobileAvatar(bytes) {
     return keep(accessors, doc.accessors, i);
   }
   function remap(fields) {
-    for (const key in fields) fields[key] = accessor(fields[key]);
+    remapAttributeFields(fields, accessor);
   }
   for (const mesh of doc.meshes)
     for (const p of mesh.primitives) {
@@ -298,7 +308,7 @@ export async function mobileAvatar(bytes) {
   for (const m of materials) {
     // Keep the authored toon vertex normals. Skip tangent-space detail and
     // the extra texture sample on the small-screen build.
-    delete m.normalTexture;
+    deleteMaterialNormalTexture(m);
     for (const field of [
       m,
       m.pbrMetallicRoughness,
@@ -321,10 +331,14 @@ export async function mobileAvatar(bytes) {
     const v = doc.bufferViews[image.bufferView],
       offset = v.byteOffset || 0;
     const data = binary.subarray(offset, offset + v.byteLength);
-    image.bufferView = add(
-      image.mimeType === "image/png"
-        ? downsample(data, faceMaps.has(image) ? 1024 : 512)
-        : data,
+    setAccessorProp(
+      image,
+      "bufferView",
+      add(
+        image.mimeType === "image/png"
+          ? downsample(data, faceMaps.has(image) ? 1024 : 512)
+          : data,
+      ),
     );
   }
   const widths = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
@@ -336,7 +350,7 @@ export async function mobileAvatar(bytes) {
       widths[a.type] *
       (a.componentType === 5121 ? 1 : a.componentType === 5123 ? 2 : 4);
     const data = binary.subarray(offset, offset + size);
-    delete a.byteOffset;
+    deleteAccessorByteOffset(a);
     if (morphs.has(i)) {
       // Standard glTF sparse targets retain all expressions and omit zeros.
       const d = new Float32Array(data.buffer, data.byteOffset, a.count * 3);
@@ -355,24 +369,24 @@ export async function mobileAvatar(bytes) {
         if (!count) {
           if (!zeroViews.has(size))
             zeroViews.set(size, add(new Uint8Array(size)));
-          a.bufferView = zeroViews.get(size);
+          setAccessorProp(a, "bufferView", zeroViews.get(size));
           continue;
         }
-        delete a.bufferView;
-        a.sparse = {
+        deleteAccessorBufferView(a);
+        setAccessorProp(a, "sparse", {
           count,
           indices: {
             bufferView: add(ids.subarray(0, count)),
             componentType: 5123,
           },
           values: { bufferView: add(values.subarray(0, count * 3)) },
-        };
+        });
         continue;
       }
     }
-    a.bufferView = add(data);
+    setAccessorProp(a, "bufferView", add(data));
   }
-  Object.assign(doc, {
+  replaceMobileDoc(doc, {
     materials,
     textures,
     images,

@@ -2,6 +2,7 @@ import { decode, encode, convertIndexedToRgb } from "fast-png";
 import { bounds, stream, syncBounds } from "./fit.js";
 import { readAvatar, packAvatar, replaceTextures } from "./avatar.js";
 import { mobileAvatar, downsample } from "./mobile.js";
+import { setAccessorProp } from "./safe-keys.js";
 import { bakeOcclusion } from "./ps2-occlusion.js";
 
 const gauss = (x, y, w, h) => Math.exp(-((x / w) ** 2 + (y / h) ** 2));
@@ -181,7 +182,7 @@ function trimHidden(model, p, img) {
     idx[n++] = idx[i + 1];
     idx[n++] = idx[i + 2];
   }
-  if (n) doc.accessors[p.indices].count = n;
+  if (n) setAccessorProp(doc.accessors[p.indices], "count", n);
 }
 export async function ps2Avatar(bytes, p, imageAt) {
   const model = readAvatar(bytes),

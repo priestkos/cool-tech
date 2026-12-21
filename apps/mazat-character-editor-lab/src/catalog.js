@@ -1,37 +1,8 @@
 import { validateTraits } from "./traits.js";
 import { builds, defaultPreset, sculptSettings } from "./physiques.js";
 import { shadingFor } from "./shading.js";
+/** Lab subset: Lumi (base Raya) + Yvette-Proto starter only. */
 export const cast = [
-  {
-    id: "Ella",
-    name: "Ella",
-    body: "Female",
-    style: "Waves",
-    outfit: "Redline",
-    tone: 4,
-    color: "Light Blue",
-    background: "#acdbf2",
-  },
-  {
-    id: "Rimor",
-    name: "Rimor",
-    body: "Male",
-    style: "Side part",
-    outfit: "High court",
-    tone: 26,
-    color: "Black",
-    background: "#aec1ec",
-  },
-  {
-    id: "Astrid",
-    name: "Astrid",
-    body: "Female",
-    style: "Layered crop",
-    outfit: "Pathfinder",
-    tone: 9,
-    color: "White",
-    background: "#e0c6ad",
-  },
   {
     id: "Yvette-Proto",
     name: "Yvette",
@@ -51,26 +22,6 @@ export const cast = [
     tone: 2,
     color: "Black",
     background: "#e6b6d7",
-  },
-  {
-    id: "Samira",
-    name: "Samira",
-    body: "Female",
-    style: "Wolf cut",
-    outfit: "Wayfarer",
-    tone: 13,
-    color: "Dark Brown",
-    background: "#bcdfd0",
-  },
-  {
-    id: "Tio",
-    name: "Tio",
-    body: "Male",
-    style: "Short fringe",
-    outfit: "Island shirt",
-    tone: 20,
-    color: "Cool Gray",
-    background: "#c5d4f8",
   },
 ];
 export const findModel = (id) => cast.find((x) => x.id === id);

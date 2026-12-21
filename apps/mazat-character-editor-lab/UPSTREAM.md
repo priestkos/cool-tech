@@ -69,3 +69,20 @@ No vendored `three` sources; `MathUtils.generateUUID` patch not required.
 - Existing upstream `innerHTML` uses static templates; user strings use `textContent`.
 - Import graph only — pruned unused upstream trees before commit.
 - `bun audit`: 0 advisories; see `lockfile-age-audit.json`.
+
+### Vendored CodeQL hardening (PR #263 alerts #126–#149)
+
+| File | Change |
+| --- | --- |
+| `src/safe-keys.js` | **New** shared guards: `isSafeKey`, bounded node/accessor index helpers, whitelisted `setAccessorProp`, safe mesh/doc/mobile replacements. |
+| `src/fit.js` | Replace dynamic typed-array / component-count maps with `switch`; route `min`/`max`/`count` through `setAccessorProp`. |
+| `src/chibi.js` | `setNodeTranslation` for scene graph writes. |
+| `src/sculpt.js` | `setNodeTranslation` for bone offset writes. |
+| `src/compose.js`, `src/pieces.js` | `setMeshPrimitives` for filtered primitive lists. |
+| `src/ps2.js` | `setAccessorProp` for index `count` updates. |
+| `src/mobile.js` | Accessor/image field writes, attribute remap, material normal deletion, mobile doc rebuild via safe helpers (no `Object.assign` on `doc`). |
+| `src/catalog.js` | `cast` trimmed to Raya + Yvette-Proto (Lumi base + starter). |
+| `src/controls.js` | Hair cast tiles only when rig exists in slim `lib.rigs`. |
+| `src/style.css` | Mobile workspace: fixed-height preview stage so WebGL viewport frames full body. |
+| `src/lab.css` | Lab chrome docked to bottom on narrow screens. |
+| `scripts/curate-library.mjs` | Physique + piece preview WebPs; rigs limited to Raya / Yvette-Proto. |

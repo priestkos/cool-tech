@@ -1,22 +1,50 @@
 // Studio's merged meshes use common, armature-space coordinates in metres.
 import { packAvatar } from "./avatar.js";
+import { setAccessorProp } from "./safe-keys.js";
+
+function typedArrayCtor(componentType) {
+  switch (componentType) {
+    case 5126:
+      return Float32Array;
+    case 5125:
+      return Uint32Array;
+    case 5123:
+      return Uint16Array;
+    case 5121:
+      return Uint8Array;
+    default:
+      return undefined;
+  }
+}
+
+function accessorTypeWidth(type) {
+  switch (type) {
+    case "VEC2":
+      return 2;
+    case "VEC3":
+      return 3;
+    case "VEC4":
+      return 4;
+    case "SCALAR":
+      return 1;
+    default:
+      return undefined;
+  }
+}
+
 export function stream(model, index) {
   const a = model.doc.accessors[index],
     v = model.doc.bufferViews[a.bufferView];
-  const ctor = {
-    5126: Float32Array,
-    5125: Uint32Array,
-    5123: Uint16Array,
-    5121: Uint8Array,
-  }[a.componentType];
-  if (!ctor || a.sparse || v.byteStride)
+  const ctor = typedArrayCtor(a.componentType);
+  const width = accessorTypeWidth(a.type);
+  if (!ctor || width === undefined || a.sparse || v.byteStride)
     throw Error(
       "This model needs dense Studio vertex buffers for shape editing.",
     );
   return new ctor(
     model.binary.buffer,
     model.binary.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0),
-    a.count * { VEC2: 2, VEC3: 3, VEC4: 4, SCALAR: 1 }[a.type],
+    a.count * width,
   );
 }
 function box(data, ids) {
@@ -50,8 +78,8 @@ export function syncBounds(a, data) {
     min[k] = Math.min(min[k], data[i]);
     max[k] = Math.max(max[k], data[i]);
   }
-  a.min = min;
-  a.max = max;
+  setAccessorProp(a, "min", min);
+  setAccessorProp(a, "max", max);
 }
 function meshNode(model, kind) {
   return model.doc.nodes.find((n) => n.name === kind && n.mesh !== undefined);
@@ -284,7 +312,7 @@ export function fitBrows(model, style) {
     indices.set(tri, count);
     count += 3;
   }
-  doc.accessors[q.indices].count = count;
+  setAccessorProp(doc.accessors[q.indices], "count", count);
   const columns = new Map();
   for (const i of new Set(indices.subarray(0, count))) {
     const u = Math.round(uv[i * 2] * 1024);

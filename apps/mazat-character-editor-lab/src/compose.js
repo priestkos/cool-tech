@@ -23,6 +23,7 @@ import { assemble, shape, refineFace, fitBrows, stream } from "./fit.js";
 import { loadRig, preparedBase } from "./rig.js";
 import { fitWaist } from "./layers.js";
 import { pieces, dress } from "./pieces.js";
+import { setMeshPrimitives } from "./safe-keys.js";
 import { validate, findModel, naturalLip, skinFor } from "./catalog.js";
 
 export function fromBase64(s) {
@@ -671,8 +672,11 @@ export async function compose(p, lib, load, beforeSculpt) {
   // Chibi uses the cap as a head landmark. Drop it only after reshaping.
   if (!imported && p.locks?.AllHair === bald) {
     const body = doc.meshes[doc.nodes.find((n) => n.name === "Body").mesh];
-    body.primitives = body.primitives.filter(
-      (q) => !/_HairBack_/.test(doc.materials[q.material].name),
+    setMeshPrimitives(
+      body,
+      body.primitives.filter(
+        (q) => !/_HairBack_/.test(doc.materials[q.material].name),
+      ),
     );
   }
   doc.extensions.VRMC_vrm.meta.name = p.name.trim();

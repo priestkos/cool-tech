@@ -1,0 +1,23 @@
+{
+  "desktop": {
+    "consoleErrors": [
+      "404 http://127.0.0.1:4199/workspace.json",
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ],
+    "library404": []
+  },
+  "mobile": {
+    "consoleErrors": [
+      "404 http://127.0.0.1:4199/workspace.json",
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ],
+    "library404": []
+  },
+  "landing": {
+    "consoleErrors": [
+      "404 http://127.0.0.1:4199/workspace.json",
+      "Failed to load resource: the server responded with a status of 404 (File not found)"
+    ],
+    "library404": []
+  }
+}

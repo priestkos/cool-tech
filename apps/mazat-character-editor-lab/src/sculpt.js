@@ -1,5 +1,6 @@
 import { Matrix3, Matrix4, Quaternion, Vector3 } from "three";
 import { stream, syncBounds } from "./fit.js";
+import { setNodeTranslation } from "./safe-keys.js";
 import { sculptSettings } from "./physiques.js";
 
 const bell = (d, w) => Math.exp(-(d * d) / (w * w));
@@ -214,9 +215,13 @@ function frame(model) {
         if (!dx) continue;
         const i = bones[side + key].node;
         move(i, Math.sign(world[i].elements[12]) * dx);
-        doc.nodes[i].translation = at(side + key)
-          .applyMatrix4(world[parent[i]].clone().invert())
-          .toArray();
+        setNodeTranslation(
+          doc,
+          i,
+          at(side + key)
+            .applyMatrix4(world[parent[i]].clone().invert())
+            .toArray(),
+        );
       }
     for (const skin of doc.skins) {
       const matrices = bindMatrices(model, skin);

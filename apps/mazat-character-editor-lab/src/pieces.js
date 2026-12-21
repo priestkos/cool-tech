@@ -13,6 +13,7 @@ import { starterWear } from "./catalog.js";
 import { buildLocks } from "./strands.js";
 import { packAvatar } from "./avatar.js";
 import { bounds, syncBounds, stream } from "./fit.js";
+import { setMeshPrimitives } from "./safe-keys.js";
 import { decode, convertIndexedToRgb, encode } from "fast-png";
 
 export const clothes = {
@@ -280,7 +281,8 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
   }
   const wig = doc.meshes[node("Hair").mesh],
     mat = wig.primitives[0].material;
-  if (p.locks?.AllHair || p.locks?.Front || p.locks?.Back) wig.primitives = [];
+  if (p.locks?.AllHair || p.locks?.Front || p.locks?.Back)
+    setMeshPrimitives(wig, []);
   for (const row of rows)
     if (row.shape) await append(wig, mat, row.shape, true);
   const garments = rows.filter((row) => row.parts);
@@ -295,8 +297,11 @@ export async function pieces(model, p, rig, load, fabricMap, color) {
   let suitMaterial, collar;
   if (separates) {
     const body = doc.meshes[node("Body").mesh];
-    body.primitives = body.primitives.filter(
-      (q) => !/_CLOTH/.test(doc.materials[q.material].name),
+    setMeshPrimitives(
+      body,
+      body.primitives.filter(
+        (q) => !/_CLOTH/.test(doc.materials[q.material].name),
+      ),
     );
     const fabric = doc.materials.find((m) => m.name.includes("_CLOTH"));
     for (const row of garments)

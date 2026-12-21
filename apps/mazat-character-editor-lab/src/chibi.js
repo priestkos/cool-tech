@@ -1,5 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { bell, bounds, stream, syncBounds } from "./fit.js";
+import { setNodeTranslation } from "./safe-keys.js";
 
 const mix = (a, b, t) => a + (b - a) * t;
 function smooth(x, a, b) {
@@ -157,14 +158,18 @@ function retarget(model, map) {
     if (n.children?.length) {
       const inverse = world[i].clone().invert();
       for (const c of n.children)
-        doc.nodes[c].translation = new Vector3()
-          .setFromMatrixPosition(world[c])
-          .applyMatrix4(inverse)
-          .toArray();
+        setNodeTranslation(
+          doc,
+          c,
+          new Vector3()
+            .setFromMatrixPosition(world[c])
+            .applyMatrix4(inverse)
+            .toArray(),
+        );
     }
   }
   for (const i of doc.scenes[doc.scene ?? 0].nodes)
-    doc.nodes[i].translation = world[i].elements.slice(12, 15);
+    setNodeTranslation(doc, i, world[i].elements.slice(12, 15));
   for (const skin of doc.skins) {
     const a = doc.accessors[skin.inverseBindMatrices],
       v = doc.bufferViews[a.bufferView];

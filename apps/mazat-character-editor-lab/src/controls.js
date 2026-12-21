@@ -402,12 +402,14 @@ export function panel(root, tab, p, lib, parts, change, upload) {
     // reopening legacy projects. The clothing rack uses fitted pieces.
     if (hair && slot === defaultSlot) {
       tiles.unshift(
-        ...cast.map((m) => ({
-          id: m.id,
-          value: m.id,
-          label: m.style,
-          img: "pieces/" + m.id + ".webp",
-        })),
+        ...cast
+          .filter((m) => lib.rigs?.[m.id])
+          .map((m) => ({
+            id: m.id,
+            value: m.id,
+            label: m.style,
+            img: "pieces/" + m.id + ".webp",
+          })),
       );
     }
     if (hair) tiles = hairRack(tiles, chosen[slot]);
