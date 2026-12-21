@@ -1,0 +1,20 @@
+{
+  "id": "gelatin-engine-lab",
+  "title": "Gelatin Engine Lab",
+  "url": "https://github.com/IanCadle/Gelatin",
+  "date": "2026-12-20",
+  "sourceRefs": [
+    "https://github.com/IanCadle/Gelatin",
+    "https://www.npmjs.com/package/@gelatin/engine"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmPackage": "@gelatin/engine",
+    "version": "1.7.3",
+    "published": "2026-12-17T21:13:55.120Z",
+    "gitCommit": "510fee2904e5722b1b42d2c22f0fc748cabf63ee",
+    "tagCommit": "eb28180b3c8fabb8315c668233f15a61e54fac3d",
+    "license": "MIT",
+    "note": "Sai approved this on Dec 18, 2026 at 10:28 AM IST (\"Build both, schedule Gelatin 1.7.3 and Allweatherjs\")."
+  }
+}
