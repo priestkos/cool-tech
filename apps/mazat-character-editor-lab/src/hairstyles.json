@@ -1,0 +1,470 @@
+{
+  "AllHair": {
+    "Crops": {
+      "Spiked crop": ["AllHair-221"],
+      "Taper fade": ["Tio"],
+      "Split crop": ["Rimor"],
+      "Swept fade": ["AllHair-79e95dc780163479"],
+      "Soft crop": ["AllHair-252"],
+      "Pixie cut": ["AllHair-216"],
+      "Side pixie": ["AllHair-215"],
+      "Split pixie": ["AllHair-220"],
+      "Round pixie": ["AllHair-219"],
+      "Bowl cut": ["AllHair-242"]
+    },
+    "Layers": {
+      "Soft shag": ["AllHair-253"],
+      "Tousled shag": ["AllHair-254"],
+      "Swept shag": ["AllHair-250"],
+      "Braided crop": ["AllHair-217"],
+      "Layered crop": ["Astrid"],
+      "Spiky mullet": ["AllHair-251"],
+      "Wolf cut": ["Samira"],
+      "Wispy mullet": ["AllHair-243"],
+      "Sleek mullet": ["AllHair-247"]
+    },
+    "Bobs": {
+      "Parted bob": ["AllHair-232"],
+      "Swept bob": ["AllHair-231"],
+      "Classic bob": ["AllHair-241"],
+      "Braided bob": ["AllHair-224"],
+      "Curved bob": ["AllHair-240"],
+      "Angled bob": ["AllHair-248"],
+      "Split bangs": ["AllHair-225"],
+      "Blunt bob": ["AllHair-249"],
+      "Side bob": ["Raya"],
+      "Wavy bob": ["AllHair-230"]
+    },
+    "Long hair": {
+      "Straight fringe": ["AllHair-222"],
+      "Hime cut": ["AllHair-233"],
+      "Side braid": ["AllHair-229"],
+      "Long layers": ["AllHair-246"],
+      "Loose waves": ["Ella"]
+    },
+    "Ponytails": {
+      "Side pony": ["AllHair-218"],
+      "Low pony": ["AllHair-237"],
+      "Long bunches": ["AllHair-228"],
+      "Sleek pony": ["AllHair-244"],
+      "Side locks": ["AllHair-226"],
+      "Low pigtails": ["AllHair-236"],
+      "High pigtails": ["AllHair-227"],
+      "Short pigtails": ["AllHair-245"],
+      "Twin tails": ["AllHair-239"]
+    },
+    "Braids": {
+      "Twin braids": ["AllHair-234"],
+      "Loose braids": ["AllHair-238"]
+    },
+    "Updos": {
+      "Braided bun": ["AllHair-a5e131cedde06917", "AllHair-9ea8c7a9062d1391"],
+      "Top knot": ["AllHair-223"],
+      "High bun": ["Yvette-Proto"],
+      "Twisted bun": ["AllHair-9d94523aea539770", "AllHair-6663486c46780d87", "AllHair-7bd28acb70063242", "AllHair-99d0f2bc1a95ccf2"],
+      "Coiled bun": ["AllHair-d8ef7bb1655122d1", "AllHair-a521431fa87c7624"],
+      "Double buns": ["AllHair-235"]
+    }
+  },
+  "Front": {
+    "Short bangs": {
+      "Spiky bangs": ["Front-002"],
+      "Baby bangs": ["Front-013"],
+      "Short blunt": ["Front-042"],
+      "Slant fringe": ["Front-014"],
+      "Soft arch": ["Front-043"],
+      "Split arch": ["Front-035"],
+      "Parted crop": ["Front-010"]
+    },
+    "Blunt bangs": {
+      "Fine blunt": ["Front-005"],
+      "Thin fringe": ["Front-019"],
+      "Choppy blunt": ["Front-024"],
+      "Heavy blunt": ["Front-047"],
+      "Hime fringe": ["Front-036"],
+      "Hime locks": ["Front-020"],
+      "Side hime": ["Front-048"]
+    },
+    "Layered bangs": {
+      "Feathered": ["Front-012"],
+      "Piecey bangs": ["Front-015"],
+      "Curved bangs": ["Front-025"],
+      "Shaggy bangs": ["Front-028"],
+      "Wispy bangs": ["Front-018"],
+      "Long temples": ["Front-011", "Front-734f7cdf31041571"],
+      "Framed bangs": ["Front-017"],
+      "Jagged bob": ["Front-038"],
+      "Layered bob": ["Front-039"],
+      "Curled bob": ["Front-033", "Front-6f30d3133eb35048"],
+      "Split bob": ["Front-037"]
+    },
+    "Parted bangs": {
+      "Center part": ["Front-001", "Front-2da7c5249b84df64"],
+      "Open curtains": ["Front-006", "Front-bed51eef10afa5c7"],
+      "Soft curtains": ["Front-027"],
+      "Deep curtains": ["Front-049"],
+      "Side part": ["Front-030"],
+      "Short sweep": ["Front-041"],
+      "Split fringe": ["Front-032"],
+      "Wispy part": ["Front-051"],
+      "Deep split": ["Front-029"],
+      "Cross fringe": ["Front-004"],
+      "Tousled split": ["Front-050"],
+      "Lifted part": ["Front-21e4072161958cb4", "Front-80fe367cb7054a41", "Front-1b674b2905b6cd25", "Front-7a34c2cbc808cd85"],
+      "Curled part": ["Front-a3689403606188db"]
+    },
+    "Side bangs": {
+      "Light sweep": ["Front-003"],
+      "Curled sweep": ["Front-034"],
+      "Raked bangs": ["Front-023"],
+      "Fine sweep": ["Front-016"],
+      "Split sweep": ["Front-031"],
+      "Long sweep": ["Front-007"],
+      "Diagonal": ["Front-022"],
+      "Eye veil": ["Front-026"],
+      "Heavy sweep": ["Front-045"],
+      "Low sweep": ["Front-021"],
+      "Curved veil": ["Front-044"],
+      "Angled veil": ["Front-046"],
+      "Swept bob": ["Front-ce87cd087d96a120", "Front-b30e4e23a376c337"]
+    },
+    "Tousled": {
+      "Spiky tuft": ["Front-040"],
+      "Messy spikes": ["Front-4e4d7f6bb62c0496", "Front-362bff43ef3a2d1c", "Front-ebc02d267c1b8b4b"],
+      "Windswept": ["Front-54da35222a6f942b"],
+      "Bow curls": ["Front-77133f489a86bf8c", "Front-0ff0f1889b2474a1"]
+    }
+  },
+  "Back": {
+    "Crops": {
+      "Tapered crop": ["Back-136"],
+      "Neat crop": ["Back-401ee884b79e075a", "Back-53fa246366b008c5", "Back-2d2ab0545467a975", "Back-68494ee82f08a0e8"],
+      "Tousled crop": ["Back-134"],
+      "Layered crop": ["Back-7e35496e3da5b255", "Back-cc8219a6a6e75700", "Back-41b3a599a1d9ee66"],
+      "Spiked crop": ["Back-135"],
+      "Wispy nape": ["Back-138"],
+      "Shaggy nape": ["Back-149"],
+      "V-shaped cut": ["Back-150"],
+      "Pointed cut": ["Back-151"]
+    },
+    "Bobs": {
+      "Sculpted bob": ["Back-101"],
+      "Short bob": ["Back-137"],
+      "Round bob": ["Back-148"],
+      "Blunt bob": ["Back-153"],
+      "Choppy bob": ["Back-141"],
+      "Shaggy bob": ["Back-152"],
+      "Flared bob": ["Back-112", "Back-1732243741924363"],
+      "Flipped ends": ["Back-142"],
+      "Rolled ends": ["Back-146"]
+    },
+    "Long hair": {
+      "Straight lob": ["Back-145"],
+      "Long straight": ["Back-144", "Back-6ee922154caf428e"],
+      "Long flare": ["Back-143"],
+      "Layered fall": ["Back-132"],
+      "Split lengths": ["Back-103", "Back-b1f73d6f71aae9f7"],
+      "Soft waves": ["Back-1cb45c595ed017d9"],
+      "Long waves": ["Back-133", "Back-c145ddb937f1f962"]
+    },
+    "Braids": {
+      "Short braids": ["Back-110"],
+      "Bob braids": ["Back-147"],
+      "Twin braids": ["Back-140"]
+    },
+    "Tied back": {
+      "Twist updo": ["Back-322"],
+      "Swept updo": ["Back-324"],
+      "Loose updo": ["Back-326"],
+      "Undercut": ["Back-325"],
+      "Low pony": ["Back-139", "Back-9edcb90c39540fa2"],
+      "High pony": ["Back-c398d7ca96a08569", "Back-a64665f16da9ea7b", "Back-7e346246853d6248", "Back-ede268ecddaa22ff"],
+      "Twin pony": ["Back-62669806ecb151cc", "Back-eb4661c028534ff6"]
+    }
+  },
+  "Base": {
+    "Hairlines": {
+      "Narrow part": ["Base-001"],
+      "Wide part": ["Base-Default", "Base-Initial", "Base-5d90c72a0c57e5eb", "Base-d603987361f92e64", "Base-74e5a80216d6b5fe", "Base-5ba7e29035c9b75b", "Base-af107cb1ed3098b9"]
+    }
+  },
+  "Tied": {
+    "Ponytails": {
+      "Short pony": ["Tied-602"],
+      "Short layers": ["Tied-625"],
+      "Curled pony": ["Tied-626"],
+      "Mid pony": ["Tied-624"],
+      "Round pony": ["Tied-627"],
+      "Full pony": ["Tied-629"],
+      "High pony": ["Tied-634"],
+      "Sleek pony": ["Tied-617"],
+      "Straight pony": ["Tied-623"],
+      "Long pony": ["Tied-628"],
+      "Low pony": ["Tied-635"],
+      "High cascade": ["Tied-615"],
+      "Loose waves": ["Tied-649"],
+      "High arc": ["Tied-651"],
+      "Long fall": ["Tied-653"],
+      "Low fall": ["Tied-663"]
+    },
+    "Twin tails": {
+      "Short twins": ["Tied-618"],
+      "Bob twins": ["Tied-639"],
+      "Round twins": ["Tied-631"],
+      "Mid twins": ["Tied-622"],
+      "Slim twins": ["Tied-613"],
+      "Fine twins": ["Tied-600"],
+      "Long twins": ["Tied-632"],
+      "High twins": ["Tied-619"],
+      "Low twins": ["Tied-630"],
+      "XL twins": ["Tied-636"],
+      "Arched tails": ["Tied-650"],
+      "Flipped tails": ["Tied-652"],
+      "Wavy tails": ["Tied-648"],
+      "Split tails": ["Tied-662"]
+    },
+    "Buns": {
+      "Small bun": ["Tied-637"],
+      "Coil bun": ["Tied-638"],
+      "Space buns": ["Tied-604"],
+      "Messy buns": ["Tied-605"],
+      "Loop bun": ["Tied-679"],
+      "Loop buns": ["Tied-678"],
+      "Bun cascade": ["Tied-681"],
+      "Twin cascades": ["Tied-680"],
+      "Tassel buns": ["Tied-621"]
+    },
+    "Braids": {
+      "Bubble pony": ["Tied-643"],
+      "Bubble tails": ["Tied-642"],
+      "Twist pony": ["Tied-655"],
+      "Spiral tails": ["Tied-654"],
+      "Heart pony": ["Tied-665"],
+      "Heart tails": ["Tied-664"]
+    },
+    "Bows": {
+      "Thin bow": ["Tied-645"],
+      "Twin ribbons": ["Tied-644"],
+      "Bow pony": ["Tied-647"],
+      "Bow tails": ["Tied-646"],
+      "Ribbon pony": ["Tied-657"],
+      "Ribbon tails": ["Tied-656"],
+      "Loop bow": ["Tied-659"],
+      "Double bows": ["Tied-658"]
+    },
+    "Tousled": {
+      "Spiky pony": ["Tied-620"],
+      "Sprout pony": ["Tied-640"],
+      "Flared pony": ["Tied-633"],
+      "Spiky twins": ["Tied-641"],
+      "Short tuft": ["Tied-675"],
+      "Twin tufts": ["Tied-674"],
+      "Wild pony": ["Tied-661"],
+      "Wild twins": ["Tied-660"],
+      "Split pony": ["Tied-667"],
+      "Fine spikes": ["Tied-666"],
+      "Shag pony": ["Tied-669"],
+      "Shag tails": ["Tied-668"],
+      "Puffy pony": ["Tied-671"],
+      "Puffy tails": ["Tied-670"],
+      "Long tuft": ["Tied-673"],
+      "Long tufts": ["Tied-672"],
+      "High spikes": ["Tied-677"],
+      "Twin spikes": ["Tied-676"]
+    }
+  },
+  "Sideburns": {
+    "Temples": {
+      "Fine temples": ["Sideburns-570"],
+      "Cropped": ["Sideburns-581"],
+      "Tiny points": ["Sideburns-608"],
+      "Fine points": ["Sideburns-610"],
+      "Nape tufts": ["Sideburns-585"],
+      "Nape hooks": ["Sideburns-609"],
+      "Tucked": ["Sideburns-584"],
+      "Fine wisps": ["Sideburns-606"],
+      "Soft wisps": ["Sideburns-607"],
+      "Straight tips": ["Sideburns-591"],
+      "Curved tips": ["Sideburns-582"],
+      "Flicked tips": ["Sideburns-583"]
+    },
+    "Short locks": {
+      "Cheek wisps": ["Sideburns-600"],
+      "Swept cheek": ["Sideburns-603"],
+      "Fine layers": ["Sideburns-602"],
+      "Spiky tips": ["Sideburns-601"],
+      "Thin framing": ["Sideburns-604"],
+      "Blunt framing": ["Sideburns-605"],
+      "Soft framing": ["Sideburns-596"],
+      "Tapered tips": ["Sideburns-597"],
+      "Hime tips": ["Sideburns-590"],
+      "Hime locks": ["Sideburns-580"],
+      "Curved hime": ["Sideburns-579"],
+      "Split hime": ["Sideburns-578"],
+      "Rolled tips": ["Sideburns-633"]
+    },
+    "Mid-length": {
+      "Slim taper": ["Sideburns-611"],
+      "Thick taper": ["Sideburns-612"],
+      "Wispy points": ["Sideburns-622"],
+      "Layered ends": ["Sideburns-623"],
+      "Loose frame": ["Sideburns-589"],
+      "Full frame": ["Sideburns-588"],
+      "Round curls": ["Sideburns-613"],
+      "Ringed tips": ["Sideburns-615"],
+      "Flared tips": ["Sideburns-586"],
+      "Flipped tips": ["Sideburns-587"],
+      "Spiky layers": ["Sideburns-614"],
+      "Winged tips": ["Sideburns-624"],
+      "Face waves": ["Sideburns-ae77afd4809d03a9"],
+      "Soft waves": ["Sideburns-625"],
+      "Wide waves": ["Sideburns-595"]
+    },
+    "Long locks": {
+      "Fine strands": ["Sideburns-571"],
+      "Thin locks": ["Sideburns-628"],
+      "Slim locks": ["Sideburns-627"],
+      "Straight locks": ["Sideburns-620"],
+      "Split locks": ["Sideburns-621"],
+      "Feather tips": ["Sideburns-629"],
+      "Tapered fall": ["Sideburns-630"],
+      "Soft fall": ["Sideburns-631"],
+      "Thick fall": ["Sideburns-632"],
+      "Long frame": ["Sideburns-592"],
+      "Curled frame": ["Sideburns-593", "Sideburns-b5d15e82b5307e4b"],
+      "Full lengths": ["Sideburns-594"],
+      "Long waves": ["Sideburns-626"]
+    },
+    "Braids": {
+      "Mini braids": ["Sideburns-573"],
+      "Braided tips": ["Sideburns-598"],
+      "Braid tails": ["Sideburns-599"]
+    },
+    "Behind ears": {
+      "Short spikes": ["Sideburns-638"],
+      "Neck wisps": ["Sideburns-616"],
+      "Neck framing": ["Sideburns-618"],
+      "Neck curls": ["Sideburns-617"],
+      "Neck waves": ["Sideburns-619"],
+      "Sleek ends": ["Sideburns-634"],
+      "Flared ends": ["Sideburns-635"],
+      "Wide ends": ["Sideburns-636"],
+      "Fine ends": ["Sideburns-637"],
+      "Long ends": ["Sideburns-639"],
+      "Wing curls": ["Sideburns-d128240abe81cf35", "Sideburns-fa6a26f316984c50", "Sideburns-1ada3eeadb6dfd92", "Sideburns-65283b187703c442"]
+    }
+  },
+  "Hanege": {
+    "Flicks": {
+      "Tiny flicks": ["Hanege-548"],
+      "Flat flicks": ["Hanege-553"],
+      "Nape flicks": ["Hanege-549"],
+      "Twin flicks": ["Hanege-550"],
+      "Long flicks": ["Hanege-551"],
+      "Ear curls": ["Hanege-546"],
+      "Spiral curls": ["Hanege-547"],
+      "Curved tufts": ["Hanege-554"],
+      "Wing tufts": ["Hanege-555"],
+      "Wavy tufts": ["Hanege-556"],
+      "Crown flicks": ["Hanege-557"],
+      "Side flicks": ["Hanege-564"],
+      "Split flicks": ["Hanege-576"]
+    },
+    "Loose strands": {
+      "Fine wisps": ["Hanege-562"],
+      "Long wisps": ["Hanege-563"],
+      "Double wisps": ["Hanege-570"],
+      "Side wisps": ["Hanege-571"],
+      "Loop strands": ["Hanege-567"],
+      "Face wisps": ["Hanege-569"],
+      "Face frame": ["Hanege-568"],
+      "Center wisps": ["Hanege-541", "Hanege-bede06379999a5aa"],
+      "Hook fringe": ["Hanege-540"],
+      "Split bangs": ["Hanege-560"],
+      "Loose fringe": ["Hanege-565"],
+      "Lifted fringe": ["Hanege-566"],
+      "Straight lock": ["Hanege-581"],
+      "Bent lock": ["Hanege-582"],
+      "Long locks": ["Hanege-589"],
+      "Side sweep": ["Hanege-561"],
+      "Wide sweep": ["Hanege-559"],
+      "Swept part": ["Hanege-579"],
+      "Fine part": ["Hanege-583"],
+      "Wavy part": ["Hanege-590"]
+    },
+    "Tails": {
+      "Nape lock": ["Hanege-585"],
+      "Long tail": ["Hanege-584"],
+      "Twin strands": ["Hanege-587"],
+      "Fine braid": ["Hanege-586"],
+      "High tuft": ["Hanege-574"],
+      "Spiked tuft": ["Hanege-575"],
+      "Twin hooks": ["Hanege-572"],
+      "Horn tufts": ["Hanege-573"],
+      "Side knots": ["Hanege-577"],
+      "Loop knots": ["Hanege-578"],
+      "Flat knot": ["Hanege-580"],
+      "Round tufts": ["Hanege-588"],
+      "Full tufts": ["Hanege-591"],
+      "Mini knots": ["Hanege-552"]
+    },
+    "Ears & horns": {
+      "Fur ears": ["Hanege-558"],
+      "Round ears": ["Hanege-592"],
+      "Tufted ears": ["Hanege-593"],
+      "Wide ears": ["Hanege-594"],
+      "Fox ears": ["Hanege-595"],
+      "Short horns": ["Hanege-596"],
+      "Braid horns": ["Hanege-597"],
+      "Ram horns": ["Hanege-608"]
+    },
+    "Ornaments": {
+      "Braid band": ["Hanege-598"],
+      "Rosettes": ["Hanege-599"],
+      "Folded bows": ["Hanege-600"],
+      "Mini bows": ["Hanege-601"],
+      "Flower knots": ["Hanege-602"],
+      "Loop clips": ["Hanege-603"],
+      "Petal bows": ["Hanege-604"],
+      "Ribbon loops": ["Hanege-605"],
+      "Ring curls": ["Hanege-606"],
+      "Star spikes": ["Hanege-607"]
+    }
+  },
+  "Ahoge": {
+    "Spikes": {
+      "Short spike": ["Ahoge-503"],
+      "Tall spike": ["Ahoge-500"],
+      "Sprout": ["Ahoge-520"],
+      "Split tuft": ["Ahoge-525"],
+      "Swept tuft": ["Ahoge-8ed2e551dd2fa567", "Ahoge-8a4b08b91382aa5e"]
+    },
+    "Curls": {
+      "Tiny hook": ["Ahoge-517", "Ahoge-19a2bc43201d7067"],
+      "Fine hook": ["Ahoge-513"],
+      "Short curl": ["Ahoge-511"],
+      "Round curl": ["Ahoge-516"],
+      "Thick curl": ["Ahoge-501"],
+      "S curl": ["Ahoge-510"],
+      "Wide curl": ["Ahoge-504"],
+      "Heart curl": ["Ahoge-506"]
+    },
+    "Loops": {
+      "Thin loop": ["Ahoge-505"],
+      "Twin loops": ["Ahoge-512"],
+      "Side loop": ["Ahoge-524"],
+      "Hook loop": ["Ahoge-508"],
+      "Spiral tip": ["Ahoge-521"]
+    },
+    "Arches": {
+      "Short arch": ["Ahoge-523"],
+      "Low arch": ["Ahoge-515"],
+      "Fine arch": ["Ahoge-519"],
+      "Wide arch": ["Ahoge-514"],
+      "High arch": ["Ahoge-509"],
+      "Split arch": ["Ahoge-507"],
+      "Twin arcs": ["Ahoge-522"],
+      "Wavy arc": ["Ahoge-518"]
+    }
+  }
+}
