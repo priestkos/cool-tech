@@ -1,0 +1,14 @@
+{
+  "name": "darkline-pdf-lab",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/copy-dist.mjs",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "capture": "node scripts/capture-walkthrough.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

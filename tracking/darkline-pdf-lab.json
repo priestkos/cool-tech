@@ -1,0 +1,20 @@
+{
+  "id": "darkline-pdf-lab",
+  "title": "Darkline PDF Lab",
+  "url": "https://github.com/anomalyco/darkline",
+  "date": "2026-12-22",
+  "sourceRefs": [
+    "https://github.com/anomalyco/darkline",
+    "https://anoma.ly/darkline/app/",
+    "https://x.com/anomalyco/status/2133918292561789087"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitTag": "v1.1.0",
+    "gitCommit": "3ff199c58f0ca74cedf83c9dd8ed514bde998804",
+    "committed": "2026-12-19T01:03:00Z",
+    "license": "MIT OR Apache-2.0",
+    "npm": null,
+    "note": "Sai approved this on Dec 22, 2026 at 9:49 AM IST (\"Approve Darkline\")."
+  }
+}

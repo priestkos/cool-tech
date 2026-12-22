@@ -1,0 +1,197 @@
+{
+  "schema": "rune-web-assets-v1",
+  "wasm_features": [
+    "mutable-globals",
+    "sign-ext",
+    "nontrapping-float-to-int",
+    "multivalue",
+    "bulk-memory",
+    "reference-types"
+  ],
+  "side_assets": {
+    "spell.wasm": "spell.06bf3b3954bf.wasm"
+  },
+  "files": [
+    {
+      "path": "Inter-Medium.ttf",
+      "kind": "font",
+      "bytes": 297888,
+      "sha256": "8c9adf259af2fc4de93fe23f94ff0c131c5a9df2b02cd679f53a789373d8de06"
+    },
+    {
+      "path": "Inter-Regular.ttf",
+      "kind": "font",
+      "bytes": 292856,
+      "sha256": "f9c9b86861308df65b1b245a3680dbfcb26fd5f8d6453e57c8c6f270aa31ceda"
+    },
+    {
+      "path": "Inter-SemiBold.ttf",
+      "kind": "font",
+      "bytes": 297952,
+      "sha256": "74721935ac7ddcb741df061737cd319cc9354cec7ed244a3c8fcf4574cd0ec9f"
+    },
+    {
+      "path": "app.js",
+      "kind": "entry",
+      "bytes": 157179,
+      "sha256": "88d93a8d19d413c904ccea867cda400dad2f0a9cf71c4cc9700663016acb5fdb"
+    },
+    {
+      "path": "app_bg.wasm",
+      "kind": "entry",
+      "bytes": 30283111,
+      "sha256": "b34bbcaeec75960958167b2e0e7496ff7239e27a01cb7c4232930a1c9b1f9347"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline0.js",
+      "kind": "snippet",
+      "bytes": 5506,
+      "sha256": "88db035e07d3f8007fcecd6ca7fac279cc8e76bcc2d8c1c9c806c304fb265618"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline1.js",
+      "kind": "snippet",
+      "bytes": 976,
+      "sha256": "0007751e533f703fbda83c7292d08373aa281be76d7f6830b671d9c518644a24"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline2.js",
+      "kind": "snippet",
+      "bytes": 3432,
+      "sha256": "c74e81a487cf6f6f8b1c49cab784b34c4d1c8518f22b299da12956b1a40c9036"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline3.js",
+      "kind": "snippet",
+      "bytes": 5371,
+      "sha256": "060a1045428c23ff5dd3deb7b15bdb517c3f9442c9193a390f2acdca1299a527"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline4.js",
+      "kind": "snippet",
+      "bytes": 6107,
+      "sha256": "15b64877f6655d09f8234b085faabf96ecb4f6a91e26ca459a6dfa9f3c2ca4c2"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline5.js",
+      "kind": "snippet",
+      "bytes": 387,
+      "sha256": "b03fb06b48ab4f1c7d4a829905e0f59bbc33ec1cd4155cdf70cb9f878bf0fd4a"
+    },
+    {
+      "path": "snippets/reader-desktop-62a4ba41f3d37cca/inline6.js",
+      "kind": "snippet",
+      "bytes": 3952,
+      "sha256": "442441eed4065cd0c70184d32df5b80544805f393c55bb86163a57817c1b2f9f"
+    },
+    {
+      "path": "snippets/reader-i18n-cf62dbe9679c1b72/inline0.js",
+      "kind": "snippet",
+      "bytes": 239,
+      "sha256": "e057da852dc9d0b2fcd969390cc025a290ff644d6081f0fd78ee9fbc168b4581"
+    },
+    {
+      "path": "snippets/reader-js-8533d77123e11963/inline0.js",
+      "kind": "snippet",
+      "bytes": 2412,
+      "sha256": "d9774c44b35f9845c47396722d1ed364aa659bb370af3652ba31b928023b8c74"
+    },
+    {
+      "path": "snippets/reader-view-core-0a9ae60480331e0e/inline0.js",
+      "kind": "snippet",
+      "bytes": 66,
+      "sha256": "1463496e46ba98434c61b8b862436f8d7a1815fb26a2eb8f283f72bac58bb3e8"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/bridge.js",
+      "kind": "snippet",
+      "bytes": 343485,
+      "sha256": "5f4720a0e3a85e0348ca6c962e066f4703132429dbafdb4638f65eac7553c85f"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/cpu_canvas.js",
+      "kind": "snippet",
+      "bytes": 1717,
+      "sha256": "22944c157af03358b4911391351dedf2188c3c8b5ca450aa9eb0ad3cbcf7b252"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/health.js",
+      "kind": "snippet",
+      "bytes": 17177,
+      "sha256": "dd30341f2c3e253b0c33a09076ea38d8f4f30d391f63bd0715b65a0783cca5e1"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/native_surfaces.js",
+      "kind": "snippet",
+      "bytes": 2560,
+      "sha256": "11083556a6d82fb1a2b64168dfdfed7f35b4657b3f954eea0e58bf3a454d505a"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/pipelines.js",
+      "kind": "snippet",
+      "bytes": 20167,
+      "sha256": "e6b6d1e95a21e518702c55f4032074dbfed5261dbb630f0531e3213b3d3aa5db"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/platform.js",
+      "kind": "snippet",
+      "bytes": 78039,
+      "sha256": "52c90fadd728ad207ba14646fab38e0b00a87660063a6227bfdb497271a2983c"
+    },
+    {
+      "path": "snippets/rune-2a08aefe8541a981/src/platform/web/wasm_worker.js",
+      "kind": "snippet",
+      "bytes": 20952,
+      "sha256": "de7a0f56dbf7c299b6fac7fb64ae2445216462526918bc30b1ac520125d98b81"
+    },
+    {
+      "path": "snippets/rune-gpu-1b40f635d1fb848f/src/webgpu/hot.js",
+      "kind": "snippet",
+      "bytes": 3862,
+      "sha256": "8fe393b5ac46635d8f80b0d4cbbd139264a2bf47cbb00c83a6446d2d9c260dd9"
+    },
+    {
+      "path": "snippets/rune-image-ca4c6bb7ff6a68d0/src/from_url.js",
+      "kind": "snippet",
+      "bytes": 30436,
+      "sha256": "7f764d4c10c3fa0e6e3eda7c4768228c6f0e891f66bb28f011043cb3d0ef93da"
+    },
+    {
+      "path": "snippets/rune-text-b7d88d1f12cbe2ec/src/segmenter/web.js",
+      "kind": "snippet",
+      "bytes": 951,
+      "sha256": "3f68fdaf656f1a3f4e79cab36ba38bc3d9d78dfddf2a7fb32d2bfb03030873b4"
+    },
+    {
+      "path": "snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/collate/web.js",
+      "kind": "snippet",
+      "bytes": 1423,
+      "sha256": "d988322f08bcd95f0255859b62b7f7cc32cd9552d26e8bc95cd0299b3c716db4"
+    },
+    {
+      "path": "snippets/rune-text-fonts-2d59b01339a5614b/src/fonts/platform_text.js",
+      "kind": "snippet",
+      "bytes": 13874,
+      "sha256": "c396511bff9301055a3ec4917d5b90c8d1ac9b4748575f5403dbb1a2b225c4b3"
+    },
+    {
+      "path": "snippets/rune-text-raster-9c899fc6b4393b66/src/raster/browser_platform.js",
+      "kind": "snippet",
+      "bytes": 340,
+      "sha256": "09ab5fef2338b9446b014934129ec6f5aae40efc9f3d669766b97f15e0a9a6f9"
+    },
+    {
+      "path": "snippets/rune-window-76afe33f46884a63/inline0.js",
+      "kind": "snippet",
+      "bytes": 136,
+      "sha256": "228d96a15a35e3a2a0a4e46ff0db2caf782d507b6649f0026bd1874d4372a4e2"
+    },
+    {
+      "path": "spell.06bf3b3954bf.wasm",
+      "kind": "side_module",
+      "bytes": 201919,
+      "sha256": "06bf3b3954bfc3e1cb9c308fe35df6369350efb4cb5e8cd3503945ac247a36bf",
+      "logical": "spell.wasm"
+    }
+  ]
+}

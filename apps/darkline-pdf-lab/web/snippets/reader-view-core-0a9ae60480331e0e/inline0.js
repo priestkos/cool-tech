@@ -1,0 +1,1 @@
+export function nextPaint(f) { requestAnimationFrame(() => f()); }
