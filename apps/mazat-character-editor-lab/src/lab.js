@@ -29,5 +29,5 @@ export function initLabChrome() {
   links.lastChild?.remove();
 
   bar.append(title, note, links);
-  document.body.prepend(bar);
+  document.body.append(bar);
 }

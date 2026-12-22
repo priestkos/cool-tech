@@ -38,7 +38,6 @@
   text-underline-offset: 2px;
 }
 
-/* Editor: stay clear of header actions and mobile bottom panel */
 body:has(#workspace:not([hidden])) .lab-chrome {
   bottom: 0.65rem;
   left: 0.65rem;
@@ -46,18 +45,21 @@ body:has(#workspace:not([hidden])) .lab-chrome {
 
 @media (max-width: 760px) {
   body:has(#workspace:not([hidden])) .lab-chrome {
-    top: calc(57px + 0.35rem);
-    bottom: auto;
-    left: 0.35rem;
-    max-width: min(17rem, 78vw);
+    position: static;
+    z-index: auto;
+    max-width: none;
+    margin: 0.35rem 0.5rem 0.65rem;
+    padding: 0.5rem 0.65rem;
     font-size: 0.65rem;
     border-radius: 0.45rem;
+    box-shadow: none;
+    border-color: #d1d5db;
   }
 }
 
 @media (max-width: 480px) {
-  body:has(#landing:not([hidden])) .lab-chrome,
-  body:not(:has(#workspace:not([hidden]))) .lab-chrome {
+  body:has(#landing:not([hidden])) .lab-chrome {
+    position: fixed;
     bottom: 0.5rem;
     left: 0.5rem;
     right: 0.5rem;

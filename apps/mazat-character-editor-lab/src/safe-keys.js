@@ -28,31 +28,46 @@ export function setNodeTranslation(doc, index, value) {
   Object.defineProperty(node, "translation", { value, ...DATA_DESCRIPTOR });
 }
 
+function assertAccessorTarget(accessor) {
+  if (!accessor || typeof accessor !== "object" || accessor === Object.prototype)
+    throw new Error("Invalid accessor");
+}
+
 export function setAccessorProp(accessor, prop, value) {
+  assertAccessorTarget(accessor);
   switch (prop) {
     case "min":
-      accessor.min = value;
+      Object.defineProperty(accessor, "min", { value, ...DATA_DESCRIPTOR });
       return;
     case "max":
-      accessor.max = value;
+      Object.defineProperty(accessor, "max", { value, ...DATA_DESCRIPTOR });
       return;
     case "count":
-      accessor.count = value;
+      Object.defineProperty(accessor, "count", { value, ...DATA_DESCRIPTOR });
       return;
     case "bufferView":
-      accessor.bufferView = value;
+      Object.defineProperty(accessor, "bufferView", {
+        value,
+        ...DATA_DESCRIPTOR,
+      });
       return;
     case "byteOffset":
-      accessor.byteOffset = value;
+      Object.defineProperty(accessor, "byteOffset", {
+        value,
+        ...DATA_DESCRIPTOR,
+      });
       return;
     case "componentType":
-      accessor.componentType = value;
+      Object.defineProperty(accessor, "componentType", {
+        value,
+        ...DATA_DESCRIPTOR,
+      });
       return;
     case "sparse":
-      accessor.sparse = value;
+      Object.defineProperty(accessor, "sparse", { value, ...DATA_DESCRIPTOR });
       return;
     case "type":
-      accessor.type = value;
+      Object.defineProperty(accessor, "type", { value, ...DATA_DESCRIPTOR });
       return;
     default:
       throw new Error(`Invalid accessor property: ${prop}`);
