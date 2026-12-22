@@ -1674,6 +1674,25 @@
         "npmPackage": "none",
         "note": "Sai approved this on Dec 19, 2026 at 9:21 AM IST (\"Build both\"). Real Zicore/swash code at 339d120 (MIT). Demo slug swash-beach-lab (apps/swash-beach-lab); merged in PR #261 (b6a7f05) on Dec 22, 2026. The WebGPU visual capture is missing because of a software-GPU limitation on our end (headless Chromium Dawn falls back to SwiftShader, maxSampledTexturesPerShaderStage = 16, while Swash needs 17-20 sampled fragment textures); per Sai's Dec 22, 2026 instruction it was merged anyway and listed in PENDING, so it is excluded from the Cloudflare Pages deploy."
       }
+    },
+    {
+      "id": "mazat-character-editor-lab",
+      "title": "Mazat Character Editor Lab",
+      "url": "https://github.com/maravillalabs/mazat",
+      "date": "2026-12-21",
+      "sourceRefs": [
+        "https://github.com/maravillalabs/mazat",
+        "https://mazat.maravilla.fun/studio/",
+        "https://x.com/Machinedelusion/status/2134455492038598775"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "235ef9f24057759fb42347df7ea4d60bb1aef7cd",
+        "committed": "2026-12-18T22:37:26Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai approved this on Dec 20, 2026 at 11:00 AM IST (\"Build both\") and approved a curated slim asset subset under ~50 MB on Dec 22, 2026 at 4:25 AM IST. Real maravillalabs/mazat code at 235ef9f (MIT). Demo slug mazat-character-editor-lab (apps/mazat-character-editor-lab); merged in PR #263 (1c7a6bb) on Dec 22, 2026."
+      }
     }
   ],
   "skipped": [
