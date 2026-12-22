@@ -1,3 +1,5 @@
+import { preferredLocale } from "./locale-match.js";
+
 // The browser build's loading screen (index.html beside this file): the app's icon at rest, a
 // progress line once the download is still going after 150 ms, and nothing left the moment Rune
 // puts its first frame on screen. Rune's own page is a bare "Loading…", so scripts/web.sh builds
@@ -42,65 +44,6 @@ const stamped = Number(document.querySelector('meta[name="wasm-bytes"]')?.conten
 // app reads them from __webAssets, before its first words where they have arrived (src/web_assets.rs
 // installs them); each stores itself the moment it resolves, and nothing here can fail the start.
 const assets = (globalThis.__webAssets = { locale: null, cmaps: null, standardFonts: null, ready: null });
-// The tags with a locale file beside the page; English has none (crates/i18n/build.rs).
-const LOCALES = ["ar", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant"];
-
-/** The tag one of our files uses for a browser or stored tag, or null (`reader_i18n::pick`'s
- *  rules: a script or region tells the Chinese, `pt` is Brazilian, Java's `in` is `id`). */
-function matchTag(tag) {
-  if (typeof tag !== "string") return null;
-  const bare = tag.split(/[.@]/)[0];
-  const parts = bare.split(/[-_]/);
-  const language = (parts.shift() ?? "").toLowerCase();
-  if (language === "" || language === "c" || language === "posix") return null;
-  const rest = parts.map((p) => p.toLowerCase());
-  const script = rest.find((p) => p.length === 4);
-  const region = rest.find((p) => p.length === 2 || (p.length === 3 && /^[0-9]+$/.test(p)));
-  if (language === "en") return "en";
-  let want = language;
-  if (language === "zh") want = script === "hant" || (!script && ["tw", "hk", "mo"].includes(region)) ? "zh-Hant" : "zh-Hans";
-  else if (language === "pt") want = "pt-BR";
-  else if (language === "in") want = "id";
-  return LOCALES.find((tag) => tag.toLowerCase() === want.toLowerCase()) ?? null;
-}
-
-/** Settings' language, from `localStorage["reader-app:<scope>:settings:v1"]` (src/store/web.rs). */
-function storedLanguage() {
-  try {
-    const storage = globalThis.localStorage;
-    if (!storage) return null;
-    const base = globalThis.document?.baseURI || globalThis.location?.href;
-    const scope = base ? new URL("./", base).pathname : "/";
-    let text = storage.getItem(`reader-app:${scope}:settings:v1`);
-    if (text == null) {
-      // The site moved: the last stored settings entry has the choice.
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key?.startsWith("reader-app:") && key.endsWith(":settings:v1")) {
-          text = storage.getItem(key);
-          break;
-        }
-      }
-    }
-    const found = text && /^\s*language\s*=\s*"([^"]*)"/m.exec(text);
-    return found ? found[1] : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The locale file to fetch: Settings' choice, else the first of the browser's languages we
- *  have; null for English. */
-function preferredLocale() {
-  const chosen = storedLanguage();
-  const tags = chosen ? [chosen] : Array.isArray(navigator?.languages) && navigator.languages.length > 0 ? navigator.languages : [navigator?.language];
-  for (const tag of tags) {
-    const match = matchTag(tag);
-    if (match !== null) return match === "en" ? null : match;
-  }
-  return null;
-}
-
 const fetchAsset = (url) =>
   fetch(url)
     .then((response) => {
