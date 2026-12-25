@@ -1,14 +1,10 @@
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 const engineDir = path.join(import.meta.dirname, "../public/excaliflow")
 const htmlPath = path.join(engineDir, "index.html")
-const pristinePath = path.join(engineDir, "index.pristine.html")
 
-const pristine = readFileSync(htmlPath, "utf8")
-copyFileSync(htmlPath, pristinePath)
-
-let html = pristine
+let html = readFileSync(htmlPath, "utf8")
 
 html = html.replace(
   /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com"[^>]*>\s*/g,

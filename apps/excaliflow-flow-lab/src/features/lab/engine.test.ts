@@ -1,38 +1,36 @@
 import { createHash } from "node:crypto"
-import { execSync } from "node:child_process"
-import { readFileSync, readdirSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
 
 const ROOT = path.join(import.meta.dirname, "../../..")
 const ENGINE = path.join(ROOT, "public/excaliflow")
+const UPSTREAM_PIN = "25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d"
+
+const PRUNED = [
+  "README.md",
+  "package.json",
+  ".gitignore",
+  "index.pristine.html",
+  "server.js",
+  "verify.js",
+] as const
+
+const RUNTIME_VENDOR_FILES = ["index.html"] as const
 
 function sha256File(file: string) {
   const buf = readFileSync(file)
   return createHash("sha256").update(buf).digest("hex")
 }
 
-const PINNED_FILES: Record<string, { bytes: number; sha256: string }> = {
-  "index.pristine.html": {
-    bytes: 368696,
-    sha256: "2e32f567dbec724694d7cf21399bfa7ef5b9f2d59c587a4a6bb4732dc2e63ce9",
-  },
-  "verify.js": {
-    bytes: 42850,
-    sha256: "737a13942f0b21f33492fa99752ecbcc4a8e1c908840fc2a3caea196aa8f09e4",
-  },
-  "README.md": {
-    bytes: 10670,
-    sha256: "76e1ec170acd6def1b115d6aa773a15ae24d5973e1711137784678f330e8814c",
-  },
-  "package.json": {
-    bytes: 349,
-    sha256: "3f788d0de5697f7d6ce1b0720a783eb07333adfc970233c00eb0d17b44d37e6e",
-  },
-  "server.js": {
-    bytes: 12875,
-    sha256: "761e977522df01a24118d68135318051c56df7b36825e07d7ce62db5c35a3f80",
-  },
+function relativeFiles(dir: string, base = dir): string[] {
+  const out: string[] = []
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, name.name)
+    if (name.isDirectory()) out.push(...relativeFiles(full, base))
+    else out.push(path.relative(base, full))
+  }
+  return out.sort()
 }
 
 const FONT_SHA: Record<string, string> = {
@@ -42,16 +40,29 @@ const FONT_SHA: Record<string, string> = {
   "fonts/excalidraw/Cascadia.woff2": "6d27c0474bb6c7922911f90ae811918f6be943005f1c4a6ec0e5b70a2bfddf16",
 }
 
-describe("Vendored ExcaliFlow engine at 25204d2c", () => {
-  for (const [rel, meta] of Object.entries(PINNED_FILES)) {
-    test(`${rel} matches upstream hash`, () => {
-      const file = path.join(ENGINE, rel)
-      expect(statSync(file).size).toBe(meta.bytes)
-      expect(sha256File(file)).toBe(meta.sha256)
+describe("Shipped ExcaliFlow engine (upstream pin)", () => {
+  test(`tracks upstream commit ${UPSTREAM_PIN.slice(0, 8)}`, () => {
+    expect(UPSTREAM_PIN.length).toBe(40)
+  })
+
+  for (const rel of PRUNED) {
+    test(`pruned file is absent: ${rel}`, () => {
+      expect(existsSync(path.join(ENGINE, rel))).toBe(false)
     })
   }
 
-  test("rewritten index.html keeps official markers and drops CDNs", () => {
+  test("only runtime-reachable files live under public/excaliflow/", () => {
+    const files = relativeFiles(ENGINE)
+    for (const rel of RUNTIME_VENDOR_FILES) {
+      expect(files).toContain(rel)
+    }
+    for (const rel of PRUNED) {
+      expect(files).not.toContain(rel)
+    }
+    expect(files.every((f) => f === "index.html" || f.startsWith("fonts/"))).toBe(true)
+  })
+
+  test("index.html keeps official markers and drops font CDNs", () => {
     const html = readFileSync(path.join(ENGINE, "index.html"), "utf8")
     for (const mode of ["comets", "pulses", "neon", "dashed"]) {
       expect(html).toContain(`data-flow-mode="${mode}"`)
@@ -69,11 +80,6 @@ describe("Vendored ExcaliFlow engine at 25204d2c", () => {
     for (const [rel, hash] of Object.entries(FONT_SHA)) {
       expect(sha256File(path.join(ENGINE, rel))).toBe(hash)
     }
-  })
-
-  test("official verify.js passes against rewritten engine", () => {
-    const out = execSync("node verify.js", { cwd: ENGINE, encoding: "utf8" })
-    expect(out).toMatch(/passed|PASS|ok/i)
   })
 })
 

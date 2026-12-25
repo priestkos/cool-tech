@@ -5,7 +5,7 @@
 - **Source:** https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow  
 - **Pin:** `25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d` (2026-12-20)  
 - **License:** Apache-2.0 (full text in `vendor/awesome-llm-apps-LICENSE`)  
-- **Files:** `index.pristine.html`, `README.md`, `package.json` — upstream bytes at pin. `index.html` differs only by local font URLs. `verify.js` and `server.js` include minimal lab CodeQL hardening (documented in `UPSTREAM.md`, SHA in `engine.test.ts`).
+- **Files:** `public/excaliflow/index.html` (font URLs localized vs upstream) and local font assets under `public/excaliflow/fonts/`. Upstream-only Node helpers are not shipped in the static build.
 
 ## Excalidraw sketch fonts (MIT)
 

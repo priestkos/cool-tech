@@ -8,19 +8,17 @@
 | Pin | [`25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d`](https://github.com/Shubhamsaboo/awesome-llm-apps/commit/25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d) |
 | Committed (UTC) | 2026-12-20T19:50:52Z |
 
-## Vendored files (import graph only)
+## Vendored files (runtime import graph)
 
-The lab loads `public/excaliflow/index.html` in a same-origin iframe and runs `verify.js` / `server.js` in tests. These upstream files are copied verbatim (then fonts localized in `index.html` only):
+The static lab loads `public/excaliflow/index.html` in a same-origin iframe. Only assets reachable from that page are copied into `public/`:
 
-- `index.html` → `index.pristine.html` + rewritten `index.html`
-- `verify.js`, `server.js`, `package.json`, `README.md`
-- Local font bundles under `public/excaliflow/fonts/` (not in upstream tree)
+- `index.html` — upstream single-file studio with **lab-only** font URL rewrites (no other structural edits)
+- `fonts/google/` — local Google Fonts bundle (`fonts.css`, `woff2/*`)
+- `fonts/excalidraw/` — Excalifont, Virgil, Cascadia `.woff2` referenced from `index.html`
 
-**Not vendored** (unreachable from the lab shell): `mcp-app/`, `test-ai-proxy.cjs`, and other repo paths outside `excaliflow/`.
+**Not vendored** (never loaded by the built app): upstream `verify.js`, `server.js`, `package.json`, `README.md`, `.gitignore`, and repo paths such as `mcp-app/`, `test-ai-proxy.cjs`.
 
-### Lab-only patches (CodeQL)
-
-Upstream bytes in `index.pristine.html` are unchanged. Minimal deltas on `verify.js` (case-insensitive `<script>` extraction for tests) and `server.js` (Ollama chat `fetch` via `new URL('/api/chat', …)` after host allowlist) — see pinned SHA-256 in `engine.test.ts`.
+Font rewrites are applied with `bun scripts/rewrite-engine-fonts.ts` after copying fresh `index.html` from the pin.
 
 ## npm toolchain (lab shell)
 
@@ -28,6 +26,6 @@ See `lockfile-age-audit.json` — cutoff before `2026-12-22T11:29:00Z`, `bun aud
 
 ## Upstream delta vs previous pin (`fba2c90c`)
 
-- Blank-canvas default; starter template menu removed (`verify.js` asserts no `loadTemplate`).
+- Blank-canvas default; starter template menu removed.
 - Multi-canvas dock uses `#bottomAddTabBtn` / `#bottomForkTabBtn`; tab stepping via `window.stepCanvasTab`.
 - Ghost Tab AI + BYOK fetch URLs remain in engine JS (user-triggered only); font CDNs stripped in the lab rewrite.
