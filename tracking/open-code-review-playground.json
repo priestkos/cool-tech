@@ -1,1 +1,11 @@
-{"id": "open-code-review", "title": "Open Code Review (Alibaba's open-sourced AI code review CLI)", "url": "https://x.com/thisdudelikesAI/status/2115010135588589932", "date": "2026-10-29"}
+{
+  "id": "open-code-review",
+  "title": "Open Code Review (Alibaba's open-sourced AI code review CLI)",
+  "url": "https://x.com/thisdudelikesAI/status/2115010135588589932",
+  "date": "2026-10-29",
+  "upstreamAgeAssessment": {
+    "npmPackage": "@alibaba-group/open-code-review@1.14.17",
+    "publishedUtc": "2026-12-21T11:32:01.934Z",
+    "jsLockfileRefresh": "2026-12-25: OCR@1.14.17; hono@4.13.28; postcss-selector-parser@7.2.1; semver pins; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
+  }
+}

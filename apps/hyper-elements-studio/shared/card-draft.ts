@@ -7,7 +7,7 @@ export type CardDraft = {
   buttonHref: string
   /** Plants marginBottom on body text (validation error). */
   plantLayoutError: boolean
-  /** Plants a web-font-only stack on Email (render warning with fix). */
+  /** Drops web-safe fallbacks on Email (see @hyper-elements/email-clients for client fixes). */
   plantEmailFix: boolean
 }
 

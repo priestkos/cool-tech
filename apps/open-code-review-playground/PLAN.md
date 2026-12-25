@@ -16,14 +16,14 @@ Source buzz: https://x.com/thisdudelikesAI/status/2115010135588589932 (Oct 2026)
 **Out of scope:** `ocr scan`, delegation-mode host agents, CI/GitHub integration, sessions and resume, the OCR web viewer, custom rule.json editing, MCP tools, persistence, auth, deploy.
 
 ## Tasks (vertical slices)
-1. Check that every pinned package is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install the pinned versions, and confirm the OCR binary prints v1.13.3. Run shadcn init (minimalist).
+1. Check that every pinned package is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install the pinned versions, and confirm the OCR binary prints v1.14.17. Run shadcn init (minimalist).
 2. Bun.serve server: /api/status, and /api/analyze using the temp git repo builder (samples and pasted diffs), preview and `delegate rule` (fixed argv, isolated env, limits, cleanup). One `bun run dev` for the server and Vite, with the Vite proxy.
 3. UI: sample picker and paste box, diff view, rules panel from real analyze output.
 4. Reviews: mock fixtures in OCR's JSON schema for the three samples, inline pinned comments, severity filter, token readout. Real mode via /api/review when the env vars are set.
 5. Tests for the diff-to-repo builder, the argv/env builder and one analyze round trip. README, THIRD_PARTY_NOTICES.md, screenshot and video, PR.
 
 ## Stack
-- `@alibaba-group/open-code-review` 1.13.3 (Go CLI via its platform package): the tech being demoed, pinned past the 3-day rule.
+- `@alibaba-group/open-code-review` 1.14.17 (Go CLI via its platform package): the tech being demoed, pinned past the 3-day rule.
 - Bun.serve: OCR is a native CLI that needs a git repo, so it must run on the host, and this is the smallest server with no extra framework.
 - `diff` 9.0.0 (`parsePatch`): reliable unified-diff parsing for the viewer and the pasted-diff repo builder.
 - Vite + React + TS with a dev proxy: least wiring for a one-screen client.

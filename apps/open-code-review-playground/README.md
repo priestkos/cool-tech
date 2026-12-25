@@ -59,7 +59,7 @@ Verified with `npm view <pkg>@<version> time.modified` on **2026-10-29** (all â‰
 
 | Package | Version | Published (UTC) |
 |---------|---------|-----------------|
-| `@alibaba-group/open-code-review` | 1.13.3 | 2026-10-22T05:25:51Z |
+| `@alibaba-group/open-code-review` | 1.14.17 | 2026-12-21T11:32:01Z |
 | `create-vite` | 9.3.1 | 2026-10-20T03:02:49Z |
 | `react` / `react-dom` | 19.3.1 | 2026-10-14T16:47:15Z |
 | `vite` | 8.3.5 | 2026-10-21T06:38:55Z |

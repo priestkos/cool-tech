@@ -159,7 +159,7 @@ export default function App() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Psychoscript Lab</h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
-              Confined, resumable JS via real <code className="text-xs">psychoscript@0.3.0</code> — mock host tools only,
+              Confined, resumable JS via real <code className="text-xs">psychoscript@0.20.0</code> — mock host tools only,
               localhost API, no network escapes.
             </p>
           </div>
@@ -421,7 +421,7 @@ export default function App() {
               <a className="text-primary underline" href="https://github.com/anomalyco/psychoscript" rel="noreferrer">
                 psychoscript
               </a>{" "}
-              (MIT) via npm pin <code className="text-xs">psychoscript@0.3.0</code>. Docs:{" "}
+              (MIT) via npm pin <code className="text-xs">psychoscript@0.20.0</code>. Docs:{" "}
               <a className="text-primary underline" href="https://psychoscript.com" rel="noreferrer">
                 psychoscript.com
               </a>

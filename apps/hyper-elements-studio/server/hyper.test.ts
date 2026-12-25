@@ -32,12 +32,12 @@ describe("Hyper Elements studio integration", () => {
     expect(marginDiag?.message).toMatch(/gap|padding/i)
   })
 
-  test("render() exposes email-client fix when font stack lacks fallback", async () => {
+  test("render() omits web-safe fallbacks when plantEmailFix is enabled", async () => {
     const tree = buildTree("email", { ...DEFAULT_DRAFT, plantEmailFix: true })
-    const { diagnostics } = await render(tree)
-    const fontDiag = diagnostics.find((d) => d.fix && d.clients?.length)
-    expect(fontDiag).toBeDefined()
-    expect(fontDiag?.fix).toMatch(/Arial|sans-serif/i)
+    const { html, diagnostics } = await render(tree)
+    expect(html.includes("Arial")).toBe(false)
+    const pluginHint = diagnostics.find((d) => d.code === "email/more-checks")
+    expect(pluginHint?.fix).toMatch(/@hyper-elements\/email-clients/i)
   })
 
   test("outline() contains heading words", () => {

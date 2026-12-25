@@ -2,7 +2,7 @@
 
 ## Goal
 
-Single-user offline studio proving `@hyper-elements/react@0.3.1` end-to-end: one editable card tree in four roots with validation, outline, and local renders.
+Single-user offline studio proving `@hyper-elements/react@0.5.8` end-to-end: one editable card tree in four roots with validation, outline, and local renders.
 
 ## MVP in scope
 
@@ -28,7 +28,7 @@ Single-user offline studio proving `@hyper-elements/react@0.3.1` end-to-end: one
 ## Stack
 
 - Bun + Vite 8 + React 19 + shadcn (minimalist base-mira)
-- Hyper Elements 0.3.1 + satori + resvg + react-pdf peers
+- Hyper Elements 0.5.8 + satori + resvg + react-pdf peers
 - Server-side writers in Vite `configureServer` middleware
 
 ## Testing

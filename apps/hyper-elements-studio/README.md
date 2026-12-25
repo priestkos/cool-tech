@@ -1,8 +1,8 @@
 # Hyper Elements Studio
 
-Local offline demo of [Hyper Elements](https://hyperelements.dev/) (`@hyper-elements/react@0.3.1`, MIT, Copyright (c) 2025 Unlayer, Inc.). One shared newsletter/card tree is wrapped in the four official roots (`Email`, `Page`, `Document`, `Canvas`) and previewed in Email / Web / PDF / Image tabs, with `validate()` diagnostics and an `outline()` layout inspector.
+Local offline demo of [Hyper Elements](https://hyperelements.dev/) (`@hyper-elements/react@0.5.8`, MIT, Copyright (c) 2025 Unlayer, Inc.). One shared newsletter/card tree is wrapped in the four official roots (`Email`, `Page`, `Document`, `Canvas`) and previewed in Email / Web / PDF / Image tabs, with `validate()` diagnostics and an `outline()` layout inspector.
 
-**Pinned upstream:** npm `@hyper-elements/react@0.3.1`, GitHub release [v0.3.1](https://github.com/hyper-elements/hyper-elements/releases/tag/v0.3.1), commit `571ec52fef7285f583e53123bae71594d886f88b`.
+**Pinned upstream:** npm `@hyper-elements/react@0.5.8`, GitHub release [v0.5.8](https://github.com/hyper-elements/hyper-elements/releases/tag/v0.5.8), commit `5921edb661504d112a78012c5368c5bef9dc25b1`.
 
 Visual email-client emulators are intentionally omitted: `@hyper-elements/email-clients` has no version ≥72h old at launch (see app `dependency-evidence.json`).
 
