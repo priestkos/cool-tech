@@ -10,7 +10,7 @@ Live at **https://priestkos-cool-tech.pages.dev/** — one path per app, no paid
 - `skills/project-planning/` — opinionated Bun/shadcn planning skill
 - `apps/` — one demo per kebab-slug
 - `scripts/build-site.sh` — build deployable apps into one static tree for Cloudflare Pages
-- `scripts/make-index.mjs` — writes the site index and the "not yet deployed" list
+- `scripts/make-index.mjs` — writes the site index, marks UNVERIFIED demos, and lists the NEVERDEPLOYED apps
 - `tracking/<slug>.json` — current pin and build mode for that demo
 - `tracking/seen-bookmarks.json` — rollup of proposed, built, and skipped picks
 
@@ -55,11 +55,11 @@ Some labs need more than the dev server:
 | `apps/motion-previs-stage-lab/` | `build` is `tsc -p vendor/upstream/tsconfig.json && vite build`. Root `tsconfig.json` references that upstream project. Vite `root` is `vendor/upstream` and the config sets `base: './'`. The site build runs `bun run build -- --base=/apps/motion-previs-stage-lab/` because `vite build` is the last step. |
 | `apps/hallmark-slop-lint-lab/` | `bun run build` runs `lint:generate` first (Chrome via `CHROME_PATH` or `/usr/local/bin/google-chrome`). The site build runs that same script, so a missing Chrome fails this app and leaves `site-dist` unchanged. Vendored scripts have local CodeQL patches; see `UPSTREAM.md`. This app is not in `.github/dependabot.yml`. |
 | `apps/recreate-aaa-replay-lab/` | `bun run build` runs `fixtures:media` first, which calls `ffmpeg` and writes `public/fixtures/lab-fixture.json`, `reference.webm`, and `candidate.webm`. The site build runs that same script. Without `ffmpeg` this app fails and `site-dist` stays as it was. |
-| `apps/img-auto-parallax-lab/` | Static for `bun run dev` and `bun run preview`. The production bundle emits `onnxruntime-web` asyncify WASM (~29 MiB), above Cloudflare Pages' 25 MiB per-file cap, so it stays on the PENDING list. Models load from `node_modules`. |
-| `apps/tui-terminal-lab/` | Needs Node.js ≥ 24 for the terminal apps. The Vite build is a short HTML notice. PENDING. |
-| `apps/open-scenes-lab/` | `bun run dev` spawns `node vendor/open-scenes/server/director.mjs` on `127.0.0.1:8731` (`OPEN_SCENES_DIRECTOR_PORT` / `PORT`) and proxies `/viewer`, `/api`, and `/scenes`. PENDING: a static page has no director. |
-| `apps/archify-map-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:3955` (`ARCHIFY_MAP_LAB_API_PORT`). Validate/render and architecture delta need that process. PENDING. |
-| `apps/unslop-detector-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:5188` (`UNSLOP_LAB_API_PORT`). `scanSource` loads through `createRequire` and does not run in the static bundle. PENDING. |
+| `apps/img-auto-parallax-lab/` | Static for `bun run dev` and `bun run preview`. The production bundle emits `onnxruntime-web` asyncify WASM (~29 MiB), above Cloudflare Pages' 25 MiB per-file cap, so it stays on the NEVERDEPLOYED list. Models load from `node_modules`. |
+| `apps/tui-terminal-lab/` | Needs Node.js ≥ 24 for the terminal apps. The Vite build is a short HTML notice. NEVERDEPLOYED. |
+| `apps/open-scenes-lab/` | `bun run dev` spawns `node vendor/open-scenes/server/director.mjs` on `127.0.0.1:8731` (`OPEN_SCENES_DIRECTOR_PORT` / `PORT`) and proxies `/viewer`, `/api`, and `/scenes`. NEVERDEPLOYED: a static page has no director. |
+| `apps/archify-map-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:3955` (`ARCHIFY_MAP_LAB_API_PORT`). Validate/render and architecture delta need that process. NEVERDEPLOYED. |
+| `apps/unslop-detector-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:5188` (`UNSLOP_LAB_API_PORT`). `scanSource` loads through `createRequire` and does not run in the static bundle. NEVERDEPLOYED. |
 | `apps/immersive-map-lab/` | The globe needs a WebGPU browser (Chrome, Edge, or Safari 18+). Default tiles are the package's hosted PMTiles (no API key). An offline archive is `ImmersiveMapSettings.tileArchive` pointed at a range-request PMTiles URL. |
 | `apps/ultra-text-lab/` | `ultra-text@1.3.0` renders on WebGPU. Headless captures use `--enable-unsafe-webgpu` (Lavapipe-class). `--use-angle=swiftshader` has produced all-black frames; see `apps/ultra-text-lab/docs/SOFTWARE_GPU.md`. |
 | `apps/nedo-sim-lab/` | Vendored Atelier and Gelée scenes use WebGPU. Missing `shader-f16` drops the lab to FP32. Weights stay under `vendor/NeDO-Web-Sim/assets/weights/`. |
@@ -74,18 +74,20 @@ scripts/build-site.sh                 # -> site-dist/ (apps/<slug>/ + index.html
 npx wrangler pages deploy site-dist --project-name cool-tech
 ```
 
-`scripts/build-site.sh` skips slugs from `node scripts/make-index.mjs --pending-slugs`. Every other app is installed, built, and copied from `dist/` into `site-dist/apps/<slug>/`. A per-app log lands in `../site-build-logs/`. If any install fails, the build exits non-zero, or `dist/index.html` is missing, the script exits 1 and leaves the previous `site-dist` in place. `scripts/publish-site.py` swaps the staged tree into `site-dist` only after every included app succeeds. `scripts/make-index.mjs` writes the index from each app's own `<title>`.
+`scripts/build-site.sh` skips slugs from `node scripts/make-index.mjs --neverdeployed-slugs` (`--pending-slugs` still works as an alias). Every other app is installed, built, and copied from `dist/` into `site-dist/apps/<slug>/`. A per-app log lands in `../site-build-logs/`. If any install fails, the build exits non-zero, or `dist/index.html` is missing, the script exits 1 and leaves the previous `site-dist` in place. `scripts/publish-site.py` swaps the staged tree into `site-dist` only after every included app succeeds. `scripts/make-index.mjs` writes the index from each app's own `<title>`.
 
 `--base=/apps/<slug>/` follows `scripts.build`:
 
 - Exactly `tsc -b && vite build`: `bun run build -- --base=/apps/<slug>/`.
 - The script contains `vite build` and a later `&&`: each `vite build` is rewritten to `vite build --base="/apps/<slug>/"` and the whole string runs under bash. `apps/pele-diagram-race/` is this case, so `node scripts/measure-bundles.mjs` still runs after Vite.
 - The script contains `vite build` as its last step: `bun run build -- --base=/apps/<slug>/`. Leading commands run, and the extra flag is appended for Vite. That covers Hallmark (`lint:generate`, needs Chrome), Recreate-AAA (`fixtures:media`, needs `ffmpeg`), Gaussian Splat Lite (`prepare:assets`, local PLY/RAD via `gsl-build-rad`), diagram-design (copies vendored assets, then writes the manifest and verify cache), and Motion Previs (`tsc -p vendor/upstream/tsconfig.json && vite build`).
-- The script has no `vite build`: `bun run build` unchanged. `apps/openui-agent-ui/` uses `next build` and is also PENDING, so the loop skips it before this branch.
+- The script has no `vite build`: `bun run build` unchanged. `apps/openui-agent-ui/` uses `next build` and is also NEVERDEPLOYED, so the loop skips it before this branch.
 
 Public assets and iframes must not use root-absolute paths (`/fixtures/...`, `/app/`). Under `/apps/<slug>/` those URLs miss, and Pages responds with the site index. In bundled code use `` `${import.meta.env.BASE_URL}fixtures/...` `` (`BASE_URL` already ends with `/`). In a file copied from `public/`, resolve with `new URL("../file.json", import.meta.url)`. For `<link rel="icon" href="/favicon.svg">` in `index.html`, keep the file at `public/favicon.svg`; Vite rewrites the href to `--base`. Do not point the icon at `/vite.svg`.
 
-`scripts/make-index.mjs` keeps a `PENDING` list of apps whose pages cannot work on this static host. The site build does not install or copy them. The index explains why under "Not yet deployed". Move an entry out of `PENDING` once its static build can stand alone.
+`scripts/make-index.mjs` keeps a `NEVERDEPLOYED` list of apps that rely on a backend, a local runtime, or a paid Workers plan rather than a static page, plus `img-auto-parallax-lab`, whose bundle exceeds the Pages per-file cap. The site build does not install or copy them. The index explains why under "Never deployed". Move an entry out of `NEVERDEPLOYED` once its static build can stand alone.
+
+The same script keeps an `UNVERIFIED` list of static demos that could not be visually verified on software GPU. Those apps are built and deployed with the rest, and the live index marks each one with a small "Unverified" badge and the note "Not visually verified on software GPU."
 
 Pages reads custom headers from `site-dist/_headers` only. Vite `server.headers` and `preview.headers` apply to `bun run dev` and `bun run preview`, not to the Pages tree. `apps/openvector-trace-lab/public/_headers` is copied to `site-dist/apps/openvector-trace-lab/_headers`, and its rules are written for `/app/*` at the site root, so they do not attach to `/apps/openvector-trace-lab/app/*`.
 
@@ -118,6 +120,10 @@ The demos below do not include the project's original code. A demo that does shi
 | `apps/stack-diagram-studio/` | recreation | https://github.com/caru-ini/stack-diagram | kept: The actual product is an agent skill plus Python logo fetch, not a Vite-installable library; running it faithfully needs an agent and network. |
 | `apps/vybbench-lab/` | inspired-fixture-only | https://github.com/cocolabsai/vybbench | kept: The official scorer is Python plus a HuggingFace dataset, not something to import in Vite. The current lab already uses published scores; swapping mock SVGs for official dataset stills would be a data fix, not a code remake. |
 
-## Not yet deployed
+## Never deployed
 
-Eighteen apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#not-yet-deployed) shows that list after the next Pages deploy. Three need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`). Fourteen need a local process or runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`). `img-auto-parallax-lab` is static locally, and its asyncify WASM file is over the Pages per-file cap. No paid backend is enabled for any of them.
+Twenty apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#never-deployed) shows that list after the next Pages deploy. Three need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`). Sixteen need a local process or runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`, `tla-ts-lab`, `anagram-detector-lab`). `img-auto-parallax-lab` is static locally, and its asyncify WASM file is over the Pages per-file cap. No paid backend is enabled for any of them.
+
+## Unverified
+
+Two static demos, `swash-beach-lab` and `mote-planet-lab`, are listed in `UNVERIFIED` because their WebGPU rendering could not be visually verified on our software-GPU capture setup. They are built and deployed with the other live apps, and the index shows an "Unverified" badge next to each.
