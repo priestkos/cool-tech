@@ -2,10 +2,33 @@
 import { Geometry, Field, AttribTable } from '../geo/geometry.js';
 import { parse, compileElement } from '../expr.js';
 import { fail } from '../errors.js';
+import { nodeMemory, plannedFits, plannedWork } from '../geo/limits.js';
 import { pickField, sampler, codeHelpers, inputsFor } from './code.js';
 import { fbm3 } from '../rand.js';
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+// The work of an expression evaluated element by element (WORK_LIMITS.expressions): the terms of its parse (each name,
+// number, operator and call) past the first 16 x the elements it is evaluated on. A string setting may be a megabyte long:
+// some 300,000 terms. (The first 16 on every element are held by the output's own limits: a field's layers x cells, a
+// geometry's points or prims, at most GEO_LIMITS.values, some 4e9 terms, a minute or so.)
+export const exprTerms = ast => {
+  let n = 0;
+  for (const stack = [ast]; stack.length;) {
+    const a = stack.pop();
+    if (Array.isArray(a)) { for (const x of a) stack.push(x); continue; }
+    if (!a || typeof a !== 'object') continue;
+    if (a.k) n++;
+    for (const v of Object.values(a)) if (v && typeof v === 'object') stack.push(v);
+  }
+  return n;
+};
+/** Throws over_limit unless evaluating each of the expressions (sources) on its count of elements fits the budget. */
+export function plannedTerms(limits, where, list, ask) {
+  let units = 0; const parts = [];
+  for (const [src, count, on] of list) { const t = exprTerms(parse(src)); units += Math.max(0, t - 16) * count; if (parts.length < 4) parts.push(`${t} terms on ${count} ${on}`); }
+  plannedWork(limits, 'expressions', units, { where, product: `terms evaluated past each expression's first 16 (${parts.join(', ')}${list.length > 4 ? `, and ${list.length - 4} more` : ''})`, ask });
+}
 
 const layersSetting = {
   type: 'object', default: { height: '0' },
@@ -43,6 +66,10 @@ const heightfield = {
     s.size.forEach((v, k) => { if (dims[k] < 1 || Math.abs(dims[k] * s.dx - v) > 1e-6 * Math.max(1, v)) ctx.fail('setting_range', `size ${v} is not a whole number of ${s.dx} m cells.`, { hint: `Use ${Math.max(1, dims[k]) * s.dx} or another multiple of dx.` }); });
     const n = dims[0] * dims[1];
     if (n > 16e6) ctx.fail('too_big', `The field would have ${(n / 1e6).toFixed(1)} million cells.`, { hint: 'Increase dx or shrink size.' });
+    // (every layer is a value a cell: all of them held to the node's limits before the first is made)
+    plannedFits(ctx.limits, { values: n * Object.keys(s.layers).length }, `heightfield (${n} cells, ${Object.keys(s.layers).length} layers)`);
+    // (and every layer's expression, on every cell, before the first is evaluated)
+    plannedTerms(ctx.limits, 'heightfield', Object.entries(s.layers).map(([name, e]) => [e, n, `cells (${name})`]), 'Shorter expressions or fewer layers, or a larger dx');
     const origin = [s.center[0] - dims[0] * s.dx / 2, 0, s.center[1] - dims[1] * s.dx / 2];
     const f = new Field({ kind: 'height', dims, origin, dx: s.dx });
     const table = new AttribTable('cell', n), X = table.add('x').data, Z = table.add('z').data;
@@ -91,6 +118,9 @@ const sample = {
   cook(ctx, [src], s) {
     const [, f] = pickField(ctx, src, s.field);
     const names = s.layers.length ? s.layers : [...f.layers.keys()];
+    // (the points it makes, a layer's value on each, held to the node's limits before they are made)
+    const count = s.positions.length + (s.line.count || 0);
+    plannedFits(ctx.limits, { points: count, values: count * (3 + names.length) }, `sample (${count} points)`);
     const pts = s.positions.slice();
     if (s.line.count) for (let k = 0; k < s.line.count; k++) { const t = k / (s.line.count - 1); pts.push([0, 1].map(c => s.line.from[c] + (s.line.to[c] - s.line.from[c]) * t)); }
     const at = sampler(f, ctx), P = new Float32Array(pts.length * 3);
@@ -131,7 +161,13 @@ const fieldwrangle = {
     const g = src.clone();
     const [, f] = pickField(ctx, g, s.field);
     const [nx, nz] = f.dims, n = nx * nz;
-    const x = new Float32Array(n), z = new Float32Array(n);
+    // (what the field comes out with, the layers it has and the ones writes adds, held to the node's limits before any is
+    // made; and the copy of each layer named in reads, which the code's changes are checked against, counted while it runs)
+    const adds = new Set(s.writes.filter(k => !f.layers.has(k))).size, copies = s.reads.filter(r => !s.writes.includes(r)).length;
+    plannedFits(ctx.limits, { values: (f.layers.size + adds) * n }, `fieldwrangle (${f.layers.size + adds} layers of ${nx} x ${nz} cells)`);
+    const mem = ctx.alloc ? ctx : nodeMemory(ctx.limits, 'fieldwrangle');
+    mem.reserve(copies * n, `fieldwrangle's copies of the ${copies} layers it reads (${nx} x ${nz} cells)`);
+    const x = mem.alloc(Float32Array, n, "the cells' x"), z = mem.alloc(Float32Array, n, "the cells' z");
     for (let i = 0; i < n; i++) { x[i] = f.origin[0] + ((i % nx) + 0.5) * f.dx; z[i] = f.origin[2] + (Math.floor(i / nx) + 0.5) * f.dx; }
     const input = inputsFor(ctx, others);
     const args = { n, nx, nz, dx: f.dx, x, z, input, detail: g.detail, params: s.params, ...codeHelpers(s.seed) };

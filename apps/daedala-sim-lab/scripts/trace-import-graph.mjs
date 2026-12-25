@@ -100,6 +100,45 @@ function walk(dir) {
 }
 walk(vendorSrc)
 
+// Runtime loads (register(), Worker URLs) that static import tracing misses.
+const WORKER_URL_RE = /new Worker\(new URL\(['"]([^'"]+)['"]/g
+for (const file of [...seen]) {
+  if (!file.startsWith(vendorSrc)) continue
+  let text
+  try {
+    text = fs.readFileSync(file, 'utf8')
+  } catch {
+    continue
+  }
+  for (const m of text.matchAll(WORKER_URL_RE)) {
+    const resolved = path.resolve(path.dirname(file), m[1])
+    if (fs.existsSync(resolved) && !seen.has(resolved)) {
+      seen.add(resolved)
+      queue.push(resolved)
+    }
+  }
+}
+const loaderHooks = path.join(vendorSrc, 'host/loader-hooks.js')
+if (fs.existsSync(loaderHooks) && !seen.has(loaderHooks)) queue.push(loaderHooks)
+
+while (queue.length) {
+  const file = queue.pop()
+  if (seen.has(file)) continue
+  seen.add(file)
+  let text
+  try {
+    text = fs.readFileSync(file, 'utf8')
+  } catch {
+    continue
+  }
+  for (const m of text.matchAll(IMPORT_RE)) {
+    const spec = m[1] || m[2] || m[3]
+    if (!spec || spec.includes('?')) continue
+    const resolved = resolveFile(file, spec)
+    if (resolved && !seen.has(resolved)) queue.push(resolved)
+  }
+}
+
 const reachable = [...seen].filter((f) => f.startsWith(vendorSrc))
 const unreachable = vendorJs.filter((f) => !reachable.includes(f))
 

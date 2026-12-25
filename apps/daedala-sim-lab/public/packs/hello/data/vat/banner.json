@@ -1,6 +1,8 @@
 {
  "kind": "soft",
  "format": "u16",
+ "normals": "oct8",
+ "stride": 1,
  "frames": 120,
  "fps": 30,
  "W": 375,
@@ -32,6 +34,10 @@
  "error": {
   "max": 0.00001533,
   "mean": 0.000007838
+ },
+ "normalError": {
+  "max": 0.8129,
+  "mean": 0.3049
  },
  "version": 1,
  "generator": "daedala-vat",

@@ -1,9 +1,16 @@
 // writeImage: a field's layers packed into the channels of an 8-bit RGBA PNG (textures for pages: an atlas from bake, a tile
 // from a fieldwrangle). The top row of the image is the field's last row (field rows run up, as v does in a texture that a
 // page loads with flipY).
-import { writeFileSync, mkdirSync } from 'node:fs';
+//
+// The file is the program's own choice (a bake script's), used as given, except inside an MCP call, where it must stay
+// inside the server's root, links followed (project/outdir.js scriptFile); it is written by an exclusive temporary file
+// and a rename, never through a link, a pipe or a device standing at its name.
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { encodePNG } from './png.js';
+import { writeFileExclusive } from '../cache/writer.js';
+import { scriptFile, scriptFileReal } from '../project/outdir.js';
+import { makeFolder } from '../project/confine.js';
 import { Geometry, Field } from '../geo/geometry.js';
 import { fail, suggest } from '../errors.js';
 
@@ -63,8 +70,16 @@ export function writeImage(source, channels, file, options = {}) {
       }
     }
   }
-  const png = encodePNG(px, w, h);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, png);
+  const png = encodePNG(px, w, h), at = scriptFile(file, 'The image file');
+  scriptFolder(at, 'The image file');
+  writeFileExclusive(at, png, { real: scriptFileReal() });
   return { file, bytes: png.length, width: w, height: h };
+}
+
+// The folder of a file scriptFile returned, made when it is not there. Within an MCP call (a real path, checked inside the
+// root): each folder made in its real parent, never through a link that came onto the path since (confine.js makeFolder);
+// else the program's own path, as it gave it.
+export function scriptFolder(at, what) {
+  if (scriptFileReal()) makeFolder(dirname(at), { what: `${what}'s folder` });
+  else mkdirSync(dirname(at), { recursive: true });
 }

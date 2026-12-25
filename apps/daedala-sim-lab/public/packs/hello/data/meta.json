@@ -233,7 +233,7 @@
     "vat/debris.json",
     "vat/debris.bin"
    ],
-   "bytes": 608814,
+   "bytes": 581483,
    "checks": [
     {
      "name": "banner_blown",
@@ -320,9 +320,9 @@
       }
      ],
      "values": {
-      "detail.rigid.broken": 14,
+      "detail.rigid.broken": 11,
       "detail.rigid.maxSpeed": 0,
-      "bbox.min.y": -0.002703215
+      "bbox.min.y": -0.003762864
      }
     },
     {
@@ -344,9 +344,9 @@
      ],
      "values": {
       "detail.vat.error": {
-       "max": 0.00006165,
-       "mean": 0.00002153,
-       "rigidFit": 0.000001912
+       "max": 0.00006147,
+       "mean": 0.00002071,
+       "rigidFit": 0.000001962
       },
       "detail.vat.bytes": 46464
      }
@@ -363,9 +363,9 @@
     "fps": 30,
     "pieces": 24,
     "loop": "clamp",
-    "broken": 14
+    "broken": 11
    }
   }
  },
- "bytes": 13045887
+ "bytes": 13018556
 }

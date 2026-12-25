@@ -3,12 +3,12 @@
 | Field | Value |
 |--------|--------|
 | Repository | https://github.com/metavert-io/daedala |
-| Tag | `v0.1.0` |
-| Commit | `bee70664879e530a549c17efc53a33090899f70e` |
-| Committed | `2026-12-13T17:42:13Z` |
+| Tag | `v0.1.5` |
+| Commit | `e667ceeee83a90fafe89f1975b057ddddc9c7f91` |
+| Committed | `2026-12-21T12:32:53Z` |
 | License | MIT |
 
-Verified ≥72h before install (Dec 16, 2026).
+Verified strictly before `2026-12-22T11:29:00Z` (72h policy cutoff).
 
 ## Vendored paths
 
@@ -25,7 +25,7 @@ Verified ≥72h before install (Dec 16, 2026).
 
 ## Pruned (not vendored)
 
-Upstream `console/`, `cli/`, `bin/`, `test/`, `.github/`, docs, and example packs not in the lab catalog. Within `vendor/daedala/src/`, **ops**, **solvers**, and **nodes** modules not reachable from the four pack bake graphs + pack web viewers + `daedala-shell` were removed (see `scripts/trace-import-graph.mjs`). Removed trees include `city/`, `sound/`, `collide/`, `walk/`, `pick/`, `cache/`, and unused ops (e.g. `firespread`, `liquid`, `weather`).
+Upstream `console/`, `cli/`, `bin/`, `test/`, `.github/`, docs, and example packs not in the lab catalog. Within `vendor/daedala/src/`, **ops**, **solvers**, and **nodes** modules not reachable from the four pack bake graphs + pack web viewers + `daedala-shell` were removed (see `scripts/trace-import-graph.mjs`, including runtime `Worker` / `loader-hooks` peers). Removed trees include `city/`, `sound/`, `collide/`, `walk/`, `pick/`, `cache/`, and unused ops (e.g. `firespread`, `liquid`, `weather`).
 
 Pack `web/src/shell.js` duplicates were dropped; all viewers import `src/daedala-shell/shell.js`.
 
@@ -44,12 +44,12 @@ Pack `web/src/shell.js` duplicates were dropped; all viewers import `src/daedala
 
 | File | Change |
 |------|--------|
-| `src/project/context.js`, `src/project/cacheindex.js` | Trailing path separators trimmed without regex (CodeQL redos). |
+| `src/project/cacheindex.js`, `src/project/context.js` | Trailing path separators trimmed without regex (CodeQL redos). |
 | `src/ops/index.js` | Registry limited to ops used by shipped pack scenes + `export`. |
-| `vendor/daedala/package.json` | `exports` trimmed to kept solvers/nodes. |
-| `packs/hello/web/src/code.js` | Check list and source lines use DOM APIs instead of attribute `innerHTML`. |
+| `vendor/daedala/package.json` | `exports` trimmed to kept solvers/nodes; version `0.1.5`. |
+| `packs/hello/web/src/code.js` | Check list and source lines use DOM APIs instead of attribute `innerHTML` for highlighted source. |
 
 ## CodeQL / randomness
 
-- Vendored `sound/` removed (not in import graph); no `Math.random()` in kept vendored runtime for tokens/IDs.
+- Vendored `sound/` removed (not in import graph); kept vendored runtime uses seeded `rand.js`, not `Math.random()` for simulation IDs.
 - `three@0.187.0` remains on npm (`MathUtils.generateUUID` unchanged).

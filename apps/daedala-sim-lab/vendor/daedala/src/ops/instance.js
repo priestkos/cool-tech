@@ -1,7 +1,8 @@
 // Ops that place things: scatter (points on surfaces), copytopoints (instances), sweep (tubes along curves).
 import { Geometry, triangulate } from '../geo/geometry.js';
 import { rng } from '../rand.js';
-import { subset, mergeAll } from './modify.js';
+import { mergeAll } from './modify.js';
+import { nodeMemory, plannedFits } from '../geo/limits.js';
 
 // ------------------------------------------------------------------ scatter
 const scatter = {
@@ -13,13 +14,16 @@ const scatter = {
     seed: { type: 'int', default: 0 },
     densityAttrib: { type: 'string', default: '', doc: 'Optional f32 point attribute that weights where points land (0 = none there).' },
   },
+  // (the points it is asked for, past GEO_LIMITS.points when count says so)
+  limits: s => ({ points: s.count }),
   reads: ['P', '(float point attribs)'], writes: ['P', 'N', 'sourceprim'],
   example: "g.scatter('pebbles', ground, { count: 5000, seed: 7 })",
   cook(ctx, [src], s) {
     const { tri, prim } = triangulate(src), nt = prim.length;
     if (!nt) ctx.fail('no_surface', 'scatter needs closed polygons to scatter on; the input has none.', { hint: 'Polylines and loose points have no area.' });
     const P = src.P, vp = src.vertPoint, dens = s.densityAttrib ? src.points.data(s.densityAttrib, { type: 'f32', size: 1 }) : null;
-    const cdf = new Float64Array(nt), triN = new Float32Array(nt * 3);
+    const mem = ctx.alloc ? ctx : nodeMemory(ctx.limits, 'scatter');
+    const cdf = mem.alloc(Float64Array, nt, "the triangles' running areas"), triN = mem.alloc(Float32Array, nt * 3, "the triangles' normals");
     let total = 0;
     for (let t = 0; t < nt; t++) {
       const a = vp[tri[t * 3]] * 3, b = vp[tri[t * 3 + 1]] * 3, c = vp[tri[t * 3 + 2]] * 3;
@@ -32,7 +36,9 @@ const scatter = {
     }
     if (!(total > 0)) ctx.fail('no_surface', 'The surface has zero area (or zero density everywhere).');
     const floats = [...src.points.map.values()].filter(a => a.type === 'f32' && a.name !== 'P' && a.name !== 'N');
-    const n = s.count, out = new Float32Array(n * 3), N = new Float32Array(n * 3), sp = new Int32Array(n), extra = floats.map(a => new Float32Array(n * a.size));
+    // (what it is about to make, P, N, sourceprim and every float attribute carried over, within the node's limits first)
+    plannedFits(ctx.limits, { points: s.count, values: s.count * (7 + floats.reduce((a, f) => a + f.size, 0)) }, `scatter (${s.count} points)`);
+    const n = s.count, out = new Float32Array(n * 3), N = new Float32Array(n * 3), sp = new Int32Array(n), extra = floats.map(a => mem.alloc(Float32Array, n * a.size, `the ${a.name} attribute carried over`));
     const r = rng(s.seed);
     for (let i = 0; i < n; i++) {
       const x = r() * total;
@@ -91,15 +97,64 @@ const copytopoints = {
     let pieces = null, pick = null;
     if (s.variant) {
       for (const [geo, what] of [[shape, 'shape'], [targets, 'targets']]) if (!geo.points.has(s.variant)) ctx.fail('missing_attribute', `variant '${s.variant}' is not a point attribute of the ${what}.`, { hint: `Point attributes there: ${geo.points.names().join(', ')}.` });
+      // (the shape's prims by that value, in order; a piece is made when a target first picks it, from its own prims alone,
+      // its points through one map of the shape's points for them all, as subset would make it from masks of the shape's
+      // size: the pieces together are the shape's prims, vertices and points once each, however many values there are)
       const sv = shape.points.data(s.variant), byVal = new Map();
-      for (let p = 0; p < shape.primCount; p++) { const v = Math.round(sv[shape.vertPoint[shape.primStart[p]]]); if (!byVal.has(v)) byVal.set(v, new Uint8Array(shape.primCount)); byVal.get(v)[p] = 1; }
-      pieces = new Map([...byVal].map(([v, keepPr]) => {
-        const keepPt = new Uint8Array(shape.pointCount);
-        for (let p = 0; p < shape.primCount; p++) if (keepPr[p]) for (let k = shape.primStart[p]; k < shape.primStart[p + 1]; k++) keepPt[shape.vertPoint[k]] = 1;
-        return [v, subset(shape, keepPt, keepPr)];
-      }));
+      for (let p = 0; p < shape.primCount; p++) { const v = Math.round(sv[shape.vertPoint[shape.primStart[p]]]); if (!byVal.has(v)) byVal.set(v, []); byVal.get(v).push(p); }
+      // (but every piece has its own copy of the shape's fields: counted before it is made)
+      let fieldValues = 0;
+      for (const f of shape.fields.values()) for (const d of f.layers.values()) fieldValues += d.length;
+      const mem = fieldValues ? (ctx.reserve ? ctx : nodeMemory(ctx.limits, 'copytopoints')) : null;
+      const remap = (ctx.alloc ? ctx : nodeMemory(ctx.limits, 'copytopoints')).alloc(Int32Array, shape.pointCount, "the shape's points' numbers in a piece").fill(-1);
+      const piece = prims => {
+        mem?.reserve(fieldValues, "a variant's copy of the shape's fields");
+        const pts = [], vertIdx = [], starts = [0], closed = [];
+        for (const p of prims) for (let k = shape.primStart[p]; k < shape.primStart[p + 1]; k++) { const i = shape.vertPoint[k]; if (remap[i] < 0) { remap[i] = 0; pts.push(i); } }
+        pts.sort((a, b) => a - b);
+        for (let k = 0; k < pts.length; k++) remap[pts[k]] = k;
+        for (const p of prims) { closed.push(shape.primClosed[p]); for (let k = shape.primStart[p]; k < shape.primStart[p + 1]; k++) vertIdx.push(k); starts.push(vertIdx.length); }
+        const g = new Geometry();
+        g.setTopology(Uint32Array.from(starts), Uint32Array.from(vertIdx, k => remap[shape.vertPoint[k]]), Uint8Array.from(closed));
+        g.points = shape.points.select(pts); g.verts = shape.verts.select(vertIdx); g.prims = shape.prims.select(prims);
+        g.detail = structuredClone(shape.detail);
+        for (const [k, f] of shape.fields) g.fields.set(k, f.clone());
+        for (const i of pts) remap[i] = -1;
+        return g;
+      };
+      pieces = new Map();
       const tv = targets.points.data(s.variant);
-      pick = t => { const v = Math.round(tv[t]), g = pieces.get(v); if (!g) ctx.fail('setting_range', `Target ${t} asks for variant ${v}, which the shape does not have.`, { hint: `Variants in the shape: ${[...pieces.keys()].sort((a, b) => a - b).join(', ')}.` }); return g; };
+      pick = t => {
+        const v = Math.round(tv[t]);
+        let g = pieces.get(v);
+        if (!g) {
+          if (!byVal.has(v)) ctx.fail('setting_range', `Target ${t} asks for variant ${v}, which the shape does not have.`, { hint: `Variants in the shape: ${[...byVal.keys()].sort((a, b) => a - b).join(', ')}.` });
+          pieces.set(v, g = piece(byVal.get(v)));
+        }
+        return g;
+      };
+    }
+    // (every copy, and the merge of them all, held to the node's limits before the first is made: each copy's attributes,
+    // field layers and frames, the characters of its str attributes, and the target's attributes carried to its points,
+    // a str one's characters as many times as the copy has points)
+    {
+      const strChars = a => { let c = 0; if (a.type === 'str') for (const x of a.data) c += typeof x === 'string' ? x.length : 0; return c; };
+      const size = g => {
+        let values = 0, chars = 0;
+        for (const t of [g.points, g.verts, g.prims]) for (const a of t.map.values()) { values += a.data.length; chars += strChars(a); }
+        for (const f of g.fields.values()) for (const d of f.layers.values()) values += d.length;
+        if (g.frames) { values += g.frames.times?.length ?? 0; for (const a of g.frames.attribs?.values() ?? []) values += a.data.length; }
+        return { values, chars };
+      };
+      const per = new Map(), sz = g => { let z = per.get(g); if (!z) per.set(g, z = { points: g.pointCount, prims: g.primCount, vertices: g.vertCount, ...size(g) }); return z; };
+      const plan = { points: 0, prims: 0, vertices: 0, values: 0, chars: 0 }, carried = carry.reduce((a, c) => a + c.size, 0), strs = carry.filter(a => a.type === 'str');
+      for (let t = 0; t < tp; t++) {
+        const z = sz(pick ? pick(t) : shape);
+        plan.points += z.points; plan.prims += z.prims; plan.vertices += z.vertices; plan.values += z.values + z.points * (1 + carried) + z.prims;
+        plan.chars += z.chars;
+        for (const a of strs) for (let c = 0; c < a.size; c++) { const x = a.data[t * a.size + c]; plan.chars += z.points * (typeof x === 'string' ? x.length : 0); }
+      }
+      plannedFits(ctx.limits, plan, `copytopoints (${tp} copies)`);
     }
     const copies = [];
     for (let t = 0; t < tp; t++) {
@@ -130,13 +185,14 @@ const copytopoints = {
 };
 
 // ------------------------------------------------------------------ sweep
+const SWEEP_MAX_SIDES = 256;
 const sweep = {
   name: 'sweep', version: 3, category: 'place',
   summary: 'A tube around every polyline. Radius from the point attribute radius (or pscale), else the setting. Frames are parallel-transported, so tubes do not twist.',
   inputs: { min: 1, max: 1 },
   settings: {
     radius: { type: 'number', default: 0.05, min: 0, doc: 'Used where points have no radius attribute.' },
-    divisions: { type: 'int', default: 8, min: 3, max: 256, doc: 'Sides around the tube.' },
+    divisions: { type: 'int', default: 8, min: 3, max: SWEEP_MAX_SIDES, doc: 'Sides around the tube.' },
     caps: { type: 'bool', default: true, doc: 'Close both ends.' },
     seam: { type: 'bool', default: false, doc: 'Repeat the first column at the end of each ring, so curvev runs 0 to 1 without wrapping (for textures).' },
     sides: { type: 'numbers', default: [], doc: 'Sides by thickness: pairs [radius, sides, radius, sides, ...]; a curve whose radius (its prim radius, else its first point\'s) is at least a pair\'s radius gets that many sides (the largest such pair). Thin twigs get 3, a trunk 16, in one sweep.' },
@@ -147,9 +203,27 @@ const sweep = {
     const P = src.P, rad = src.points.has('radius') ? src.points.data('radius', { type: 'f32', size: 1 }) : src.points.has('pscale') ? src.points.data('pscale', { type: 'f32', size: 1 }) : null;
     if (s.sides.length % 2) ctx.fail('setting_value', 'sides takes pairs: [radius, sides, radius, sides, ...].');
     const tiers = []; for (let k = 0; k < s.sides.length; k += 2) tiers.push([s.sides[k], Math.max(3, Math.round(s.sides[k + 1]))]);
+    // (a tier's sides as many as divisions may be: every ring of every curve is made of them)
+    for (const [r, d] of tiers) if (d > SWEEP_MAX_SIDES) ctx.fail('setting_range', `sides: ${d} sides for radius ${r} is more than ${SWEEP_MAX_SIDES}.`);
     tiers.sort((a, b) => a[0] - b[0]);
     const primRad = src.prims.has('radius') ? src.prims.data('radius') : null;
     const floats = [...src.points.map.values()].filter(a => a.type === 'f32' && !['P', 'N', 'curveu', 'curvev'].includes(a.name));
+    // (every tube, and the merge of them, held to the node's limits before the first ring is made)
+    {
+      const plan = { points: 0, prims: 0, vertices: 0, values: 0 }, per = 8 + floats.reduce((a, f) => a + f.size, 0);
+      for (let p = 0; p < src.primCount; p++) {
+        const m = src.primStart[p + 1] - src.primStart[p];
+        if (src.primClosed[p] || m < 2) continue;
+        let D = s.divisions;
+        if (tiers.length) { const r0 = primRad ? primRad[p] : rad ? rad[src.vertPoint[src.primStart[p]]] : s.radius; for (const [r, d] of tiers) if (r0 >= r) D = d; }
+        const R = D + (s.seam ? 1 : 0), pts = m * R + (s.caps ? 2 : 0), prims = (m - 1) * D + (s.caps ? 2 * D : 0);
+        plan.points += pts; plan.prims += prims; plan.vertices += (m - 1) * D * 4 + (s.caps ? 6 * D : 0); plan.values += pts * per + prims;
+      }
+      plannedFits(ctx.limits, plan, 'sweep');
+    }
+    // (a curve's points, copied into a plain array one curve at a time: the most one has, counted once)
+    let most = 0; for (let p = 0; p < src.primCount; p++) if (!src.primClosed[p]) most = Math.max(most, src.primStart[p + 1] - src.primStart[p]);
+    (ctx.alloc ? ctx : nodeMemory(ctx.limits, 'sweep')).reserve(2 * most, `a curve's points (a plain array: ${most}, the most one has)`);
     const parts = [];
     for (let p = 0; p < src.primCount; p++) {
       if (src.primClosed[p]) continue;

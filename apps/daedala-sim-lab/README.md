@@ -1,6 +1,6 @@
 # Daedala Sim Lab
 
-React lab over **real** [Daedala](https://github.com/metavert-io/daedala) `v0.1.0` (`bee7066`) example scenes vendored under `packs/`.
+React lab over **real** [Daedala](https://github.com/metavert-io/daedala) `v0.1.5` (`e667cee`) example scenes vendored under `packs/`.
 
 ## Run
 
