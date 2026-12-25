@@ -22,9 +22,9 @@ Open the URL Vite prints (default `http://localhost:5173/`). `bun run build` and
 
 | Item | Value |
 |------|--------|
-| Looseleaf commit | `3343cadb65f9d948818276198272388c99b9f380` |
-| Commit time | 2026-11-01 05:54:51 -0800 |
-| 72h rule at start | Demo started 2026-11-04T14:08Z; only this commit qualified (tip `4bdb647` was still &lt;72h old). |
+| Looseleaf commit | `4bdb647940e2fefb3cebb394f3bad25c766a27d2` |
+| Commit time | 2026-11-01 10:25:53 -0800 |
+| Import graph | After vendoring, run `node scripts/prune-looseleaf-import-graph.mjs` so only modules reachable from app HTML entries remain. |
 
 Vendored files live under `src/looseleaf/`. See `scripts/vendor-looseleaf.md` for the exact install flow (local registry mirror, shadcn 4.22.1, item list).
 
@@ -48,7 +48,7 @@ Verified with `npm view <pkg> time --json` before install (all ≥72h old at dem
 | react-dom | 19.3.1 | 2026-10-31T09:16:09.998Z |
 | @types/react | 19.3.0 | 2026-09-09T18:08:49.750Z |
 | @types/react-dom | 19.3.0 | 2026-09-09T18:07:51.886Z |
-| vite | 8.3.5 | 2026-10-21T06:38:54.907Z |
+| vite | 8.3.7 | (see npm) |
 | @vitejs/plugin-react | 6.1.2 | 2026-10-05T10:08:27.143Z |
 | typescript | 6.0.3 | (see npm) |
 | tailwindcss | 4.3.3 | (see npm) |

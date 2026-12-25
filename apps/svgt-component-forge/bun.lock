@@ -6,7 +6,7 @@
       "name": "svgt-component-forge",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@svgt/core": "0.1.0",
+        "@svgt/core": "0.2.0",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "lucide-react": "1.81.0",
@@ -40,7 +40,7 @@
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
     "fflate": "0.8.3",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "katex": "0.18.2",
     "node-forge": "1.4.4",
     "protobufjs": "7.6.3",
@@ -197,7 +197,7 @@
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
-    "@svgt/core": ["@svgt/core@0.1.0", "", {}, "sha512-Ql2Mbr3iypOXtRAiBaSSBQlmYWDi9TmKA7+fC6le8wSyETx87Owp4rL5YcUuQDki0k2qWIx6GAJMQa9fXE3bzg=="],
+    "@svgt/core": ["@svgt/core@0.2.0", "", {}, "sha512-z5KTvjHoxIjtqAQtIjYBviNMkz4I7QboozkxrGTTRxlYG8NjjCk/QvOFHZBmVyMydYZ/cS7c8Z29vBya0NDzrQ=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.3", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.1", "jiti": "^2.7.0", "lightningcss": "1.32.0", "magic-string": "^0.30.21", "source-map-js": "^1.2.1", "tailwindcss": "4.3.3" } }, "sha512-/T8IKEsf9VTU6tLjgC7+sv2mOPtQxzE2jMw7u4Tt40Tx+QSZxpzh95/H6cMKoja9XuW7iMdLJYBB0o9G1CaAgg=="],
 
@@ -443,7 +443,7 @@
 
     "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
 

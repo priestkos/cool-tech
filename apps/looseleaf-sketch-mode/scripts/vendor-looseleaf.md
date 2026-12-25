@@ -1,13 +1,12 @@
 # Vendoring Looseleaf (pinned registry install)
 
-**Pin:** `3343cadb65f9d948818276198272388c99b9f380`  
-**Commit time (author):** 2026-11-01 05:54:51 -0800 — *Calmer front page, clean tabs, solid charts, American spelling, working installs*  
-**Why this SHA:** At demo start (2026-11-04T14:08Z) it was the newest Looseleaf commit at least 72 hours old (not older than `3343cad`). Tip commit `4bdb647` was still inside the 72h window.
+**Pin:** `4bdb647940e2fefb3cebb394f3bad25c766a27d2`  
+**Commit time (author):** 2026-11-01 10:25:53 -0800 — *Let long words wrap in the docs on phones*
 
 ## Steps
 
 1. Clone upstream outside this repo: `git clone https://github.com/kevintngo/looseleaf.git /tmp/looseleaf`
-2. `git -C /tmp/looseleaf checkout 3343cadb65f9d948818276198272388c99b9f380`
+2. `git -C /tmp/looseleaf checkout 4bdb647940e2fefb3cebb394f3bad25c766a27d2`
 3. Copy `public/r/` to a scratch tree served at `http://localhost:8787/r/{name}.json`, rewriting registry dependency URLs from `https://kevintngo.github.io/looseleaf/r/` to the local server.
 4. Temporarily point `components.json` at `@looseleaf`: `http://localhost:8787/r/{name}.json` with aliases under `@/looseleaf/…` and CSS file `src/looseleaf.css`.
 5. Install items (shadcn **4.22.1**):
@@ -21,4 +20,6 @@
 8. Restore plain `components.json` (no localhost registry).
 9. **Manual edit (documented):** `src/looseleaf/lib/ink/react/defs.tsx` — set `KEVIN_SANS_CSS` to `/fonts/kevin-sans.css` so production bundles never embed the GitHub Pages host.
 
-Run `./scripts/vendor-looseleaf.sh` to repeat (requires `/tmp/looseleaf` and Python for the local registry server).
+10. `node scripts/prune-looseleaf-import-graph.mjs` — drop vendored files not reachable from `shell/main.tsx`, `plain-main.tsx`, or `sketch-main.tsx`.
+
+Run `./scripts/vendor-looseleaf.sh` then the prune script to repeat (requires `/tmp/looseleaf` and Python for the local registry server).

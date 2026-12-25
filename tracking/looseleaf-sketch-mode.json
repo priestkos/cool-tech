@@ -1,1 +1,17 @@
-{"id": "looseleaf-sketch-mode", "title": "Looseleaf (shadcn/ui redrawn by hand on notebook paper, shadcn registry)", "url": "https://x.com/kevin_t_ngo/status/2116929610122395995", "date": "2026-11-01"}
+{
+  "id": "looseleaf-sketch-mode",
+  "title": "Looseleaf (shadcn/ui redrawn by hand on notebook paper, shadcn registry)",
+  "url": "https://x.com/kevin_t_ngo/status/2116929610122395995",
+  "date": "2026-11-01",
+  "sourceRefs": [
+    "https://github.com/kevintngo/looseleaf",
+    "https://kevintngo.github.io/looseleaf/"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "gitCommit": "4bdb647940e2fefb3cebb394f3bad25c766a27d2",
+    "committedUtc": "2026-11-01T18:25:53Z",
+    "note": "Vendored under apps/looseleaf-sketch-mode/src/looseleaf/ with import-graph prune; hono 4.13.28; lockfile-age-audit cutoff 2026-12-22T11:29:00Z."
+  }
+}

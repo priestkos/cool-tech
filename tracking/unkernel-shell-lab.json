@@ -1,6 +1,6 @@
 {
   "id": "unkernel-shell-lab",
-  "title": "Unkernel Shell Lab (unkernel 0.2.0-261126-fd204d3)",
+  "title": "Unkernel Shell Lab (unkernel 0.3.0-261211-8c60aa6)",
   "url": "https://github.com/pithings/unkernel",
   "date": "2026-11-29",
   "sourceRefs": [
@@ -11,10 +11,10 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT AND GPL-2.0-only",
-    "packages": ["unkernel@0.2.0-261126-fd204d3"],
+    "packages": ["unkernel@0.3.0-261211-8c60aa6"],
     "publishedUtc": {
-      "unkernel@0.2.0-261126-fd204d3": "2026-11-26T01:06:36.867Z"
+      "unkernel@0.3.0-261211-8c60aa6": "2026-12-11T01:54:49.063Z"
     },
-    "note": "MIT applies to JS SDK/web; GPL-2.0 to shipped kernel wasm. Sai approved Nov 29 ('Build both')."
+    "note": "Batch security refresh Dec 2026: unkernel 0.3.0-261211-8c60aa6; hono 4.13.28. MIT applies to JS SDK/web; GPL-2.0 to shipped kernel wasm."
   }
 }

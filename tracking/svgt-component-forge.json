@@ -1,6 +1,6 @@
 {
   "id": "svgt-component-forge",
-  "title": "Svgt Component Forge (@svgt/core 0.1.0)",
+  "title": "Svgt Component Forge (@svgt/core 0.2.0)",
   "url": "https://github.com/pheralb/svgt",
   "date": "2026-12-02",
   "sourceRefs": [
@@ -12,9 +12,9 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "npmPackage": "@svgt/core@0.1.0",
-    "publishedUtc": "2026-11-29T10:03:32.922Z",
-    "gitCommit": "57c26ac50484d648c9e4069107eb6219fbb51688",
-    "note": "Sai approved this on Dec 2, 2026, 9:06 AM IST (\"Build both (schedule)\"). No git tag for 0.1.0; commit 57c26ac matches packages/core@0.1.0 at publish time (docs: core & cli, Nov 29 10:00 UTC)."
+    "npmPackage": "@svgt/core@0.2.0",
+    "publishedUtc": "2026-12-04T09:01:52.945Z",
+    "gitCommit": "23c3ba908b9f6403e6f21de32e6d84e0ace6429c",
+    "note": "Batch security refresh Dec 2026: @svgt/core 0.2.0; hono 4.13.28; lockfile-age-audit cutoff 2026-12-22T11:29:00Z."
   }
 }
