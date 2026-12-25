@@ -1,0 +1,79 @@
+{
+  "auditedAtUtc": "2026-12-25T12:53:21.981Z",
+  "cutoffUtc": "2026-12-22T11:29:00.000Z",
+  "minimumAgeHours": 72,
+  "packageCount": 331,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": [],
+  "bunAudit": {
+    "exitCode": 0,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 291 packages) [113.00ms]"
+  },
+  "distArtifactCheck": {
+    "maxBytesLimit": 26214400,
+    "files": [
+      {
+        "path": "favicon.svg",
+        "bytes": 9522,
+        "under25MiB": true
+      },
+      {
+        "path": "icons.svg",
+        "bytes": 5031,
+        "under25MiB": true
+      },
+      {
+        "path": "index.html",
+        "bytes": 475,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/index-Bc_pvQCJ.js",
+        "bytes": 3026893,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/index-DQ0FeUDR.css",
+        "bytes": 49252,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+        "bytes": 25960,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+        "bytes": 18748,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+        "bytes": 11232,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+        "bytes": 18996,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+        "bytes": 85068,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+        "bytes": 48256,
+        "under25MiB": true
+      },
+      {
+        "path": "assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+        "bytes": 10252,
+        "under25MiB": true
+      }
+    ],
+    "allUnderLimit": true
+  }
+}

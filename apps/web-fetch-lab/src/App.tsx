@@ -253,7 +253,7 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">Web Fetch Lab</h1>
-            <Badge variant="secondary">@ai-sdk/tool-web-fetch 1.0.0</Badge>
+            <Badge variant="secondary">@ai-sdk/tool-web-fetch 2.0.17</Badge>
           </div>
           <p className="max-w-3xl text-sm text-muted-foreground">
             Paste a URL to compare raw HTML with the Markdown your agent receives via the AI SDK Web
