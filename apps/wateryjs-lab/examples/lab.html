@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WateryJS · The passage</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/","three/webgpu":"../node_modules/three/build/three.webgpu.js","three/tsl":"../node_modules/three/build/three.tsl.js"}}</script>
+<link rel="stylesheet" href="../demo/dock.css"></head>
+<body><canvas></canvas><section id="panel" aria-label="Water lab" hidden></section>
+<div id="load">WateryJS</div><script type="module">import('./lab.js').then(m=>m.mountLab()).catch(e=>{window.failure=e.message;document.getElementById('load')?.replaceChildren(e.message);console.error(e)})</script></body></html>

@@ -1,0 +1,128 @@
+[
+  {
+    "scene": "index.html?gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=rapids&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=falls&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=lake&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=lake&view=snell&env=original&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": [
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/plants-BOT7k-w6.bin"
+    ]
+  },
+  {
+    "scene": "index.html?scene=rain&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=shore&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=shore&study=barrel&view=ride&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=swash&view=reef&q=2&env=original&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": [
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/reef-C553F8js.bin"
+    ]
+  },
+  {
+    "scene": "index.html?study=lagoon&view=coral&q=2&env=original&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": [
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/reef-C553F8js.bin"
+    ]
+  },
+  {
+    "scene": "index.html?study=lagoon&view=garden&q=2&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": [
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/garden-Cw5UyS2C.bin",
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/corals-BqYTcPno.bin"
+    ]
+  },
+  {
+    "scene": "index.html?study=lagoon&view=meadow&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": [
+      "http://127.0.0.1:5591/apps/wateryjs-lab/assets/lagoon-CPt5U7tQ.bin"
+    ]
+  },
+  {
+    "scene": "index.html?study=mangrove&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=swell&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=skiff&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=offshore&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=connected&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=freeze&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=icicles&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=glacier&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?study=pack&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "index.html?scene=falls&study=frost&gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  },
+  {
+    "scene": "examples/lab.html?gl=1&q=1",
+    "bad": [],
+    "meshOrSound": []
+  }
+]
