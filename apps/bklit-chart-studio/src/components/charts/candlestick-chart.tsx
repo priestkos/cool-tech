@@ -1,8 +1,9 @@
 "use client";
 
-import { scaleLinear, scaleTime } from "@visx/scale";
-import { bisector } from "d3-array";
+import { bisector, extent } from "d3-array";
+import { scaleLinear, scaleTime } from "d3-scale";
 import type { Transition } from "motion/react";
+import { domAnimation, LazyMotion } from "motion/react";
 import {
   Children,
   isValidElement,
@@ -14,6 +15,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -23,17 +25,28 @@ import {
   renderableChartChild,
   resolveChartChildElement,
 } from "./chart-child-passthrough";
-import { ChartProvider, type LineConfig, type Margin } from "./chart-context";
+import {
+  ChartProvider,
+  type LineConfig,
+  type Margin,
+  useStableMargin,
+} from "./chart-context";
+import { useChartDataOverride } from "./chart-data-override";
 import { shortDateFmt } from "./chart-formatters";
 import { ParentSize } from "./chart-parent-size";
-import { DEFAULT_CHART_LIFECYCLE } from "./chart-phase";
+import {
+  DEFAULT_CHART_LIFECYCLE,
+  DEFAULT_Y_DOMAIN_TWEEN_MS,
+} from "./chart-phase";
 import {
   decimateOhlcData,
   maxRenderPointsForWidth,
 } from "./decimate-time-series";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
+import { useReferenceAreaConfigs } from "./reference-area-config";
+import { useAnimatedYDomains } from "./use-animated-y-domains";
 import { useChartInteraction } from "./use-chart-interaction";
-import { wrapSingleYScale } from "./y-axis-scales";
+import { DEFAULT_Y_AXIS_ID, wrapSingleYScale } from "./y-axis-scales";
+import type { YDomain } from "./y-domain-utils";
 
 export interface OHLCDataPoint {
   date: Date;
@@ -72,6 +85,13 @@ export interface CandlestickChartProps {
   xDomainSlotCount?: number;
   /** Child components (Candlestick, Grid, XAxis, YAxis, ChartTooltip, etc.) */
   children: ReactNode;
+  /**
+   * When `data` changes after the reveal, tween the price axis and grid to
+   * the new domain while candles morph to their new size. Default: true
+   */
+  yDomainTween?: boolean;
+  /** Duration of the data-change tween in ms. Default: 500 */
+  yDomainTweenDuration?: number;
 }
 
 const DEFAULT_MARGIN: Margin = { top: 40, right: 40, bottom: 40, left: 40 };
@@ -91,6 +111,8 @@ interface ChartInnerProps {
   xDomainSlotCount?: number;
   children: ReactNode;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  yDomainTween: boolean;
+  yDomainTweenDuration: number;
 }
 
 function ChartInner(props: ChartInnerProps) {
@@ -116,6 +138,8 @@ const ChartCore = memo(function ChartCore({
   xDomainSlotCount,
   children,
   containerRef,
+  yDomainTween,
+  yDomainTweenDuration,
 }: ChartInnerProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [revealEpoch, setRevealEpoch] = useState(1);
@@ -140,20 +164,18 @@ const ChartCore = memo(function ChartCore({
     xDomain && xDomainSlotCount != null ? xDomainSlotCount : data.length;
   const slotWidth = innerWidth / Math.max(slotCount, 1);
   const xScale = useMemo(() => {
-    const minTime = xDomain
-      ? xDomain[0].getTime()
-      : Math.min(...data.map((d) => xAccessor(d).getTime()));
-    const maxTime = xDomain
-      ? xDomain[1].getTime()
-      : Math.max(...data.map((d) => xAccessor(d).getTime()));
+    const [dataMin = 0, dataMax = dataMin] = xDomain
+      ? []
+      : extent(data, (d) => xAccessor(d).getTime());
+    const minTime = xDomain ? xDomain[0].getTime() : dataMin;
+    const maxTime = xDomain ? xDomain[1].getTime() : dataMax;
     const padding = slotWidth / 2;
-    return scaleTime({
-      range: [padding, innerWidth - padding],
-      domain: [minTime, maxTime],
-    });
+    return scaleTime()
+      .domain([minTime, maxTime])
+      .range([padding, innerWidth - padding]);
   }, [innerWidth, data, xAccessor, slotWidth, xDomain]);
 
-  const yScale = useMemo(() => {
+  const targetYScale = useMemo(() => {
     let minVal = Number.POSITIVE_INFINITY;
     let maxVal = Number.NEGATIVE_INFINITY;
     for (const d of data) {
@@ -173,11 +195,10 @@ const ChartCore = memo(function ChartCore({
       maxVal = 100;
     }
     const padding = (maxVal - minVal) * 0.05 || 1;
-    return scaleLinear({
-      range: [innerHeight, 0],
-      domain: [minVal - padding, maxVal + padding],
-      nice: true,
-    });
+    return scaleLinear()
+      .domain([minVal - padding, maxVal + padding])
+      .nice()
+      .range([innerHeight, 0]);
   }, [innerHeight, data]);
 
   const columnWidth = slotWidth;
@@ -222,24 +243,54 @@ const ChartCore = memo(function ChartCore({
     return () => clearTimeout(timer);
   }, [animationDuration, revealSignature]);
 
-  const {
-    tooltipData,
-    setTooltipData,
-    selection,
-    clearSelection,
-    interactionHandlers,
-    interactionStyle,
-  } = useChartInteraction({
-    xScale,
-    yScale,
-    yScales: wrapSingleYScale(yScale),
-    data,
-    lines,
-    margin,
-    xAccessor,
-    bisectDate,
-    canInteract: isLoaded,
+  // Data changes after the reveal tween the price domain (grid, axis labels,
+  // tooltip); candles lay out on the settled scale (`yDomainTargetByAxis`)
+  // and morph there with Motion.
+  const targetDomainsByAxis = useMemo(
+    () => ({
+      [DEFAULT_Y_AXIS_ID]: targetYScale.domain() as YDomain,
+    }),
+    [targetYScale]
+  );
+  const animatedDomainsByAxis = useAnimatedYDomains({
+    chartPhase: isLoaded ? "ready" : "revealing",
+    durationMs: yDomainTweenDuration,
+    enabled: yDomainTween,
+    skeletonByAxis: targetDomainsByAxis,
+    targetByAxis: targetDomainsByAxis,
+    tweenOnTargetChange: yDomainTween,
   });
+  const animatedDomain = animatedDomainsByAxis[DEFAULT_Y_AXIS_ID];
+  const yScale = useMemo(
+    () =>
+      animatedDomain
+        ? targetYScale.copy().domain(animatedDomain)
+        : targetYScale,
+    [animatedDomain, targetYScale]
+  );
+  const yScales = useMemo(() => wrapSingleYScale(yScale), [yScale]);
+
+  const { hoverStore, interactionHandlers, interactionStyle } =
+    useChartInteraction({
+      xScale,
+      yScale,
+      yScales,
+      data,
+      lines,
+      margin,
+      xAccessor,
+      bisectDate,
+      canInteract: isLoaded,
+    });
+
+  // Candles read hover through the merged context value, so this chart
+  // re-renders on hover (unlike the time-series shell).
+  const { tooltipData, setTooltipData, selection, clearSelection } =
+    useSyncExternalStore(
+      hoverStore.subscribe,
+      hoverStore.getSnapshot,
+      hoverStore.getSnapshot
+    );
 
   const hoveredCandleIndex = tooltipData?.index ?? null;
 
@@ -282,12 +333,7 @@ const ChartCore = memo(function ChartCore({
     }
   });
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
-
-  const yScales = useMemo(() => wrapSingleYScale(yScale), [yScale]);
+  const referenceAreas = useReferenceAreaConfigs(children);
 
   const contextValue = useMemo(
     () => ({
@@ -318,8 +364,14 @@ const ChartCore = memo(function ChartCore({
       clearSelection,
       bandWidth,
       hoveredCandleIndex,
+      xDomain,
+      yDomainTweenDuration,
+      yDomainTargetByAxis: targetDomainsByAxis,
     }),
     [
+      xDomain,
+      yDomainTweenDuration,
+      targetDomainsByAxis,
       data,
       renderData,
       xScale,
@@ -405,7 +457,7 @@ const ChartCore = memo(function ChartCore({
 });
 
 export function CandlestickChart({
-  data,
+  data: dataProp,
   xDataKey = "date",
   margin: marginProp,
   animationDuration = 1100,
@@ -419,39 +471,48 @@ export function CandlestickChart({
   xDomain,
   xDomainSlotCount,
   children,
+  yDomainTween = true,
+  yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
 }: CandlestickChartProps) {
+  const { data } = useChartDataOverride("CandlestickChart", {
+    data: dataProp,
+  });
   const containerRef = useRef<HTMLDivElement>(null);
-  const margin = { ...DEFAULT_MARGIN, ...marginProp };
+  const margin = useStableMargin({ ...DEFAULT_MARGIN, ...marginProp });
   const dataAsRecords = data as unknown as Record<string, unknown>[];
 
   return (
-    <div
-      className={cn("relative w-full", className)}
-      ref={containerRef}
-      style={{ aspectRatio, touchAction: "none", ...style }}
-    >
-      <ParentSize debounceTime={10}>
-        {({ width, height }) => (
-          <ChartInner
-            animationDuration={animationDuration}
-            candleGap={candleGap}
-            candleWidthProp={candleWidth}
-            containerRef={containerRef}
-            data={dataAsRecords}
-            enterTransition={enterTransition}
-            height={height}
-            margin={margin}
-            revealSignature={revealSignature}
-            width={width}
-            xDataKey={xDataKey}
-            xDomain={xDomain}
-            xDomainSlotCount={xDomainSlotCount}
-          >
-            {children}
-          </ChartInner>
-        )}
-      </ParentSize>
-    </div>
+    <LazyMotion features={domAnimation}>
+      <div
+        className={cn("relative w-full", className)}
+        ref={containerRef}
+        style={{ aspectRatio, touchAction: "none", ...style }}
+      >
+        <ParentSize debounceTime={10}>
+          {({ width, height }) => (
+            <ChartInner
+              animationDuration={animationDuration}
+              candleGap={candleGap}
+              candleWidthProp={candleWidth}
+              containerRef={containerRef}
+              data={dataAsRecords}
+              enterTransition={enterTransition}
+              height={height}
+              margin={margin}
+              revealSignature={revealSignature}
+              width={width}
+              xDataKey={xDataKey}
+              xDomain={xDomain}
+              xDomainSlotCount={xDomainSlotCount}
+              yDomainTween={yDomainTween}
+              yDomainTweenDuration={yDomainTweenDuration}
+            >
+              {children}
+            </ChartInner>
+          )}
+        </ParentSize>
+      </div>
+    </LazyMotion>
   );
 }
 

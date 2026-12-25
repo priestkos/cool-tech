@@ -12,8 +12,8 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "OFL-1.1",
-    "pinnedPackage": "allo-font@1.0.0",
-    "pinnedPublishedUtc": "2026-11-15T20:13:30.343Z",
+    "pinnedPackage": "allo-font@1.2.5",
+    "pinnedPublishedUtc": "2026-12-12T21:39:53.292Z",
     "pinnedTagSha": "4bef023e21d938ab2b6982d3dda5fa334e1e5a9b",
     "cutoffIst": "2026-11-16T09:30:00+05:30",
     "note": "Nov 2026 launch demo: axis playground, OpenType toggles, contextual calt box, UI presets; npm 1.0.1–1.0.3 excluded."

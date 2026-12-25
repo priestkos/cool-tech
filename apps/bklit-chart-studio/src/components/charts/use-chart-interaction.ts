@@ -1,19 +1,25 @@
 "use client";
 
-import { localPoint } from "@visx/event";
-import type { scaleLinear, scaleTime } from "@visx/scale";
-import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  BandConfig,
-  LineConfig,
-  Margin,
-  TooltipData,
+  ScaleLinear as D3ScaleLinear,
+  ScaleTime as D3ScaleTime,
+} from "d3-scale";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type BandConfig,
+  type ChartHoverStore,
+  createChartHoverStore,
+  type LineConfig,
+  type Margin,
+  type SeriesYOverrides,
+  type TooltipData,
 } from "./chart-context";
+import { localPoint } from "./local-point";
 import { useScheduledTooltip } from "./use-scheduled-tooltip";
 import { normalizeYAxisId } from "./y-axis-scales";
 
-type ScaleTime = ReturnType<typeof scaleTime<number>>;
-type ScaleLinear = ReturnType<typeof scaleLinear<number>>;
+type ScaleTime = D3ScaleTime<number, number>;
+type ScaleLinear = D3ScaleLinear<number, number>;
 
 export interface ChartSelection {
   startX: number;
@@ -42,10 +48,11 @@ interface UseChartInteractionParams {
 }
 
 interface ChartInteractionResult {
-  tooltipData: TooltipData | null;
-  setTooltipData: React.Dispatch<React.SetStateAction<TooltipData | null>>;
-  selection: ChartSelection | null;
-  clearSelection: () => void;
+  /**
+   * Tooltip + selection state. Lives outside React state so a pointer move
+   * re-renders only hover consumers (publish it with `ChartHoverStoreProvider`).
+   */
+  hoverStore: ChartHoverStore;
   interactionHandlers: {
     onMouseMove?: (event: React.MouseEvent<SVGGElement>) => void;
     onMouseLeave?: () => void;
@@ -64,11 +71,16 @@ function resolveYPositions(
   lines: LineConfig[],
   bands: BandConfig[] | undefined,
   yScales: Record<string, ScaleLinear>,
-  yScale: ScaleLinear
+  yScale: ScaleLinear,
+  at: { index: number; x: number; seriesY?: SeriesYOverrides }
 ): Record<string, number> {
   const yPositions: Record<string, number> = {};
-  const place = (key: string, yAxisId: string | number | undefined) => {
-    const value = d[key];
+  const place = (
+    key: string,
+    yAxisId: string | number | undefined,
+    valueKey = key
+  ) => {
+    const value = d[valueKey];
     if (typeof value === "number") {
       const axisScale = yScales[normalizeYAxisId(yAxisId)] ?? yScale;
       yPositions[key] = axisScale(value) ?? 0;
@@ -82,7 +94,13 @@ function resolveYPositions(
   }
   // Lines last so they win when a band edge shares a line's key.
   for (const line of lines) {
-    place(line.dataKey, line.yAxisId);
+    if (typeof d[line.dataKey] === "number") {
+      place(line.dataKey, line.yAxisId, line.plotKey ?? line.dataKey);
+      const drawnY = at.seriesY?.get(line.dataKey)?.(at.index, at.x);
+      if (drawnY !== undefined) {
+        yPositions[line.dataKey] = drawnY;
+      }
+    }
   }
   return yPositions;
 }
@@ -99,14 +117,10 @@ export function useChartInteraction({
   bisectDate,
   canInteract,
 }: UseChartInteractionParams): ChartInteractionResult {
-  const [selection, setSelection] = useState<ChartSelection | null>(null);
-  const {
-    tooltipData,
-    setTooltipData,
-    scheduleTooltip,
-    clearTooltip,
-    resetTooltipDedupe,
-  } = useScheduledTooltip<TooltipData>();
+  const [hoverStore] = useState(createChartHoverStore);
+  const { setSelection } = hoverStore;
+  const { scheduleTooltip, clearTooltip, resetTooltipDedupe } =
+    useScheduledTooltip<TooltipData>(hoverStore.setTooltipData);
 
   const isDraggingRef = useRef(false);
   const dragStartXRef = useRef<number>(0);
@@ -134,14 +148,29 @@ export function useChartInteraction({
         }
       }
 
+      const x = xScale(xAccessor(d)) ?? 0;
       return {
         point: d,
         index: finalIndex,
-        x: xScale(xAccessor(d)) ?? 0,
-        yPositions: resolveYPositions(d, lines, bands, yScales, yScale),
+        x,
+        yPositions: resolveYPositions(d, lines, bands, yScales, yScale, {
+          index: finalIndex,
+          x,
+          seriesY: hoverStore.seriesY,
+        }),
       };
     },
-    [xScale, yScale, yScales, data, lines, bands, xAccessor, bisectDate]
+    [
+      xScale,
+      yScale,
+      yScales,
+      data,
+      lines,
+      bands,
+      xAccessor,
+      bisectDate,
+      hoverStore,
+    ]
   );
 
   const resolveIndexFromX = useCallback(
@@ -181,7 +210,7 @@ export function useChartInteraction({
         if (!svg) {
           return null;
         }
-        point = localPoint(svg, touch as unknown as MouseEvent);
+        point = localPoint(svg, touch);
       } else {
         point = localPoint(event);
       }
@@ -220,7 +249,13 @@ export function useChartInteraction({
         scheduleTooltip(tooltip);
       }
     },
-    [getChartX, resolveTooltipFromX, resolveIndexFromX, scheduleTooltip]
+    [
+      getChartX,
+      resolveTooltipFromX,
+      resolveIndexFromX,
+      scheduleTooltip,
+      setSelection,
+    ]
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -230,7 +265,7 @@ export function useChartInteraction({
       isDraggingRef.current = false;
     }
     setSelection(null);
-  }, [clearTooltip]);
+  }, [clearTooltip, setSelection]);
 
   const handleMouseDown = useCallback(
     (event: React.MouseEvent<SVGGElement>) => {
@@ -238,12 +273,15 @@ export function useChartInteraction({
       if (chartX === null) {
         return;
       }
+      // Stop the drag from starting a native text selection across the page
+      // (tooltip, labels, nearby copy).
+      event.preventDefault();
       isDraggingRef.current = true;
       dragStartXRef.current = chartX;
       clearTooltip();
       setSelection(null);
     },
-    [getChartX, clearTooltip]
+    [getChartX, clearTooltip, setSelection]
   );
 
   const handleMouseUp = useCallback(() => {
@@ -251,7 +289,7 @@ export function useChartInteraction({
       isDraggingRef.current = false;
     }
     setSelection(null);
-  }, []);
+  }, [setSelection]);
 
   const handleTouchStart = useCallback(
     (event: React.TouchEvent<SVGGElement>) => {
@@ -293,6 +331,7 @@ export function useChartInteraction({
       scheduleTooltip,
       resetTooltipDedupe,
       clearTooltip,
+      setSelection,
     ]
   );
 
@@ -327,30 +366,47 @@ export function useChartInteraction({
         });
       }
     },
-    [getChartX, resolveTooltipFromX, resolveIndexFromX, scheduleTooltip]
+    [
+      getChartX,
+      resolveTooltipFromX,
+      resolveIndexFromX,
+      scheduleTooltip,
+      setSelection,
+    ]
   );
 
   const handleTouchEnd = useCallback(() => {
     clearTooltip();
     setSelection(null);
-  }, [clearTooltip]);
+  }, [clearTooltip, setSelection]);
 
-  const clearSelection = useCallback(() => {
-    setSelection(null);
-  }, []);
-
-  // Re-anchor tooltip/crosshair when x-scale or visible data changes (e.g. brush zoom commit).
-  useEffect(() => {
+  // Re-anchor tooltip/crosshair under a still cursor when the scales or data
+  // change (brush zoom commit, new data, every frame of the y-domain tween)
+  // or a series moves its drawn line. Dedupe is reset so the same row with a
+  // new value / y still updates the dots and panel.
+  const reanchor = useCallback(() => {
     if (!canInteract || lastHoveredXRef.current === null) {
       return;
     }
     const tooltip = resolveTooltipFromX(lastHoveredXRef.current);
     if (tooltip) {
-      scheduleTooltip(tooltip, `${tooltip.index}:${Math.round(tooltip.x)}`);
+      resetTooltipDedupe();
+      scheduleTooltip(tooltip);
       return;
     }
     clearTooltip();
-  }, [canInteract, clearTooltip, resolveTooltipFromX, scheduleTooltip]);
+  }, [
+    canInteract,
+    clearTooltip,
+    resetTooltipDedupe,
+    resolveTooltipFromX,
+    scheduleTooltip,
+  ]);
+  useEffect(reanchor, [reanchor]);
+  useEffect(
+    () => hoverStore.seriesY?.subscribe(reanchor),
+    [hoverStore, reanchor]
+  );
 
   const interactionHandlers = canInteract
     ? {
@@ -370,10 +426,7 @@ export function useChartInteraction({
   };
 
   return {
-    tooltipData,
-    setTooltipData,
-    selection,
-    clearSelection,
+    hoverStore,
     interactionHandlers,
     interactionStyle,
   };

@@ -1,8 +1,8 @@
 "use client";
 
-import { scaleLinear } from "@visx/scale";
-import { AreaClosed, type AreaClosedProps, LinePath } from "@visx/shape";
-import { motion, useReducedMotion } from "motion/react";
+import { scaleLinear } from "d3-scale";
+import type { CurveFactory } from "d3-shape";
+import { m, useReducedMotion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -16,6 +16,7 @@ import {
   LINE_LOADING_PULSE_EASE,
   LOADING_LABEL_EXIT_S,
 } from "./line-loading-timing";
+import { areaClosedD, LinePath, linePathD } from "./line-path";
 
 /**
  * Shared "sweep" loading visuals. A soft diagonal shimmer band travels across a
@@ -26,10 +27,6 @@ import {
  * the traveling pulse on `<Line>` and `<Area>`, and as the skeleton for
  * `<BarChart status="loading">`.
  */
-
-// Curve factory type via @visx/shape (already a dependency) rather than
-// importing from d3-shape, which this registry item does not install.
-type CurveFactory = NonNullable<AreaClosedProps<unknown>["curve"]>;
 
 /** One shimmer sweep, in seconds. */
 const DEFAULT_SWEEP_DURATION_S = 2;
@@ -153,7 +150,7 @@ function LoadingSweepMask({
         x="0"
         y="0"
       >
-        <motion.rect
+        <m.rect
           animate={{ x: SWEEP_END_X }}
           fill={`url(#${chartId}-grad)`}
           height="1"
@@ -244,11 +241,10 @@ export function LineLoadingSweep({
     return null;
   }
 
-  const xScale = scaleLinear({
-    domain: [0, heights.length - 1],
-    range: [0, innerWidth],
-  });
-  const yScale = scaleLinear({ domain: [0, 100], range: [innerHeight, 0] });
+  const xScale = scaleLinear()
+    .domain([0, heights.length - 1])
+    .range([0, innerWidth]);
+  const yScale = scaleLinear().domain([0, 100]).range([innerHeight, 0]);
   const points = heights.map((value, index) => ({ index, value }));
   const getX = (d: { index: number }) => xScale(d.index);
   const getY = (d: { value: number }) => yScale(d.value);
@@ -256,25 +252,18 @@ export function LineLoadingSweep({
   const silhouette = (
     <>
       {withArea ? (
-        <AreaClosed
-          curve={curve}
-          data={points}
+        <path
+          d={areaClosedD(points, { curve, x: getX, y: getY, yScale })}
           fill={`url(#${chartId}-area)`}
-          x={getX}
-          y={getY}
-          yScale={yScale}
         />
       ) : null}
       <LinePath
-        curve={curve}
-        data={points}
+        d={linePathD(points, { curve, x: getX, y: getY })}
         fill="none"
         stroke={stroke}
         strokeLinecap="round"
         strokeOpacity={strokeOpacity}
         strokeWidth={strokeWidth}
-        x={getX}
-        y={getY}
       />
     </>
   );
@@ -331,7 +320,7 @@ export function LineLoadingSweep({
   return (
     <>
       {defs}
-      <motion.g
+      <m.g
         animate={{ opacity: mode === "exit" ? 0 : 1 }}
         initial={{ opacity: mode === "exit" ? 1 : 0 }}
         mask={maskUrl}
@@ -342,7 +331,7 @@ export function LineLoadingSweep({
         }}
       >
         {silhouette}
-      </motion.g>
+      </m.g>
     </>
   );
 }

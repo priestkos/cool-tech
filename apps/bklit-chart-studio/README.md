@@ -18,11 +18,11 @@ Then open the URL Vite prints (default `http://localhost:5173`). No network call
 
 ## How the charts were installed
 
-Install path: **`shadcn@4.22.1 add`** against a **local registry build** of Bklit UI at commit **`f028db249b9b95a895e071d9d2911cce5b7de40b`** (`f028db2`, committed **2026-10-26T15:23:06+01:00**). The hosted registry at `ui.bklit.com` was **not** used for code generation (it tracks latest `main`).
+Install path: **`shadcn@4.22.1 add`** against a **local registry build** of Bklit UI at commit **`2dbc18a08e57d273603d05591f86029f5e445078`** (`2dbc18a0`, committed **2026-12-21T10:22:19Z**). The hosted registry at `ui.bklit.com` was **not** used for code generation (it tracks latest `main`).
 
 Steps used for this demo:
 
-1. Clone `bklit-ui` outside this repo and `git checkout f028db2`.
+1. Clone `bklit-ui` outside this repo and `git checkout 2dbc18a0`.
 2. `cd packages/ui && npx shadcn@4.22.1 build registry.json --output /tmp/bklit-r`
 3. Serve `/tmp/bklit-r` on `http://127.0.0.1:3100/r/`.
 4. Point `components.json` at the local registry, pre-install pinned npm deps, then  
@@ -59,7 +59,7 @@ Bklit chart components are **MIT** — see `THIRD_PARTY_LICENSES/bklit-ui-LICENS
 | `shadcn` (CLI) | 4.22.1 | 2026-10-18 |
 | `@types/bun` | 1.4.4 | 2026-10-23 |
 
-**Bklit UI commit:** `f028db249b9b95a895e071d9d2911cce5b7de40b` — https://github.com/bklit/bklit-ui/commit/f028db249b9b95a895e071d9d2911cce5b7de40b
+**Bklit UI commit:** `2dbc18a08e57d273603d05591f86029f5e445078` — https://github.com/bklit/bklit-ui/commit/2dbc18a08e57d273603d05591f86029f5e445078
 
 ## Dataset format & mapping
 
@@ -76,7 +76,7 @@ Each chart card copies:
 npx shadcn@latest add @bklit/<chart-name>
 ```
 
-(as in Bklit’s installation docs). That command pulls from **Bklit’s hosted registry (latest `main`)**, not from commit `f028db2`. Use the collapsible **“Reproduce this build”** snippet in the app (or the install steps above) to match this demo.
+(as in Bklit’s installation docs). That command pulls from **Bklit’s hosted registry (latest `main`)**, not from commit `2dbc18a0`. Use the collapsible **“Reproduce this build”** snippet in the app (or the install steps above) to match this demo.
 
 ## License table
 
