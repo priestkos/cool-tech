@@ -1,6 +1,6 @@
 import { standardUI } from "@copilotkit/react-core/v2/generative-ui";
 
-export const A2UI_VERSION = "v1.0" as const;
+export const A2UI_VERSION = "1.0" as const;
 export const CATALOG_ID = standardUI.id;
 
 export interface SampleComponent {
@@ -145,6 +145,18 @@ export function minimalPreviewTree(
           { id: "b", component: "Badge", label: "Catalog", color: "info" },
         ],
       };
+    case "Button":
+      return {
+        components: [
+          { id: "root", component: "Row", children: ["btn"] },
+          {
+            id: "btn",
+            component: "Button",
+            label: "Preview action",
+            variant: "primary",
+          },
+        ],
+      };
     case "Slider":
       return {
         components: [
@@ -269,7 +281,7 @@ export function minimalPreviewTree(
             id: "email",
             component: "TextField",
             label: "Email",
-            inputType: "email",
+            variant: "email",
             value: { "@path": "/email" },
             required: true,
           },

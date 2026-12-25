@@ -1,7 +1,10 @@
-import { GenerativeUISurface } from "@copilotkit/react-core/v2/generative-ui";
+import { ThreadBoundGenerativeSurface } from "@/components/thread-bound-generative-surface";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useChatThreadId } from "@/lib/genui-threads";
 
 export function PinnedPanel() {
+  const chatThreadId = useChatThreadId();
+
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -13,7 +16,8 @@ export function PinnedPanel() {
         </p>
       </CardHeader>
       <CardContent>
-        <GenerativeUISurface
+        <ThreadBoundGenerativeSurface
+          threadId={chatThreadId}
           id="pinned"
           className="min-h-[120px] rounded-lg border border-dashed p-3"
           fallback={
