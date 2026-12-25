@@ -12,7 +12,6 @@
 // "Unverified" note and are never skipped by the site build.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { CATEGORY_ORDER, FALLBACK_CATEGORY, catalogFor, categoryAnchorId } from "./catalog.mjs"
 
 // Apps whose runtime needs a server or a non-browser process, or that exceed Pages limits.
 const NEVERDEPLOYED = [
@@ -393,6 +392,29 @@ function titleFor(slug) {
   return raw
 }
 
+async function loadCatalog() {
+  try {
+    return await import("./catalog.mjs")
+  } catch {
+    const FALLBACK_CATEGORY = "Playgrounds"
+    return {
+      CATEGORY_ORDER: [FALLBACK_CATEGORY],
+      FALLBACK_CATEGORY,
+      catalogFor: () => ({
+        category: FALLBACK_CATEGORY,
+        description: "Open this browser playground and explore what it does in the live build.",
+      }),
+      categoryAnchorId: (category) =>
+        `cat-${String(category)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")}`,
+    }
+  }
+}
+
+const { CATEGORY_ORDER, FALLBACK_CATEGORY, catalogFor, categoryAnchorId } = await loadCatalog()
+
 const appsDir = join(siteDir, "apps")
 const built = existsSync(appsDir)
   ? readdirSync(appsDir, { withFileTypes: true })
@@ -454,7 +476,7 @@ function renderCard(app) {
 const categoryNav = CATEGORY_ORDER.filter((category) => byCategory[category].length > 0)
   .map(
     (category) =>
-      `<a class="jump-link" href="#${categoryAnchorId(category)}">${escapeHtml(category)}</a>`,
+      `<a class="jump-link" data-jump-link href="#${categoryAnchorId(category)}">${escapeHtml(category)}</a>`,
   )
   .join("\n")
 
@@ -512,7 +534,7 @@ const html = `<!doctype html>
   --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
 body{
   margin:0;
   min-height:100vh;
@@ -571,9 +593,10 @@ body{
   border:1px solid transparent;
 }
 .jump-link:hover{color:var(--ink);border-color:var(--line)}
+.jump-link[hidden]{display:none}
 .filter-note{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.category-block{padding:36px 0 12px;border-top:1px solid var(--line)}
+.category-block{padding:36px 0 12px;border-top:1px solid var(--line);scroll-margin-top:5.5rem}
 .category-block[hidden]{display:none}
 .category-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
 .category-title{font-family:var(--font-display);font-size:1.35rem;font-weight:500;margin:0;letter-spacing:-.01em}
@@ -594,7 +617,7 @@ body{
 .card-badges{display:flex;flex-wrap:wrap;gap:6px 8px;padding:0 18px 14px;align-items:center}
 .unverified{font-size:11px;font-family:var(--font-mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
 .unverified-note{font-size:12px;color:var(--muted)}
-.never-deployed{margin-top:64px;padding-top:32px;border-top:1px solid var(--line)}
+.never-deployed{margin-top:64px;padding-top:32px;border-top:1px solid var(--line);scroll-margin-top:5.5rem}
 .never-deployed h2{font-family:var(--font-display);font-size:1.5rem;font-weight:500;margin:0 0 12px}
 .never-deployed h3{font-size:1rem;font-weight:600;margin:28px 0 12px;color:var(--ink)}
 .never-deployed p,.never-deployed dd{color:var(--muted);margin:0 0 12px;max-width:72ch}
@@ -657,6 +680,7 @@ ${groupNeverDeployed("excluded")}
   var filterHint = document.getElementById("filter-hint");
   var cards = document.querySelectorAll("[data-app-card]");
   var sections = document.querySelectorAll("[data-category-section]");
+  var jumpLinks = document.querySelectorAll("[data-jump-link]");
   function applyFilter() {
     var raw = search.value || "";
     var q = raw.toLowerCase();
@@ -689,6 +713,16 @@ ${groupNeverDeployed("excluded")}
         }
         countEl.textContent = String(shown);
       }
+    }
+    for (i = 0; i < jumpLinks.length; i++) {
+      var link = jumpLinks[i];
+      var targetId = "";
+      if (link.getAttribute) {
+        var href = link.getAttribute("href") || "";
+        if (href.charAt(0) === "#") targetId = href.slice(1);
+      }
+      var target = targetId ? document.getElementById(targetId) : null;
+      link.hidden = Boolean(target && target.hidden);
     }
     if (visibleCount) visibleCount.textContent = String(visible);
     if (filterHint) {
