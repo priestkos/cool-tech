@@ -1776,6 +1776,25 @@
         "license": "MIT (React packages); MIT AND Apache-2.0 AND OFL-1.1 (WASM packages)",
         "note": "Sai approved this on Dec 25, 2026 (\"Build both\"). Real upstream @extend-ai packages from extend-hq/office-kit: @extend-ai/pages@0.6.7, @extend-ai/slides@0.6.4, @extend-ai/react-docx@0.16.0, @extend-ai/react-xlsx@0.27.0, and @extend-ai/react-pptx@0.8.0 (published Dec 22, 2026). Demo slug extend-office-kit-lab (apps/extend-office-kit-lab); merged in PR #271 (4b41214) on Dec 25, 2026. Static Vite build that renders DOCX, XLSX, and PPTX locally in WebAssembly; the largest WASM file is 15.4 MB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
       }
+    },
+    {
+      "id": "losat-blast-lab",
+      "title": "LOSAT Blast Lab",
+      "url": "https://github.com/satoshikawato/LOSAT",
+      "date": "2026-12-25",
+      "sourceRefs": [
+        "https://github.com/satoshikawato/LOSAT",
+        "https://losat.app",
+        "https://x.com/KawatoSatoshi/status/2135358804850249992"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "484e9752a548086c158d89fe1fb644a37ccfe1c0",
+        "committed": "2026-12-22T06:42:33Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai scheduled LOSAT for Dec 25, 2026 at 6:00 PM IST (\"Schedule both for Dec 25 at 6 pm\") and on Dec 25, 2026 asked to start it right away if it passed the 72h mark (\"Also start the mote and wateryjs and fieryjs and losat builds right away instead of waiting for later, as long as they all pass the 72h mark\"). Real satoshikawato/LOSAT web engine at commit 484e975 (MIT). Demo slug losat-blast-lab (apps/losat-blast-lab); merged in PR #272 (08429ca) on Dec 25, 2026. Static build that runs BLAST in the browser with the real losat-web WASM engine; the largest committed engine file is 9.69 MB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
+      }
     }
   ],
   "skipped": [
