@@ -1,10 +1,18 @@
 {
-  "auditedAtUtc": "2026-12-10T14:37:10.477Z",
-  "cutoffUtc": "2026-12-07T14:36:54.050Z",
+  "auditedAtUtc": "2026-12-25T12:17:37.442Z",
+  "cutoffUtc": "2026-12-22T12:17:27.534Z",
   "minimumAgeDays": 3,
-  "packageCount": 431,
+  "packageCount": 401,
   "ineligibleCount": 0,
   "allEligible": true,
+  "fixedCutoffUtc": "2026-12-22T11:29:00.000Z",
+  "bunAuditClean": true,
+  "bunAuditCheckedPackages": 360,
+  "dependencyTargets": {
+    "vite": "8.4.5",
+    "@vitejs/plugin-react": "6.4.0",
+    "honoOverride": "4.13.28"
+  },
   "downgrades": [],
   "ineligible": []
 }
