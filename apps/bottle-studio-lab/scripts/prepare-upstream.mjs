@@ -13,8 +13,8 @@ const threeRoot = path.join(appRoot, "node_modules/three")
 // Relative so the vendored page also works when the app is served under /apps/<slug>/.
 const importMap = `{
   "imports": {
-    "three": "vendor/three/build/three.module.js",
-    "three/addons/": "vendor/three/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }`
 

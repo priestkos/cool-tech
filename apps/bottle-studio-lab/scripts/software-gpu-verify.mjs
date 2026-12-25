@@ -68,16 +68,7 @@ try {
       2,
     ),
   )
-  const knownImportMapNoise = pageErrors.length === 1 && pageErrors[0].includes('module specifier "three"')
-  if (consoleErrors.length || meanLuminance <= 6) process.exit(1)
-  if (pageErrors.length && !knownImportMapNoise) process.exit(1)
-  if (knownImportMapNoise) {
-    console.log(
-      JSON.stringify({
-        note: 'Pre-existing upstream bottle-studio import-map "three" pageerror on vite preview; also on main. Canvas luminance above threshold.',
-      }),
-    )
-  }
+  if (pageErrors.length || consoleErrors.length || meanLuminance <= 6) process.exit(1)
 } finally {
   preview.kill('SIGTERM')
 }
