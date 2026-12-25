@@ -10,11 +10,12 @@
     "typecheck": "tsc -b",
     "test": "bun test",
     "fetch-assets": "bun run scripts/fetch-examples.ts",
-    "verify-ages": "bun run scripts/verify-package-ages.ts"
+    "verify-ages": "bun run scripts/verify-package-ages.ts",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@openbone/player": "0.4.13",
+    "@openbone/player": "0.5.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.81.0",
@@ -41,7 +42,7 @@
     "body-parser": "2.4.0",
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "node-forge": "1.4.4",
     "systeminformation": "5.33.16",
     "tinypool": "2.2.0",

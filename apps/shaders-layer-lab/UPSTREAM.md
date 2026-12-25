@@ -2,9 +2,9 @@
 
 | Field | Value |
 |-------|--------|
-| Package | `shaders@5.0.1` |
-| Published (npm) | `2026-12-04T17:57:56.905Z` |
-| Git commit (npm gitHead) | `2ec1d92664475defd215d264ad9a2b66e91e0853` |
+| Package | `shaders@5.1.2` |
+| Published (npm) | `2026-12-19T00:45:08.778Z` |
+| Git commit (npm gitHead) | `8b05dcb7656934c5fedea26bbb3bd07584521ebf` |
 | Repository | https://github.com/shader-effects-inc/shaders |
 | Package directory | `packages/shaders` |
 | License | MIT |
