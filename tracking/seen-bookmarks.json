@@ -1795,6 +1795,25 @@
         "npmPackage": "none",
         "note": "Sai scheduled LOSAT for Dec 25, 2026 at 6:00 PM IST (\"Schedule both for Dec 25 at 6 pm\") and on Dec 25, 2026 asked to start it right away if it passed the 72h mark (\"Also start the mote and wateryjs and fieryjs and losat builds right away instead of waiting for later, as long as they all pass the 72h mark\"). Real satoshikawato/LOSAT web engine at commit 484e975 (MIT). Demo slug losat-blast-lab (apps/losat-blast-lab); merged in PR #272 (08429ca) on Dec 25, 2026. Static build that runs BLAST in the browser with the real losat-web WASM engine; the largest committed engine file is 9.69 MB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
       }
+    },
+    {
+      "id": "fireyjs-fire-lab",
+      "title": "FireyJS Fire Lab",
+      "url": "https://github.com/maxliebscher/FireyJS",
+      "date": "2026-12-25",
+      "sourceRefs": [
+        "https://github.com/maxliebscher/FireyJS",
+        "https://maxliebscher.github.io/FireyJS/",
+        "https://x.com/maxliebscher/status/2135092911377363241"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "93a4c301167d8f60d8373032b76059d18e4183ad",
+        "committed": "2026-12-21T18:07:45Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai approved this on Dec 24, 2026 (\"Schedule both for Dec 25 at 6 pm\") and asked on Dec 25, 2026 to start it right away if it passes the 72h mark. Real maxliebscher/FireyJS 0.2.0 code at commit 93a4c30 (MIT). Demo slug fireyjs-fire-lab (apps/fireyjs-fire-lab); merged in PR #274 (ea2363d) on Dec 25, 2026. Static Vite build verified on software-GPU SwiftShader WebGL2; the largest built file is 1.14 MB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
+      }
     }
   ],
   "skipped": [
