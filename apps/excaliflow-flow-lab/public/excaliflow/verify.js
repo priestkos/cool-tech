@@ -6,9 +6,19 @@ const assert = require('assert');
 const htmlPath = path.join(__dirname, 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
-const scriptMatch = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i);
-assert(scriptMatch, 'Could not find <script> block in index.html');
-const scriptCode = scriptMatch[1];
+function extractInlineScript(markup) {
+  const lower = markup.toLowerCase();
+  const open = lower.indexOf('<script');
+  assert(open !== -1, 'Could not find <script> block in index.html');
+  const openEnd = markup.indexOf('>', open);
+  assert(openEnd !== -1, 'Unterminated <script> tag in index.html');
+  const close = lower.indexOf('</script', openEnd);
+  assert(close !== -1, 'Missing </script> in index.html');
+  let closeEnd = markup.indexOf('>', close);
+  assert(closeEnd !== -1, 'Unterminated </script> tag in index.html');
+  return markup.slice(openEnd + 1, close);
+}
+const scriptCode = extractInlineScript(html);
 
 // Instrumented Path2D that records every point added to it
 class MockPath2D {
