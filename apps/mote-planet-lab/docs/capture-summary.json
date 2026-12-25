@@ -1,0 +1,79 @@
+{
+  "capturedAtUtc": "2026-12-25T08:42:16.860Z",
+  "base": "http://127.0.0.1:5199/apps/mote-planet-lab/",
+  "results": [
+    {
+      "name": "unsupported-desktop-1440x900",
+      "state": {
+        "ready": "failed",
+        "aboutVisible": true,
+        "whyText": "This browser or graphics card lacks 64-bit atomics (atomic-vec2u-min-max), the wider set of texture formats (texture-formats-tier1).",
+        "canvasW": 300,
+        "missing": [
+          "atomic-vec2u-min-max",
+          "texture-formats-tier1"
+        ],
+        "vendor": "google",
+        "arch": "swiftshader"
+      },
+      "docShot": "/agent/repos/cool-tech/apps/mote-planet-lab/docs/mote-planet-lab-unsupported-desktop-1440x900.png",
+      "artShot": "/opt/cursor/artifacts/mote-planet-lab-unsupported-desktop-1440x900.png"
+    },
+    {
+      "name": "unsupported-mobile-390x844",
+      "state": {
+        "ready": "failed",
+        "aboutVisible": true,
+        "whyText": "This browser or graphics card lacks 64-bit atomics (atomic-vec2u-min-max), the wider set of texture formats (texture-formats-tier1).",
+        "canvasW": 300,
+        "missing": [
+          "atomic-vec2u-min-max",
+          "texture-formats-tier1"
+        ],
+        "vendor": "google",
+        "arch": "swiftshader"
+      },
+      "docShot": "/agent/repos/cool-tech/apps/mote-planet-lab/docs/mote-planet-lab-unsupported-mobile-390x844.png",
+      "artShot": "/opt/cursor/artifacts/mote-planet-lab-unsupported-mobile-390x844.png"
+    },
+    {
+      "name": "unsupported-room1-1440x900",
+      "state": {
+        "ready": "failed",
+        "aboutVisible": true,
+        "whyText": "This browser or graphics card lacks 64-bit atomics (atomic-vec2u-min-max), the wider set of texture formats (texture-formats-tier1).",
+        "canvasW": 300,
+        "missing": [
+          "atomic-vec2u-min-max",
+          "texture-formats-tier1"
+        ],
+        "vendor": "google",
+        "arch": "swiftshader"
+      },
+      "docShot": "/agent/repos/cool-tech/apps/mote-planet-lab/docs/mote-planet-lab-unsupported-room1-1440x900.png",
+      "artShot": "/opt/cursor/artifacts/mote-planet-lab-unsupported-room1-1440x900.png"
+    },
+    {
+      "name": "unsupported-marbles-1440x900",
+      "state": {
+        "ready": "failed",
+        "aboutVisible": true,
+        "whyText": "This browser or graphics card lacks 64-bit atomics (atomic-vec2u-min-max), the wider set of texture formats (texture-formats-tier1).",
+        "canvasW": 300,
+        "missing": [
+          "atomic-vec2u-min-max",
+          "texture-formats-tier1"
+        ],
+        "vendor": "google",
+        "arch": "swiftshader"
+      },
+      "docShot": "/agent/repos/cool-tech/apps/mote-planet-lab/docs/mote-planet-lab-unsupported-marbles-1440x900.png",
+      "artShot": "/opt/cursor/artifacts/mote-planet-lab-unsupported-marbles-1440x900.png"
+    }
+  ],
+  "video": {
+    "webm": "/agent/repos/cool-tech/apps/mote-planet-lab/docs/mote-planet-lab-walkthrough.webm",
+    "artWebm": "/opt/cursor/artifacts/mote-planet-lab-walkthrough.webm"
+  },
+  "planetRendered": false
+}

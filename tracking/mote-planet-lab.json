@@ -1,0 +1,31 @@
+{
+  "id": "mote-planet-lab",
+  "title": "Mote Planet Lab",
+  "url": "https://github.com/3merillon/mote",
+  "date": "2026-12-25",
+  "sourceRefs": [
+    "https://github.com/3merillon/mote",
+    "https://mote.gs",
+    "https://x.com/3merillon/status/2134350463088853272"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "30d4bf3f0c1a02922ed5a49c8003cacb84ddb804",
+    "committed": "2026-12-21T14:12:43Z",
+    "license": "MIT",
+    "npmPackage": "none",
+    "note": "Sai scheduled this on Dec 23, 2026 at 12:56 PM IST (\"Schedule both for Friday at 5 pm\") and asked on Dec 25, 2026 to start it right away if it passes the 72h mark."
+  },
+  "verification": {
+    "status": "not-completed",
+    "cause": "limitation on our end",
+    "detail": "Chrome headless SwiftShader WebGPU on the Linux capture VM lacks atomic-vec2u-min-max and texture-formats-tier1; mote shows its unsupported-card page for default, ?room=1, and ?scene=marbles.",
+    "evidence": "apps/mote-planet-lab/docs/SOFTWARE_GPU.md"
+  },
+  "deployment": {
+    "status": "pending",
+    "cloudflarePages": false,
+    "list": "PENDING in scripts/make-index.mjs",
+    "note": "Per Sai's instruction on Dec 25, 2026, marked as a software-GPU limitation on our end, merged anyway, and listed in PENDING, so it is excluded from the Cloudflare Pages deploy."
+  }
+}

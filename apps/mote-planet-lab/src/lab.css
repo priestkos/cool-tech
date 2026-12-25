@@ -1,0 +1,107 @@
+/* Lab strip: top-right so mote's panel (top-left) stays clear at 1440×900 and 390×844. */
+.lab-strip {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  max-inline-size: min(420px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  font: 11px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #c8d0e0;
+  background: rgb(8 10 16 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.lab-strip__title {
+  font: 600 12px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: #e8edf8;
+}
+
+.lab-strip__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.lab-strip__label {
+  color: #8a93a8;
+  margin-inline-end: 2px;
+}
+
+.lab-strip__btn {
+  font: inherit;
+  color: inherit;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 4px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.lab-strip__btn:hover {
+  border-color: #a9cff8;
+  color: #f0f4ff;
+}
+
+.lab-strip a {
+  color: #9ec8f5;
+  text-decoration: none;
+}
+
+.lab-strip a:hover {
+  text-decoration: underline;
+}
+
+.lab-strip a[aria-current='page'] {
+  color: #f0c27a;
+}
+
+.lab-strip__refs {
+  opacity: 0.9;
+  font-size: 10px;
+}
+
+.lab-gpu {
+  position: fixed;
+  z-index: 2;
+  inset-block-end: 10px;
+  inset-inline-start: 10px;
+  max-inline-size: min(520px, calc(100vw - 360px));
+  padding: 6px 10px;
+  font: 10px/1.4 ui-monospace, Consolas, monospace;
+  color: #a6aebf;
+  background: rgb(8 10 16 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.lab-gpu--ok {
+  border-color: rgb(120 200 140 / 0.35);
+  color: #b8e0c4;
+}
+
+.lab-gpu--bad {
+  border-color: rgb(240 150 120 / 0.45);
+  color: #f0c8b8;
+}
+
+@media (max-width: 480px) {
+  .lab-strip {
+    inset-inline: 8px;
+    inset-block-start: auto;
+    inset-block-end: 56px;
+    max-inline-size: none;
+  }
+  .lab-gpu {
+    max-inline-size: calc(100vw - 20px);
+  }
+}
