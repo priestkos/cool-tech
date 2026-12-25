@@ -170,6 +170,30 @@ const UNVERIFIED = [
     reason:
       "Not visually verified on software GPU: headless Chrome SwiftShader WebGPU on our Linux build/capture environment lacks the desktop WebGPU features mote requires (64-bit atomics via atomic-vec2u-min-max, and texture-formats-tier1). The app is static and deploys with the rest.",
   },
+  {
+    slug: "shaders-layer-lab",
+    title: "Shaders Layer Lab",
+    reason:
+      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
+  },
+  {
+    slug: "pascal-building-lab",
+    title: "Pascal Building Lab",
+    reason:
+      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
+  },
+  {
+    slug: "sharingan-hero-gallery",
+    title: "Sharingan Hero Gallery",
+    reason:
+      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
+  },
+  {
+    slug: "stained-glass-vfx-lab",
+    title: "Stained Glass VFX Lab",
+    reason:
+      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
+  },
 ]
 
 const neverdeployedSlugs = new Set(NEVERDEPLOYED.map((item) => item.slug))
