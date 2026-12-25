@@ -170,7 +170,7 @@ export default function App() {
           <div>
             <h1 className="text-lg font-semibold tracking-tight">Eve Agent Lab</h1>
             <p className="text-xs text-muted-foreground">
-              Real <code className="text-foreground">eve@1.0.0</code> · mock model default · Node 24+
+              Real <code className="text-foreground">eve@1.24.0</code> · mock model default · Node 24+
             </p>
           </div>
           <MainBadge status={agent.status} />
@@ -440,7 +440,7 @@ function AboutCard() {
             vercel/eve
           </a>
         </p>
-        <p>Pinned <code>eve@1.0.0</code> (Apache-2.0) and <code>ai@7.0.172</code>.</p>
+        <p>Pinned <code>eve@1.24.0</code> (Apache-2.0) and <code>ai@7.1.17</code>.</p>
       </CardContent>
     </Card>
   );

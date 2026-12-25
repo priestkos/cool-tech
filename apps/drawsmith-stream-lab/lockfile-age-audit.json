@@ -1,6 +1,6 @@
 {
-  "auditedAtUtc": "2026-12-16T22:17:52.276Z",
-  "cutoffUtc": "2026-12-13T22:17:38.631Z",
+  "auditedAtUtc": "2026-12-25T13:16:14.839Z",
+  "cutoffUtc": "2026-12-22T11:29:00.000Z",
   "packageCount": 411,
   "ineligibleCount": 0,
   "allEligible": true,
@@ -1183,8 +1183,8 @@
     },
     {
       "name": "hono",
-      "version": "4.13.24",
-      "published": "2026-12-08T01:17:49.090Z",
+      "version": "4.13.28",
+      "published": "2026-12-22T09:21:13.810Z",
       "eligible": true
     },
     {
@@ -2472,5 +2472,9 @@
       "eligible": true
     }
   ],
-  "ineligible": []
+  "ineligible": [],
+  "bunAudit": {
+    "exitCode": 0,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 366 packages) [106.00ms]"
+  }
 }
