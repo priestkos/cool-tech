@@ -224,7 +224,7 @@ export function OpenBonePlayerLab() {
               OpenBone Player Lab
             </h1>
             <p className="text-xs text-muted-foreground sm:text-sm">
-              Real <code className="text-[0.7rem]">@openbone/player@0.4.13</code> · offline rigs
+              Real <code className="text-[0.7rem]">@openbone/player@0.5.0</code> · offline rigs
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -409,7 +409,7 @@ export function OpenBonePlayerLab() {
                 </Select>
                 {skins.length <= 1 && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Official v0.4.13 examples only ship the default skin.
+                    Official v0.5.0 examples only ship the default skin.
                   </p>
                 )}
               </div>

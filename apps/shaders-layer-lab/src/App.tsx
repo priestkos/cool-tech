@@ -19,7 +19,7 @@ export default function App() {
             <div className="space-y-1">
               <h1 className="text-lg font-semibold tracking-tight">Shaders Layer Lab</h1>
               <p className="text-xs text-muted-foreground">
-                Real <code className="text-[10px]">shaders@5.0.1</code> ·{" "}
+                Real <code className="text-[10px]">shaders@5.1.2</code> ·{" "}
                 <a
                   href="https://github.com/shader-effects-inc/shaders"
                   className="text-primary underline underline-offset-2"
@@ -56,7 +56,7 @@ export default function App() {
         <ShaderPreview layers={lab.stack.layers} />
         <p className="text-[10px] text-muted-foreground">
           Stack order: first layer is the bottom; last is on top. Package pin{" "}
-          <code>shaders@5.0.1</code> · MIT · WebGPU-only renderer.
+          <code>shaders@5.1.2</code> · MIT · WebGPU-only renderer.
         </p>
       </main>
       <CopyJsxDialog open={lab.jsxOpen} onOpenChange={lab.setJsxOpen} jsx={lab.jsxSnippet} />

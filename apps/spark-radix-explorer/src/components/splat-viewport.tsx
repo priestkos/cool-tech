@@ -13,6 +13,7 @@ import { useEffect, useRef } from "react"
 import * as THREE from "three"
 import type { WebGPURenderer } from "three/webgpu"
 import type { SceneSource } from "@/lib/samples"
+import { resolveRadixBackendPreference } from "@/lib/swiftshader-detect"
 import {
   FrameTimeTracker,
   formatBackendLabel,
@@ -199,9 +200,10 @@ export function SplatViewport({
     ;(async () => {
       try {
         callbacksRef.current.onLoading({ active: true, message: "Starting renderer…" })
+        const resolvedBackend = resolveRadixBackendPreference(backendPreference)
         renderer = await createRenderer({
           canvas,
-          backend: backendPreference,
+          backend: resolvedBackend,
         })
         if (disposed) return
 

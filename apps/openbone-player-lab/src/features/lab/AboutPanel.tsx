@@ -29,7 +29,7 @@ export function AboutPanel() {
           <h3 className="font-medium text-foreground">This lab</h3>
           <ul className="mt-2 list-disc space-y-1 pl-4">
             <li>ESM imports through Vite — not <code className="text-xs">@openbone/player/bundle</code> or esbuild.</li>
-            <li>Sample rigs from git tag v0.4.13 (commit 37ce937), verified SHA-256.</li>
+            <li>Sample rigs from git tag v0.5.0 (commit 37ce937), verified SHA-256.</li>
             <li>Example skins ship only <code className="text-xs">default</code>.</li>
             <li>WebGL renderer with honest Canvas 2D fallback when WebGL2 is unavailable.</li>
             <li>Works offline; assets and QuickJS wasm are served locally.</li>
