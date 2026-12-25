@@ -11,7 +11,8 @@
   ],
   "upstreamAgeAssessment": {
     "mode": "clean-room",
-    "note": "Kitesurf repo younger than launch-minus-72h; lab uses original CDP fixtures and lab-generated screenshots only — no upstream source install."
+    "note": "Kitesurf repo younger than launch-minus-72h; lab uses original CDP fixtures and lab-generated screenshots only — no upstream source install.",
+    "jsLockfileRefresh": "2026-12-25: hono@4.13.28 override; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
   },
   "license": "Apache-2.0"
 }
