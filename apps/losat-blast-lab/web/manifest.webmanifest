@@ -1,0 +1,26 @@
+{
+  "id": "/apps/losat-blast-lab/",
+  "name": "LOSAT Blast Lab",
+  "start_url": "/apps/losat-blast-lab/",
+  "display": "standalone",
+  "background_color": "#e9eef3",
+  "theme_color": "#0b3a5e",
+  "icons": [
+    {
+      "src": "/apps/losat-blast-lab/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apps/losat-blast-lab/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apps/losat-blast-lab/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

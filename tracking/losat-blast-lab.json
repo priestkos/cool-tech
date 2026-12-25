@@ -1,0 +1,21 @@
+{
+  "id": "losat-blast-lab",
+  "title": "LOSAT Blast Lab",
+  "url": "https://github.com/satoshikawato/LOSAT",
+  "date": "2026-12-25",
+  "sourceRefs": [
+    "https://github.com/satoshikawato/LOSAT",
+    "https://losat.app",
+    "https://x.com/KawatoSatoshi/status/2135358804850249992"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitTag": null,
+    "gitDescribe": "web-engine-8-g484e9752a",
+    "gitCommit": "484e9752a548086c158d89fe1fb644a37ccfe1c0",
+    "committed": "2026-12-22T06:42:33Z",
+    "license": "MIT",
+    "npm": null,
+    "note": "Sai scheduled LOSAT for Dec 25, 2026 at 6:00 PM IST (\"Schedule both for Dec 25 at 6 pm\") and on Dec 25, 2026 asked to start it right away if it passed the 72h mark (\"Also start the mote and wateryjs and fieryjs and losat builds right away instead of waiting for later, as long as they all pass the 72h mark\")."
+  }
+}
