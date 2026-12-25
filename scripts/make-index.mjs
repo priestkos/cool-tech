@@ -157,6 +157,13 @@ const PENDING = [
     reason:
       "Excluded from Cloudflare Pages deployment because of a verification limitation on our end: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash needs 17-20 sampled fragment textures, so its WebGPU rendering could not be visually verified here.",
   },
+  {
+    group: "process",
+    slug: "mote-planet-lab",
+    title: "Mote Planet Lab",
+    reason:
+      "Excluded from Cloudflare Pages deployment because of a software-GPU verification limitation on our end: headless Chrome SwiftShader WebGPU on our Linux build/capture environment lacks the desktop WebGPU features mote requires (64-bit atomics via atomic-vec2u-min-max, and texture-formats-tier1), so mote shows its unsupported-card page and the planet could not be visually verified here.",
+  },
 ]
 
 const pendingSlugs = new Set(PENDING.map((item) => item.slug))
