@@ -7,8 +7,10 @@
 // JPEG, PNG or WebP; 1280 x 720 (16:9) is the size to aim for. The manifest check refuses a path outside the project or
 // another kind of file; whether the file is there, is really an image and has a sensible size are warnings (project show,
 // doctor), never errors. `daedala project thumbnail --from-page` takes one from the project's page when asked to.
-import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
+import { realpathSync, statSync } from 'node:fs';
 import { extname, isAbsolute, resolve, sep } from 'node:path';
+import { isInside, readPlainRange, realish } from './confine.js';
+import { runBox } from './context.js';
 
 export const THUMB_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
 export const THUMB_SIZE = { width: 1280, height: 720 };
@@ -40,9 +42,10 @@ export function thumbnailShapeProblems(t) {
 }
 
 // format, width and height from an image file's first bytes: { format, width, height } or null when it is not one
+// (file: a real path the caller checked; read as a plain file, never a link, a pipe or a device: confine.js)
 export function imageInfo(file) {
-  let fd, buf;
-  try { fd = openSync(file, 'r'); buf = Buffer.alloc(256 * 1024); buf = buf.subarray(0, readSync(fd, buf, 0, buf.length, 0)); } catch { return null; } finally { if (fd !== undefined) closeSync(fd); }
+  let buf;
+  try { buf = readPlainRange(file, { bytes: 256 * 1024, what: 'The thumbnail', real: true }).buf; } catch { return null; }
   if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.readUInt32BE(4) === 0x0d0a1a0a) return { format: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
   if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
     let i = 2;
@@ -67,13 +70,18 @@ export function imageInfo(file) {
 }
 
 // Everything about a project's thumbnail now: { src, alt, file, exists, format, width, height, bytes, mtime, warnings },
-// or null when the manifest declares none. file is null when the path leaves the project.
+// or null when the manifest declares none. file is null when the path leaves the project. Inside an MCP root (context.js
+// runBox), the picture of a project outside it is not looked at: file null, and a warning that says why.
 export function thumbnailInfo(root, manifest) {
   const spec = thumbnailSpec(manifest);
   if (!spec || typeof spec.src !== 'string') return null;
-  const warnings = [], abs = resolve(root, spec.src);
+  const warnings = [], abs = resolve(root, spec.src), box = runBox();
+  const unseen = why => { warnings.push(why); return { src: spec.src, alt: spec.alt, file: null, exists: false, format: null, width: null, height: null, bytes: null, mtime: null, warnings }; };
+  const boxed = p => { try { return isInside(box, realish(p)); } catch { return false; } };
+  if (box && !boxed(root)) return unseen(`the project is outside this MCP server's root (${box}): its thumbnail is not looked at`);
   let real = abs, inside = abs.startsWith(resolve(root) + sep);
-  try { real = realpathSync(abs); inside = real.startsWith(realpathSync(root) + sep); } catch { /* missing: checked below */ }
+  try { real = realpathSync.native(abs); inside = real.startsWith(realpathSync.native(root) + sep); } catch { /* missing: checked below */ }
+  if (box && inside && !boxed(real)) return unseen(`the thumbnail ${spec.src} is outside this MCP server's root (${box})`);
   const info = { src: spec.src, alt: spec.alt, file: inside ? real : null, exists: false, format: null, width: null, height: null, bytes: null, mtime: null, warnings };
   if (!inside) { warnings.push(`the thumbnail ${spec.src} is outside the project`); return info; }
   let st = null;

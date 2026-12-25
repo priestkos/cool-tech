@@ -50,6 +50,42 @@ The icons' sources, authors and licences, one by one, are in
 [console/src/icons/icons-credits.json](console/src/icons/icons-credits.json). The licence texts for the icons and the
 fonts are in [console/public/licenses](console/public/licenses), which the build copies to `dist/console/licenses`.
 
+## Code ported from other projects
+
+Parts of Daedala's surf, water-forces, wet-sand and wind-wave solvers are ported from Swash, a real-time ocean, surf and
+sand simulation for the browser. Each ported file names what it took, and from which of Swash's files, in its `Origin:`
+header. None of Swash's assets (textures, models, plants) is used.
+
+| project | licence | copyright | source |
+|---|---|---|---|
+| Swash | MIT | 2026 Zicore | https://github.com/Zicore/swash |
+
+Swash's licence:
+
+```text
+MIT License
+
+Copyright (c) 2026 Zicore
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Used to build and test, not shipped
 
 The console is built and tested with TypeScript, Vite, Vitest, Testing Library, happy-dom, Playwright and the React and
@@ -57,6 +93,12 @@ three.js type packages (`console/package.json` devDependencies). None of them is
 
 ## Examples and data
 
-Daedala ships no third-party textures, models or data sets. The example projects' scenes, data and pictures are made
-with Daedala and are covered by its MIT licence. The physics checks compare against published results (cited in each
+Daedala ships no third-party textures or models, and one data set:
+
+| data | what | licence | source |
+|---|---|---|---|
+| The Yale Bright Star Catalogue, 5th revised edition (Hoffleit and Warren 1991) | `src/nodes/stars-bsc.js`: every star's J2000 position, V magnitude and B-V colour, packed by `scripts/stars-bsc.mjs` | public domain (a US government work, from NASA's Astronomical Data Center; catalogue V/50) | https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html |
+
+The proper names of the bright stars in it are the IAU's, and the constellation figures are Daedala's own. The example
+projects' scenes, data and pictures are made with Daedala and are covered by its MIT licence. The physics checks compare against published results (cited in each
 check's comments), not against copied data.

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Static Vite + React lab around vendored **metavert-io/daedala** @ `bee7066` (v0.1.0): scene picker over real upstream hello / growth / destruction / erosion examples, live GPU playback (or baked cache), parameters, transport controls, backend/FPS HUD.
+Static Vite + React lab around vendored **metavert-io/daedala** @ `e667cee` (v0.1.5): scene picker over real upstream hello / growth / destruction / erosion examples, live GPU playback (or baked cache), parameters, transport controls, backend/FPS HUD.
 
 ## MVP
 
@@ -13,7 +13,7 @@ Static Vite + React lab around vendored **metavert-io/daedala** @ `bee7066` (v0.
 
 ## Stack
 
-Bun, Vite 7.3.8, React 19, Tailwind/shadcn; vendored Daedala `src/` + three.js 0.187.0 from npm.
+Bun, Vite 8.4.5, React 19, Tailwind/shadcn; vendored Daedala `src/` + three.js 0.187.0 from npm.
 
 ## Deferred
 

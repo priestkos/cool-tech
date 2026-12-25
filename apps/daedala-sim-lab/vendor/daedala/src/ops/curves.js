@@ -1,5 +1,6 @@
 // Curves: resample polylines by length, optionally smoothed as subdivision (B-spline) curves.
 import { Geometry } from '../geo/geometry.js';
+import { GEO_LIMITS, nodeMemory, plannedFits } from '../geo/limits.js';
 
 // Uniform cubic B-spline through control values (dim numbers per point): open curves keep their end points (ends tripled),
 // loops wrap around. Returns dense samples, `per` per span.
@@ -53,10 +54,11 @@ function at(vals, dim, cum, stations) {
   }
   return out;
 }
-// Where the points go: n even segments, or as many even segments as make them about `len` long.
-function stations(L, n, len) {
-  const m = n || Math.max(1, Math.round(L / len));
-  return Array.from({ length: m + 1 }, (_, i) => L * i / m);
+// Where the points go: n even segments, or as many even segments as make them about `len` long (on mem, the node's account).
+function stations(L, n, len, mem) {
+  const m = n || Math.max(1, Math.round(L / len)), out = mem.alloc(Array, m + 1, "a curve's stations");
+  for (let i = 0; i <= m; i++) out[i] = L * i / m;
+  return out;
 }
 
 const resample = {
@@ -65,7 +67,7 @@ const resample = {
   inputs: { min: 1, max: 1 },
   settings: {
     length: { type: 'number', default: 0.1, min: 1e-6, doc: 'About how long each segment is, in metres: the curve is cut into the whole number of even segments nearest that length.' },
-    segments: { type: 'int', default: 0, min: 0, doc: 'A fixed number of segments per curve instead of a length (0 = use length).' },
+    segments: { type: 'int', default: 0, min: 0, max: GEO_LIMITS.points, doc: 'A fixed number of segments per curve instead of a length (0 = use length).' },
     shape: { type: 'enum', values: ['straight', 'interpolate', 'bspline'], default: 'straight', doc: 'straight: the polyline as it is. interpolate: a Catmull-Rom curve through every point. bspline: a cubic B-spline (subdivision) curve that passes near the points and rounds corners off more; open curves keep their ends.' },
   },
   example: "g.resample('shore', outline, { length: 0.12, shape: 'interpolate' })",
@@ -73,7 +75,11 @@ const resample = {
   cook(ctx, [src], s) {
     const attrs = src.points.names().filter(a => src.points.get(a).type === 'f32' && a !== 'P').map(a => src.points.get(a));
     const dim = 3 + attrs.reduce((t, a) => t + a.size, 0);
-    const pts = [], polys = [];
+    const pts = [], polys = [], mem = ctx.alloc ? ctx : nodeMemory(ctx.limits, 'resample');
+    // (a curve's points, copied into a plain array one curve at a time: the most one has, counted once)
+    let most = 0; for (let p = 0; p < src.primCount; p++) most = Math.max(most, src.primStart[p + 1] - src.primStart[p]);
+    mem.reserve(2 * most, `a curve's points (a plain array: ${most}, the most one has)`);
+    let planned = 0;
     for (let p = 0; p < src.primCount; p++) {
       const a = src.primStart[p], b = src.primStart[p + 1];
       let ids = Array.from(src.vertPoint.subarray(a, b));
@@ -84,7 +90,11 @@ const resample = {
       for (const id of ids) { for (let c = 0; c < 3; c++) ctrl.push(src.P[id * 3 + c]); for (const at of attrs) for (let c = 0; c < at.size; c++) ctrl.push(at.data[id * at.size + c]); }
       let dense = s.shape === 'bspline' ? bspline(ctrl, dim, loop, 16) : s.shape === 'interpolate' ? catmullRom(ctrl, dim, loop, 16) : ctrl.slice();
       if (s.shape === 'straight' && loop) for (let c = 0; c < dim; c++) dense.push(ctrl[c]);
-      const cum = arcLength(dense, dim), st = stations(cum[cum.length - 1], s.segments, s.length), n = st.length - 1;
+      const cum = arcLength(dense, dim), L = cum[cum.length - 1];
+      // (the points every curve so far makes, held to the node's limits before this one's are made)
+      planned += (s.segments || Math.max(1, Math.round(L / s.length))) + 1;
+      plannedFits(ctx.limits, { points: planned, values: planned * dim }, `resample (${planned} points so far)`);
+      const st = stations(L, s.segments, s.length, mem), n = st.length - 1;
       const out = at(dense, dim, cum, st);
       const base = pts.length / dim, count = loop ? n : n + 1;
       for (let i = 0; i < count; i++) for (let c = 0; c < dim; c++) pts.push(out[i * dim + c]);

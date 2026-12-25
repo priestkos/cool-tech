@@ -1,38 +1,40 @@
 {
  "kind": "rigid",
  "format": "u16",
+ "normals": "rigid",
+ "stride": 1,
  "frames": 121,
  "fps": 30,
  "W": 48,
  "H": 121,
  "rowsPerFrame": 1,
  "count": 24,
- "points": 2840,
+ "points": 2411,
  "pieces": 24,
  "lo": [
   -1.48324,
-  0.1223544,
-  -0.8987404
+  0.1215988,
+  -0.8221753
  ],
  "hi": [
-  1.045516,
-  3.98476,
-  0.5999274
+  1.049842,
+  4.005851,
+  0.6031727
  ],
  "loop": "clamp",
  "sphere": {
   "center": [
-   -0.2576079,
-   2.153356,
-   -0.01911718
+   -0.2534019,
+   2.153359,
+   0.01145887
   ],
-  "radius": 2.872963
+  "radius": 2.863602
  },
  "bytes": 46464,
  "error": {
-  "max": 0.00006165,
-  "mean": 0.00002153,
-  "rigidFit": 0.000001912
+  "max": 0.00006147,
+  "mean": 0.00002071,
+  "rigidFit": 0.000001962
  },
  "version": 1,
  "generator": "daedala-vat",
@@ -40,26 +42,26 @@
  "buffers": {
   "P": {
    "offset": 0,
-   "length": 8520
+   "length": 7233
   },
   "N": {
-   "offset": 34080,
-   "length": 8520
+   "offset": 28932,
+   "length": 7233
   },
   "index": {
-   "offset": 68160,
-   "length": 16752
+   "offset": 57864,
+   "length": 14178
   },
   "piece": {
-   "offset": 135168,
-   "length": 2840
+   "offset": 114576,
+   "length": 2411
   },
   "pivot": {
-   "offset": 146528,
-   "length": 8520
+   "offset": 124220,
+   "length": 7233
   },
   "data": {
-   "offset": 180608,
+   "offset": 153152,
    "length": 23232
   }
  }

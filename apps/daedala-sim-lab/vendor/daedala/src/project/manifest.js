@@ -1,17 +1,25 @@
 // The project manifest: daedala.json at a project's root says what the project is, where its scenes are, which bakes it
 // runs and what they write, its params file and its page. The rules are schema/daedala.schema.json's, checked here by hand
 // (no dependency); a broken manifest is a DaedalaError 'bad_manifest' listing every problem with its path.
-import { existsSync, readFileSync, writeFileSync, renameSync, statSync } from 'node:fs';
+// daedala.json (and package.json, for inferManifest) is read where it really is: inside the project's real folder, links
+// followed, and through MCP inside the server's root, a plain file of at most 4 MB (confine.js readFileIn). One that is a
+// link out of the project is 'bad_manifest', and nothing of the file it leads to is read.
+import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, parse as parsePath } from 'node:path';
 import { DaedalaError } from '../errors.js';
+import { fileIn, namedIn, readFileIn, readJsonInOrNull } from './confine.js';
+import { writeFileExclusive } from '../cache/writer.js';
 import { parseRange, satisfies } from './semver.js';
-import { expandGlobs, globProblem } from './glob.js';
+import { SKIP_DIRS, expandGlobs, globProblem } from './glob.js';
 import { thumbnailShapeProblems } from './thumbnail.js';
 
 export const MANIFEST = 'daedala.json';
+export const MANIFEST_MAX = 4 * 1024 * 1024;
 export const DEFAULTS = Object.freeze({ scenes: ['scenes/**/*.ts'], bakes: [], outputs: [], params: 'daedala.params.json' });
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
-const TOP = ['$schema', 'name', 'title', 'description', 'scenes', 'bakes', 'outputs', 'params', 'page', 'daedala', 'plugins', 'thumbnail', 'cache'];
+const TOP = ['$schema', 'name', 'title', 'description', 'edition', 'scenes', 'bakes', 'outputs', 'params', 'page', 'daedala', 'plugins', 'thumbnail', 'cache'];
+// (editions: project/edition.js, which reads this file; kept here as a number so the manifest needs nothing else)
+const LATEST_EDITION_CHECKED = 3;
 const BAKE = ['name', 'run', 'outputs', 'scenes', 'doc'];
 const PAGE = ['dev', 'preview', 'url', 'run', 'shot', 'build', 'dist', 'entry'];
 
@@ -33,6 +41,12 @@ export function findProjectRoot(start) {
 const isDir = p => { try { return statSync(p).isDirectory(); } catch { return false; } };
 // a path that leaves the project: absolute (/x, \\x, C:x) or with a .. segment (either slash)
 const outside = p => /^[\\/]/.test(p) || /^[A-Za-z]:/.test(p) || p.split(/[\\/]/).includes('..');
+// a page's dist or entry that names a folder a page is never served from: a dot folder or file (.git, .daedala, .env...),
+// or node_modules, anywhere on its way. A manifest travels between machines, so its text is read the same on every one:
+// node_modules in any case, wherever the volume it is checked on tells cases apart (confine.js namedIn adds the
+// spellings a volume that ignores case matches)
+const SKIP_LOWER = new Set([...SKIP_DIRS].map(s => s.toLowerCase()));
+export const hiddenPageSegment = p => String(p).split(/[\\/]/).find(s => (s.startsWith('.') && s !== '.') || namedIn(SKIP_DIRS, s) || SKIP_LOWER.has(s.toLowerCase())) ?? null;
 
 // Every problem with a manifest object: [{ path, message }]. Empty when it is good.
 export function validateManifest(m) {
@@ -79,8 +93,11 @@ export function validateManifest(m) {
       if (!PAGE.includes(k)) bad(`page.${k}`, `unknown field '${k}' in page (fields: ${PAGE.join(', ')})`);
       else if (typeof v !== 'string') bad(`page.${k}`, `page.${k} must be a string`);
       else if ((k === 'dist' || k === 'entry') && outside(v)) bad(`page.${k}`, `page.${k} '${v}' must stay inside the project (no leading / or ..)`);
+      else if ((k === 'dist' || k === 'entry') && hiddenPageSegment(v)) bad(`page.${k}`, `page.${k} '${v.slice(0, 200)}' names '${hiddenPageSegment(v).slice(0, 64)}': a page is never served from a dot folder or file, node_modules, .git or .daedala`);
     }
   }
+  // edition: which edition of Daedala's defaults the scenes are written against (project/edition.js); none is edition 1
+  if (m.edition !== undefined && !(Number.isInteger(m.edition) && m.edition >= 1 && m.edition <= LATEST_EDITION_CHECKED)) bad('edition', `edition must be a whole number from 1 to ${LATEST_EDITION_CHECKED} (the editions this Daedala knows), got ${JSON.stringify(m.edition)}`);
   if (m.daedala !== undefined && (typeof m.daedala !== 'string' || !parseRange(m.daedala))) bad('daedala', `daedala must be a semver range such as "^0.1.0", got ${JSON.stringify(m.daedala)}`);
   // cache: { maxSize }: the cap on .daedala/cache (a size such as "5G", or "off"); DAEDALA_CACHE_MAX overrides it
   if (m.cache !== undefined) {
@@ -113,8 +130,14 @@ export function withDefaults(m) {
 export function readManifest(dir) {
   const root = resolve(dir), file = join(root, MANIFEST);
   if (!existsSync(file)) throw new DaedalaError('no_manifest', `${root} has no ${MANIFEST}.`, { hint: 'Write one with `daedala init --manifest <dir>`.' });
+  let text;
+  try { text = readFileIn(root, MANIFEST, { what: `The project's ${MANIFEST}`, code: 'bad_manifest', max: MANIFEST_MAX, hint: `${MANIFEST} is a plain file in the project, not a link to a file elsewhere.` }); } catch (e) {
+    if (e instanceof DaedalaError) { e.details = { ...(e.details ?? {}), file }; throw e; }
+    throw new DaedalaError('bad_manifest', `${file} could not be read (${e.code ?? e.message}).`, { details: { file } });
+  }
+  if (text === null) throw new DaedalaError('no_manifest', `${root} has no ${MANIFEST}.`, { hint: 'Write one with `daedala init --manifest <dir>`.' });
   let raw;
-  try { raw = JSON.parse(readFileSync(file, 'utf8')); } catch (e) {
+  try { raw = JSON.parse(text); } catch (e) {
     throw new DaedalaError('bad_manifest', `${file} is not valid JSON: ${e.message}`, { hint: 'Fix the JSON; schema/daedala.schema.json in the daedala package describes the fields.', details: { file } });
   }
   const problems = validateManifest(raw);
@@ -131,9 +154,10 @@ export function versionCheck(manifest, have) {
 export function writeManifest(dir, m) {
   const problems = validateManifest(m);
   if (problems.length) throw new DaedalaError('bad_manifest', `The manifest is not valid: ${problems.map(p => p.message).join('; ')}`, { details: { problems } });
-  const file = join(resolve(dir), MANIFEST), tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(m, null, 2) + '\n');
-  renameSync(tmp, file);
+  // in the folder where it really is, the name never followed (confine.js fileIn), written by an exclusive temporary file
+  // checked once made and renamed over the manifest (a link there is replaced, never written through)
+  const file = fileIn(resolve(dir), MANIFEST, { what: "The project's daedala.json", code: 'bad_manifest', real: false });   // (real: false: the project's folder as named, resolved here for the first time)
+  writeFileExclusive(file, JSON.stringify(m, null, 2) + '\n', { real: true });
   return file;
 }
 
@@ -141,8 +165,8 @@ export function writeManifest(dir, m) {
 // preview), and the scenes folder.
 export function inferManifest(dir, { daedalaVersion } = {}) {
   const root = resolve(dir);
-  let pkg = {};
-  try { pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')); } catch { /* none */ }
+  let pkg = readJsonInOrNull(root, 'package.json', { what: 'package.json' });
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) pkg = {};
   const name = String(pkg.name ?? root.split(/[\\/]/).pop()).toLowerCase().replace(/^@[^/]+\//, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^[^a-z0-9]+/, '') || 'project';
   const m = { name };
   if (pkg.description) m.description = pkg.description;

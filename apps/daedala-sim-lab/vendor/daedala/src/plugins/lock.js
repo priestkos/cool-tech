@@ -13,11 +13,12 @@
 // review), and what Daedala writes there (.daedala, out). The loader refuses to import a module from .git, .daedala or
 // out inside a pinned plugin (load.js), and a pinned plugin may hold no symbolic link that leads out of what is hashed.
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, statSync, writeFileSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { closeSync, existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, readSync, rmSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DaedalaError } from '../errors.js';
 import { daedalaHome, ensureHome } from '../project/home.js';
-import { confine, readPlainFile } from '../project/confine.js';
+import { confine, fileIn, inRealFolder, namedIn, openPlainFile, readJsonIn, readPlainFile, realPath } from '../project/confine.js';
+import { writeFileExclusive } from '../cache/writer.js';
 
 export const LOCKFILE = 'daedala.plugins.json';
 export const LOCK_VERSION = 1;
@@ -30,8 +31,11 @@ export const SKIP_DIRS = new Set(['.git', 'node_modules', '.daedala', 'out', '.D
 // Not part of what an op cooks to (left out of the cache identity, still in the integrity hash): docs, tests, checks.
 const NOT_CODE = (rel) => /(^|\/)(test|tests|checks|docs|examples)\//.test(rel) || /\.(md|markdown|txt)$/i.test(rel) || /(^|\/)LICEN[CS]E[^/]*$/i.test(rel) || /\.(test|spec)\.[cm]?[jt]s$/.test(rel);
 
-// Hash a plugin's folder (or its one file): every file's sha256 by its path. Symbolic links are hashed as their target
-// text, never followed. Returns { integrity: 'sha256-<base64>', codeHash: '<16 hex>', files: { path: hex }, links: [...] }.
+// Hash a plugin's folder (or its one file): every file's sha256 by its path. Symbolic links inside it are hashed as their
+// target text, never followed; the plugin itself being a link is refused unless links: 'allow' (a project's own plugin, which
+// the loader checks where it really is), when it is followed. Each file is opened as a plain file (no pipe or device, never
+// waited on) and counted against HASH_LIMITS from its size before a byte of it is read, then streamed into its hash, so a
+// huge file costs nothing but the refusal. Returns { integrity: 'sha256-<base64>', codeHash: '<16 hex>', files: { path: hex }, links: [...] }.
 // A link that leads out of what is hashed (out of the plugin's real folder, into one of the folders skipped here, to
 // nothing, or round in a loop) would let the code that runs change while the hash stays the same: such a plugin is
 // refused ('plugin_symlink') unless links: 'allow' (a project's own plugins, which are not pinned by a hash).
@@ -52,22 +56,22 @@ export function hashPlugin(path, { links: linkRule = 'refuse' } = {}) {
     if (count > HASH_LIMITS.files || bytes > HASH_LIMITS.bytes) throw new DaedalaError('plugin_too_large', `${path} holds more than ${count > HASH_LIMITS.files ? `${HASH_LIMITS.files} files` : `${HASH_LIMITS.bytes >> 20} MB`}: that is not a plugin folder.`, { hint: 'Check the plugin\'s path (and subdir) in daedala.plugins.json.' });
   };
   if (st.isFile()) {
-    files[path.split(/[\\/]/).pop()] = sha256hex(readFileSync(path));
+    files[path.split(/[\\/]/).pop()] = hashFile(lst.isSymbolicLink() ? realPath(path) : inRealFolder(path), tally);
   } else {
-    const rootReal = realpathSync(path);
+    const rootReal = realPath(path);
     const walk = dir => {
       for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
         if (SKIP_DIRS.has(e.name)) continue;
-        const f = join(dir, e.name), rel = relative(path, f).split(sep).join('/');
+        const f = join(dir, e.name), rel = relative(rootReal, f).split(sep).join('/');
         if (e.isSymbolicLink()) {
           const target = readlinkSync(f);
           files[rel] = sha256hex(`symlink:${target}`);
           links.push({ path: rel, target, escapes: linkEscapes(f, rootReal) });
         } else if (e.isDirectory()) walk(f);
-        else if (e.isFile()) { const data = readFileSync(f); tally(data.length); files[rel] = sha256hex(data); }
+        else if (e.isFile()) files[rel] = hashFile(f, tally);
       }
     };
-    walk(path);
+    walk(rootReal);
   }
   const out = links.filter(x => x.escapes);
   if (out.length && linkRule !== 'allow') {
@@ -84,12 +88,25 @@ export function hashPlugin(path, { links: linkRule = 'refuse' } = {}) {
 // the hash skips?
 function linkEscapes(link, rootReal) {
   let real;
-  try { real = realpathSync(link); } catch { return true; }
+  try { real = realPath(link); } catch { return true; }
   const rel = relative(rootReal, real);
   if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return !!rel;
-  return rel.split(sep).some(s => SKIP_DIRS.has(s));
+  // (into a skipped folder by any spelling of its name the file system matches: confine.js namedIn)
+  return rel.split(sep).some(s => namedIn(SKIP_DIRS, s));
 }
 const sha256hex = d => createHash('sha256').update(d).digest('hex');
+// one plain file's sha256, its size counted (tally) before it is read, read in pieces of 1 MB
+const CHUNK = Buffer.allocUnsafe(1 << 20);
+function hashFile(f, tally) {
+  // (f is a real path: the plugin's real folder walked, or its one file in its real folder; still that once open)
+  const { fd, size } = openPlainFile(f, { code: 'plugin_unreadable', what: 'A plugin file', real: true });
+  try {
+    tally(size);
+    const h = createHash('sha256');
+    for (let at = 0, n; at < size && (n = readSync(fd, CHUNK, 0, Math.min(CHUNK.length, size - at), at)) > 0; at += n) h.update(CHUNK.subarray(0, n));
+    return h.digest('hex');
+  } finally { closeSync(fd); }
+}
 const isLink = p => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
 
 // Which files differ between two hashPlugin().files maps.
@@ -109,7 +126,7 @@ export function readLock(root) {
   const hint = 'daedala.plugins.json is a plain file at the project\'s root (committed with the project), not a link to a file elsewhere.';
   const at = confine(root, file, { what: 'The plugin lockfile', code: 'bad_lockfile', hint });
   let lock;
-  try { lock = JSON.parse(readPlainFile(at, { max: 16 * 1024 * 1024, code: 'bad_lockfile', what: 'The plugin lockfile' })); } catch (e) {
+  try { lock = JSON.parse(readPlainFile(at, { max: 16 * 1024 * 1024, code: 'bad_lockfile', what: 'The plugin lockfile', real: true })); } catch (e) {
     if (e instanceof DaedalaError) throw e;
     throw new DaedalaError('bad_lockfile', `${file} is not valid JSON: ${e.message}`, { hint: 'Fix it by hand, or restore it from version control.' });
   }
@@ -121,29 +138,29 @@ export function readLock(root) {
 export function writeLock(root, lock) {
   const plugins = {};
   for (const k of Object.keys(lock.plugins).sort()) plugins[k] = sortKeys(lock.plugins[k]);
-  writeJSON(join(root, LOCKFILE), { lockfileVersion: LOCK_VERSION, plugins });
+  writeProjectJSON(root, LOCKFILE, { lockfileVersion: LOCK_VERSION, plugins }, 'The plugin lockfile', 'bad_lockfile');
 }
 
 // daedala.json may list the project's plugins (names, or { name, namespaced? }): read here, and kept in step by add and remove.
+// (the project's own daedala.json only: inside it, links followed, a plain file of at most 4 MB; confine.js)
+const readOwnManifest = root => readJsonIn(root, 'daedala.json', { what: "The project's daedala.json", code: 'bad_manifest', max: 4 * 1024 * 1024 });
 export function readManifestPlugins(root) {
-  const file = join(root, 'daedala.json');
-  if (!existsSync(file)) return null;
   try {
-    const m = JSON.parse(readFileSync(file, 'utf8'));
+    const m = readOwnManifest(root);
+    if (m === null) return null;
     return Array.isArray(m.plugins) ? m.plugins.map(p => (typeof p === 'string' ? { name: p } : p)).filter(p => p && typeof p.name === 'string') : [];
   } catch { return null; }
 }
 
 export function updateManifestPlugins(root, fn) {
-  const file = join(root, 'daedala.json');
-  if (!existsSync(file)) return false;
   let m;
-  try { m = JSON.parse(readFileSync(file, 'utf8')); } catch { return false; }
+  try { m = readOwnManifest(root); } catch { return false; }
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
   const list = Array.isArray(m.plugins) ? m.plugins : [];
   const next = fn(list);
   if (JSON.stringify(next) === JSON.stringify(list)) return false;
   if (next.length) m.plugins = next; else delete m.plugins;
-  writeJSON(file, m);
+  writeProjectJSON(root, 'daedala.json', m, "The project's daedala.json", 'bad_manifest');
   return true;
 }
 
@@ -191,6 +208,27 @@ export const storeDir = () => join(daedalaHome(), 'plugins');
 // The store folder of a git source at a commit: <store>/git/<the URL as one folder name>/<commit>. The name is one path
 // segment of safe characters; a URL that would make it empty, '.' or '..' gets a name from its hash instead, so no URL
 // leads out of the store.
+// A git source's subdir inside a checkout in the store: a real folder of the repository, reached through no symbolic link
+// (a link would let the pinned commit stand for files elsewhere on this machine), its real path inside the checkout's. The
+// checkout itself when there is no subdir. Checked when a source is fetched and again every time a lock entry is located
+// (load.js locate): a lockfile can name any subdir of any checkout already in the store. Throws 'bad_source'.
+export function storeSubdir(base, subdir, label = base) {
+  if (!subdir) return base;
+  const bad = why => new DaedalaError('bad_source', `${label}: subdir '${subdir}' ${why}.`, { hint: 'Give a folder of the repository itself, not a link.' });
+  if (typeof subdir !== 'string' || isAbsolute(subdir) || subdir.split(/[\\/]/).includes('..')) throw bad('leaves the repository');
+  let p = base;
+  for (const seg of subdir.split(/[\\/]/).filter(Boolean)) {
+    p = join(p, seg);
+    let st;
+    try { st = lstatSync(p); } catch { throw bad('is not in it'); }
+    if (st.isSymbolicLink()) throw bad('passes through a symbolic link');
+  }
+  let real, top;
+  try { real = realPath(p); top = realPath(base); } catch { throw bad('is not in it'); }
+  if (!(real === top || real.startsWith(top + sep))) throw bad('leads out of the repository');
+  return p;
+}
+
 export function storePathFor(url, commit) {
   if (typeof commit !== 'string' || !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) throw new DaedalaError('bad_source', `'${String(commit).slice(0, 80)}' is not a commit id.`);
   let clean = String(url).replace(/^git\+/, '').replace(/^[a-z]+:\/\//, '').replace(/^git@([^:]+):/, '$1/').replace(/\.git$/, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+/, '').slice(0, 120);
@@ -205,13 +243,17 @@ function sortKeys(v) {
   return v;
 }
 
-// Write JSON atomically. mode: for a private file (the trust store): the file gets it, and a folder made for it 0700.
+// A project's own JSON file (its lockfile, its daedala.json), named directly in its folder: the folder where it really is,
+// the name never followed (confine.js fileIn), written by an exclusive temporary file checked once made and renamed over
+// the name, so a link there is replaced, never written through (cache/writer.js writeFileExclusive real).
+function writeProjectJSON(root, name, value, what, code) {
+  writeFileExclusive(fileIn(root, name, { what, code, real: false }), JSON.stringify(value, null, 2) + '\n', { real: true });   // (real: false: the project's folder as its caller named it, resolved here for the first time)
+}
+// Write JSON atomically: Daedala's own files in its home (made 0700). mode: for a private file (the trust store), the
+// file's. By an exclusive temporary file at a name no one can guess, renamed over it: never through a link, never a
+// temporary file another writer shares; the home named from its setting and resolved here, the first time.
 export function writeJSON(file, value, { mode } = {}) {
-  if (mode) ensureHome();
-  mkdirSync(dirname(file), { recursive: true, ...(mode ? { mode: 0o700 } : {}) });
-  const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n', mode ? { mode } : undefined);
-  if (mode) chmodSync(tmp, mode);
-  renameSync(tmp, file);
+  ensureHome();
+  writeFileExclusive(fileIn(dirname(file), basename(file), { what: 'A file in Daedala\'s home', box: null, real: false }), JSON.stringify(value, null, 2) + '\n', { real: true, ...(mode ? { mode } : {}) });
 }
 

@@ -3,11 +3,11 @@
  "fps": 15,
  "frames": 121,
  "pieces": 1809,
- "verts": 326057,
- "tris": 270590,
- "dust": 17655,
- "dust_release": 6425,
- "dust_impact": 11230,
+ "verts": 296135,
+ "tris": 245468,
+ "dust": 17946,
+ "dust_release": 6515,
+ "dust_impact": 11431,
  "params": {
   "piecesPerStone": 8,
   "boulderSpeed": 31,
@@ -47,7 +47,7 @@
    3.2899999618530273
   ]
  ],
- "broken": 408,
+ "broken": 402,
  "field": [
   {
    "vertex": 0,
@@ -120,5 +120,5 @@
   "field_nrm": "i8 x4",
   "field_idx": "u16 per stone (meta.field)"
  },
- "bytes": 14262410
+ "bytes": 13307318
 }

@@ -14,7 +14,7 @@
 // (a plugin with its own copy would make Geometry a different class). Pages and scripts import a plugin's page modules as
 // 'daedala:<plugin>/solvers/<name>' (and nodes/); in Node that resolves through the active set, in Vite through
 // daedala/vite.
-import { existsSync, readdirSync, readFileSync, statSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire, registerHooks } from 'node:module';
 import { dirname, extname, isAbsolute, join, parse as parsePath, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,10 +22,12 @@ import { DaedalaError } from '../errors.js';
 import { satisfies } from '../project/semver.js';
 import { definePlugin, PLUGIN, PLUGIN_NAME } from './define.js';
 import { activeSet, getCoreSet, setActiveSet, isDefaultActive } from './set.js';
-import { assertRunnable, projectTrust, changesText } from '../project/trust.js';
-import { runBox } from '../project/context.js';
-import { realish } from '../project/confine.js';
-import { SKIP_DIRS, hashPlugin, isTrusted, readLock, readManifestPlugins, readTrust, LOCKFILE, storePathFor } from './lock.js';
+import { assertRunnable, projectTrust, changesText, runnableProblem } from '../project/trust.js';
+import { rootReal, runBox } from '../project/context.js';
+import { loadingNow, inSealedLoad } from '../project/loading.js';
+import { LATEST_EDITION } from '../project/edition.js';
+import { confine, namedIn, nameKey, readJsonInOrNull, realish, realPath } from '../project/confine.js';
+import { SKIP_DIRS, hashPlugin, isTrusted, readLock, readManifestPlugins, readTrust, LOCKFILE, storePathFor, storeSubdir } from './lock.js';
 
 const SELF_URL = new URL('../index.js', import.meta.url).href;
 export const DAEDALA_ROOT = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
@@ -42,14 +44,20 @@ const pluginRoots = new Set();   // file URLs (ending in /) of folders holding p
 // the hash by design.
 const pinnedRoots = [];
 // what the integrity hash leaves out (lock.js SKIP_DIRS: .git, node_modules, .daedala, out, .DS_Store), one set for every check
+// (a folder's name as the file system would match it: on macOS and Windows OUT is out; confine.js namedIn)
 const UNHASHED = SKIP_DIRS;
-const unhashedPath = rel => rel.split(sep).some(s => UNHASHED.has(s));
+const unhashedPath = rel => rel.split(sep).some(s => namedIn(UNHASHED, s));
+const isNodeModules = s => nameKey(s) === 'node_modules';
 let hooked = false;
 export function installHooks() {
   if (hooked) return;
   hooked = true;
   registerHooks({
     resolve(spec, ctx, next) {
+      // (the set of the load resolving this import, when one is: these hooks run in the import's own async context)
+      // A page module named this way is one the set declares, inside its own plugin's folder and, for a pinned plugin,
+      // a file its hash covers (confinedResolver, when the set was made): a pinned plugin importing one reaches what the
+      // project chose to run, as a scene does, and its own imports are checked against its own plugin (checkPinnedImport)
       if (spec.startsWith('daedala:')) {
         const m = activeSet()?.module(spec.slice(8));
         if (m) return { url: pathToFileURL(m.file).href, shortCircuit: true, format: undefined };
@@ -73,9 +81,10 @@ function addRoot(dir, kind) {
     if (real && !pinnedRoots.some(x => x.path === real)) pinnedRoots.push({ path: real, file: statSync(real).isFile() });
   }
 }
-const safeReal = p => { try { return realpathSync(p); } catch { return null; } };
+const safeReal = p => { try { return realPath(p); } catch { return null; } };
 // is this path (links followed as far as it exists) outside the MCP server's root?
-const outsideBox = (box, p) => !isInside(realish(box), realish(p));
+// (a path whose links do not resolve, a loop, is outside: refused)
+const outsideBox = (box, p) => { try { return !isInside(rootReal(box), realish(p)); } catch { return true; } };
 const isInside = (root, p) => { const r = relative(root, p); return r === '' || (!!r && r !== '..' && !r.startsWith(`..${sep}`) && !isAbsolute(r)); };
 // A module a pinned plugin's code imports must be one its hash covers, Daedala's own, or an npm dependency.
 let daedalaReal = null;
@@ -84,7 +93,7 @@ let daedalaReal = null;
 const bareSpec = s => typeof s === 'string' && !/^(\.{1,2}(\/|$)|\/|[A-Za-z][A-Za-z0-9+.-]*:)/.test(s);
 function checkPinnedImport(url, parentURL, spec) {
   let file, parent;
-  try { file = realpathSync(fileURLToPath(url)); parent = realpathSync(fileURLToPath(parentURL)); } catch { return; }
+  try { file = realPath(fileURLToPath(url)); parent = realPath(fileURLToPath(parentURL)); } catch { return; }
   daedalaReal ??= safeReal(DAEDALA_ROOT) ?? DAEDALA_ROOT;
   const elsewhereOk = isInside(daedalaReal, file) || (bareSpec(spec) && file.split(sep).includes('node_modules'));
   for (const root of pinnedRoots) {
@@ -98,7 +107,7 @@ function checkPinnedImport(url, parentURL, spec) {
     // in .git, .daedala, out or .DS_Store
     if (isInside(root.path, file)) {
       const segs = relative(root.path, file).split(sep);
-      if (segs.some(s => UNHASHED.has(s) && s !== 'node_modules') || (segs.includes('node_modules') && !bareSpec(spec))) throw unhashed(file, root.path);
+      if (segs.some(s => namedIn(UNHASHED, s) && !isNodeModules(s)) || (segs.some(isNodeModules) && !bareSpec(spec))) throw unhashed(file, root.path);
       continue;
     }
     // outside its folder: a file its hash never saw (../helper.js, a path elsewhere, the rest of a repository's checkout)
@@ -123,10 +132,20 @@ export function findRoot(start) {
   }
 }
 
+// The project (or plugin) folder a command works on through MCP may not be outside the server's root: null then, as for no
+// project at all (a project above the root lends it no plugins). Every reader of a project's plugins starts here.
+export function pluginRootOf(start, { box = runBox() } = {}) {
+  const root = findRoot(start);
+  if (box && root && outsideBox(box, root)) return null;
+  return root;
+}
+
+// A folder's own package.json: inside the folder where it really is (links followed), a plain file of at most 4 MB
+// (confine.js); null when there is none, or it is not that. Not boxed by an MCP root here: the callers decide which
+// folders may be looked at (planFor boxes the project and its path and npm plugins; git plugins are in Daedala's store).
 export function readPackage(dir) {
-  const f = join(dir, 'package.json');
-  if (!existsSync(f)) return null;
-  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+  const pkg = readJsonInOrNull(dir, 'package.json', { what: 'package.json', box: null });
+  return pkg && typeof pkg === 'object' && !Array.isArray(pkg) ? pkg : null;
 }
 
 export const isPluginPackage = pkg => !!pkg && (/^(@[^/]+\/)?daedala-plugin-/.test(pkg.name ?? '') || !!pkg.daedala?.plugin);
@@ -180,10 +199,11 @@ export function locateNpm(root, name) {
   }
 }
 
-// Where a lock entry's files are on this machine.
+// Where a lock entry's files are on this machine. A git entry's subdir must be a real folder of the checkout in the store,
+// reached through no link (lock.js storeSubdir: 'bad_source' otherwise); a checkout not fetched yet is its path (missing).
 export function locate(entry, root) {
   const s = entry.source ?? {};
-  if (s.type === 'git') return join(storePathFor(s.url, s.commit), s.subdir ?? '');
+  if (s.type === 'git') { const store = storePathFor(s.url, s.commit); return existsSync(store) ? storeSubdir(store, s.subdir, sourceLabel(s)) : join(store, s.subdir ?? ''); }
   if (s.type === 'npm') return locateNpm(root, s.package);
   if (s.type === 'path') return resolve(root, s.path);
   return null;
@@ -205,19 +225,41 @@ export function sourceLabel(s) {
 export function planFor(root, { box = runBox() } = {}) {
   const plan = { root, entries: [], pending: [], expected: [], namespaced: new Set() };
   if (!root) return plan;
+  // through MCP, a project outside the server's root has nothing to show or load (pluginRootOf)
+  if (box && outsideBox(box, root)) return plan;
   const pkg = readPackage(root);
   if (isPluginPackage(pkg) && pkg.name !== 'daedala') {
     const { entry, problem } = entryInfo(root);
     plan.entries.push(entry ? { kind: 'self', dir: root, entry, status: 'ok', source: { type: 'self', path: '.' } } : { kind: 'self', dir: root, status: 'broken', problem: problem ?? noEntry(root) });
   }
-  const pdir = join(root, 'plugins');
-  if (existsSync(pdir) && statSync(pdir).isDirectory()) {
+  // the project's plugins/ folder where it really is: inside the project (a link out of it lends the project nothing)
+  let pdir = null;
+  if (existsSync(join(root, 'plugins')) && statSync(join(root, 'plugins')).isDirectory()) {
+    try { pdir = confine(root, 'plugins', { what: "The project's plugins folder", box: null }); } catch (err) {
+      plan.entries.push({ kind: 'project', status: 'broken', source: { type: 'project', path: 'plugins' }, problem: { code: err.code, message: err.message, hint: 'A project\'s own plugins are folders (or files) in its plugins/ folder, inside the project: make plugins/ a plain folder.' } });
+    }
+  }
+  if (pdir) {
     for (const e of readdirSync(pdir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       if (e.name.startsWith('.') || e.name.startsWith('_')) continue;
-      const p = join(pdir, e.name);
+      const p = join(root, 'plugins', e.name);
       if (e.isFile() && !FILE_EXT.includes(extname(e.name))) continue;
       if (!e.isFile() && !e.isDirectory() && !e.isSymbolicLink()) continue;
-      const { entry, problem } = entryInfo(p), source = { type: 'project', path: `plugins/${e.name}` };
+      const source = { type: 'project', path: `plugins/${e.name}` };
+      // where it really is, before anything of it is read (its package.json, its entry): through MCP inside the server's
+      // root; a link to somewhere else is that place's code, not looked into unless that place may run (assertRunnable)
+      const stop = (status, problem) => plan.entries.push({ kind: 'project', status, source, problem });
+      if (box && outsideBox(box, p)) { stop('broken', { code: 'outside_root', message: `${source.path} leads outside this MCP server's root (${box}), so it is not looked at or loaded through MCP.`, hint: 'Keep a project\'s plugins inside it, or use the command line.' }); continue; }
+      let at = null;
+      try { at = realish(p); } catch (err) { stop('broken', { code: err.code ?? 'bad_link', message: err.message, hint: err.hint }); continue; }
+      if (!isInside(realish(root), at)) {
+        const why = runnableProblem(at, { what: 'its plugins', box });
+        if (why) { stop(['project_untrusted', 'project_changed'].includes(why.code) ? 'untrusted' : 'broken', { code: why.code, message: `${source.path} is a link to ${at}, outside the project: ${why.message}`, hint: why.hint }); continue; }
+      }
+      if (!existsSync(p)) { stop('broken', { code: 'plugin_missing', message: `${source.path} is a link to ${at}, which is not there.`, hint: 'Remove the link, or put the plugin there.' }); continue; }
+      let info;
+      try { info = entryInfo(p); } catch (err) { stop('broken', { code: err.code ?? 'bad_plugin', message: String(err.message ?? err) }); continue; }
+      const { entry, problem } = info;
       plan.entries.push(entry ? { kind: 'project', dir: p, entry, status: 'ok', source } : { kind: 'project', dir: p, status: 'broken', source, problem: problem ?? noEntry(p) });
     }
   }
@@ -230,6 +272,18 @@ export function planFor(root, { box = runBox() } = {}) {
       const problem = { code: t.state === 'changed' ? 'project_changed' : 'project_untrusted', message: t.state === 'changed' ? `${root} changed since you trusted it (${changesText(t.changes)}): its own plugins do not load until you trust it again.` : `${root} is not trusted on this machine: its own plugins do not load.`, hint: `See what it runs and trust it: daedala project trust ${root} (or in the console).` };
       for (const e of own) { e.status = 'untrusted'; e.problem = problem; delete e.entry; }
     }
+    // each one where it really is (links followed), as the import will be checked (assertRunnable): through MCP inside the
+    // server's root, and in a project trusted here (a folder in plugins/ that is a link to somewhere else is that place's
+    // code, not this project's). Anything that would not import is not looked at, hashed or shown as ok either.
+    for (const e of own) {
+      if (e.status !== 'ok') continue;
+      if (box && (outsideBox(box, e.dir) || outsideBox(box, e.entry))) {
+        Object.assign(e, { status: 'broken', problem: { code: 'outside_root', message: `${e.source?.path ?? e.dir} leads to ${realish(e.entry)}, outside this MCP server's root (${box}), so it is not looked at or loaded through MCP.`, hint: 'Keep a project\'s plugins inside it, or use the command line.' } });
+        delete e.entry; delete e.dir; continue;
+      }
+      const why = runnableProblem(e.entry, { what: 'its plugins', box });
+      if (why) { Object.assign(e, { status: ['project_untrusted', 'project_changed'].includes(why.code) ? 'untrusted' : 'broken', problem: { code: why.code, message: why.message, hint: why.hint } }); delete e.entry; }
+    }
   }
   const manifest = readManifestPlugins(root) ?? [];
   for (const m of manifest) { plan.expected.push(m.name); if (m.namespaced) plan.namespaced.add(m.name); }
@@ -237,7 +291,13 @@ export function planFor(root, { box = runBox() } = {}) {
   for (const [name, l] of Object.entries(lock.plugins).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const bad = badEntry(name, l);
     if (bad) { plan.entries.push({ kind: l?.source?.type ?? 'unknown', name, status: 'broken', lock: l, source: l?.source, problem: { code: 'bad_lockfile', message: `${LOCKFILE}: plugin '${name}' ${bad}.`, hint: 'Restore the lockfile from version control, or remove the entry and add the plugin again.' } }); continue; }
-    const dir = locate(l, root), e = { kind: l.source?.type ?? 'unknown', name, dir, lock: l, source: l.source };
+    let dir;
+    try { dir = locate(l, root); } catch (err) {
+      if (!(err instanceof DaedalaError)) throw err;
+      plan.entries.push({ kind: l.source?.type ?? 'unknown', name, status: 'broken', lock: l, source: l.source, problem: { code: err.code, message: err.message, hint: err.hint } });
+      continue;
+    }
+    const e = { kind: l.source?.type ?? 'unknown', name, dir, lock: l, source: l.source };
     if (l.namespaced) plan.namespaced.add(name);
     // through MCP, a plugin the lockfile finds on this machine by a path (a path entry, an npm package in a node_modules
     // folder) must really be inside the server's root: one outside it is neither looked for, hashed nor loaded (git
@@ -309,8 +369,15 @@ export function entryError(e, root) {
 // ------------------------------------------------------------------ loading
 // The plugin set for the project holding `start` (a folder or a file). strict: any plugin that cannot load is an error
 // (what scenes get); otherwise it is recorded in set.problems and left out (what list, show, find and doctor want).
-export async function loadPluginSet(start, opts = {}) { return build(findRoot(start), opts, importAsync); }
-export function loadPluginSetSync(start, opts = {}) { return build(findRoot(start), opts, importSync); }
+// In a sealed load (project/loading.js inSealedLoad): a plugin's entry module, and what it imports or builds as it loads,
+// sees the core's plugins alone (its daedala:<plugin>/... imports, activeSet, the ops of a graph it builds, which never
+// reach for the working folder's), the newest edition, and no params file or --set values. Never the load that asked for
+// the set (a scene that loads another project's scene lends that project's plugins nothing of its own), nor the plugins
+// the process chose, nor the project the working folder is in. (The newest edition, as for a file in no project: what
+// a plugin builds as it loads belongs to none, and is built the same whichever project's set loads it first.)
+const sealed = fn => inSealedLoad({ plugins: getCoreSet(), edition: LATEST_EDITION }, fn);
+export async function loadPluginSet(start, opts = {}) { return sealed(() => build(pluginRootOf(start), opts, importAsync)); }
+export function loadPluginSetSync(start, opts = {}) { return sealed(() => build(pluginRootOf(start), opts, importSync)); }
 
 const req = createRequire(import.meta.url);
 async function importAsync(file) { return import(pathToFileURL(file).href); }
@@ -400,19 +467,21 @@ export function confinedResolver(dir, entry, name = dir, { pinned = false } = {}
 }
 
 // ------------------------------------------------------------------ activation
-// Make a project's plugins the ones graphs are built against: loadGraph does this for the scene's project. Scripts that
-// build graphs themselves (bake scripts) call `await usePlugins()` (the project holding the working folder) or
-// usePlugins(dir) first. Returns the set.
+// Make a project's plugins the ones graphs built in code are built against, for the process. Scripts that build graphs
+// themselves (bake scripts) call `await usePlugins()` (the project holding the working folder) or usePlugins(dir) first.
+// (A scene loadGraph loads is built against its own project's, held for that load only: project/loading.js.) Returns the
+// set.
 export async function usePlugins(start = process.cwd(), opts) {
   const set = await loadPluginSet(start, opts);
   setActiveSet(set);
   return set;
 }
 
-// graph() calls this when an op is unknown and nothing has chosen a project yet: the working folder's project, once.
+// graph() calls this when an op is unknown and nothing has chosen a project yet: the working folder's project, once. Never
+// inside a load: its scene's ops are its own project's, which the load holds (project/loading.js).
 let autoTried = false;
 export function autoActivate() {
-  if (autoTried || !isDefaultActive()) return false;
+  if (autoTried || !isDefaultActive() || loadingNow()?.plugins) return false;
   autoTried = true;
   const set = loadPluginSetSync(process.cwd());
   if (set === getCoreSet()) return false;
