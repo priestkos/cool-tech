@@ -1,1 +1,10 @@
-{"id": "bklit", "title": "Bklit (open-source React chart kit via the shadcn registry)", "url": "https://x.com/uixmat/status/2115528918748774462", "date": "2026-10-30"}
+{
+  "id": "bklit",
+  "title": "Bklit (open-source React chart kit via the shadcn registry)",
+  "url": "https://x.com/uixmat/status/2115528918748774462",
+  "date": "2026-10-30",
+  "upstreamAgeAssessment": {
+    "pinnedCommit": "2dbc18a08e57d273603d05591f86029f5e445078",
+    "commitAtUtc": "2026-12-21T10:22:19Z"
+  }
+}

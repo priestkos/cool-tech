@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
+import { GRID_SPOKE_SPRING, GRID_SPOKE_STAGGER_S } from "./animation";
 import { radarCssVars, useRadarStable } from "./radar-context";
 
 export interface RadarAxisProps {
@@ -30,7 +31,7 @@ export function RadarAxis({
         const targetY = radius * Math.sin(angle);
 
         return (
-          <motion.line
+          <m.line
             animate={{ x2: targetX, y2: targetY }}
             initial={animate ? { x2: 0, y2: 0 } : { x2: targetX, y2: targetY }}
             key={`axis-${metric.key}`}
@@ -38,11 +39,8 @@ export function RadarAxis({
             strokeOpacity={strokeOpacity}
             strokeWidth={1}
             transition={{
-              type: "spring",
-              stiffness: 80,
-              damping: 15,
-              mass: 1,
-              delay: animate ? axisBaseDelay + i * 0.05 : 0,
+              ...GRID_SPOKE_SPRING,
+              delay: animate ? axisBaseDelay + i * GRID_SPOKE_STAGGER_S : 0,
             }}
             x1={0}
             y1={0}
