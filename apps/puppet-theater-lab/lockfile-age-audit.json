@@ -1,6 +1,7 @@
 {
-  "auditedAtUtc": "2026-12-16T22:18:06.193Z",
-  "cutoffUtc": "2026-12-13T22:17:54.490Z",
+  "auditedAtUtc": "2026-12-25T13:52:20.468Z",
+  "cutoffUtc": "2026-12-22T11:29:00.000Z",
+  "cutoffRule": "published strictly before cutoffUtc",
   "packageCount": 404,
   "ineligibleCount": 0,
   "allEligible": true,
@@ -1147,8 +1148,8 @@
     },
     {
       "name": "hono",
-      "version": "4.13.24",
-      "published": "2026-12-08T01:17:49.090Z",
+      "version": "4.13.28",
+      "published": "2026-12-22T09:21:13.810Z",
       "eligible": true
     },
     {
