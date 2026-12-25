@@ -42,6 +42,7 @@
   },
   "overrides": {
     "cross-spawn": "7.1.1",
+    "hono": "4.13.28",
     "@ts-morph/common": {
       "minimatch": "11.0.10"
     },

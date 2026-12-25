@@ -12,8 +12,8 @@ export default function App() {
         <h1 className="text-lg font-semibold tracking-tight md:text-xl">ExcaliFlow Flow Lab</h1>
         <p className="max-w-3xl text-xs text-muted-foreground">
           Offline shell around the real ExcaliFlow studio (awesome-llm-apps{" "}
-          <code className="text-[10px]">fba2c90c</code>) · templates · flow modes · multi-canvas tabs · PNG/WebM export ·
-          zero runtime CDN.
+          <code className="text-[10px]">25204d2c</code>) · flow modes · multi-canvas tabs · Ghost Tab AI · PNG/WebM export ·
+          zero runtime font CDN.
         </p>
       </header>
 

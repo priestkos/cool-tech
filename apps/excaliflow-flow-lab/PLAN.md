@@ -2,7 +2,7 @@
 
 ## Goal
 
-Offline lab embedding the real ExcaliFlow single-file engine (`awesome-llm-apps` commit `fba2c90c`) in a Bun + Vite + React + shadcn shell, with local fonts only.
+Offline lab embedding the real ExcaliFlow single-file engine (`awesome-llm-apps` commit `25204d2c`) in a Bun + Vite + React + shadcn shell, with local fonts only.
 
 ## MVP scope
 

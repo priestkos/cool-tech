@@ -6,8 +6,8 @@ const LINKS = [
     href: "https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow",
   },
   {
-    label: "Pinned upstream commit fba2c90c",
-    href: "https://github.com/Shubhamsaboo/awesome-llm-apps/commit/fba2c90c568b3a61d8080be5cee38ed6908d8779",
+    label: "Pinned upstream commit 25204d2c",
+    href: "https://github.com/Shubhamsaboo/awesome-llm-apps/commit/25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d",
   },
   {
     label: "Saboo post (ExcaliFlow)",
@@ -29,13 +29,12 @@ export function AboutPanel() {
         <p>
           Independent offline demo lab — not affiliated with Shubham Saboo or the awesome-llm-apps maintainers. The
           renderer is the real ExcaliFlow single-file engine from commit{" "}
-          <code className="text-[10px] text-foreground">fba2c90c568b3a61d8080be5cee38ed6908d8779</code> (Apache-2.0).
-          Commit <code className="text-[10px] text-foreground">afec4664</code> (Nov 29 MCP App / AI proxy) was
-          intentionally unused.
+          <code className="text-[10px] text-foreground">25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d</code> (Apache-2.0,
+          2026-12-20).
         </p>
         <p>
           Fonts were vendored locally; only CDN / Google Fonts URLs in <code className="text-[10px]">index.html</code>{" "}
-          were rewritten. Engine logic, templates, animation loop, tabs, and export buttons are unchanged.
+          were rewritten. The `mcp-app/` subtree from upstream was not copied — this lab does not embed the MCP shell.
         </p>
         <ul className="list-inside list-disc space-y-1">
           {LINKS.map((link) => (
@@ -51,7 +50,7 @@ export function AboutPanel() {
             </li>
           ))}
         </ul>
-        <p>See README and THIRD_PARTY_LICENSES for hashes, package ages, and font notices.</p>
+        <p>See README, UPSTREAM.md, and THIRD_PARTY_LICENSES for hashes, package ages, and font notices.</p>
       </CardContent>
     </Card>
   )

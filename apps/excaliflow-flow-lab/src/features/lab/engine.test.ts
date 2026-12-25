@@ -14,24 +14,24 @@ function sha256File(file: string) {
 
 const PINNED_FILES: Record<string, { bytes: number; sha256: string }> = {
   "index.pristine.html": {
-    bytes: 213804,
-    sha256: "b1ae6a5a1d163542318176d6d16393d0f3c090a7f47377e85338e7b4bd4e81e5",
+    bytes: 368696,
+    sha256: "2e32f567dbec724694d7cf21399bfa7ef5b9f2d59c587a4a6bb4732dc2e63ce9",
   },
   "verify.js": {
-    bytes: 26181,
-    sha256: "010baf1bb9f9d9b3738327650dd38ac67f5ce924cf086796e8238a4e31cdb0eb",
+    bytes: 42397,
+    sha256: "a93978c2672201b7b9137bedb720858c67d1b911d3e12cd8ba890ded913db5ed",
   },
   "README.md": {
-    bytes: 3712,
-    sha256: "0579ee57bd5a69d0cdba23012721c996f55d45677eaa3564e36dc165bcbb09b1",
+    bytes: 10670,
+    sha256: "76e1ec170acd6def1b115d6aa773a15ae24d5973e1711137784678f330e8814c",
   },
   "package.json": {
-    bytes: 316,
-    sha256: "4c36a35767138c8ad321a6cc63cdafe60f4b4b3a6f51619563e29c4e2ddf0c98",
+    bytes: 349,
+    sha256: "3f788d0de5697f7d6ce1b0720a783eb07333adfc970233c00eb0d17b44d37e6e",
   },
   "server.js": {
-    bytes: 3047,
-    sha256: "15bdd8649faedce483fd5947ce51d8d3b5dc7c64656f066e0e196d3f2436e337",
+    bytes: 12709,
+    sha256: "39dc0b48a23a3c4b8905c89ccd4898e512b762f8a8ec05d47fa631688f212f01",
   },
 }
 
@@ -42,7 +42,7 @@ const FONT_SHA: Record<string, string> = {
   "fonts/excalidraw/Cascadia.woff2": "6d27c0474bb6c7922911f90ae811918f6be943005f1c4a6ec0e5b70a2bfddf16",
 }
 
-describe("Vendored ExcaliFlow engine at fba2c90c", () => {
+describe("Vendored ExcaliFlow engine at 25204d2c", () => {
   for (const [rel, meta] of Object.entries(PINNED_FILES)) {
     test(`${rel} matches upstream hash`, () => {
       const file = path.join(ENGINE, rel)
@@ -53,23 +53,16 @@ describe("Vendored ExcaliFlow engine at fba2c90c", () => {
 
   test("rewritten index.html keeps official markers and drops CDNs", () => {
     const html = readFileSync(path.join(ENGINE, "index.html"), "utf8")
-    const templates = [
-      "AI Agent Swarm",
-      "How Browsers Work",
-      "RAG Pipeline",
-      "Microservices",
-    ]
-    for (const t of templates) {
-      expect(html).toContain(`data-template="${t}"`)
-    }
     for (const mode of ["comets", "pulses", "neon", "dashed"]) {
       expect(html).toContain(`data-flow-mode="${mode}"`)
     }
     expect(html).toContain('id="btnSavePng"')
     expect(html).toContain('id="btnRecordVideo"')
-    expect(html).toContain('id="addCanvasTabBtn"')
+    expect(html).toContain('id="bottomAddTabBtn"')
+    expect(html).toContain('id="bottomForkTabBtn"')
     expect(html).not.toMatch(/esm\.sh|unpkg\.com|fonts\.googleapis|fonts\.gstatic/)
     expect(html).toContain("./fonts/google/fonts.css")
+    expect(html).not.toContain("templatesDropdown")
   })
 
   test("vendored excalidraw fonts match SHA-256", () => {

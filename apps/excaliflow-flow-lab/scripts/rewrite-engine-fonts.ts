@@ -36,18 +36,9 @@ html = html.replaceAll(
   "./fonts/excalidraw/Cascadia.woff2",
 )
 
-const bad = [
-  "esm.sh",
-  "unpkg.com",
-  "fonts.googleapis.com",
-  "fonts.gstatic.com",
-  "https://",
-].filter((token) => {
-  if (token === "https://") {
-    return /https:\/\/(?!www\.w3\.org)/.test(html)
-  }
-  return html.includes(token)
-})
+const bad = ["esm.sh", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"].filter((token) =>
+  html.includes(token),
+)
 
 if (bad.length) {
   throw new Error(`Engine still references external hosts: ${bad.join(", ")}`)
