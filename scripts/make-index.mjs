@@ -3,14 +3,18 @@
 //
 //   node scripts/make-index.mjs <site-dir> [status.tsv]
 //
-// Apps that call a server API this site does not host are left out of the list
-// and shown under "Not yet deployed" instead. Keep PENDING in sync with that
-// reality: an app belongs here only while its page cannot work on a static host.
+// Apps that call a server API this site does not host, or that cannot be
+// published as a static Pages file, are left out of the list and shown under
+// "Never deployed" instead. Keep NEVERDEPLOYED in sync with that reality.
+//
+// Static apps that build and deploy normally but could not be visually verified
+// on software GPU are listed in UNVERIFIED. They stay in the live list with an
+// "Unverified" note and are never skipped by the site build.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-// Apps whose runtime needs a server or a non-browser process.
-const PENDING = [
+// Apps whose runtime needs a server or a non-browser process, or that exceed Pages limits.
+const NEVERDEPLOYED = [
   {
     group: "workers",
     slug: "openui-agent-ui",
@@ -150,30 +154,34 @@ const PENDING = [
     reason:
       "Runs the vendored MIT cal-data-audit/anagram Ettin 400M detector on Python 3.11+ / PyTorch CPU behind POST /api/analyze; first run downloads ~1.58 GB Hugging Face weights at runtime.",
   },
+]
+
+// Static apps that deploy with the rest but were not visually verified on software GPU.
+const UNVERIFIED = [
   {
-    group: "process",
     slug: "swash-beach-lab",
     title: "Swash Beach Lab",
     reason:
-      "Excluded from Cloudflare Pages deployment because of a verification limitation on our end: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash needs 17-20 sampled fragment textures, so its WebGPU rendering could not be visually verified here.",
+      "Not visually verified on software GPU: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash needs 17-20 sampled fragment textures. The app is static and deploys with the rest.",
   },
   {
-    group: "process",
     slug: "mote-planet-lab",
     title: "Mote Planet Lab",
     reason:
-      "Excluded from Cloudflare Pages deployment because of a software-GPU verification limitation on our end: headless Chrome SwiftShader WebGPU on our Linux build/capture environment lacks the desktop WebGPU features mote requires (64-bit atomics via atomic-vec2u-min-max, and texture-formats-tier1), so mote shows its unsupported-card page and the planet could not be visually verified here.",
+      "Not visually verified on software GPU: headless Chrome SwiftShader WebGPU on our Linux build/capture environment lacks the desktop WebGPU features mote requires (64-bit atomics via atomic-vec2u-min-max, and texture-formats-tier1). The app is static and deploys with the rest.",
   },
 ]
 
-const pendingSlugs = new Set(PENDING.map((item) => item.slug))
+const neverdeployedSlugs = new Set(NEVERDEPLOYED.map((item) => item.slug))
+const unverifiedSlugs = new Set(UNVERIFIED.map((item) => item.slug))
 const siteDir = process.argv[2]
-if (siteDir === "--pending-slugs") {
-  console.log([...pendingSlugs].join("\n"))
+// --pending-slugs is kept as a backwards-compatible alias for --neverdeployed-slugs.
+if (siteDir === "--neverdeployed-slugs" || siteDir === "--pending-slugs") {
+  console.log([...neverdeployedSlugs].join("\n"))
   process.exit(0)
 }
 if (!siteDir) {
-  console.error("usage: node scripts/make-index.mjs <site-dir> [status.tsv] | --pending-slugs")
+  console.error("usage: node scripts/make-index.mjs <site-dir> [status.tsv] | --neverdeployed-slugs")
   process.exit(1)
 }
 
@@ -221,17 +229,22 @@ const built = existsSync(appsDir)
   ? readdirSync(appsDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(join(appsDir, entry.name, "index.html")))
       .map((entry) => entry.name)
-      .filter((slug) => !pendingSlugs.has(slug))
+      .filter((slug) => !neverdeployedSlugs.has(slug))
       .map((slug) => ({ slug, title: titleFor(slug) }))
       .sort((a, b) => a.title.localeCompare(b.title))
   : []
 
+const unverifiedNote =
+  ' <span class="unverified">Unverified</span> <span class="unverified-note">Not visually verified on software GPU.</span>'
 const list = built
-  .map((app) => `<li><a href="/apps/${app.slug}/">${app.title}</a></li>`)
+  .map(
+    (app) =>
+      `<li><a href="/apps/${app.slug}/">${app.title}</a>${unverifiedSlugs.has(app.slug) ? unverifiedNote : ""}</li>`,
+  )
   .join("\n")
 
 const group = (kind) =>
-  PENDING.filter((item) => item.group === kind)
+  NEVERDEPLOYED.filter((item) => item.group === kind)
     .map((item) => `    <dt><code>${item.slug}</code></dt>\n    <dd>${item.reason}</dd>`)
     .join("\n")
 
@@ -251,6 +264,8 @@ code{overflow-wrap:anywhere}
 ul{columns:2;column-gap:32px;padding-left:20px}
 li{break-inside:avoid;margin:10px 0}
 a{color:#165ccc}
+.unverified{font-size:12px;color:#6b7280;border:1px solid #d1d5db;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.unverified-note{font-size:13px;color:#6b7280}
 @media(max-width:600px){ul{columns:1}}
 </style>
 </head>
@@ -260,9 +275,9 @@ a{color:#165ccc}
 <ul>
 ${list}
 </ul>
-<section id="not-yet-deployed" aria-labelledby="pending-heading">
-  <h2 id="pending-heading">Not yet deployed</h2>
-  <p>All ${published} playgrounds above are live. The ${PENDING.length} apps below are excluded from this deployment because they need runtime support or are not ready for static hosting. Listing them here does not enable them or any paid services.</p>
+<section id="never-deployed" aria-labelledby="never-deployed-heading">
+  <h2 id="never-deployed-heading">Never deployed</h2>
+  <p>All ${published} playgrounds above are live. The ${NEVERDEPLOYED.length} apps below are excluded from this deployment because they rely on a backend, a local runtime, or a paid Workers plan rather than a static page, or cannot be published within Pages file limits. Listing them here does not enable them or any paid services.</p>
   <h3>Can become static with a Workers function</h3>
   <dl>
 ${group("workers")}
@@ -278,4 +293,4 @@ ${group("process")}
 `
 
 writeFileSync(join(siteDir, "index.html"), html)
-console.log(`index.html: ${published} live, ${PENDING.length} pending`)
+console.log(`index.html: ${published} live, ${NEVERDEPLOYED.length} never deployed`)
