@@ -1,0 +1,197 @@
+{
+  "scenes": [
+    {
+      "id": "campfire",
+      "mean": 38.58398885611275,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "embers",
+      "mean": 27.05883316945264,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "brazier",
+      "mean": 38.308095706325794,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "barrel",
+      "mean": 29.873025237627008,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "torch",
+      "mean": 27.90214683710259,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "sconce",
+      "mean": 26.120304818092432,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "stove",
+      "mean": 28.514355948869223,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "spark",
+      "mean": 31.142461488036712,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "match",
+      "mean": 50.605457227138636,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "lighter",
+      "mean": 52.11602753195674,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "candle",
+      "mean": 39.50211406096362,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "lamp",
+      "mean": 53.66447066535562,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "gas",
+      "mean": 37.43418551294658,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "balloon",
+      "mean": 81.37735168797116,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "wall",
+      "mean": 42.85103244837759,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "forest",
+      "mean": 40.28638151425762,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "city",
+      "mean": 41.449524745984924,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "dragon",
+      "mean": 47.9613405440839,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "magic",
+      "mean": 40.249475581776466,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "forge",
+      "mean": 31.85986561783022,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "forging",
+      "mean": 26.674959029826287,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "temper",
+      "mean": 32.87563094067519,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "weld",
+      "mean": 45.012258275975086,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "melt",
+      "mean": 39.483038348082594,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "cast",
+      "mean": 28.878171091445427,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "lava",
+      "mean": 41.709668960996396,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "magma",
+      "mean": 45.68657817109145,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "ash",
+      "mean": 56.79275647328745,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "afterburner",
+      "mean": 44.86356932153392,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "methalox",
+      "mean": 40.98492297607342,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "vacuum",
+      "mean": 38.79006882989184,
+      "failedRequests": [],
+      "ok": true
+    },
+    {
+      "id": "hall",
+      "mean": 40.37918715175352,
+      "failedRequests": [],
+      "ok": true
+    }
+  ],
+  "allOk": true
+}

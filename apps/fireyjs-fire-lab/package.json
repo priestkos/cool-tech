@@ -1,0 +1,22 @@
+{
+  "name": "fireyjs-fire-lab",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "capture": "bun run scripts/capture-verification.ts",
+    "audit:scenes": "bun run scripts/visit-all-scenes.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "vite": "8.4.5"
+  }
+}

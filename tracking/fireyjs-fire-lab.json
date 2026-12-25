@@ -1,0 +1,20 @@
+{
+  "id": "fireyjs-fire-lab",
+  "title": "FireyJS Fire Lab",
+  "url": "https://github.com/maxliebscher/FireyJS",
+  "date": "2026-12-25",
+  "sourceRefs": [
+    "https://github.com/maxliebscher/FireyJS",
+    "https://maxliebscher.github.io/FireyJS/",
+    "https://x.com/maxliebscher/status/2135092911377363241"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitTag": null,
+    "gitCommit": "93a4c301167d8f60d8373032b76059d18e4183ad",
+    "committed": "2026-12-21T18:07:45Z",
+    "license": "MIT",
+    "npm": null,
+    "note": "Sai approved this on Dec 24, 2026 (\"Schedule both for Dec 25 at 6 pm\") and asked on Dec 25, 2026 to start it right away if it passes the 72h mark."
+  }
+}

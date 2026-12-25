@@ -1,0 +1,40 @@
+#cooltech-credit {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: min(14rem, 42vw);
+  font: 500 11px/1.35 system-ui, "Segoe UI", sans-serif;
+  color: #e8d4b8cc;
+  text-shadow: 0 1px 3px #000c;
+}
+#cooltech-credit strong {
+  font-size: 12px;
+  color: #fff1d2e0;
+  letter-spacing: -0.02em;
+}
+#cooltech-credit code {
+  font-size: 10px;
+  color: #ffcf88cc;
+}
+#cooltech-credit a {
+  pointer-events: auto;
+  color: #ffb347;
+  text-decoration: none;
+}
+#cooltech-credit a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  #cooltech-credit {
+    font-size: 10px;
+    max-width: 9.5rem;
+  }
+  #cooltech-credit span {
+    display: none;
+  }
+}
