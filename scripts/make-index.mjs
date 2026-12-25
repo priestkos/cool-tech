@@ -154,6 +154,150 @@ const NEVERDEPLOYED = [
     reason:
       "Runs the vendored MIT cal-data-audit/anagram Ettin 400M detector on Python 3.11+ / PyTorch CPU behind POST /api/analyze; first run downloads ~1.58 GB Hugging Face weights at runtime.",
   },
+  {
+    group: "excluded",
+    slug: "agent-desktop-tree-lab",
+    title: "Agent Desktop Tree Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "anatomy-machine-lab",
+    title: "Anatomy Machine Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "asog-player-lab",
+    title: "ASOG Player Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "astryx-agent-ui-lab",
+    title: "Astryx Agent UI Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "benchup-board-lab",
+    title: "BenchUp Board Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "bobine-media-lab",
+    title: "Bobine Media Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "motion-previs-stage-lab",
+    title: "ComfyUI Motion Previs Studio",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "cve-triage",
+    title: "CVE Triage Desk",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "diagram-design-lab",
+    title: "diagram-design Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "bottle-studio-lab",
+    title: "Bottle Studio Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "glass-logo-reveal",
+    title: "Glass Logo Reveal",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "glorpies-agent-roster",
+    title: "Glorpies Agent Roster",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "kitesurf-cdp-lab",
+    title: "Kitesurf CDP Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "mirage-terminal-lab",
+    title: "Mirage Terminal Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "opencrawl-board-lab",
+    title: "OpenCrawl Board Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "openvector-trace-lab",
+    title: "OpenVector Trace Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "panelo-agent-dashboard",
+    title: "vite-scaffold",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "pele-diagram-race",
+    title: "Pele Diagram Race",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "threert-scene-lab",
+    title: "ThreeRT Scene Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "screenshot-to-tokens-lab",
+    title: "Screenshot to Tokens Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "recreate-aaa-replay-lab",
+    title: "Recreate-AAA Replay Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "vybbench-lab",
+    title: "VybBench Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "spark-radix-explorer",
+    title: "Spark Radix Explorer",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "reverb-voice-lab",
+    title: "Reverb Voice Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
 ]
 
 // Static apps that deploy with the rest but were not visually verified on software GPU.
@@ -301,7 +445,7 @@ ${list}
 </ul>
 <section id="never-deployed" aria-labelledby="never-deployed-heading">
   <h2 id="never-deployed-heading">Never deployed</h2>
-  <p>All ${published} playgrounds above are live. The ${NEVERDEPLOYED.length} apps below are excluded from this deployment because they rely on a backend, a local runtime, or a paid Workers plan rather than a static page, or cannot be published within Pages file limits. Listing them here does not enable them or any paid services.</p>
+  <p>All ${published} playgrounds above are live. The ${NEVERDEPLOYED.length} apps below are excluded from this deployment: some need a backend, a local runtime, or a paid Workers plan rather than a static page; some cannot be published within Pages file limits; and some were removed from deployment by the maintainer. Listing them here does not enable them or any paid services.</p>
   <h3>Can become static with a Workers function</h3>
   <dl>
 ${group("workers")}
@@ -311,6 +455,10 @@ ${group("workers")}
 ${group("process")}
   </dl>
   <p><strong>Paying for standard Workers alone will not make these apps work unchanged.</strong> They need a compatible execution service, potentially paid; container compatibility has not been established. No paid backend has been activated for this site.</p>
+  <h3>Excluded from deployment by maintainer</h3>
+  <dl>
+${group("excluded")}
+  </dl>
 </section>
 </body>
 </html>
