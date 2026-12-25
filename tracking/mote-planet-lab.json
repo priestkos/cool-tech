@@ -21,5 +21,11 @@
     "cause": "limitation on our end",
     "detail": "Chrome headless SwiftShader WebGPU on the Linux capture VM lacks atomic-vec2u-min-max and texture-formats-tier1; mote shows its unsupported-card page for default, ?room=1, and ?scene=marbles.",
     "evidence": "apps/mote-planet-lab/docs/SOFTWARE_GPU.md"
+  },
+  "deployment": {
+    "status": "pending",
+    "cloudflarePages": false,
+    "list": "PENDING in scripts/make-index.mjs",
+    "note": "Per Sai's instruction on Dec 25, 2026, marked as a software-GPU limitation on our end, merged anyway, and listed in PENDING, so it is excluded from the Cloudflare Pages deploy."
   }
 }
