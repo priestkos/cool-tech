@@ -53,7 +53,8 @@ function rejectUnsafeWrite(req: IncomingMessage): { status: number; message: str
 export function createRelayLabApiMiddleware(): Connect.NextHandleFunction {
   return async (req, res, next) => {
     const url = req.url ?? ""
-    if (!url.startsWith("/api/lab")) {
+    const pathname = url.split("?")[0] ?? url
+    if (!pathname.startsWith("/api/lab")) {
       next()
       return
     }
@@ -67,12 +68,12 @@ export function createRelayLabApiMiddleware(): Connect.NextHandleFunction {
     }
 
     try {
-      if (req.method === "GET" && url === "/api/lab/state") {
+      if (req.method === "GET" && pathname === "/api/lab/state") {
         sendJson(res, 200, { ok: true, ...sessionManager.snapshot() })
         return
       }
 
-      if (req.method === "GET" && url === "/api/lab/frame.png") {
+      if (req.method === "GET" && pathname === "/api/lab/frame.png") {
         const bytes = await sessionManager.screenshotBytes()
         if (!bytes) {
           sendJson(res, 503, { ok: false, message: "Not connected" })

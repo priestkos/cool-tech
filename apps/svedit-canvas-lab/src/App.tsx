@@ -20,7 +20,7 @@ export function App() {
       <header className="lab-header">
         <div>
           <p className="font-semibold text-sm tracking-tight">Svedit Canvas Lab</p>
-          <p className="text-muted-foreground text-xs">@svedit/react 0.16.0 — in-place canvas editing</p>
+          <p className="text-muted-foreground text-xs">@svedit/react 0.16.3 — in-place canvas editing</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {presets.map((preset) => (
