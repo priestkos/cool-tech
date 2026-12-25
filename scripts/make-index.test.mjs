@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url"
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const script = path.join(repoRoot, "scripts/make-index.mjs")
 
-const PENDING_SLUGS = [
+const NEVERDEPLOYED_SLUGS = [
   "openui-agent-ui",
   "copilotkit-genui-catalog",
   "web-fetch-lab",
@@ -30,9 +30,10 @@ const PENDING_SLUGS = [
   "unslop-detector-lab",
   "tla-ts-lab",
   "anagram-detector-lab",
-  "swash-beach-lab",
-  "mote-planet-lab",
 ]
+
+// Static apps that deploy with the rest but were not visually verified on software GPU.
+const UNVERIFIED_SLUGS = ["swash-beach-lab", "mote-planet-lab"]
 
 function run(args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: "utf8" })
@@ -50,7 +51,18 @@ test("missing site dir argument exits with usage", () => {
   assert.match(result.stderr, /usage: node scripts\/make-index\.mjs <site-dir>/)
 })
 
-test("pending process labs stay off the live list", () => {
+test("--neverdeployed-slugs lists only never-deployed apps, and --pending-slugs is an alias", () => {
+  const current = run(["--neverdeployed-slugs"])
+  const legacy = run(["--pending-slugs"])
+  assert.equal(current.status, 0, current.stderr)
+  assert.equal(legacy.status, 0, legacy.stderr)
+  const slugs = current.stdout.trim().split("\n")
+  assert.deepEqual(slugs, NEVERDEPLOYED_SLUGS)
+  assert.equal(legacy.stdout, current.stdout)
+  for (const slug of UNVERIFIED_SLUGS) assert.equal(slugs.includes(slug), false, slug)
+})
+
+test("never-deployed labs stay off the live list and unverified labs stay on it", () => {
   const siteDir = mkdtempSync(path.join(tmpdir(), "make-index-"))
   try {
     writeApp(siteDir, "zen-sand-garden", "Zen Sand Garden · a demo")
@@ -62,12 +74,14 @@ test("pending process labs stay off the live list", () => {
     writeApp(siteDir, "rich-title", "Hi <b>there</b>")
     writeApp(siteDir, "megamemory-graph-lab", "MegaMemory Graph Lab")
     writeApp(siteDir, "psychoscript-lab", "Psychoscript Lab")
+    writeApp(siteDir, "swash-beach-lab", "Swash Beach Lab")
+    writeApp(siteDir, "mote-planet-lab", "Mote Planet Lab")
     mkdirSync(path.join(siteDir, "apps", "notes-only"), { recursive: true })
     writeFileSync(path.join(siteDir, "apps", "notes-only", "readme.txt"), "no index")
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 7 live, 22 pending/)
+    assert.match(result.stdout, /index\.html: 9 live, 20 never deployed/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     const liveHrefs = [
@@ -76,7 +90,9 @@ test("pending process labs stay off the live list", () => {
       '/apps/cve-triage/">CVE Triage Lab',
       '/apps/rich-title/">Hi',
       '/apps/lower-case-lab/">Lower Case Lab',
+      '/apps/mote-planet-lab/">Mote Planet Lab</a> <span class="unverified">Unverified</span>',
       '/apps/soundcn-board/">soundcn Board',
+      '/apps/swash-beach-lab/">Swash Beach Lab</a> <span class="unverified">Unverified</span>',
       '/apps/zen-sand-garden/">Zen Sand Garden',
     ]
     let previous = -1
@@ -88,32 +104,40 @@ test("pending process labs stay off the live list", () => {
     assert.equal(html.includes('href="/apps/megamemory-graph-lab/'), false)
     assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
     assert.equal(html.includes('href="/apps/notes-only/'), false)
-    assert.match(html, /7 browser-based demos/)
-    assert.match(html, /The 22 apps below/)
+    assert.match(html, /9 browser-based demos/)
+    assert.match(html, /<h2 id="never-deployed-heading">Never deployed<\/h2>/)
+    assert.match(html, /The 20 apps below/)
+    assert.equal(html.includes("Not yet deployed"), false)
     assert.match(html, /vendored ONNX embeddings/)
     assert.match(html, /no in-browser interpreter/)
 
-    const positions = PENDING_SLUGS.map((slug) => html.indexOf(`<code>${slug}</code>`))
+    // Only the two unverified labs carry the badge and note.
+    assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 2)
+    assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 2)
+    assert.match(html, /<a href="\/apps\/zen-sand-garden\/">Zen Sand Garden<\/a><\/li>/)
+
+    const positions = NEVERDEPLOYED_SLUGS.map((slug) => html.indexOf(`<code>${slug}</code>`))
     for (const at of positions) assert.ok(at > 0)
     for (let i = 1; i < positions.length; i += 1) {
-      assert.ok(positions[i] > positions[i - 1], PENDING_SLUGS[i])
+      assert.ok(positions[i] > positions[i - 1], NEVERDEPLOYED_SLUGS[i])
     }
+    for (const slug of UNVERIFIED_SLUGS) assert.equal(html.includes(`<code>${slug}</code>`), false, slug)
     const workersAt = html.indexOf("Can become static with a Workers function")
     const processAt = html.indexOf("Needs a real process at runtime")
     assert.ok(workersAt > 0 && workersAt < positions[0])
     assert.ok(processAt > positions[2] && processAt < positions[3])
-    assert.equal((html.match(/<code>/g) ?? []).length, 22)
+    assert.equal((html.match(/<code>/g) ?? []).length, 20)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
 })
 
-test("a site with no apps still lists every pending lab", () => {
+test("a site with no apps still lists every never-deployed lab", () => {
   const siteDir = mkdtempSync(path.join(tmpdir(), "make-index-empty-"))
   try {
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 0 live, 22 pending/)
+    assert.match(result.stdout, /index\.html: 0 live, 20 never deployed/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /0 browser-based demos/)
     assert.equal(html.includes("<li>"), false)
