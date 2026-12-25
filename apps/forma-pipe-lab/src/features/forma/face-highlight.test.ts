@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { loadForma } from "forma-3d"
+import { loadSculta } from "sculta-3d"
 import { listTagKeys, stripFaceHighlight, withFaceHighlight } from "./face-highlight"
 import { presetBySlug } from "./presets"
 
@@ -17,7 +17,7 @@ describe("face highlight helper", () => {
   test("highlighted script still evaluates strict", async () => {
     const base = presetBySlug("enclosure").code
     const highlighted = withFaceHighlight(base, "sides")
-    const engine = await loadForma()
+    const engine = await loadSculta()
     const run = (script: string) => {
       const session = engine.createSession()
       try {

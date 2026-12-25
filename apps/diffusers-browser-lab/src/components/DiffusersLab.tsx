@@ -242,7 +242,7 @@ export function DiffusersLab() {
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Diffusers.js Browser Lab</p>
             <h1 className="font-heading text-2xl font-semibold md:text-3xl">Local WebGPU diffusion workbench</h1>
             <p className="text-sm text-muted-foreground">
-              Package <code className="text-xs">@huggingface/diffusers@0.0.1-preview.1</code> · base{' '}
+              Package <code className="text-xs">@huggingface/diffusers@0.0.1-preview.2</code> · base{' '}
               <code className="text-xs">{baseUrl}</code>
             </p>
           </div>

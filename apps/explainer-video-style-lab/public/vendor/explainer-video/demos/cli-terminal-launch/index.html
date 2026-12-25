@@ -54,7 +54,7 @@ function billet(w, h, d, bevel) {
 
 // bindRepoPayload returns the live getter and handles both URL and message inputs.
 const getRepoPayload = bindRepoPayload(st, {
-  owner: "kaomei", name: "explainer-video", fullName: "kaomei/explainer-video",
+  owner: "kaomei", name: "explainer-video", fullName: "doorlessai/explainer-video",
   installCmd: "npm i -g explainer-video", language: "TypeScript", license: "MIT",
 }, repo => {
   const lines = repo.isCustom ? repo.captions : acts.map(([, text]) => text);

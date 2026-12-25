@@ -1,13 +1,14 @@
-/** Lavapipe WebGPU captures per brief (avoid SwiftShader ANGLE path). */
+/** Software GPU via SwiftShader (ANGLE) for headless WebGPU/WebGL verification. */
 export function softwareGpuChromiumArgs(): string[] {
   const sandbox = process.getuid?.() === 0 ? ['--no-sandbox'] : []
   return [
     ...sandbox,
-    '--enable-unsafe-webgpu',
-    '--ignore-gpu-blocklist',
-    '--enable-gpu',
     '--use-gl=angle',
-    '--use-angle=gl',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--enable-unsafe-webgpu',
+    '--disable-gpu-sandbox',
   ]
 }
 

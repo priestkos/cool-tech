@@ -47,7 +47,7 @@ export default function App() {
           <h1 className="text-lg font-semibold tracking-tight">Forma Pipe Lab</h1>
           <p className="text-xs text-muted-foreground">
             Real{" "}
-            <code className="text-[10px]">forma-3d@0.4.2</code> WASM · Forma-Pipe
+            <code className="text-[10px]">sculta-3d@0.4.7</code> WASM · Sculta-Pipe
             editor · three.js + CPU 4-view preview
           </p>
         </header>
@@ -210,7 +210,7 @@ export default function App() {
           </Button>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          STEP export uses forma-3d&apos;s faceted ISO 10303-21 WASM exporter
+          STEP export uses sculta-3d&apos;s faceted ISO 10303-21 WASM exporter
           (planar faces, no analytic NURBS).
         </p>
       </aside>

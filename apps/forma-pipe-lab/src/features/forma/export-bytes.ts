@@ -1,4 +1,4 @@
-import type { FormaSession } from "forma-3d"
+import type { ScultaSession } from "sculta-3d"
 import { bytesToArrayBuffer } from "../../lib/bytes"
 
 export type MeshExportFormat = "glb" | "stl" | "3mf" | "step"
@@ -16,7 +16,7 @@ export const EXPORT_FORMATS: {
 ]
 
 export function exportFromSession(
-  session: FormaSession,
+  session: ScultaSession,
   format: MeshExportFormat
 ): Uint8Array {
   if (format === "step") {

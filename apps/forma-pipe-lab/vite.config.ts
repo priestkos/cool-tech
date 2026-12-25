@@ -15,7 +15,7 @@ export default defineConfig({
   },
   assetsInclude: ["**/*.wasm"],
   optimizeDeps: {
-    exclude: ["forma-3d"],
+    exclude: ["sculta-3d"],
   },
   build: {
     target: "es2022",

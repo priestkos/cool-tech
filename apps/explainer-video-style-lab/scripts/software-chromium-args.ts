@@ -1,13 +1,13 @@
-/** Software-class GPU for headless Three.js WebGL captures (avoid SwiftShader per brief). */
+/** Software GPU via SwiftShader (ANGLE) for headless Three.js WebGL verification. */
 export function softwareGpuChromiumArgs(): string[] {
   const sandbox = process.getuid?.() === 0 ? ['--no-sandbox'] : []
   return [
     ...sandbox,
-    '--enable-unsafe-webgpu',
-    '--ignore-gpu-blocklist',
-    '--enable-gpu',
     '--use-gl=angle',
-    '--use-angle=gl',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--disable-gpu-sandbox',
   ]
 }
 

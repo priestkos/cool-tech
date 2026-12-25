@@ -9,10 +9,12 @@ type Props = {
 export function Viewport({ status, canvasRef }: Props) {
   const adapterLabel =
     status.kind === "ready"
-      ? "WebGPU active"
+      ? status.webgpu
+        ? "WebGPU active"
+        : "WebGL2 active"
       : status.kind === "fallback"
-        ? "WebGPU unavailable"
-        : "WebGPU checking…"
+        ? "Renderer unavailable"
+        : "Starting renderer…"
 
   return (
     <div className="relative flex min-h-[320px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-black/40 lg:min-h-0">
@@ -30,8 +32,7 @@ export function Viewport({ status, canvasRef }: Props) {
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="max-w-md text-sm text-muted-foreground">{status.message}</p>
           <p className="max-w-lg text-xs text-muted-foreground">
-            This lab needs WebGPU (Chrome or Edge). On Linux VMs you can try{" "}
-            <code className="text-[11px]">--enable-unsafe-webgpu</code> or SwiftShader.
+            Use Chrome or Edge with WebGPU or WebGL2. Headless SwiftShader builds auto-select WebGL2.
           </p>
         </div>
       )}
@@ -45,7 +46,7 @@ export function Viewport({ status, canvasRef }: Props) {
 
       {status.kind === "loading" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/60 text-sm text-muted-foreground">
-          Initializing WebGPU…
+          Initializing renderer…
         </div>
       )}
     </div>

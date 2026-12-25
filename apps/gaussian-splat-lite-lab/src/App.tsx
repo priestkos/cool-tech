@@ -85,7 +85,7 @@ export default function App() {
           <div>
             <h1 className="text-lg font-semibold tracking-tight">Gaussian Splat Lite Lab</h1>
             <p className="text-xs text-muted-foreground">
-              Streaming RAD LOD · in-browser converter · gaussian-splat-lite@1.11.1
+              Streaming RAD LOD · in-browser converter · gaussian-splat-lite@2.0.0
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

@@ -14,6 +14,7 @@ import {
   LOOK_THEME_IDS,
   parseLookSearchParam,
 } from "@/features/look/look-share"
+import { isSoftwareGlRenderer } from "@/features/lab/detect-renderer-backend"
 import { buildDemoScene } from "@/features/scene/build-demo-scene"
 import {
   applyPostStackEnabled,
@@ -62,7 +63,18 @@ export function useLightingLab(canvasRef: React.RefObject<HTMLCanvasElement | nu
 
     const run = async () => {
       try {
-        const { renderer, backend } = await createRenderer({ canvas, allowWebGL: false })
+        const forceWebGl = isSoftwareGlRenderer()
+        let renderer: Awaited<ReturnType<typeof createRenderer>>["renderer"]
+        let backend: string
+        if (forceWebGl) {
+          ;({ renderer, backend } = await createRenderer({ canvas, allowWebGL: true, backend: "webgl" }))
+        } else {
+          try {
+            ;({ renderer, backend } = await createRenderer({ canvas, allowWebGL: true }))
+          } catch {
+            ;({ renderer, backend } = await createRenderer({ canvas, allowWebGL: true, backend: "webgl" }))
+          }
+        }
         if (!active) {
           renderer.dispose()
           return
@@ -116,7 +128,7 @@ export function useLightingLab(canvasRef: React.RefObject<HTMLCanvasElement | nu
           rig.render()
         })
 
-        setStatus({ kind: "ready", webgpu: true, backend })
+        setStatus({ kind: "ready", webgpu: backend === "webgpu", backend })
         refreshCheck()
 
         const onResize = () => {

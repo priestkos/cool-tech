@@ -8,15 +8,20 @@ import { QUALITY_PRESETS, withSettings } from './quality.js';
 import { upscaleSettings } from './upscale.js';
 import { createStill } from './still.js';
 import { createSky, createDust } from './sky.js';
+import { setWind as setContextWind } from './wind.js';
 import { createDaylight } from './daylight.js';
 import { createWeather } from './weather.js';
 import { createPost, createPostNode, createPostGrade, applyTone } from './post.js';
 import { createReflection } from './reflect.js';
-import { createWarmup } from './warmup.js';
+import { createWarmup, prewarmPipelines } from './warmup.js';
 import { createAutoExposure } from './grading.js';
+import { createLightingVolumes } from './environment.js';
+import { createProbeGrid, createProbeManager, createReflectionProbe, createReflectionProbeManager } from './probes.js';
+import { createLightingBudget } from './budget.js';
+import { createFroxelVolumetricFog } from './volumetrics.js';
 import { createAutoScaler } from './autoscaler.js';
 import { createAudit } from './audit.js';
-import { createContactShadows } from './shadows.js';
+import { createContactShadows, steadyShadow } from './shadows.js';
 import { createLevels } from './levels.js';
 import { extractEmissiveSources } from './lamps.js';
 import { createLightAdopter, adoptMaterials, detectMaterials, DEFAULT_GLTF_PATTERNS } from './adopt.js';
@@ -248,7 +253,19 @@ export function createDirectedLighting(renderer, scene, camera, {
   enableAutoExposure = false,
   enableAutoScaler = false,
   targetFps = 60,
+  lightingBudgetMs = null,
+  enableProfiler = false,
+  probes: probesOption = null,
+  probesPerFrame = 24,
+  reflectionProbes: reflectionProbesOption = null,
   volumetricScene: userVolumetricScene = null,
+  froxelFog: froxelOption = false,
+  volumes: volumesOption = null,
+  skyModel = 'stylized',
+  sunModel = 'keys',
+  physicalSun = null,
+  contactDepth = 'auto',
+  shadowFilter = 'auto',
   skyConfig = undefined,
   postConfig = undefined,
   context: userCtx = null,
@@ -317,7 +334,16 @@ export function createDirectedLighting(renderer, scene, camera, {
     worldScale,
     sun: sunMode === 'none' ? false : driven,
     ledger,
+    model: skyModel,
+    context: ctx,
   });
+  const applySunShadowFilter = (light) => {
+    if (!light || shadowFilter === 'pcf' || shadowFilter === false) return;
+    const isTemporal = quality.aa === 'traa' || quality.aa === 'taau';
+    if (shadowFilter === 'auto' && isTemporal) return;
+    steadyShadow(light, shadowFilter === 'tent-3' ? 3 : 5);
+  };
+  applySunShadowFilter(sky.sun);
   // createSky writes scene.fogNode directly; put the game's value back and re-apply ours through the ledger.
   // A classic scene.fog counts as the game's fog too: a non-null fogNode would render in its place.
   const kitFog = scene.fogNode;
@@ -356,12 +382,26 @@ export function createDirectedLighting(renderer, scene, camera, {
     context: ctx,
   }) : null;
 
+  const froxel = kitPost && froxelOption
+    ? createFroxelVolumetricFog(renderer, typeof froxelOption === 'object' ? froxelOption : {})
+    : null;
+  const volumeManager = volumesOption && typeof volumesOption.sample === 'function'
+    ? volumesOption
+    : createLightingVolumes({ zones: Array.isArray(volumesOption) ? volumesOption : [] });
+  const volumeStack = {};
+
+  const meterOpt = enableAutoExposure
+    ? (typeof enableAutoExposure === 'object' ? { enabled: true, ...enableAutoExposure } : { enabled: true })
+    : null;
   const toneName = tone || (query && query.get('tone')) || undefined;
   // post: 'kit' renders the frame; rebuilt with the same options when the sun changes.
   const buildPost = () => createPost(renderer, scene, camera, quality, {
     ...(toneName ? { tone: toneName } : {}),
-    occlusion: quality.ao ? occlusionScene : null,
+    occlusion: (quality.ao || (quality.contact && contactDepth !== 'scene')) ? occlusionScene : null,
+    contactDepth,
     volumetricScene,
+    froxelFog: froxel,
+    exposureMeter: meterOpt,
     sun: sunSource === 'none' ? null : sky.sun,
     sky,
     upscale,
@@ -394,6 +434,8 @@ export function createDirectedLighting(renderer, scene, camera, {
     still,
     hour,
     minutes: dayMinutes,
+    sunModel,
+    physicalSun,
     context: ctx,
     ...(privateExposure ? { exposureTarget: privateExposure } : {}),
   });
@@ -407,7 +449,10 @@ export function createDirectedLighting(renderer, scene, camera, {
   matchExposure();
   const weather = createWeather({ sky, query, hold: initialWeather });
   const warmup = createWarmup(scene, { frames: 3 });
-  const autoExposure = createAutoExposure({ enabled: enableAutoExposure });
+  const cpuAutoExposure = createAutoExposure({ enabled: !!enableAutoExposure });
+  // Prefer GPU pre-tonemap scene exposure metering when post: 'kit' runs on WebGPU compute;
+  // fall back to scalar adaptation when running without GPU compute or outside post: 'kit'.
+  const getActiveAutoExposure = () => (post && post.exposureMeter && post.exposureMeter.supported ? post.exposureMeter : cpuAutoExposure);
   // Reads rig's current post, which a late sun switch replaces. Outside post: 'kit' there is no scene
   // pass to scale and the renderer's mip bias is the game's, so the scaler only measures.
   const scaledPost = kitPost ? {
@@ -415,6 +460,31 @@ export function createDirectedLighting(renderer, scene, camera, {
     get upscale() { return post.upscale; },
   } : null;
   const autoScaler = createAutoScaler({ post: scaledPost, renderer: kitPost ? renderer : null, targetFps, enabled: enableAutoScaler, context: ctx, ledger });
+  const wantBudget = lightingBudgetMs != null || !!enableProfiler;
+  const budget = wantBudget ? createLightingBudget({
+    post: () => post,
+    renderer,
+    budgetMs: typeof lightingBudgetMs === 'number' ? lightingBudgetMs : 8.0,
+    enabled: lightingBudgetMs != null,
+    context: ctx,
+    ledger,
+  }) : null;
+  const reflectionProbeMgr = createReflectionProbeManager();
+  if (Array.isArray(reflectionProbesOption)) {
+    for (const p of reflectionProbesOption) {
+      if (!p) continue;
+      reflectionProbeMgr.add(typeof p.capture === 'function' ? p : createReflectionProbe({ pmrem: true, ...p }));
+    }
+  }
+  const probeManager = createProbeManager({
+    grids: [],
+    renderer,
+    scene,
+    sky,
+    getHidden: () => [...levels.actors],
+    context: ctx,
+  });
+  let currentEnvTex = env;
   const contact = enableContactShadows ? createContactShadows(scene, undefined, { worldScale }) : null;
   if (contact) {
     contact.mesh.userData.trace = false;
@@ -566,9 +636,8 @@ export function createDirectedLighting(renderer, scene, camera, {
     }
     if (old.dof && next.dof) for (const key of ['focusDistance', 'focalLength', 'bokehScale']) next.dof[key].value = old.dof[key].value;
     if (old.chromaticAberration && next.chromaticAberration) next.chromaticAberration.value = old.chromaticAberration.value;
-    if (raytracing) {
-      next.scenePass.contextNode = raytracing.createContextNode({ sun: sky.sun, baseContext: next.scenePass.contextNode || null });
-    }
+    // The tracer's AO and shadow terms join the new post's own (GTAO, contact shadows) in one context.
+    if (raytracing) next.setRayTracing(raytracing);
     old.dispose();
     post = next;
     // createPost reset the renderer's exposure to the bare tone base; put back daylight's hour, gain and adaptation.
@@ -584,6 +653,7 @@ export function createDirectedLighting(renderer, scene, camera, {
     if (!next) return;
     const target = next.target;
     const removed = sky.setSun(next);
+    applySunShadowFilter(next);
     // A replacement target the sky added is the kit's; the game's own target stays the game's.
     if (next.target !== target) own(next.target);
     if (removed) { owned.delete(removed); owned.delete(removed.target); }
@@ -714,6 +784,8 @@ export function createDirectedLighting(renderer, scene, camera, {
     sky,
     env,
     volumetricScene,
+    froxelFog: froxel,
+    volumes: volumeManager,
     occlusionScene,
     mirror,
     /** How post-processing works: 'kit' renders the frame, 'node' hands out outputNode(), 'none' is lighting only. */
@@ -723,8 +795,13 @@ export function createDirectedLighting(renderer, scene, camera, {
     daylight,
     weather,
     warmup,
-    autoExposure,
+    get autoExposure() { return getActiveAutoExposure(); },
     autoScaler,
+    budget,
+    get profiler() { return budget ? budget.profiler : null; },
+    probeManager,
+    get probes() { return probeManager.grids; },
+    reflectionProbes: reflectionProbeMgr,
     contact,
     debugViews,
     get raytracing() { return raytracing; },
@@ -945,6 +1022,108 @@ export function createDirectedLighting(renderer, scene, camera, {
       return debugViews.setMode(mode);
     },
 
+    /** Adds a diffuse `LightProbeGrid` (instance or config) to the scene and progressive bake queue. */
+    addProbeGrid(gridOrConfig) {
+      const grid = gridOrConfig && gridOrConfig.isObject3D
+        ? gridOrConfig
+        : createProbeGrid({ ...(gridOrConfig || {}), renderer, context: ctx });
+      if (!grid.parent) scene.add(grid);
+      own(grid);
+      probeManager.add(grid);
+      return grid;
+    },
+
+    /** Removes a diffuse `LightProbeGrid` from the scene and bake queue. */
+    removeProbeGrid(grid) {
+      if (!grid) return;
+      probeManager.remove(grid);
+      grid.removeFromParent();
+      owned.delete(grid);
+      if (typeof grid.dispose === 'function') grid.dispose();
+    },
+
+    /** Synchronously bakes all pending diffuse `LightProbeGrid`s (hiding actors automatically). */
+    bakeProbes(batchSize = 64) {
+      return probeManager.bakeAll(batchSize);
+    },
+
+    /** Adds a local parallax-corrected reflection probe volume (instance or config). */
+    addReflectionProbe(probeOrConfig) {
+      const probe = probeOrConfig && typeof probeOrConfig.capture === 'function'
+        ? probeOrConfig
+        : createReflectionProbe({ pmrem: true, ...(probeOrConfig || {}) });
+      reflectionProbeMgr.add(probe);
+      return probe;
+    },
+
+    /** Removes and disposes a local reflection probe volume by id or instance. */
+    removeReflectionProbe(idOrProbe) {
+      const target = reflectionProbeMgr.probes.find((p) => p === idOrProbe || p.id === idOrProbe);
+      reflectionProbeMgr.remove(idOrProbe);
+      if (target) target.dispose();
+    },
+
+    /** Captures all registered local reflection probes, automatically hiding dynamic actors. */
+    captureReflectionProbes({ hidden: extraHidden = [] } = {}) {
+      reflectionProbeMgr.captureAll(renderer, scene, { hidden: [...levels.actors, ...extraHidden] });
+    },
+
+    /** Returns the top-2 overlapping local reflection probes + fallback weight for `position`. */
+    selectReflectionAt(position) {
+      return reflectionProbeMgr.selectAt(position);
+    },
+
+    /** Sets unified wind direction (degrees, radians, or `[x, z]` vector), strength (`>= 0`), and/or gust multiplier (`>= 0`). */
+    setWind(opts = {}) {
+      setContextWind({ ...opts, context: ctx });
+    },
+
+    /** Current unified wind state on this rig's context. */
+    get wind() {
+      return {
+        toward: [ctx.wind.toward.value.x, ctx.wind.toward.value.y],
+        strength: ctx.wind.strength.value,
+        gust: ctx.wind.gust ? ctx.wind.gust.value : 1,
+      };
+    },
+
+    /** Drives the 0..1 sandstorm atmospheric state (fog thickening & tan shift, sky desaturation, pale dimmed sun). */
+    setSandstorm(amount, opts = {}) {
+      sky.setSandstorm(amount, opts);
+    },
+
+    /** Current 0..1 sandstorm amount. */
+    get sandstorm() { return sky.sandstorm; },
+
+    /** Notifies temporal exposure metering (and world velocity / froxel fog) of a hard camera cut for instant frame-1 snap. */
+    notifyCameraCut() {
+      const ae = getActiveAutoExposure();
+      if (ae && typeof ae.notifyCut === 'function') ae.notifyCut();
+      else if (ae && typeof ae.reset === 'function') ae.reset();
+      if (post && post.worldVelocity) post.worldVelocity.reset();
+    },
+
+    /** Live post-process Look-Dev diagnostic overlay (`'none'`, `'false-color'`, `'clipping'`), zero rebuilds. */
+    setOverlay(mode) {
+      if (!post || typeof post.setOverlay !== 'function') return 'none';
+      return post.setOverlay(mode);
+    },
+
+    /** Asynchronously pre-warms WebGPU render & compute pipelines using r187 `compileAsync`/`compileComputeAsync`. */
+    async prewarm(opts = {}) {
+      const extraCompute = [
+        ...(froxel && froxel.supported ? froxel.computeNodes : []),
+        ...(post && post.exposureMeter && post.exposureMeter.supported ? post.exposureMeter.computeNodes : []),
+      ];
+      const userCompute = opts.computeNodes ? (Array.isArray(opts.computeNodes) ? opts.computeNodes : [opts.computeNodes]) : [];
+      const res = await prewarmPipelines(renderer, scene, camera, {
+        ...opts,
+        computeNodes: [...extraCompute, ...userCompute],
+      });
+      if (budget && budget.profiler) budget.profiler.reset();
+      return res;
+    },
+
     inspectMaterials(opts) {
       return inspectMaterials(scene, opts);
     },
@@ -956,10 +1135,7 @@ export function createDirectedLighting(renderer, scene, camera, {
       }
       if (raytracing) { raytracing.dispose(); raytracing = null; }
       raytracing = await createRayTracedLighting(scene, opts);
-      post.scenePass.contextNode = raytracing.createContextNode({
-        sun: sky.sun,
-        baseContext: post.scenePass.contextNode || null,
-      });
+      post.setRayTracing(raytracing);
       return raytracing;
     },
 
@@ -1004,19 +1180,58 @@ export function createDirectedLighting(renderer, scene, camera, {
       if (!pathtraced) {
         daylight.update(stepDt);
         weather.update(daylight.hour);
-        autoScaler.sample(frameMs, now);
+        if (dust && typeof dust.update === 'function') dust.update(stepDt);
+        autoScaler.sample(frameMs, now, { gpuMs: budget && budget.profiler && budget.profiler.supported && budget.profiler.samples > 0 ? budget.profiler.lastGpuMs : null });
+        if (budget) budget.sample({ cpuMs: frameMs, nowMs: now });
+        if (!probeManager.done) probeManager.step(probesPerFrame);
       }
       fitSky();
       camera.getWorldPosition(eye);
       sky.follow(target || eye, eye);
       if (raytracing) raytracing.update(sky.sunDir);
-      if (autoExposure.enabled && !pathtraced) {
+      let volumeExposure = 1;
+      if (volumeManager.zones.length > 0 && !pathtraced) {
+        const vol = volumeManager.sample(eye, volumeStack);
+        volumeExposure = vol.exposure ?? 1;
+        if (sky.uniforms && sky.uniforms.fogScale) sky.uniforms.fogScale.value = vol.fogDensityScale ?? 1;
+        if (ctx.hourly && ctx.hourly.bloomGain) ctx.hourly.bloomGain.value = vol.bloomGain ?? 1;
+        if (vol.envIntensity != null && !respected.environment) {
+          ledger.set(scene, 'environmentIntensity', vol.envIntensity);
+        }
+        if (vol.indirectTint != null && ctx.probeTint && ctx.probeTint.value) {
+          ctx.probeTint.value.set(vol.indirectTint).multiplyScalar(vol.indirectIntensity ?? 1);
+        }
+        if (vol.liveGrade && ctx.liveGrade) {
+          for (const [k, v] of Object.entries(vol.liveGrade)) {
+            const slot = ctx.liveGrade[k];
+            if (!slot) continue;
+            if (slot.value && slot.value.isColor) slot.value.set(v);
+            else if (typeof v === 'number') slot.value = v;
+          }
+        }
+      }
+      if (reflectionProbeMgr.probes.length > 0 && !respected.environment) {
+        const sel = reflectionProbeMgr.selectAt(eye);
+        const wantEnv = sel.primary && sel.primaryWeight >= 0.5 ? sel.primary.texture : env;
+        if (wantEnv && wantEnv !== currentEnvTex) {
+          currentEnvTex = wantEnv;
+          ledger.set(scene, 'environment', wantEnv);
+        }
+      }
+      const activeAE = getActiveAutoExposure();
+      if (activeAE && activeAE.supported && typeof activeAE.step === 'function') {
+        // GPU pre-tonemap exposure metering handles eye adaptation on GPU before tone mapping
+        activeAE.step(stepDt);
+        if (daylight.setAdaptation && daylight.adaptation !== volumeExposure) {
+          daylight.setAdaptation(volumeExposure);
+        }
+      } else if (activeAE && activeAE.enabled && !pathtraced) {
         const estLuma = 0.2 + sky.uniforms.air.value * 0.45;
-        const gain = autoExposure.update(stepDt, { estimatedLuminance: estLuma });
+        const gain = activeAE.update(stepDt, { estimatedLuminance: estLuma }) * volumeExposure;
         if (daylight.setAdaptation) daylight.setAdaptation(gain);
         else renderer.toneMappingExposure = renderer.toneMappingExposure * gain;
-      } else if (daylight.setAdaptation && daylight.adaptation !== 1) {
-        daylight.setAdaptation(1);
+      } else if (daylight.setAdaptation && daylight.adaptation !== volumeExposure) {
+        daylight.setAdaptation(volumeExposure);
       }
       matchExposure();
       // The kit only renders with post: 'kit'; otherwise frames are counted here.
@@ -1046,6 +1261,7 @@ export function createDirectedLighting(renderer, scene, camera, {
       } else {
         post.render();
         warmup.step();
+        if (budget && budget.profiler) budget.profiler.tick();
       }
     },
 
@@ -1058,16 +1274,24 @@ export function createDirectedLighting(renderer, scene, camera, {
     },
 
     audit() {
+      const activeBackend = renderer && renderer.backend && renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
       const base = createAudit({
         renderer, scene, camera, quality, name: presetKey, settingsChanged: changed,
-        upscale, post, daylight, weather, sky, backend: 'webgpu', context: ctx,
+        upscale, post, daylight, weather, sky, backend: activeBackend, context: ctx,
       });
       return {
         ...base(),
         samplers: inspectMaterials(scene),
         autoScaler: autoScaler.stats(),
         debugView: debugViews.mode,
+        overlay: post && post.overlay ? post.overlay : 'none',
         raytracing: !!raytracing,
+        froxelFog: !!(froxel && froxel.supported),
+        activeVolumes: volumeManager.zones.length,
+        probeGrids: probeManager.grids.length,
+        reflectionProbes: reflectionProbeMgr.probes.length,
+        gpuExposureMeter: !!(post && post.exposureMeter && post.exposureMeter.supported),
+        budget: budget ? budget.report({ preset: presetKey, quality }) : null,
         pathtraced: pathtraced ? { stage: pathtraced.stage, samples: pathtraced.samples } : null,
       };
     },
@@ -1093,6 +1317,9 @@ export function createDirectedLighting(renderer, scene, camera, {
       adopter.release();
       debugViews.dispose();
       if (post) { post.dispose(); post = null; }
+      if (budget) budget.dispose();
+      reflectionProbeMgr.dispose();
+      if (froxel) froxel.dispose();
       for (const pn of postNodes) pn.dispose();
       postNodes.length = 0;
       if (nodeGrade) nodeGrade.dispose();
@@ -1117,6 +1344,10 @@ export function createDirectedLighting(renderer, scene, camera, {
       if (globalThis.__directedLighting === rig) delete globalThis.__directedLighting;
     },
   };
+
+  if (Array.isArray(probesOption)) {
+    for (const p of probesOption) if (p) rig.addProbeGrid(p);
+  }
 
   // overhaul at creation: whatever the scene holds now (kit-owned objects excluded).
   if (overhaulConfig) takeOver(scene, { animations: overhaulConfig.animations });

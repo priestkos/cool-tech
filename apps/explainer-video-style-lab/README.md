@@ -30,7 +30,7 @@ bun run preview -- --base=/apps/explainer-video-style-lab/
 
 ## Styles
 
-All **132** vendored demos from commit `c07f287` are included. If a style fails to load in your browser, check the devtools console for that demo page path under `public/vendor/explainer-video/demos/`.
+All **132** vendored demos from commit `54a75ec` are included. If a style fails to load in your browser, check the devtools console for that demo page path under `public/vendor/explainer-video/demos/`.
 
 ## Upstream
 

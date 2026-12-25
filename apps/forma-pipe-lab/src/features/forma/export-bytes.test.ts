@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test"
-import { loadForma } from "forma-3d"
+import { loadSculta } from "sculta-3d"
 import { exportFromSession } from "./export-bytes"
 import { presetBySlug } from "./presets"
 
 describe("mesh export bytes", () => {
   test("glb stl 3mf and step exports are non-empty", async () => {
-    const engine = await loadForma()
+    const engine = await loadSculta()
     const session = engine.createSession()
     try {
       session.eval(presetBySlug("bracket").code, { strict: true })

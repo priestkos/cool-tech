@@ -1,7 +1,0 @@
-node_modules/
-dist/
-dist-demo/
-.cache/
-*.log
-.DS_Store
-.claude/worktrees/

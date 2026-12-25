@@ -1,8 +1,7 @@
-import type { FormaInvariants as FormaInvariantsBase } from "forma-3d"
+import type { ScultaInvariants } from "sculta-3d"
 
 /** Runtime WASM fields beyond the published .d.ts surface. */
-export interface FormaMeshInvariants extends FormaInvariantsBase {
-  tris?: number
+export type FormaMeshInvariants = ScultaInvariants & {
   bbox_min?: [number, number, number]
   bbox_max?: [number, number, number]
   size?: [number, number, number]
