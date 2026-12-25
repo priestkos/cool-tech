@@ -4,13 +4,13 @@
   "launchUtc": "2026-11-23T05:35:00.000Z",
   "mode": "direct-pins-plus-cli-copy",
   "dissolveUi": {
-    "package": "dissolve-ui@0.0.6",
-    "publishedUtc": "2026-11-19T13:27:51.976Z",
+    "package": "dissolve-ui@0.2.0",
+    "publishedUtc": "2026-11-24T23:07:42.588Z",
     "gitHead": "c132c00946aeec98bb8145d5fee287818fa4542b",
     "sourceCommit": "06eddec11725e5874eafce69e97d10cca0f7f882",
     "sourceCommitterUtc": "2026-11-19T13:34:07Z",
     "license": "MIT",
-    "obtainMethod": "bunx dissolve-ui@0.0.6 init --web; add scratch-card toast swipe-to-delete glossy-button like-button",
+    "obtainMethod": "bunx dissolve-ui@0.2.0 init --web; registry/web bytes synced in src/components/dissolve (see bun test)",
     "registryPath": "node_modules/dissolve-ui/registry/web",
     "hashChecks": {
       "engine.ts": "sha256-match src/components/dissolve vs registry/web (see bun test)"

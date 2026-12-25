@@ -1,6 +1,6 @@
 {
   "id": "glisse-glass-lab",
-  "title": "Glisse Glass Lab (glisse 1.0.0)",
+  "title": "Glisse Glass Lab (glisse 1.0.2)",
   "url": "https://github.com/0kzh/glisse",
   "date": "2026-12-03",
   "sourceRefs": [
@@ -12,8 +12,8 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "npmPackage": "glisse@1.0.0",
-    "publishedUtc": "2026-11-29T21:41:09.683Z",
+    "npmPackage": "glisse@1.0.2",
+    "publishedUtc": "2026-12-01T21:24:50.152Z",
     "gitCommit": "a56bd8f49dec447f72f0501c46eca2394a301ef7",
     "note": "Sai approved this on Dec 1, 2026, about 6:21 PM IST (\"Approve main\"). Pin 1.0.0 only; 1.0.1 and 1.0.2 were not approved and were still under 72 hours at launch. Static-hostable Vite client build."
   }

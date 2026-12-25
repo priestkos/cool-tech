@@ -10,8 +10,8 @@
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "gitCommit": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
-    "committedUtc": "2026-12-01T23:45:53Z",
+    "gitCommit": "70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc",
+    "committedUtc": "2026-12-22T04:30:01Z",
     "license": "MIT",
     "note": "Vendored at apps/diagram-design-lab/vendor/diagram-design/skills/diagram-design/. Sai approved this on Dec 6, 2026, 6:19 PM IST (\"Build both\")."
   }

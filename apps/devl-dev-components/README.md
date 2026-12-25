@@ -27,7 +27,7 @@ Dev server stack pins match sibling demos: `react` 19.3.1, `vite` 8.3.4, `tailwi
 
 ## devl.dev source pin
 
-Components copied from commit **`2328dbcb5a6d786e8df3da85a79363a32090b3b1`** (merged to main **`6af98acb0ee874f21d902bf2c78da9ecb9a817dc`** on **2026-10-25T13:20:51Z**). Raw files were fetched from GitHub at that SHA; the live `https://devl.dev/r/*.json` registry URLs are intentionally **not** used (unversioned + AGPL coss ui deps).
+Components copied from commit **`4484fc08d1a461c08772b74612e1a2b5f725dcfd`** (**2026-10-28T13:53:05Z**). Raw files were fetched from GitHub at that SHA; the live `https://devl.dev/r/*.json` registry URLs are intentionally **not** used (unversioned + AGPL coss ui deps). See `UPSTREAM.md`.
 
 ## Edits to copied devl component source
 

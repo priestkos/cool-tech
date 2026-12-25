@@ -1,6 +1,6 @@
 /**
  * Copied from https://github.com/sean-brydon/devl.dev
- * Source commit: 2328dbcb5a6d786e8df3da85a79363a32090b3b1 (merged 2026-10-25)
+ * Source commit: 4484fc08d1a461c08772b74612e1a2b5f725dcfd (2026-10-28)
  * License: MIT — Copyright (c) 2026 Sean Brydon
  */
 
@@ -95,7 +95,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   while (hit !== -1) {
     if (hit > at) out.push(text.slice(at, hit));
     out.push(
-      <mark className="rounded-[3px] bg-warning/30 text-inherit dark:bg-warning/35" key={hit}>
+      <mark className="rounded-[calc(var(--radius)*0.3)] bg-warning/30 text-inherit dark:bg-warning/35" key={hit}>
         {text.slice(hit, hit + query.length)}
       </mark>,
     );
@@ -428,7 +428,7 @@ export function JsonExplorer({
                 {container ? (
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
                     {!open && <span className="truncate text-muted-foreground">{preview(n)}</span>}
-                    <span className="shrink-0 rounded-full bg-muted px-1.5 font-sans text-[10.5px] text-muted-foreground tabular-nums leading-4">
+                    <span className="shrink-0 rounded-full bg-muted px-1.5 font-sans text-[10.5px] text-muted-foreground tabular-nums leading-4 dark:bg-background">
                       {n.children.length} {n.kind === "array" ? (n.children.length === 1 ? "item" : "items") : n.children.length === 1 ? "key" : "keys"}
                     </span>
                   </span>

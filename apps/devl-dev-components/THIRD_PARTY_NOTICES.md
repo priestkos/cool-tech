@@ -2,7 +2,7 @@
 
 ## devl.dev component source (MIT)
 
-The files under `src/components/devl/` are copied from [sean-brydon/devl.dev](https://github.com/sean-brydon/devl.dev) at commit `2328dbcb5a6d786e8df3da85a79363a32090b3b1`.
+The files under `src/components/devl/` are copied from [sean-brydon/devl.dev](https://github.com/sean-brydon/devl.dev) at commit `4484fc08d1a461c08772b74612e1a2b5f725dcfd`.
 
 MIT License
 
