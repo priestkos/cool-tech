@@ -45,6 +45,7 @@ Pack `web/src/shell.js` duplicates were dropped; all viewers import `src/daedala
 | File | Change |
 |------|--------|
 | `src/project/cacheindex.js`, `src/project/context.js` | Trailing path separators trimmed without regex (CodeQL redos). |
+| `src/render/render.js` | `parseClip` uses a linear scan instead of a backtracking clip-spec regex (CodeQL `js/polynomial-redos`). |
 | `src/ops/index.js` | Registry limited to ops used by shipped pack scenes + `export`. |
 | `vendor/daedala/package.json` | `exports` trimmed to kept solvers/nodes; version `0.1.5`. |
 | `packs/hello/web/src/code.js` | Check list and source lines use DOM APIs instead of attribute `innerHTML` for highlighted source. |

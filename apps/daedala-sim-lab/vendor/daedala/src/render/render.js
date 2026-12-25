@@ -56,11 +56,35 @@ export function parseClip(spec) {
     if (Number.isInteger(spec.axis) && spec.axis >= 0 && spec.axis <= 2 && ['<', '<=', '>', '>='].includes(spec.op) && finiteIn(spec.value, lim)) return { axis: spec.axis, op: spec.op, value: spec.value };
     fail('bad_clip', 'A clip is { axis: 0 | 1 | 2, op: \'<\' | \'<=\' | \'>\' | \'>=\', value }.');
   }
-  const m = String(spec).length <= 64 ? /^\s*([xyzXYZ])\s*(<=|>=|<|>)\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*$/.exec(String(spec)) : null;
-  if (!m) fail('bad_clip', `The clip must look like y<2.5 or x>=0 (got '${String(spec).slice(0, 64)}').`, { hint: 'An axis x, y or z, then <, <=, > or >=, then a number: the side kept.' });
-  const value = Number(m[3]);
-  if (!finiteIn(value, lim)) fail('bad_clip', `The clip's value must be a number within ±${lim} (got '${m[3]}').`);
-  return { axis: { x: 0, y: 1, z: 2 }[m[1].toLowerCase()], op: m[2], value };
+  const clipFail = () => fail('bad_clip', `The clip must look like y<2.5 or x>=0 (got '${String(spec).slice(0, 64)}').`, { hint: 'An axis x, y or z, then <, <=, > or >=, then a number: the side kept.' });
+  const raw = String(spec);
+  if (raw.length > 64) clipFail();
+  const s = raw.trim();
+  if (!s) clipFail();
+  const axisKey = s[0]?.toLowerCase();
+  const axis = axisKey === 'x' ? 0 : axisKey === 'y' ? 1 : axisKey === 'z' ? 2 : null;
+  if (axis === null) clipFail();
+  let i = 1;
+  while (i < s.length && s[i] === ' ') i += 1;
+  let op = null;
+  if (s.startsWith('<=', i)) {
+    op = '<=';
+    i += 2;
+  } else if (s.startsWith('>=', i)) {
+    op = '>=';
+    i += 2;
+  } else if (s[i] === '<' || s[i] === '>') {
+    op = s[i];
+    i += 1;
+  } else clipFail();
+  while (i < s.length && s[i] === ' ') i += 1;
+  let j = s.length;
+  while (j > i && s[j - 1] === ' ') j -= 1;
+  const numStr = s.slice(i, j);
+  if (!numStr) clipFail();
+  const value = Number(numStr);
+  if (!Number.isFinite(value) || !finiteIn(value, lim)) fail('bad_clip', `The clip's value must be a number within ±${lim} (got '${numStr}').`);
+  return { axis, op, value };
 }
 
 // signed distance into the kept side (> 0 kept; 0 on the plane, kept by <= and >=)
