@@ -6,7 +6,7 @@
       "name": "openbone-player-lab",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@openbone/player": "0.4.13",
+        "@openbone/player": "0.5.0",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "lucide-react": "1.81.0",
@@ -40,7 +40,7 @@
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
     "fflate": "0.8.3",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "katex": "0.18.2",
     "node-forge": "1.4.4",
     "protobufjs": "7.6.3",
@@ -165,17 +165,17 @@
 
     "@nodelib/fs.walk": ["@nodelib/fs.walk@1.2.8", "", { "dependencies": { "@nodelib/fs.scandir": "2.1.5", "fastq": "^1.6.0" } }, "sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg=="],
 
-    "@openbone/core": ["@openbone/core@0.4.13", "", { "dependencies": { "earcut": "^3.0.1", "zod": "^4.1.0" } }, "sha512-7aZUPx9sfdedCy3vJFDncdUltHU8XYbZF1Q40wpCrns0jyfTogUycHvmur/9HRoxVZQDVfAD2xihuZzkvfNd2g=="],
+    "@openbone/core": ["@openbone/core@0.5.0", "", { "dependencies": { "earcut": "^3.0.1", "zod": "^4.1.0" } }, "sha512-P54fITqu2EBEuxfmfwPlCVcrtjigwIlEmB8y3qRAgWJRgf8L4Rjq8RdnUee7mWEC0R/O0G5/oizzp/OhOCwEAA=="],
 
-    "@openbone/player": ["@openbone/player@0.4.13", "", { "dependencies": { "@openbone/core": "0.4.13", "@openbone/render-canvas": "0.4.13", "@openbone/render-webgl": "0.4.13", "@openbone/runtime": "0.4.13", "@openbone/scripting": "0.4.13", "quickjs-emscripten": "^0.32.0" }, "peerDependencies": { "esbuild": ">=0.25.0" }, "optionalPeers": ["esbuild"] }, "sha512-QtdSA+zTOz1AfQYYgpluaUKAlSJqtrhiC2BF2dzzwWEiOaP7DAXEMBfMfar5ptK+urCPEcwNas5uK2mSEc7NdA=="],
+    "@openbone/player": ["@openbone/player@0.5.0", "", { "dependencies": { "@openbone/core": "0.5.0", "@openbone/render-canvas": "0.5.0", "@openbone/render-webgl": "0.5.0", "@openbone/runtime": "0.5.0", "@openbone/scripting": "0.5.0", "quickjs-emscripten": "^0.32.0" }, "peerDependencies": { "esbuild": ">=0.25.0" }, "optionalPeers": ["esbuild"] }, "sha512-mEwcPoQXUMdbFAZP+P6PN+UJzM5GU8ve4QFy7sTs+txMkwFqW2loZpL2ZzpLKsK9CiTJGtmR3LHD/jNbLe1NGw=="],
 
-    "@openbone/render-canvas": ["@openbone/render-canvas@0.4.13", "", { "dependencies": { "@openbone/core": "0.4.13", "@openbone/runtime": "0.4.13" } }, "sha512-9op0N3xoPV3jk5qFYefHbsyDgMWxQ/D5ERaXcngrWSsuHWzMO834tm8a4It1dJHsH/DwdSvbWHrFH22GeaPByA=="],
+    "@openbone/render-canvas": ["@openbone/render-canvas@0.5.0", "", { "dependencies": { "@openbone/core": "0.5.0", "@openbone/runtime": "0.5.0" } }, "sha512-CrxjqacMhFvQFRPLXHPDd8aQ5cc4uRtCakc/enFWich16Z9yYbA7q53Twnk/wv0RezF7X46q9zz9pV1weXph8g=="],
 
-    "@openbone/render-webgl": ["@openbone/render-webgl@0.4.13", "", { "dependencies": { "@openbone/core": "0.4.13", "@openbone/runtime": "0.4.13" } }, "sha512-H7AzqlMwdIoV6X49cOJYqNJ8CiJ8VcMQRzZsYJqfBXG1nhpNNRMhzHikZfiiHxI/Y6kIalWxgHsj0aLJ/na7OQ=="],
+    "@openbone/render-webgl": ["@openbone/render-webgl@0.5.0", "", { "dependencies": { "@openbone/core": "0.5.0", "@openbone/runtime": "0.5.0" } }, "sha512-00q7jyLfBBX2ekwuK9uXQEfHtXiUYqbQGUYSTlAj/KnAMBJ+JO3vW/xOSy7CVyxM9AM1otzGFSjgh6mV2YMPiA=="],
 
-    "@openbone/runtime": ["@openbone/runtime@0.4.13", "", { "dependencies": { "@openbone/core": "0.4.13" } }, "sha512-JvnAtdtOtktH7h1byon2OvnDeHIyy/dhOul6k0GLUKSI1a5vabr9jlbkMrEmxW79s8AoTSpb1vH0mLyNyvruNw=="],
+    "@openbone/runtime": ["@openbone/runtime@0.5.0", "", { "dependencies": { "@openbone/core": "0.5.0" } }, "sha512-QSdCzULhl+8OYNCG9ay5ahex+XCSDSo3x5oeUWRqrMA5ZyuFdKaGMwuifR/8/e6Iv+pVH7vkg3KhaBkBiirDDQ=="],
 
-    "@openbone/scripting": ["@openbone/scripting@0.4.13", "", { "dependencies": { "@openbone/core": "0.4.13", "@openbone/runtime": "0.4.13", "quickjs-emscripten": "^0.32.0" } }, "sha512-t8ELiEDVp0Z2VrSL33o9tWmTC1nmk3UOigtkuAp2q+Y/yHmYgUkQJrFZgcfCzC0KStPI7xKLcvXqk2nVwKDE4A=="],
+    "@openbone/scripting": ["@openbone/scripting@0.5.0", "", { "dependencies": { "@openbone/core": "0.5.0", "@openbone/runtime": "0.5.0", "quickjs-emscripten": "^0.32.0" } }, "sha512-HYIR3N+TAkRa+pa5zQvswU1Q3fRIWxARzkkmUddf36kld55HxAsUhJw+UmK6QzZARqEBXJMAcbZGW/dhzLKk5w=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 
@@ -465,7 +465,7 @@
 
     "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
 

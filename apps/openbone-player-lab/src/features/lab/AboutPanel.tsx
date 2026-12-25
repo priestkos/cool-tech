@@ -9,7 +9,7 @@ export function AboutPanel() {
           <h2 className="font-semibold text-foreground">OpenBone Player Lab</h2>
           <p className="mt-1">
             Independent cool-tech demo using the published{" "}
-            <code className="text-xs">@openbone/player@0.4.13</code> package (MIT). Not
+            <code className="text-xs">@openbone/player@0.5.0</code> package (MIT). Not
             affiliated with UXCentury.
           </p>
         </div>
@@ -21,7 +21,7 @@ export function AboutPanel() {
             ["Project", "https://github.com/UXCentury/open-bone"],
             ["Site", "https://openbone.io/"],
             ["npm", "https://www.npmjs.com/package/@openbone/player"],
-            ["v0.4.13 release", "https://github.com/UXCentury/open-bone/releases/tag/v0.4.13"],
+            ["v0.5.0 release", "https://github.com/UXCentury/open-bone/releases/tag/v0.5.0"],
           ]}
         />
         <Separator />
