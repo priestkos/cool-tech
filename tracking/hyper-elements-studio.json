@@ -5,15 +5,16 @@
   "date": "2026-11-13",
   "sourceRefs": [
     "https://github.com/hyper-elements/hyper-elements",
-    "https://github.com/hyper-elements/hyper-elements/releases/tag/v0.3.1",
-    "https://www.npmjs.com/package/@hyper-elements/react/v/0.3.1",
+    "https://github.com/hyper-elements/hyper-elements/releases/tag/v0.5.8",
+    "https://www.npmjs.com/package/@hyper-elements/react/v/0.5.8",
     "https://x.com/unlayer/status/2120874197102575864"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-integration",
-    "pinnedVersion": "0.3.1",
-    "releaseTag": "v0.3.1",
-    "pinnedCommit": "571ec52fef7285f583e53123bae71594d886f88b",
-    "note": "Pinned @hyper-elements/react@0.3.1 with satori@0.33.5, @resvg/resvg-js@2.6.2, @react-pdf/renderer@4.9.0. No email-client emulator packages."
+    "pinnedVersion": "0.5.8",
+    "releaseTag": "v0.5.8",
+    "pinnedCommit": "5921edb661504d112a78012c5368c5bef9dc25b1",
+    "note": "Pinned @hyper-elements/react@0.5.8 with satori@0.33.5, @resvg/resvg-js@2.6.2, @react-pdf/renderer@4.9.0. Per-client email fixes via optional @hyper-elements/email-clients (not installed).",
+    "jsLockfileRefresh": "2026-12-25: @hyper-elements/react@0.5.8; hono@4.13.28; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
   }
 }

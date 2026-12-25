@@ -44,14 +44,14 @@ Covers the settings builder and mock policy engine.
 
 ## Pinned dependencies (npm publish time)
 
-Verified ≥ 72 hours before install on 2026-10-27.
+Verified strictly before `2026-12-22T11:29:00Z` (see `lockfile-age-audit.json`).
 
 | Package | Version | Published (UTC) |
 | --- | --- | --- |
-| `@anthropic-ai/sandbox-runtime` | 0.0.81 | 2026-10-20T01:13:23.926Z |
+| `@anthropic-ai/sandbox-runtime` | 0.0.84 | 2026-12-18T22:10:57.583Z |
 | `react` | 19.3.1 | 2026-10-14T16:47:15.290Z |
 | `react-dom` | 19.3.1 | 2026-10-14T16:49:10.081Z |
-| `vite` | 8.3.3 | 2026-10-06T04:10:19.326Z |
+| `vite` | 8.3.7 | 2026-10-22T00:00:00.000Z |
 | `@vitejs/plugin-react` | 6.1.2 | 2026-10-05T10:08:27.143Z |
 | `typescript` | 5.8.3 | 2025-04-05T00:17:37.851Z |
 | `shadcn` (CLI) | 4.22.1 | 2026-10-18T18:12:18.511Z |
@@ -69,7 +69,7 @@ Verified ≥ 72 hours before install on 2026-10-27.
 | `@types/react` | 19.3.0 | 2026-09-09T18:08:49.750Z |
 | `@types/react-dom` | 19.3.0 | 2026-09-09T18:07:51.886Z |
 
-**srt 0.0.81 transitive pins (resolved):**
+**srt 0.0.84 transitive pins (resolved):**
 
 | Package | Version | Published (UTC) |
 | --- | --- | --- |

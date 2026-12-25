@@ -14,14 +14,14 @@ Source buzz: https://x.com/RoundtableSpace/status/2114699842601558046 (@Roundtab
 **Out of scope:** free-form commands, MCP server wrapping, credential masking, `--control-fd` live updates, Windows support, auth, deploy.
 
 ## Tasks (vertical slices)
-1. Read the srt 0.0.81 README and types. Check that every pinned package is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install pinned versions, shadcn init (minimalist).
+1. Read the srt 0.0.84 README and types. Check that every pinned package is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install pinned versions, shadcn init (minimalist).
 2. Settings builder (pure function from toggles to srt settings JSON) and the live JSON panel.
 3. Mock policy engine applying srt's precedence rules, the presets, and the run log (mock mode end to end).
 4. Bun.serve server: /api/status (dependency check + smoke test) and /api/run (writes temp settings, runs the fixed preset through srt, returns allowed/blocked plus violations, redacts output). Vite proxy; one `bun run dev` for both. Real-mode toggle.
 5. README (run steps, real-mode setup per OS, pinned versions with dates), tests for the settings builder and mock policy, screenshot and video, PR.
 
 ## Stack
-- `@anthropic-ai/sandbox-runtime` 0.0.81: the tech being demoed, pinned to a version past the 3-day rule.
+- `@anthropic-ai/sandbox-runtime` 0.0.84: the tech being demoed, pinned to a version past the 3-day rule.
 - Bun.serve: srt must run on the host, and this is the smallest server with no extra framework.
 - Vite + React + TS with a dev proxy: least wiring for a one-screen client.
 - Mock policy engine: the demo works on any machine, including ones without bubblewrap or sandbox-exec.

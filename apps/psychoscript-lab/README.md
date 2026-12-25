@@ -1,6 +1,6 @@
 # Psychoscript Lab
 
-Offline lab for the real [**psychoscript**](https://www.npmjs.com/package/psychoscript) **0.3.0** confined JS VM (MIT, OpenCode / anomalyco). Independent cool-tech demo — **not** official upstream software.
+Offline lab for the real [**psychoscript**](https://www.npmjs.com/package/psychoscript) **0.20.0** confined JS VM (MIT, OpenCode / anomalyco). Independent cool-tech demo — **not** official upstream software.
 
 ## Commands
 
@@ -37,7 +37,7 @@ This lab does not run on the Cloudflare Pages site. `src/lib/api.ts` posts to ro
 
 ## Package provenance
 
-Obtained from npm registry pin **`psychoscript@0.3.0`** (published `2026-11-24T05:20:45.186Z`). Transitive: `acorn@8.15.0`. See `dependency-evidence.json`.
+Obtained from npm registry pin **`psychoscript@0.20.0`** (published `2026-12-13T00:23:17.955Z`). See `dependency-evidence.json` and `lockfile-age-audit.json`.
 
 ## Credits
 

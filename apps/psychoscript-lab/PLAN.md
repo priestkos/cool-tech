@@ -2,7 +2,7 @@
 
 ## Goal
 
-Offline lab UI around real `psychoscript@0.3.0`: run confined scripts against mock host tools, log calls, pause/resume snapshots (including child process), fork, escape probes.
+Offline lab UI around real `psychoscript@0.20.0`: run confined scripts against mock host tools, log calls, pause/resume snapshots (including child process), fork, escape probes.
 
 ## MVP scope
 
@@ -15,7 +15,7 @@ Offline lab UI around real `psychoscript@0.3.0`: run confined scripts against mo
 
 ## Stack
 
-- psychoscript@0.3.0, Bun.serve, Vite 8, React 19, Tailwind 4, playwright browser smoke.
+- psychoscript@0.20.0, Bun.serve, Vite 8, React 19, Tailwind 4, playwright browser smoke.
 
 ## Tasks
 

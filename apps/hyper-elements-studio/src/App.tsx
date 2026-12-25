@@ -169,7 +169,7 @@ export default function App() {
                 Hyper Elements
               </a>{" "}
               (MIT · Unlayer) — pinned{" "}
-              <code className="text-xs">@hyper-elements/react@0.3.1</code>. No
+              <code className="text-xs">@hyper-elements/react@0.5.8</code>. No
               email-client emulator packages.
             </p>
           </div>
@@ -238,11 +238,11 @@ export default function App() {
             </div>
             <div className="flex items-center justify-between gap-3 rounded-md border p-3">
               <div className="space-y-0.5">
-                <Label htmlFor={plantEmailFixId}>Plant email-client fix</Label>
+                <Label htmlFor={plantEmailFixId}>Web-font-only Email stack</Label>
                 <p className="text-muted-foreground text-xs">
-                  Uses a web-font-only stack on Email so{" "}
-                  <code className="text-[0.7rem]">render()</code> reports a{" "}
-                  <code className="text-[0.7rem]">fix</code> for clients.
+                  Removes Arial/sans-serif fallbacks on Email; per-client{" "}
+                  <code className="text-[0.7rem]">fix</code> hints need optional{" "}
+                  <code className="text-[0.7rem]">@hyper-elements/email-clients</code>.
                 </p>
               </div>
               <Switch
@@ -423,7 +423,7 @@ export default function App() {
         >
           github.com/hyper-elements/hyper-elements
         </a>{" "}
-        · release v0.3.1 / commit 571ec52 — bundled Arimo (Apache-2.0, Croscore).
+        · release v0.5.8 / commit 5921edb — bundled Arimo (Apache-2.0, Croscore).
       </footer>
     </div>
   )

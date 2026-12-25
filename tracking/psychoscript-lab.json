@@ -11,9 +11,10 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "package": "psychoscript@0.3.0",
-    "publishedUtc": "2026-11-24T05:20:45.186Z",
-    "note": "Bun server runs psychoscript@0.3.0 with mock Host.fn/namespace tools; pause/resume/fork + child-process resume."
+    "package": "psychoscript@0.20.0",
+    "publishedUtc": "2026-12-13T00:23:17.955Z",
+    "note": "Bun server runs psychoscript@0.20.0 with mock Host.fn/namespace tools; pause/resume/fork + child-process resume.",
+    "jsLockfileRefresh": "2026-12-25: psychoscript@0.20.0; hono@4.13.28; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
   },
   "relatedCandidates": [
     {
