@@ -365,7 +365,7 @@ export default function App() {
         <div className="flex flex-wrap items-center gap-2">
           <Shield className="size-5 text-primary" aria-hidden />
           <h1 className="text-lg font-semibold tracking-tight">SignuDoc Seal Lab</h1>
-          <Badge variant="outline">offline · MIT SignuDoc @ 23add989</Badge>
+          <Badge variant="outline">offline · MIT SignuDoc @ ab24987</Badge>
         </div>
         <p className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />

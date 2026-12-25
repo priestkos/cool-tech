@@ -2,7 +2,7 @@ SignuDoc (MIT)
 Copyright (c) 2026 Nyllon Software
 
 Source: https://github.com/NYLLON-SOFTWARE/SignuDoc
-Pinned commit: 23add9893ac0a9747f3aeba5d112d89581c8abea
+Pinned commit: ab249876272c884d245ada0bf3473ccf175065f6
 
 Adapted files in this demo include:
 - src/signudoc/canonical-json.ts

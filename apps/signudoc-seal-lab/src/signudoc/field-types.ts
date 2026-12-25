@@ -1,4 +1,4 @@
-/** Lab field types aligned with SignuDoc @ 23add989 field placement schema (subset). */
+/** Lab field types aligned with SignuDoc @ ab249876 field placement schema (subset). */
 export const labFieldTypes = [
   "signature",
   "initials",

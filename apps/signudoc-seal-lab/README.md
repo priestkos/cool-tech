@@ -1,6 +1,6 @@
 # SignuDoc Seal Lab
 
-Offline demo built on [SignuDoc](https://github.com/NYLLON-SOFTWARE/SignuDoc) (MIT, Nyllon Software) at commit [`23add9893ac0a9747f3aeba5d112d89581c8abea`](https://github.com/NYLLON-SOFTWARE/SignuDoc/tree/23add9893ac0a9747f3aeba5d112d89581c8abea). Launch context: [Kevin Rose on X](https://x.com/kevinrose/status/2122394902168473975).
+Offline demo built on [SignuDoc](https://github.com/nyllon-software/SignuDoc) (MIT, Nyllon Software) at commit [`ab249876272c884d245ada0bf3473ccf175065f6`](https://github.com/nyllon-software/SignuDoc/tree/ab249876272c884d245ada0bf3473ccf175065f6). See `UPSTREAM.md` for import-graph vendoring. Launch context: [Kevin Rose on X](https://x.com/kevinrose/status/2122394902168473975).
 
 **Lab signatures are not legally binding.** This app does not produce a qualified or PAdES/legally valid electronic signature.
 
@@ -13,6 +13,7 @@ bun run dev
 bun test
 bun run typecheck
 bun run build
+bun run audit:lockfile
 ```
 
 ## Architecture

@@ -1,5 +1,5 @@
 /**
- * Hash-chained audit rows adapted from SignuDoc (MIT) — audit.ts @ 23add989
+ * Hash-chained audit rows adapted from SignuDoc (MIT) — audit.ts @ ab249876
  */
 import { canonicalJson } from "./canonical-json.ts"
 import { sha256HexOfUtf8 } from "./sha256-sync.ts"
