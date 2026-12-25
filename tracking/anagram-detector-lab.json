@@ -13,6 +13,7 @@
     "pinnedCommit": "78fec08c52a7c0d83512bc1a415ef3088eafc368",
     "license": "MIT",
     "weightsRevision": "68493e3c88e4ff439c3d73a3d28a55f0ba00657c",
-    "note": "Python/PyTorch CPU backend; HF Ettin 400M weights downloaded at runtime with no stated HF license."
+    "note": "Python/PyTorch CPU backend; HF Ettin 400M weights downloaded at runtime with no stated HF license.",
+    "jsLockfileRefresh": "2026-12-25: hono@4.13.28 override; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
   }
 }
