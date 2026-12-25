@@ -30,10 +30,41 @@ const NEVERDEPLOYED_SLUGS = [
   "unslop-detector-lab",
   "tla-ts-lab",
   "anagram-detector-lab",
+  "agent-desktop-tree-lab",
+  "anatomy-machine-lab",
+  "asog-player-lab",
+  "astryx-agent-ui-lab",
+  "benchup-board-lab",
+  "bobine-media-lab",
+  "motion-previs-stage-lab",
+  "cve-triage",
+  "diagram-design-lab",
+  "bottle-studio-lab",
+  "glass-logo-reveal",
+  "glorpies-agent-roster",
+  "kitesurf-cdp-lab",
+  "mirage-terminal-lab",
+  "opencrawl-board-lab",
+  "openvector-trace-lab",
+  "panelo-agent-dashboard",
+  "pele-diagram-race",
+  "threert-scene-lab",
+  "screenshot-to-tokens-lab",
+  "recreate-aaa-replay-lab",
+  "vybbench-lab",
+  "spark-radix-explorer",
+  "reverb-voice-lab",
 ]
 
 // Static apps that deploy with the rest but were not visually verified on software GPU.
-const UNVERIFIED_SLUGS = ["swash-beach-lab", "mote-planet-lab"]
+const UNVERIFIED_SLUGS = [
+  "swash-beach-lab",
+  "mote-planet-lab",
+  "shaders-layer-lab",
+  "pascal-building-lab",
+  "sharingan-hero-gallery",
+  "stained-glass-vfx-lab",
+]
 
 function run(args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: "utf8" })
@@ -66,33 +97,43 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
   const siteDir = mkdtempSync(path.join(tmpdir(), "make-index-"))
   try {
     writeApp(siteDir, "zen-sand-garden", "Zen Sand Garden · a demo")
-    writeApp(siteDir, "asog-player-lab", "asog-player-lab")
+    writeApp(siteDir, "koipond-lab", "Koipond Lab")
     writeApp(siteDir, "lower-case-lab", "lower-case-lab")
     writeApp(siteDir, "blank-title", "   ")
     writeApp(siteDir, "soundcn-board", "soundcn-board")
-    writeApp(siteDir, "cve-triage", "CVE Triage Lab")
+    writeApp(siteDir, "ding-toast-lab", "Ding Toast Lab")
     writeApp(siteDir, "rich-title", "Hi <b>there</b>")
     writeApp(siteDir, "megamemory-graph-lab", "MegaMemory Graph Lab")
     writeApp(siteDir, "psychoscript-lab", "Psychoscript Lab")
     writeApp(siteDir, "swash-beach-lab", "Swash Beach Lab")
     writeApp(siteDir, "mote-planet-lab", "Mote Planet Lab")
+    writeApp(siteDir, "shaders-layer-lab", "Shaders Layer Lab")
+    writeApp(siteDir, "pascal-building-lab", "Pascal Building Lab")
+    writeApp(siteDir, "sharingan-hero-gallery", "Sharingan Hero Gallery")
+    writeApp(siteDir, "stained-glass-vfx-lab", "Stained Glass VFX Lab")
     mkdirSync(path.join(siteDir, "apps", "notes-only"), { recursive: true })
     writeFileSync(path.join(siteDir, "apps", "notes-only", "readme.txt"), "no index")
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 9 live, 20 never deployed/)
+    assert.match(result.stdout, /index\.html: 13 live, 44 never deployed/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
+    const unverified =
+      ' <span class="unverified">Unverified</span> <span class="unverified-note">Not visually verified on software GPU.</span>'
     const liveHrefs = [
-      '/apps/asog-player-lab/">ASOG Player Lab',
       '/apps/blank-title/">Blank Title',
-      '/apps/cve-triage/">CVE Triage Lab',
+      '/apps/ding-toast-lab/">Ding Toast Lab',
       '/apps/rich-title/">Hi',
+      '/apps/koipond-lab/">Koipond Lab',
       '/apps/lower-case-lab/">Lower Case Lab',
-      '/apps/mote-planet-lab/">Mote Planet Lab</a> <span class="unverified">Unverified</span>',
+      `/apps/mote-planet-lab/">Mote Planet Lab</a>${unverified}`,
+      `/apps/pascal-building-lab/">Pascal Building Lab</a>${unverified}`,
+      `/apps/shaders-layer-lab/">Shaders Layer Lab</a>${unverified}`,
+      `/apps/sharingan-hero-gallery/">Sharingan Hero Gallery</a>${unverified}`,
       '/apps/soundcn-board/">soundcn Board',
-      '/apps/swash-beach-lab/">Swash Beach Lab</a> <span class="unverified">Unverified</span>',
+      `/apps/stained-glass-vfx-lab/">Stained Glass VFX Lab</a>${unverified}`,
+      `/apps/swash-beach-lab/">Swash Beach Lab</a>${unverified}`,
       '/apps/zen-sand-garden/">Zen Sand Garden',
     ]
     let previous = -1
@@ -101,19 +142,23 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
       assert.ok(at > previous, href)
       previous = at
     }
+    assert.equal(html.includes('href="/apps/asog-player-lab/'), false)
+    assert.equal(html.includes('href="/apps/cve-triage/'), false)
     assert.equal(html.includes('href="/apps/megamemory-graph-lab/'), false)
     assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
     assert.equal(html.includes('href="/apps/notes-only/'), false)
-    assert.match(html, /9 browser-based demos/)
+    assert.match(html, /<code>asog-player-lab<\/code>/)
+    assert.match(html, /<code>cve-triage<\/code>/)
+    assert.match(html, /13 browser-based demos/)
     assert.match(html, /<h2 id="never-deployed-heading">Never deployed<\/h2>/)
-    assert.match(html, /The 20 apps below/)
+    assert.match(html, /The 44 apps below/)
     assert.equal(html.includes("Not yet deployed"), false)
     assert.match(html, /vendored ONNX embeddings/)
     assert.match(html, /no in-browser interpreter/)
+    assert.match(html, /Removed from Pages deployment by maintainer\./)
 
-    // Only the two unverified labs carry the badge and note.
-    assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 2)
-    assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 2)
+    assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 6)
+    assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 6)
     assert.match(html, /<a href="\/apps\/zen-sand-garden\/">Zen Sand Garden<\/a><\/li>/)
 
     const positions = NEVERDEPLOYED_SLUGS.map((slug) => html.indexOf(`<code>${slug}</code>`))
@@ -124,9 +169,11 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     for (const slug of UNVERIFIED_SLUGS) assert.equal(html.includes(`<code>${slug}</code>`), false, slug)
     const workersAt = html.indexOf("Can become static with a Workers function")
     const processAt = html.indexOf("Needs a real process at runtime")
+    const excludedAt = html.indexOf("Excluded from deployment by maintainer")
     assert.ok(workersAt > 0 && workersAt < positions[0])
     assert.ok(processAt > positions[2] && processAt < positions[3])
-    assert.equal((html.match(/<code>/g) ?? []).length, 20)
+    assert.ok(excludedAt > positions[19] && excludedAt < positions[20])
+    assert.equal((html.match(/<code>/g) ?? []).length, 44)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
@@ -137,12 +184,14 @@ test("a site with no apps still lists every never-deployed lab", () => {
   try {
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 0 live, 20 never deployed/)
+    assert.match(result.stdout, /index\.html: 0 live, 44 never deployed/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /0 browser-based demos/)
     assert.equal(html.includes("<li>"), false)
     assert.match(html, /<code>megamemory-graph-lab<\/code>/)
     assert.match(html, /<code>psychoscript-lab<\/code>/)
+    assert.match(html, /<code>reverb-voice-lab<\/code>/)
+    assert.match(html, /Excluded from deployment by maintainer/)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
