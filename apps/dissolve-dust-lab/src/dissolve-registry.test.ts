@@ -20,7 +20,7 @@ function sha256(path: string) {
   return createHash("sha256").update(readFileSync(path)).digest("hex")
 }
 
-describe("dissolve-ui@0.0.6 registry/web", () => {
+describe("dissolve-ui@0.2.0 registry/web", () => {
   test("copied component files match tarball registry bytes", () => {
     for (const file of FILES) {
       const local = join(import.meta.dir, "components/dissolve", file)

@@ -57,7 +57,7 @@ const entries = files.map((file) => {
 
 const manifest = {
   generatedAtUtc: new Date().toISOString(),
-  upstreamCommit: "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6",
+  upstreamCommit: "70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc",
   typeCount: TYPE_SLUGS.length,
   types: TYPE_SLUGS,
   templates: templates.map((f) => `/diagram-design/assets/${f}`),

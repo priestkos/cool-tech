@@ -13,8 +13,8 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "pinnedPackage": "dissolve-ui@0.0.6",
-    "pinnedPublishedUtc": "2026-11-19T13:27:51.976Z",
+    "pinnedPackage": "dissolve-ui@0.2.0",
+    "pinnedPublishedUtc": "2026-11-24T23:07:42.588Z",
     "pinnedCommit": "06eddec11725e5874eafce69e97d10cca0f7f882",
     "pinnedCommitCommitterUtc": "2026-11-19T13:34:07Z",
     "cutoffUtc": "2026-11-20T05:35:00.000Z",

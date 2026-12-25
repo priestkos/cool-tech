@@ -1,6 +1,6 @@
 /**
  * Copied from https://github.com/sean-brydon/devl.dev
- * Source commit: 2328dbcb5a6d786e8df3da85a79363a32090b3b1 (merged 2026-10-25)
+ * Source commit: 4484fc08d1a461c08772b74612e1a2b5f725dcfd (2026-10-28)
  * License: MIT — Copyright (c) 2026 Sean Brydon
  */
 
