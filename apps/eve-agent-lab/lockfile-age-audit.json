@@ -1,26 +1,26 @@
 {
-  "auditedAtUtc": "2026-12-25T13:16:40.641Z",
+  "auditedAtUtc": "2026-12-25T15:01:47.250Z",
   "cutoffUtc": "2026-12-22T11:29:00.000Z",
-  "packageCount": 441,
+  "packageCount": 446,
   "ineligibleCount": 0,
   "allEligible": true,
   "packages": [
     {
       "name": "@ai-sdk/gateway",
-      "version": "4.0.145",
-      "published": "2026-11-13T05:57:33.511Z",
+      "version": "4.0.178",
+      "published": "2026-12-21T20:19:08.672Z",
       "eligible": true
     },
     {
       "name": "@ai-sdk/provider",
-      "version": "4.0.38",
-      "published": "2026-11-12T20:22:28.742Z",
+      "version": "4.0.43",
+      "published": "2026-12-17T16:46:08.008Z",
       "eligible": true
     },
     {
       "name": "@ai-sdk/provider-utils",
-      "version": "5.0.81",
-      "published": "2026-11-13T06:01:26.704Z",
+      "version": "5.0.98",
+      "published": "2026-12-21T20:20:27.302Z",
       "eligible": true
     },
     {
@@ -636,9 +636,21 @@
       "eligible": true
     },
     {
+      "name": "@vercel/cli-config",
+      "version": "0.6.1",
+      "published": "2026-12-16T19:58:32.322Z",
+      "eligible": true
+    },
+    {
+      "name": "@vercel/cli-exec",
+      "version": "2.0.2",
+      "published": "2026-12-16T19:59:56.691Z",
+      "eligible": true
+    },
+    {
       "name": "@vercel/oidc",
-      "version": "3.2.0",
-      "published": "2026-02-11T02:00:17.267Z",
+      "version": "6.0.4",
+      "published": "2026-12-17T23:28:00.381Z",
       "eligible": true
     },
     {
@@ -661,8 +673,8 @@
     },
     {
       "name": "ai",
-      "version": "7.0.172",
-      "published": "2026-11-13T05:59:50.596Z",
+      "version": "7.1.17",
+      "published": "2026-12-21T20:24:04.470Z",
       "eligible": true
     },
     {
@@ -1710,6 +1722,12 @@
       "eligible": true
     },
     {
+      "name": "os-paths",
+      "version": "4.4.0",
+      "published": "2020-12-16T04:59:37.386Z",
+      "eligible": true
+    },
+    {
       "name": "p-limit",
       "version": "2.3.0",
       "published": "2020-04-05T15:40:45.137Z",
@@ -2256,6 +2274,18 @@
       "eligible": true
     },
     {
+      "name": "xdg-app-paths",
+      "version": "5.1.0",
+      "published": "2019-08-18T20:31:52.309Z",
+      "eligible": true
+    },
+    {
+      "name": "xdg-portable",
+      "version": "7.3.0",
+      "published": "2020-12-16T04:55:00.578Z",
+      "eligible": true
+    },
+    {
       "name": "yallist",
       "version": "3.1.1",
       "published": "2019-09-30T20:07:18.343Z",
@@ -2655,6 +2685,6 @@
   "ineligible": [],
   "bunAudit": {
     "exitCode": 0,
-    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 380 packages) [109.00ms]"
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 385 packages) [106.00ms]"
   }
 }

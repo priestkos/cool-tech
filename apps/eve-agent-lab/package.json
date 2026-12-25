@@ -18,7 +18,7 @@
     "@base-ui/react": "1.9.0",
     "@opentelemetry/api": "1.9.0",
     "@opentelemetry/sdk-trace-base": "2.12.1",
-    "ai": "7.0.172",
+    "ai": "7.1.17",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "eve": "1.24.0",

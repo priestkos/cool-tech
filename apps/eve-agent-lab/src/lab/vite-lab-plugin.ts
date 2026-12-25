@@ -266,8 +266,8 @@ export function eveAgentLabPlugin(): Plugin {
 
         if (req.method === "GET" && url.pathname === "/lab/api/about") {
           sendJson(res, 200, {
-            eve: "1.0.0",
-            ai: "7.0.172",
+            eve: "1.24.0",
+            ai: "7.1.17",
             license: "Apache-2.0",
             nodeRequired: ">=24",
             eveDevUrl: process.env.EVE_BASE_URL ?? null,
