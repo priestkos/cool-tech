@@ -4,7 +4,7 @@ A daily tech-demo playground. The repo holds **121** self-contained apps under `
 
 Live site: **https://priestkos-cool-tech.pages.dev/** (one path per published app). No paid backend or model is enabled on Pages.
 
-**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** 101 demos ship in the static site index; **20** are on the `NEVERDEPLOYED` skip list; **6** static demos stay on the live list with an "Unverified" badge (`UNVERIFIED`).
+**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** **77** live static demos ship in the static site index; **44** are on the `NEVERDEPLOYED` skip list; **6** static demos stay on the live list with an "Unverified" badge (`UNVERIFIED`). The repo holds **121** app directories under `apps/`.
 
 ## Layout
 
@@ -93,7 +93,7 @@ npx wrangler pages deploy site-dist --project-name cool-tech
 
 Public assets and iframes must not use root-absolute paths (`/fixtures/...`, `/app/`). Under `/apps/<slug>/` those URLs miss, and Pages responds with the site index. In bundled code use `` `${import.meta.env.BASE_URL}fixtures/...` `` (`BASE_URL` already ends with `/`). In a file copied from `public/`, resolve with `new URL("../file.json", import.meta.url)`. For `<link rel="icon" href="/favicon.svg">` in `index.html`, keep the file at `public/favicon.svg`; Vite rewrites the href to `--base`. Do not point the icon at `/vite.svg`.
 
-`scripts/make-index.mjs` keeps a `NEVERDEPLOYED` list of apps that rely on a backend, a local runtime, or a paid Workers plan rather than a static page, plus `img-auto-parallax-lab`, whose bundle exceeds the Pages per-file cap. The site build does not install or copy them. The index explains why under "Never deployed". Move an entry out of `NEVERDEPLOYED` once its static build can stand alone.
+`scripts/make-index.mjs` keeps a `NEVERDEPLOYED` list of apps that rely on a backend, a local runtime, or a paid Workers plan rather than a static page, apps whose bundle exceeds the Pages per-file cap, and apps the maintainer removed from Pages deployment. The site build does not install or copy them. The index explains why under "Never deployed". Move an entry out of `NEVERDEPLOYED` once its static build can stand alone and it should ship again.
 
 The same script keeps an `UNVERIFIED` list of static demos that could not be visually verified on software GPU (or are not signed off for cloud capture). Those apps are built and deployed with the rest, and the live index marks each one with a small "Unverified" badge and the note "Not visually verified on software GPU."
 
@@ -132,9 +132,16 @@ The demos below do not include the project's original code. A demo that does shi
 
 ## Never deployed
 
-Twenty apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#never-deployed) shows that list after the next Pages deploy. Three need a Workers function (`openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`). Sixteen need a local process or runtime (`bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`, `tla-ts-lab`, `anagram-detector-lab`). `img-auto-parallax-lab` is static locally, and its asyncify WASM file is over the Pages per-file cap. No paid backend is enabled for any of them.
+Forty-four apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#never-deployed) shows that list after the next Pages deploy.
 
-Slugs and copy for this section must match the `NEVERDEPLOYED` array in `scripts/make-index.mjs` (grouped as `workers` vs `process` in the generated index).
+- **Workers (`group: "workers"`, 3):** `openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`
+- **Local process or runtime (`group: "process"`, 16):** `bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`, `tla-ts-lab`, `anagram-detector-lab`
+- **Pages per-file cap (`group: "process"`, 1):** `img-auto-parallax-lab` (static locally; asyncify WASM over the 25 MiB cap)
+- **Maintainer excluded (`group: "excluded"`, 24):** `agent-desktop-tree-lab`, `anatomy-machine-lab`, `asog-player-lab`, `astryx-agent-ui-lab`, `benchup-board-lab`, `bobine-media-lab`, `motion-previs-stage-lab`, `cve-triage`, `diagram-design-lab`, `bottle-studio-lab`, `glass-logo-reveal`, `glorpies-agent-roster`, `kitesurf-cdp-lab`, `mirage-terminal-lab`, `opencrawl-board-lab`, `openvector-trace-lab`, `panelo-agent-dashboard`, `pele-diagram-race`, `threert-scene-lab`, `screenshot-to-tokens-lab`, `recreate-aaa-replay-lab`, `vybbench-lab`, `spark-radix-explorer`, `reverb-voice-lab`
+
+No paid backend is enabled for the Workers or process entries.
+
+Slugs and copy for this section must match the `NEVERDEPLOYED` array in `scripts/make-index.mjs` (grouped as `workers`, `process`, and `excluded` in the generated index).
 
 ## Unverified
 
