@@ -1,0 +1,25 @@
+{
+  "auditedAtUtc": "2026-12-25T08:54:03.052Z",
+  "cutoffUtc": "2026-12-22T08:31:00.000Z",
+  "note": "72h publish-age gate for losat-blast-lab (Dec 25, 2026 build); direct devDep playwright@1.66.1",
+  "packageCount": 2,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "bunAuditExitCode": 0,
+  "bunAuditOutput": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 2 packages) [105.00ms]",
+  "packages": [
+    {
+      "name": "playwright",
+      "version": "1.66.1",
+      "published": "2026-12-17T23:43:04.519Z",
+      "eligible": true
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.66.1",
+      "published": "2026-12-17T23:46:01.714Z",
+      "eligible": true
+    }
+  ],
+  "ineligible": []
+}
