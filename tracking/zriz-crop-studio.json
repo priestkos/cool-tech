@@ -13,10 +13,10 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "pinnedPackage": "@zriz/react",
-    "pinnedVersion": "0.2.1",
-    "pinnedCore": "@zriz/core@0.2.1",
-    "publishedUtc": "2026-11-11T22:56:15.000Z",
+    "pinnedVersion": "0.3.0",
+    "pinnedCore": "@zriz/core@0.3.0",
+    "publishedUtc": "2026-11-24T12:53:32.072Z",
     "license": "MIT",
-    "note": "Demo uses npm @zriz/react@0.2.1 and @zriz/core@0.2.1 (eligible vs 2026-11-16T05:35:00Z cutoff)."
+    "note": "Batch security refresh Dec 2026: @zriz/react/@zriz/core 0.3.0; hono 4.13.28; lockfile-age-audit cutoff 2026-12-22T11:29:00Z."
   }
 }

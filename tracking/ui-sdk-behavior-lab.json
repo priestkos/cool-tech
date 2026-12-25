@@ -13,13 +13,11 @@
     "mode": "real-code",
     "license": "Apache-2.0",
     "pinnedPackages": {
-      "@ui-sdk/core": "0.1.0-beta.2",
-      "@ui-sdk/react": "0.1.0-beta.2",
-      "@ui-sdk/web": "0.1.0-beta.2"
+      "@ui-sdk/core": "0.1.0-beta.26",
+      "@ui-sdk/react": "0.1.0-beta.26",
+      "@ui-sdk/web": "0.1.0-beta.26"
     },
-    "pinnedCommit": "220c1a0d7278872286a620a8e4ee4210ca46f9bd",
-    "publishedUtc": "2026-11-13T13:05:20.558Z",
-    "cutoffIst": "2026-11-15T09:45:00+05:30",
-    "note": "Demo installs eligible @ui-sdk/* 0.1.0-beta.2; behaviors tested via upstream APIs."
+    "publishedUtc": "2026-12-18T01:54:05.888Z",
+    "note": "Batch security refresh Dec 2026: @ui-sdk/* 0.1.0-beta.26; hono 4.13.28; lockfile-age-audit cutoff 2026-12-22T11:29:00Z."
   }
 }

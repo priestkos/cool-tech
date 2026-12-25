@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Vendors Looseleaf components from pinned commit 3343cadb65f9d948818276198272388c99b9f380
-# (2026-11-01 05:54:51 -0800 — newest commit >=72h old at demo start 2026-11-04T14:08Z).
+# Vendors Looseleaf components from pinned commit 4bdb647940e2fefb3cebb394f3bad25c766a27d2
+# (2026-11-01 10:25:53 -0800).
 set -euo pipefail
-PIN=3343cadb65f9d948818276198272388c99b9f380
+PIN=4bdb647940e2fefb3cebb394f3bad25c766a27d2
 LOOSELEAF_REPO="${LOOSELEAF_REPO:-/tmp/looseleaf}"
 REGISTRY_ROOT="${REGISTRY_SCRATCH:-/tmp/looseleaf-registry-root}"
 PORT="${REGISTRY_PORT:-8787}"
@@ -62,5 +62,7 @@ mkdir -p "$APP_ROOT/public/fonts"
 cp "$LOOSELEAF_REPO/public/fonts/"* "$APP_ROOT/public/fonts/"
 sed -i 's|url("./Kevin|url("/fonts/Kevin|g' "$APP_ROOT/public/fonts/kevin-sans.css"
 sed -i 's|https://kevintngo.github.io/looseleaf/fonts/kevin-sans.css|/fonts/kevin-sans.css|g' "$APP_ROOT/src/looseleaf/lib/ink/react/defs.tsx"
+
+node "$APP_ROOT/scripts/prune-looseleaf-import-graph.mjs"
 
 echo "Looseleaf vendored from $PIN"
