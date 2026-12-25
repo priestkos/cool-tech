@@ -1,0 +1,18 @@
+{
+  "backend": "WebGL 2 (URL ?gl=1; native WebGPU not used for captures)",
+  "chromiumArgs": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist"
+  ],
+  "desktopRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "desktopMeanLuminance": 101.28,
+  "mobileMeanLuminance": 101.99,
+  "capturedAtUtc": "2026-12-25T09:45:00.000Z",
+  "artifacts": {
+    "desktop": "docs/wateryjs-lab-desktop-1440x900.png",
+    "mobile": "docs/wateryjs-lab-mobile-390x844.png",
+    "walkthrough": "docs/wateryjs-lab-walkthrough.webm"
+  }
+}
