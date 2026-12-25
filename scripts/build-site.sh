@@ -49,14 +49,14 @@ trap 'rm -rf -- "$STAGE"' EXIT
 mkdir -p "$STAGE/apps" || exit 1
 : > "$LOGS/status.tsv"
 failed=0
-pending=$(node "$ROOT/scripts/make-index.mjs" --pending-slugs) || exit 1
-mapfile -t pending_slugs <<< "$pending"
+neverdeployed=$(node "$ROOT/scripts/make-index.mjs" --neverdeployed-slugs) || exit 1
+mapfile -t neverdeployed_slugs <<< "$neverdeployed"
 
 for dir in "$ROOT"/apps/*/; do
   slug=$(basename "$dir")
-  for pending_slug in "${pending_slugs[@]}"; do
-    if [ "$slug" = "$pending_slug" ]; then
-      printf '%s\tSKIP\tpending\n' "$slug" | tee -a "$LOGS/status.tsv"
+  for neverdeployed_slug in "${neverdeployed_slugs[@]}"; do
+    if [ "$slug" = "$neverdeployed_slug" ]; then
+      printf '%s\tSKIP\tneverdeployed\n' "$slug" | tee -a "$LOGS/status.tsv"
       continue 2
     fi
   done
