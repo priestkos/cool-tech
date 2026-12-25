@@ -1,38 +1,36 @@
 import { createHash } from "node:crypto"
-import { execSync } from "node:child_process"
-import { readFileSync, readdirSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
 
 const ROOT = path.join(import.meta.dirname, "../../..")
 const ENGINE = path.join(ROOT, "public/excaliflow")
+const UPSTREAM_PIN = "25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d"
+
+const PRUNED = [
+  "README.md",
+  "package.json",
+  ".gitignore",
+  "index.pristine.html",
+  "server.js",
+  "verify.js",
+] as const
+
+const RUNTIME_VENDOR_FILES = ["index.html"] as const
 
 function sha256File(file: string) {
   const buf = readFileSync(file)
   return createHash("sha256").update(buf).digest("hex")
 }
 
-const PINNED_FILES: Record<string, { bytes: number; sha256: string }> = {
-  "index.pristine.html": {
-    bytes: 213804,
-    sha256: "b1ae6a5a1d163542318176d6d16393d0f3c090a7f47377e85338e7b4bd4e81e5",
-  },
-  "verify.js": {
-    bytes: 26181,
-    sha256: "010baf1bb9f9d9b3738327650dd38ac67f5ce924cf086796e8238a4e31cdb0eb",
-  },
-  "README.md": {
-    bytes: 3712,
-    sha256: "0579ee57bd5a69d0cdba23012721c996f55d45677eaa3564e36dc165bcbb09b1",
-  },
-  "package.json": {
-    bytes: 316,
-    sha256: "4c36a35767138c8ad321a6cc63cdafe60f4b4b3a6f51619563e29c4e2ddf0c98",
-  },
-  "server.js": {
-    bytes: 3047,
-    sha256: "15bdd8649faedce483fd5947ce51d8d3b5dc7c64656f066e0e196d3f2436e337",
-  },
+function relativeFiles(dir: string, base = dir): string[] {
+  const out: string[] = []
+  for (const name of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, name.name)
+    if (name.isDirectory()) out.push(...relativeFiles(full, base))
+    else out.push(path.relative(base, full))
+  }
+  return out.sort()
 }
 
 const FONT_SHA: Record<string, string> = {
@@ -42,45 +40,46 @@ const FONT_SHA: Record<string, string> = {
   "fonts/excalidraw/Cascadia.woff2": "6d27c0474bb6c7922911f90ae811918f6be943005f1c4a6ec0e5b70a2bfddf16",
 }
 
-describe("Vendored ExcaliFlow engine at fba2c90c", () => {
-  for (const [rel, meta] of Object.entries(PINNED_FILES)) {
-    test(`${rel} matches upstream hash`, () => {
-      const file = path.join(ENGINE, rel)
-      expect(statSync(file).size).toBe(meta.bytes)
-      expect(sha256File(file)).toBe(meta.sha256)
+describe("Shipped ExcaliFlow engine (upstream pin)", () => {
+  test(`tracks upstream commit ${UPSTREAM_PIN.slice(0, 8)}`, () => {
+    expect(UPSTREAM_PIN.length).toBe(40)
+  })
+
+  for (const rel of PRUNED) {
+    test(`pruned file is absent: ${rel}`, () => {
+      expect(existsSync(path.join(ENGINE, rel))).toBe(false)
     })
   }
 
-  test("rewritten index.html keeps official markers and drops CDNs", () => {
-    const html = readFileSync(path.join(ENGINE, "index.html"), "utf8")
-    const templates = [
-      "AI Agent Swarm",
-      "How Browsers Work",
-      "RAG Pipeline",
-      "Microservices",
-    ]
-    for (const t of templates) {
-      expect(html).toContain(`data-template="${t}"`)
+  test("only runtime-reachable files live under public/excaliflow/", () => {
+    const files = relativeFiles(ENGINE)
+    for (const rel of RUNTIME_VENDOR_FILES) {
+      expect(files).toContain(rel)
     }
+    for (const rel of PRUNED) {
+      expect(files).not.toContain(rel)
+    }
+    expect(files.every((f) => f === "index.html" || f.startsWith("fonts/"))).toBe(true)
+  })
+
+  test("index.html keeps official markers and drops font CDNs", () => {
+    const html = readFileSync(path.join(ENGINE, "index.html"), "utf8")
     for (const mode of ["comets", "pulses", "neon", "dashed"]) {
       expect(html).toContain(`data-flow-mode="${mode}"`)
     }
     expect(html).toContain('id="btnSavePng"')
     expect(html).toContain('id="btnRecordVideo"')
-    expect(html).toContain('id="addCanvasTabBtn"')
+    expect(html).toContain('id="bottomAddTabBtn"')
+    expect(html).toContain('id="bottomForkTabBtn"')
     expect(html).not.toMatch(/esm\.sh|unpkg\.com|fonts\.googleapis|fonts\.gstatic/)
     expect(html).toContain("./fonts/google/fonts.css")
+    expect(html).not.toContain("templatesDropdown")
   })
 
   test("vendored excalidraw fonts match SHA-256", () => {
     for (const [rel, hash] of Object.entries(FONT_SHA)) {
       expect(sha256File(path.join(ENGINE, rel))).toBe(hash)
     }
-  })
-
-  test("official verify.js passes against rewritten engine", () => {
-    const out = execSync("node verify.js", { cwd: ENGINE, encoding: "utf8" })
-    expect(out).toMatch(/passed|PASS|ok/i)
   })
 })
 

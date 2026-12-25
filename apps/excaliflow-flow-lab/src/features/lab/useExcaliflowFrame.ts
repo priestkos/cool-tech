@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { FlowModeId, OfficialTemplate } from "./constants"
+import type { FlowModeId } from "./constants"
 
 const ENGINE_SRC = `${import.meta.env.BASE_URL ?? "/"}excaliflow/index.html`
+
+type EngineWindow = Window & {
+  stepCanvasTab?: (delta: number) => void
+}
 
 export function useExcaliflowFrame() {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
 
-  const withFrame = useCallback((fn: (doc: Document) => void) => {
-    const doc = frameRef.current?.contentDocument
-    if (!doc) return
-    fn(doc)
+  const withFrame = useCallback((fn: (doc: Document, win: EngineWindow) => void) => {
+    const iframe = frameRef.current
+    const doc = iframe?.contentDocument
+    const win = iframe?.contentWindow as EngineWindow | null
+    if (!doc || !win) return
+    fn(doc, win)
   }, [])
 
   const clickSelector = useCallback(
@@ -21,13 +27,6 @@ export function useExcaliflowFrame() {
       })
     },
     [withFrame],
-  )
-
-  const loadTemplate = useCallback(
-    (name: OfficialTemplate) => {
-      clickSelector(`button[data-template="${CSS.escape(name)}"]`)
-    },
-    [clickSelector],
   )
 
   const setFlowMode = useCallback(
@@ -44,10 +43,21 @@ export function useExcaliflowFrame() {
     [clickSelector],
   )
 
-  const addCanvasTab = useCallback(() => clickSelector("#addCanvasTabBtn"), [clickSelector])
-  const forkCanvas = useCallback(() => clickSelector("#forkCanvasTabBtn"), [clickSelector])
-  const prevCanvas = useCallback(() => clickSelector("#prevCanvasBtn"), [clickSelector])
-  const nextCanvas = useCallback(() => clickSelector("#nextCanvasBtn"), [clickSelector])
+  const addCanvasTab = useCallback(() => clickSelector("#bottomAddTabBtn"), [clickSelector])
+  const forkCanvas = useCallback(() => clickSelector("#bottomForkTabBtn"), [clickSelector])
+
+  const stepCanvasTab = useCallback(
+    (delta: number) => {
+      withFrame((_doc, win) => {
+        win.stepCanvasTab?.(delta)
+      })
+    },
+    [withFrame],
+  )
+
+  const prevCanvas = useCallback(() => stepCanvasTab(-1), [stepCanvasTab])
+  const nextCanvas = useCallback(() => stepCanvasTab(1), [stepCanvasTab])
+
   const exportPng = useCallback(() => clickSelector("#btnSavePng"), [clickSelector])
   const recordWebm = useCallback(() => {
     withFrame((doc) => {
@@ -70,7 +80,6 @@ export function useExcaliflowFrame() {
     frameRef,
     engineSrc: ENGINE_SRC,
     ready,
-    loadTemplate,
     setFlowMode,
     setFlowSpeed,
     addCanvasTab,

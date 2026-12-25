@@ -1,21 +1,19 @@
 {
   "id": "excaliflow-flow-lab",
-  "title": "ExcaliFlow Flow Lab (awesome-llm-apps fba2c90c)",
+  "title": "ExcaliFlow Flow Lab (awesome-llm-apps 25204d2c)",
   "url": "https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow",
-  "date": "2026-11-30",
+  "date": "2026-12-25",
   "sourceRefs": [
     "https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow",
-    "https://github.com/Shubhamsaboo/awesome-llm-apps/commit/fba2c90c568b3a61d8080be5cee38ed6908d8779",
+    "https://github.com/Shubhamsaboo/awesome-llm-apps/commit/25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d",
     "https://x.com/Saboo_Shubham_/status/2127146950957167067",
     "https://x.com/Saboo_Shubham_/status/2110957935144960331"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "Apache-2.0",
-    "gitCommit": "fba2c90c568b3a61d8080be5cee38ed6908d8779",
-    "publishedUtc": {
-      "excaliflow-engine": "2026-10-17T16:56:08Z"
-    },
-    "note": "Sai approved this on Nov 30, 2026, 5:59 PM IST (\"Build both\"). Commit afec4664 (MCP App) intentionally unused."
+    "gitCommit": "25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d",
+    "committedUtc": "2026-12-20T19:50:52Z",
+    "note": "Vendored import-graph only under public/excaliflow/; mcp-app/ not copied. Font CDNs rewritten locally."
   }
 }

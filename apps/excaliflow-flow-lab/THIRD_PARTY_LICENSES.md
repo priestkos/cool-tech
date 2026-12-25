@@ -3,9 +3,9 @@
 ## ExcaliFlow engine (awesome-llm-apps)
 
 - **Source:** https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow  
-- **Pin:** `fba2c90c568b3a61d8080be5cee38ed6908d8779` (2026-10-17)  
+- **Pin:** `25204d2ca9b7766bbb1b1a6f1b7a9ea90ef5c95d` (2026-12-20)  
 - **License:** Apache-2.0 (full text in `vendor/awesome-llm-apps-LICENSE`)  
-- **Files:** `public/excaliflow/index.pristine.html`, `verify.js`, `README.md`, `package.json`, `server.js` — unmodified bytes per upstream SHA-256. `index.html` differs only by local font URLs.
+- **Files:** `public/excaliflow/index.html` (font URLs localized vs upstream) and local font assets under `public/excaliflow/fonts/`. Upstream-only Node helpers are not shipped in the static build.
 
 ## Excalidraw sketch fonts (MIT)
 

@@ -2,13 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import {
-  FLOW_MODES,
-  FLOW_SPEEDS,
-  OFFICIAL_TEMPLATES,
-  type FlowModeId,
-  type OfficialTemplate,
-} from "./constants"
+import { FLOW_MODES, FLOW_SPEEDS, type FlowModeId } from "./constants"
 import type { useExcaliflowFrame } from "./useExcaliflowFrame"
 
 type FrameApi = ReturnType<typeof useExcaliflowFrame>
@@ -19,35 +13,11 @@ export function ControlPanel({ api }: { api: FrameApi }) {
       <CardHeader className="gap-1 pb-3">
         <CardTitle className="text-base">Lab controls</CardTitle>
         <CardDescription className="text-xs">
-          Shell buttons drive the official ExcaliFlow UI inside the frame (same-origin clicks).
+          Shell buttons drive the official ExcaliFlow UI inside the frame (same-origin clicks). Upstream pin{" "}
+          <code className="text-[10px]">25204d2c</code> opens on a blank canvas — built-in starter templates were removed.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
-        <section aria-labelledby="templates-heading" className="space-y-2">
-          <Label id="templates-heading" className="text-xs font-medium uppercase tracking-wide">
-            Starter templates
-          </Label>
-          <ul className="grid gap-1.5">
-            {OFFICIAL_TEMPLATES.map((name) => (
-              <li key={name}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="w-full justify-start"
-                  disabled={!api.ready}
-                  aria-label={`Load template ${name}`}
-                  onClick={() => api.loadTemplate(name as OfficialTemplate)}
-                >
-                  {name}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <Separator />
-
         <section aria-labelledby="flow-heading" className="space-y-2">
           <Label id="flow-heading" className="text-xs font-medium uppercase tracking-wide">
             Flow animation style

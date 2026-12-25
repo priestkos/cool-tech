@@ -1,12 +1,3 @@
-export const OFFICIAL_TEMPLATES = [
-  "AI Agent Swarm",
-  "How Browsers Work",
-  "RAG Pipeline",
-  "Microservices",
-] as const
-
-export type OfficialTemplate = (typeof OFFICIAL_TEMPLATES)[number]
-
 export const FLOW_MODES = [
   { id: "comets", label: "Comets", icon: "☄" },
   { id: "pulses", label: "Pulses", icon: "◎" },
