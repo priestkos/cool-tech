@@ -20,5 +20,11 @@
       "openvector@0.1.6": "2026-11-26T19:08:47.045Z"
     },
     "note": "Sai approved this on Nov 28 10:57 AM IST (\"Schedule both\"). Official browser editor built from tag v0.1.6; npm 0.1.7 and main intentionally unused."
+  },
+  "refreshHold": {
+    "status": "frozen-upstream-license-change",
+    "skipOnBulkRefresh": true,
+    "recordedAt": "2026-12-25",
+    "reason": "Pinned on MIT v0.1.6; newer upstream releases relicensed to AGPL-3.0. Do not update during future bulk refreshes."
   }
 }
