@@ -6,8 +6,8 @@
       "name": "svedit-canvas-lab",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@svedit/core": "0.16.0",
-        "@svedit/react": "0.16.0",
+        "@svedit/core": "0.16.3",
+        "@svedit/react": "0.16.3",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "lucide-react": "1.70.0",
@@ -32,11 +32,24 @@
     },
   },
   "overrides": {
+    "@hono/node-server": "2.1.11",
+    "@opentelemetry/core": "2.12.1",
     "@ts-morph/common": {
       "minimatch": "11.0.10",
     },
+    "body-parser": "2.4.0",
     "cross-spawn": "7.1.1",
+    "fast-uri": "3.1.9",
+    "fflate": "0.8.3",
+    "hono": "4.13.28",
+    "katex": "0.18.2",
+    "node-forge": "1.4.4",
+    "protobufjs": "7.6.3",
+    "sharp": "0.35.6",
+    "systeminformation": "5.33.16",
+    "tinypool": "2.2.0",
     "ws": "8.23.1",
+    "zod": "4.6.7",
   },
   "packages": {
     "@babel/code-frame": ["@babel/code-frame@7.29.17", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.17", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA=="],
@@ -185,9 +198,9 @@
 
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
-    "@svedit/core": ["@svedit/core@0.16.0", "", {}, "sha512-+eskADeBmu5guuMEP9YnMcmz+nNevSxvoZgYxboqz8FMXE6nJwgi5nDjrz2gqYrLT2mYcrziowE10AvwPlDGyA=="],
+    "@svedit/core": ["@svedit/core@0.16.3", "", {}, "sha512-Dl8BEWBDZTEZmeCcZijcKwObjzv8r7KvnNRg3AlRtdMpaKg5OO9QefQg4AmAXa8wYWGO3iVksxtyfLN+e2D/Pg=="],
 
-    "@svedit/react": ["@svedit/react@0.16.0", "", { "dependencies": { "@svedit/core": "0.16.0" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-aGwf34fajgr9tbevE+J4dErbmXVGyOVz4Gsm94/O1oNV+v3AJmKtu9xuKae9yw3r7qMJxg1JF9KXmRHuR1e/EA=="],
+    "@svedit/react": ["@svedit/react@0.16.3", "", { "dependencies": { "@svedit/core": "0.16.3" }, "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }, "sha512-1U9G6ESvDUufooqQfxawE2znHeoyWQrVkYk9rfYdVi9agykY6zmPiRlzNN7T5jKz1QwYW0/vqaiLJpmL/6SkCQ=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.3", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.1", "jiti": "^2.7.0", "lightningcss": "1.32.0", "magic-string": "^0.30.21", "source-map-js": "^1.2.1", "tailwindcss": "4.3.3" } }, "sha512-/T8IKEsf9VTU6tLjgC7+sv2mOPtQxzE2jMw7u4Tt40Tx+QSZxpzh95/H6cMKoja9XuW7iMdLJYBB0o9G1CaAgg=="],
 
@@ -423,7 +436,7 @@
 
     "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
 
-    "hono": ["hono@4.13.24", "", {}, "sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
 
@@ -695,7 +708,7 @@
 
     "strip-final-newline": ["strip-final-newline@4.0.0", "", {}, "sha512-aulFJcD6YK8V1G7iRB5tigAP4TsHBZZrOV8pjV++zdUwmeV8uzbY7yn6h9MswN62adStNZFuCIx4haBnRuMDaw=="],
 
-    "systeminformation": ["systeminformation@5.33.32", "", { "os": "!aix", "bin": { "systeminformation": "lib/cli.js" } }, "sha512-TNTTTJ7tXTdxtXxmOieiZgQ7wzrSkgBLNNWhVcckNSQ3wqKP58Nq7xBAi3LBAXkonYkY/av8690i8QVO7GYWcw=="],
+    "systeminformation": ["systeminformation@5.33.16", "", { "os": "!aix", "bin": { "systeminformation": "lib/cli.js" } }, "sha512-R+Lh69IJXfJj6bfyH1In5cIR9FTr4hBS39YvlZHZjsK1p9cuELPq7hplZZIb56ZESMMb+DzdKqqE6Iomi01Mvg=="],
 
     "tailwind-merge": ["tailwind-merge@3.7.0", "", {}, "sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA=="],
 

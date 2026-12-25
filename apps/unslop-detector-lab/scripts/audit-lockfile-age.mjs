@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 
-const cutoff = new Date("2026-12-09T04:23:00.000Z")
+const cutoff = new Date("2026-12-22T11:29:00.000Z")
 const lockText = fs.readFileSync(new URL("../bun.lock", import.meta.url), "utf8")
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
 const seen = new Set()

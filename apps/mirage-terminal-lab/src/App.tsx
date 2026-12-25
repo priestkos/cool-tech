@@ -345,7 +345,7 @@ export default function App() {
                     <a href="https://github.com/strukto-ai/mirage" className="underline">
                       Strukto Mirage
                     </a>{" "}
-                    (<code>@struktoai/mirage-browser@0.1.0</code>) in the browser. Not an official Strukto
+                    (<code>@struktoai/mirage-browser@0.1.2</code>) in the browser. Not an official Strukto
                     product.
                   </p>
                   <p>
@@ -359,7 +359,7 @@ export default function App() {
                     </a>
                   </p>
                   <p>
-                    <strong>Machines:</strong> skipped — 0.1.0 browser build has no in-process machine demo without
+                    <strong>Machines:</strong> skipped — 0.1.2 browser build has no in-process machine demo without
                     optional peers (e2b, pyodide, monty). Shell + RAM mounts only.
                   </p>
                   <p className="text-muted-foreground text-xs">Apache-2.0 · see THIRD_PARTY_LICENSES.md</p>

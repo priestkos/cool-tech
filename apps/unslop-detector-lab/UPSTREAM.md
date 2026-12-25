@@ -4,8 +4,8 @@
 |-------|--------|
 | Repository | https://github.com/erkamyaman/unslop-anything |
 | npm | https://www.npmjs.com/package/unslop-anything |
-| Version | `3.5.0` |
-| Published (UTC) | 2026-12-06T17:31:57.184Z |
+| Version | `4.0.0` |
+| Published (UTC) | 2026-12-12T16:29:01.401Z |
 | License | MIT |
 | Runtime dependencies | none |
 

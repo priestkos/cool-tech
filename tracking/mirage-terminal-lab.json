@@ -1,6 +1,6 @@
 {
   "id": "mirage-terminal-lab",
-  "title": "Mirage Terminal Lab (browser Mirage 0.1.0)",
+  "title": "Mirage Terminal Lab (browser Mirage 0.1.2)",
   "url": "https://github.com/strukto-ai/mirage",
   "date": "2026-11-27",
   "sourceRefs": [
@@ -13,13 +13,13 @@
     "mode": "real-code",
     "license": "Apache-2.0",
     "packages": [
-      "@struktoai/mirage-browser@0.1.0",
-      "@struktoai/mirage-core@0.1.0"
+      "@struktoai/mirage-browser@0.1.2",
+      "@struktoai/mirage-core@0.1.2"
     ],
     "publishedUtc": {
-      "@struktoai/mirage-browser@0.1.0": "2026-11-24T13:53:37Z",
-      "@struktoai/mirage-core@0.1.0": "2026-11-24T13:56:25Z"
+      "@struktoai/mirage-browser@0.1.2": "2026-12-15T02:29:21.313Z",
+      "@struktoai/mirage-core@0.1.2": "2026-12-15T02:34:16.805Z"
     },
-    "note": "Sai approved Nov 25 ('Build both', 'Wait for 0.1.0') alongside Panelo; offline RAM-only lab with profiles."
+    "note": "Dec 25, 2026 batch refresh: Mirage 0.1.2, hono@4.13.28."
   }
 }

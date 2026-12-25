@@ -1,20 +1,20 @@
 {
   "id": "img-auto-parallax-lab",
   "title": "img-auto-parallax Lab",
-  "url": "https://github.com/antfu/img-auto-parallax",
+  "url": "https://github.com/made-in-common/img-auto-parallax",
   "date": "2026-12-07",
   "sourceRefs": [
-    "https://github.com/antfu/img-auto-parallax",
+    "https://github.com/made-in-common/img-auto-parallax",
     "https://img-auto-parallax.vercel.app",
     "https://x.com/antfu7/status/2127569937015427409",
-    "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f"
+    "8546ae7878"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "npmVersion": "0.3.2",
-    "publishedUtc": "2026-12-03T02:51:02.627Z",
-    "gitCommit": "1ff5eac45aea218eb3e4ada8ac5eb7d72b1fba5f",
+    "npmVersion": "0.3.3",
+    "publishedUtc": "2026-12-10T06:59:29.223Z",
+    "gitCommit": "8546ae7878",
     "license": "MIT",
-    "note": "Sai approved this on Dec 7, 2026, 5:38 PM IST (\"Build both\")."
+    "note": "Dec 25, 2026 batch refresh: 0.3.3 + hono@4.13.28; repo org renamed to made-in-common."
   }
 }

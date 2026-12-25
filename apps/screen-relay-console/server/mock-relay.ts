@@ -136,6 +136,10 @@ export function createMockRelay(): { client: Client; state: MockRelayState } {
       requireControl("panel")
       return { events: 1 }
     },
+    clipboard: async () => "",
+    setClipboard: async () => {},
+    recordAudio: async () => new Uint8Array(),
+    injectAudio: async () => ({ durationMs: 0 }),
   }
 
   return { client, state }

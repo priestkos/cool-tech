@@ -51,7 +51,7 @@ export async function handleRequest(req: Request): Promise<Response> {
     const url = new URL(req.url)
 
     if (url.pathname === "/api/health" && req.method === "GET") {
-      return json({ ok: true, upstream: "unslop-anything@3.5.0" })
+      return json({ ok: true, upstream: "unslop-anything@4.0.0" })
     }
 
     if (url.pathname === "/api/rules" && req.method === "GET") {
