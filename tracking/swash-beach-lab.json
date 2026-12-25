@@ -23,9 +23,9 @@
     "evidence": "apps/swash-beach-lab/docs/SOFTWARE_GPU.md"
   },
   "deployment": {
-    "status": "pending",
-    "cloudflarePages": false,
-    "list": "PENDING in scripts/make-index.mjs",
-    "note": "Per Sai's instruction on Dec 22, 2026 at 12:40 AM IST, merged despite the missing WebGPU visual capture and excluded from the Cloudflare Pages deploy."
+    "status": "unverified",
+    "cloudflarePages": true,
+    "list": "UNVERIFIED in scripts/make-index.mjs",
+    "note": "Per Sai's instruction on Dec 22, 2026 at 12:40 AM IST, merged despite the missing WebGPU visual capture and excluded from the Cloudflare Pages deploy. On Dec 25, 2026 at 2:38 PM IST, Sai said demos that couldn't be verified on software GPU can go in the deploy (\"Call the ones that couldn't be verified as UNVERIFIED and let them get built with the rest of\"), so this app moved from PENDING to UNVERIFIED and is built and deployed with the other live apps."
   }
 }
