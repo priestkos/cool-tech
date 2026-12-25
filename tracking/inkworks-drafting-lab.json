@@ -12,6 +12,7 @@
     "license": "MIT",
     "commit": "8769b7d4191088a94448294d7bd28ae84d34906c",
     "committerDateUtc": "2026-11-25T13:53:29Z",
-    "note": "Sai approved this on Nov 26 (\"Build both (schedule)\")"
+    "note": "Sai approved this on Nov 26 (\"Build both (schedule)\")",
+    "jsLockfileRefresh": "2026-12-25: hono@4.13.28 override; bun audit clean; lockfile-age-audit.json cutoff 2026-12-22T11:29:00Z."
   }
 }
