@@ -11,7 +11,7 @@
 ## Vendored paths
 
 - `vendor/stained-glass-game-vfx/index.html`
-- `vendor/stained-glass-game-vfx/src/` (including `lab-integration.js` for cool-tech toggles only)
+- `vendor/stained-glass-game-vfx/src/` — import-reachable modules only (`main.js` graph plus `lab-integration.js` for cool-tech toggles). Pruned upstream-only files not loaded at runtime: `design.js`, `glass.js`, `swift.js`.
 - `vendor/stained-glass-game-vfx/public/models/`, `public/tex/`, icons
 - `vendor/stained-glass-game-vfx/LICENSE`
 
