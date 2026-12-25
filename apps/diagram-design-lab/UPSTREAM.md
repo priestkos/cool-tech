@@ -14,6 +14,12 @@ Sai approved this on Dec 6, 2026, 6:19 PM IST ("Build both"). Source post: https
 
 MIT license text is preserved in `vendor/diagram-design/LICENSE`.
 
-Vendored surfaces (import-graph / build reachability only): `assets/` (templates + examples), `references/` (including `type-*.md` slugs for manifest generation and `style-guide.md` tokens), `scripts/verify_geometry.py` (build-time verify cache), and `SKILL.md` for provenance. Marketing assets under `docs/` are not vendored.
+**Reachable vendored files only** (build + runtime graph):
 
-All other upstream `skills/diagram-design/scripts/*.py` files are omitted — the static lab does not import or spawn them.
+| Surface | Role |
+|---------|------|
+| `assets/example-*.html`, `assets/template*.html` | Copied to `public/diagram-design/assets` by `scripts/sync-public-assets.mjs`; loaded in the gallery via `manifest.json` |
+| `references/type-*.md` | Type slug list for `scripts/generate-manifest.mjs` (`TYPE_SLUGS`) |
+| `scripts/verify_geometry.py` | Build-time geometry check in `scripts/generate-verify-cache.mjs` / tests |
+
+Omitted: `SKILL.md`, non-`type-` reference docs (including presets), `assets/index.html` / `assets/icons.html`, and every other upstream `scripts/*.py`.
