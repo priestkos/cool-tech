@@ -1,0 +1,14 @@
+{
+  "auditedAtUtc": "2026-12-25T13:54:01.930Z",
+  "cutoffUtc": "2026-12-22T11:29:00.000Z",
+  "minimumAgeHours": 72,
+  "packageCount": 401,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": [],
+  "bunAudit": {
+    "exitCode": 0,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 358 packages) [100.00ms]",
+    "advisoryCount": 0
+  }
+}

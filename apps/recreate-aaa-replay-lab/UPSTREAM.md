@@ -3,10 +3,10 @@
 | Field | Value |
 |-------|--------|
 | Repository | https://github.com/Recreate-AAA/Recreate-AAA |
-| Commit | `e3387c3ac60880a7c5ec480a71528c2d8990a8a0` |
-| Committed (UTC) | 2026-12-01T08:23:23Z |
+| Commit | `a58f3a115a3564910f905e17e5f5f5cf1ce05ad2` |
+| Committed (UTC) | 2026-12-02T10:30:45Z |
 | License | Apache-2.0 |
-| Vendored path | `vendor/recreate-aaa/` |
+| Vendored path | `vendor/recreate-aaa/frontend/src/components/SyncedComparison.tsx` (+ `LICENSE`; import-graph only) |
 
 Sai approved this on 2026-12-04, 6:53 PM IST ("Build both"). Source post: https://x.com/CharlieDreemur/status/2127810010839163285
 

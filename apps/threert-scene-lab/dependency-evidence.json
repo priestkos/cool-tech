@@ -6,13 +6,13 @@
     "cutoffIst": "2026-11-15T09:45:00+05:30",
     "minimumReleaseAgeSeconds": 259200,
     "lockfile": "bun.lock",
-    "decision": "Remake uses @threert/scene@0.1.1 + proven cool-tech toolchain; three@0.187.0 for browser preview."
+    "decision": "Batch refresh: @threert/scene@0.2.1, hono@4.13.28, lockfile-age-audit.json through 2026-12-22 cutoff."
   },
   "directDependencies": [
     {
       "name": "@threert/scene",
-      "version": "0.1.1",
-      "published": "2026-11-13T00:35:32.034Z",
+      "version": "0.2.1",
+      "published": "2026-12-17T16:47:52.712Z",
       "eligible": true,
       "license": "MIT",
       "repoCommit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060"
@@ -57,7 +57,7 @@
   ],
   "threertUpstream": {
     "mode": "real-code",
-    "packagesInstalled": ["@threert/scene@0.1.1"],
+    "packagesInstalled": ["@threert/scene@0.2.1"],
     "website": "https://threert.dev",
     "repo": "https://github.com/meshy-dev/ThreeRT",
     "commit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060"

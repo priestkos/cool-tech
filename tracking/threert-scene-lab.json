@@ -6,15 +6,14 @@
   "sourceRefs": [
     "https://threert.dev",
     "https://github.com/meshy-dev/ThreeRT",
-    "https://www.npmjs.com/package/@threert/scene/v/0.1.1",
+    "https://www.npmjs.com/package/@threert/scene/v/0.2.1",
     "https://x.com/ThreeRT3D/status/2121238880808829385"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "pinnedPackage": "@threert/scene@0.1.1",
-    "publishedUtc": "2026-11-13T00:35:32.034Z",
-    "pinnedCommit": "1aae0b7f81a5ba6a4491bc624baf4a5799ffb060",
+    "pinnedPackage": "@threert/scene@0.2.1",
+    "publishedUtc": "2026-12-17T16:47:52.712Z",
     "license": "MIT",
-    "note": "apps/threert-scene-lab builds scenes with @threert/scene 0.1.1; browser preview uses three.js raster path."
+    "note": "apps/threert-scene-lab @ 0.2.1; hono 4.13.28; lockfile-age cutoff 2026-12-22T11:29:00Z."
   }
 }

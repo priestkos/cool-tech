@@ -1,6 +1,6 @@
 # Papercraft Studio
 
-Local offline studio around the **real** [xikhar/papercraft](https://github.com/xikhar/papercraft) pop-up skill (MIT), pinned to commit [`57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5`](https://github.com/xikhar/papercraft/tree/57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5). This demo is independent—not official papercraft.
+Local offline studio around the **real** [xikhar/papercraft](https://github.com/xikhar/papercraft) pop-up skill (MIT), pinned to commit [`d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b`](https://github.com/xikhar/papercraft/tree/d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b). This demo is independent—not official papercraft. See `UPSTREAM.md` and `lockfile-age-audit.json`.
 
 The bundled **countryside** worked example runs in the official 3D and 2D harnesses. Studio chrome adds palette switching, fold-rise scrubbing, tilt-shift, paper sound mute, mode toggle, and PNG export via `window.__papercraft`.
 

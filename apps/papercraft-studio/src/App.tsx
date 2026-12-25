@@ -102,7 +102,7 @@ export default function App() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-heading text-2xl font-semibold tracking-tight">Papercraft Studio</h1>
-              <Badge variant="outline">xikhar/papercraft @ 57c4c93</Badge>
+              <Badge variant="outline">xikhar/papercraft @ d47993e</Badge>
             </div>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">
               Offline studio chrome around the official pop-up 3D and 2D countryside templates — fold choreography,
@@ -121,11 +121,11 @@ export default function App() {
             Papercraft © 2026 Shikhar (MIT). Vendored from{" "}
             <a
               className="underline"
-              href="https://github.com/xikhar/papercraft/commit/57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5"
+              href="https://github.com/xikhar/papercraft/commit/d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b"
               target="_blank"
               rel="noreferrer"
             >
-              commit 57c4c93
+              commit d47993e
             </a>
             . Launch post:{" "}
             <a

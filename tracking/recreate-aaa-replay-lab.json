@@ -6,13 +6,13 @@
   "sourceRefs": [
     "https://github.com/Recreate-AAA/Recreate-AAA",
     "https://x.com/CharlieDreemur/status/2127810010839163285",
-    "e3387c3ac60880a7c5ec480a71528c2d8990a8a0"
+    "a58f3a115a3564910f905e17e5f5f5cf1ce05ad2"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "gitCommit": "e3387c3ac60880a7c5ec480a71528c2d8990a8a0",
-    "committedUtc": "2026-12-01T08:23:23Z",
+    "gitCommit": "a58f3a115a3564910f905e17e5f5f5cf1ce05ad2",
+    "committedUtc": "2026-12-02T10:30:45Z",
     "license": "Apache-2.0",
-    "note": "Vendored at apps/recreate-aaa-replay-lab/vendor/recreate-aaa. Sai approved this on Dec 4, 2026, 6:53 PM IST (\"Build both\")."
+    "note": "Vendored SyncedComparison.tsx only under vendor/recreate-aaa; lockfile-age cutoff 2026-12-22T11:29:00Z."
   }
 }

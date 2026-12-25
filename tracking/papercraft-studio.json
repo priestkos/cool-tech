@@ -5,16 +5,16 @@
   "date": "2026-11-24",
   "sourceRefs": [
     "https://github.com/xikhar/papercraft",
-    "https://github.com/xikhar/papercraft/tree/57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5",
+    "https://github.com/xikhar/papercraft/tree/d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b",
     "https://x.com/xikhar/status/2124565795003105494"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "pinnedCommit": "57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5",
-    "pinnedCommitterUtc": "2026-11-21T00:26:56Z",
-    "cutoffUtc": "2026-11-21T11:04:15Z",
+    "pinnedCommit": "d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b",
+    "pinnedCommitterUtc": "2026-12-20T03:04:56Z",
+    "cutoffUtc": "2026-12-22T11:29:00Z",
     "threeVersion": "0.187.0",
-    "note": "Vendored paperkit, harness (allowed sound/setOpen hook), countryside 3D/2D templates; no papercraft npm package."
+    "note": "Vendored paperkit + countryside templates; import-graph pruned; lab studio/ + palettes.json local."
   }
 }
