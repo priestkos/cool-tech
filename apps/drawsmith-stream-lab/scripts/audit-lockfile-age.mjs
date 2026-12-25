@@ -2,10 +2,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const MIN_AGE_MS = 259200 * 1000
-const cutoff = new Date(Date.now() - MIN_AGE_MS)
+const cutoff = new Date('2026-12-22T11:29:00.000Z')
 const lockPath = path.join(__dirname, '../bun.lock')
 const lockText = fs.readFileSync(lockPath, 'utf8')
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
@@ -41,7 +41,7 @@ for (const match of lockText.matchAll(pkgRegex)) {
       name,
       version,
       published: published.toISOString(),
-      eligible: published <= cutoff,
+      eligible: published < cutoff,
     })
   } catch (error) {
     entries.push({ name, version, eligible: false, error: String(error) })
@@ -49,6 +49,9 @@ for (const match of lockText.matchAll(pkgRegex)) {
 }
 
 const ineligible = entries.filter((e) => !e.eligible)
+const audit = spawnSync('bun', ['audit'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' })
+const auditOutput = (audit.stdout || '') + (audit.stderr || '')
+
 const summary = {
   auditedAtUtc: new Date().toISOString(),
   cutoffUtc: cutoff.toISOString(),
@@ -57,12 +60,14 @@ const summary = {
   allEligible: ineligible.length === 0,
   packages: entries,
   ineligible,
+  bunAudit: {
+    exitCode: audit.status ?? 1,
+    output: auditOutput.trim(),
+  },
 }
 
 const outPath = path.join(__dirname, '../lockfile-age-audit.json')
 fs.writeFileSync(outPath, `${JSON.stringify(summary, null, 2)}\n`)
-if (!summary.allEligible) {
-  console.error('Lockfile age audit failed:', ineligible)
-  process.exit(1)
-}
-console.log(`Wrote ${outPath} (${entries.length} packages, all eligible)`)
+console.log(JSON.stringify({ allEligible: summary.allEligible, packageCount: summary.packageCount }, null, 2))
+if (!summary.allEligible) process.exit(1)
+if (audit.status !== 0) process.exit(audit.status ?? 1)
