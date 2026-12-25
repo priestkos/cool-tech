@@ -1814,6 +1814,25 @@
         "npmPackage": "none",
         "note": "Sai approved this on Dec 24, 2026 (\"Schedule both for Dec 25 at 6 pm\") and asked on Dec 25, 2026 to start it right away if it passes the 72h mark. Real maxliebscher/FireyJS 0.2.0 code at commit 93a4c30 (MIT). Demo slug fireyjs-fire-lab (apps/fireyjs-fire-lab); merged in PR #274 (ea2363d) on Dec 25, 2026. Static Vite build verified on software-GPU SwiftShader WebGL2; the largest built file is 1.14 MB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
       }
+    },
+    {
+      "id": "wateryjs-lab",
+      "title": "WateryJS Lab",
+      "url": "https://github.com/maxliebscher/WateryJS",
+      "date": "2026-12-25",
+      "sourceRefs": [
+        "https://github.com/maxliebscher/WateryJS",
+        "https://maxliebscher.github.io/WateryJS/",
+        "https://x.com/maxliebscher/status/2134670632516215208"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "3218d932d4525248f0940272cbab082c363b7e18",
+        "committed": "2026-12-21T03:10:14Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai scheduled this on Dec 23, 2026 at 12:56 PM IST (\"Schedule both for Friday at 5 pm\") and asked on Dec 25, 2026 to start it right away if it passes the 72h mark. Real maxliebscher/WateryJS 0.8.4 code at commit 3218d93 (MIT). Demo slug wateryjs-lab (apps/wateryjs-lab); merged in PR #275 (3df0b59) on Dec 25, 2026. Static Vite build verified on software-GPU SwiftShader WebGL2; the largest built file is 835 KB, under Cloudflare Pages' 25 MiB per-file limit, so it deploys with the rest."
+      }
     }
   ],
   "skipped": [
