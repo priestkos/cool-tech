@@ -40,7 +40,7 @@
     "commander": "15.0.0",
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "neo4j-driver": "6.3.0",
     "node-forge": "1.4.4",
     "systeminformation": "5.33.16",
