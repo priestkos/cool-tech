@@ -18,6 +18,10 @@ The lab loads `public/excaliflow/index.html` in a same-origin iframe and runs `v
 
 **Not vendored** (unreachable from the lab shell): `mcp-app/`, `test-ai-proxy.cjs`, and other repo paths outside `excaliflow/`.
 
+### Lab-only patches (CodeQL)
+
+Upstream bytes in `index.pristine.html` are unchanged. Minimal deltas on `verify.js` (case-insensitive `<script>` extraction for tests) and `server.js` (Ollama chat `fetch` via `new URL('/api/chat', …)` after host allowlist) — see pinned SHA-256 in `engine.test.ts`.
+
 ## npm toolchain (lab shell)
 
 See `lockfile-age-audit.json` — cutoff before `2026-12-22T11:29:00Z`, `bun audit` clean. Overrides include `hono@4.13.28`, `vite@8.3.7`.

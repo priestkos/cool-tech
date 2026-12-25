@@ -18,8 +18,8 @@ const PINNED_FILES: Record<string, { bytes: number; sha256: string }> = {
     sha256: "2e32f567dbec724694d7cf21399bfa7ef5b9f2d59c587a4a6bb4732dc2e63ce9",
   },
   "verify.js": {
-    bytes: 42397,
-    sha256: "a93978c2672201b7b9137bedb720858c67d1b911d3e12cd8ba890ded913db5ed",
+    bytes: 42405,
+    sha256: "e91524b457cccf4582692054babbeb0ba6d30f3dea0cdb5b6cb22a6697bd3bf0",
   },
   "README.md": {
     bytes: 10670,

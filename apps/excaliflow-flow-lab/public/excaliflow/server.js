@@ -224,8 +224,11 @@ async function fetchSuggestionsFromProvider(cfg, payload) {
     if ((parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') || (!allowedHost && rawBase !== envOllama)) {
       throw new Error('Blocked non-local Ollama base URL');
     }
-    const base = rawBase;
-    const r = await fetch(`${base}/api/chat`, {
+    const chatUrl = new URL('/api/chat', parsedUrl);
+    if (chatUrl.hostname !== parsedUrl.hostname || chatUrl.protocol !== parsedUrl.protocol) {
+      throw new Error('Blocked Ollama chat URL');
+    }
+    const r = await fetch(chatUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal,
