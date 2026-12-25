@@ -6,7 +6,7 @@
       "name": "diffusers-browser-lab",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@huggingface/diffusers": "0.0.1-preview.1",
+        "@huggingface/diffusers": "0.0.1-preview.2",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "cn": "^0.5.2",
@@ -42,7 +42,7 @@
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
     "fflate": "0.8.3",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "katex": "0.18.2",
     "node-forge": "1.4.4",
     "protobufjs": "7.6.3",
@@ -129,7 +129,7 @@
 
     "@hono/node-server": ["@hono/node-server@2.1.11", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog=="],
 
-    "@huggingface/diffusers": ["@huggingface/diffusers@0.0.1-preview.1", "", { "dependencies": { "@huggingface/jinja": "0.5.13", "@huggingface/kernels": "0.0.1-preview.5", "@huggingface/tokenizers": "0.2.0" } }, "sha512-Aerpgz+0lO25OoyYc9JE/ruaLJpl4zV0MAJOtxp7fjCEVf6CcsRvI+eCrznNGXhpfeilV/dFPozMrRb5nUNUeg=="],
+    "@huggingface/diffusers": ["@huggingface/diffusers@0.0.1-preview.2", "", { "dependencies": { "@huggingface/jinja": "0.5.13", "@huggingface/kernels": "0.0.1-preview.5", "@huggingface/tokenizers": "0.2.0" } }, "sha512-47wWgBTx4LIGqMtceRUbrNtuYIZdabgpX1PklZ0UZcnSdO315Ta3O6TJ00puvpDJ8vZkxF0lkzGh2OWRQNaStQ=="],
 
     "@huggingface/jinja": ["@huggingface/jinja@0.5.13", "", {}, "sha512-jM17MqFily1iyT/1LD3r5w8/CZiyapVB0+7vOw48PfVtzyKsXStmHE4jVTyDAD05Tqv3un1xrS9ILUU1ugQAYQ=="],
 
@@ -431,7 +431,7 @@
 
     "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
 

@@ -1,7 +1,7 @@
 // Keyframed 24-hour day/night cycle driving the sky, sun/moon directional light, fog, exposure,
 // baked lightmap/glowmap scaling, tinted LightProbeGrids, hourly 3D LUT grades, and bloom.
 import * as THREE from 'three/webgpu';
-import { ATMOSPHERE, DEFAULT_LIGHT } from './sky.js';
+import { ATMOSPHERE, DEFAULT_LIGHT, sunlightAtElevation } from './sky.js';
 import { POST, GRADE_NAMES } from './post.js';
 import { setProbeTint } from './probeTint.js';
 import { defaultContext } from './context.js';
@@ -12,6 +12,9 @@ export const DAY = {
   sunrise: 6,
   sunset: 18,
   envEvery: 4,
+  // The sky stays lit by the sun for a while after it sets and before it rises (see apply). false: the sky
+  // changes with the light, at once.
+  twilight: true,
   bakedSunFade: [0.97, 0.995],
   keys: [
     { hour: 0, sun: ['#ffc796', 0], moon: ['#e3b48c', 0.8], sky: ['#06050a', '#2a1b1d', '#140f0c'], glow: 0, haze: '#2a1e1f', fog: 0.0026, light: [0.17, 0.125, 0.095], lamps: 1.25, clouds: 0.14, stars: 1, exposure: 1.5, neon: 0.45, wet: 1, grade: 'night', bloom: 1.3 },
@@ -62,6 +65,8 @@ export function createDaylight({
   probes = [],
   sunToward = DEFAULT_LIGHT.sun.toward,
   sunIntensity = DEFAULT_LIGHT.sun.intensity,
+  sunModel: initialSunModel = 'keys',
+  physicalSun = null,
   hour: initialHour = null,
   minutes: initialMinutes = null,
   query = null,
@@ -73,6 +78,8 @@ export function createDaylight({
   exposureTarget = renderer,
 } = {}) {
   const D = configOverrides ? { ...DAY, ...configOverrides } : DAY;
+  let sunModel = initialSunModel === 'physical' || initialSunModel === 'auto' ? initialSunModel : 'keys';
+  const usePhysicalSun = () => sunModel === 'physical' || (sunModel === 'auto' && sky && sky.model === 'physical');
   let tilt = tiltFor(sunToward);
   const baked = new THREE.Vector3(...sunToward).normalize();
   const M = (sky && sky.atmosphere && sky.atmosphere.moons && sky.atmosphere.moons[0]) || ATMOSPHERE.moons[0];
@@ -119,15 +126,54 @@ export function createDaylight({
     u.stars.value = mixNum(a.stars, b.stars, t);
     u.spin.value = (hour / 24) * Math.PI * 2;
 
-    const up = sunAt(hour, tilt, dir, D).y > 0;
-    const sunStrength = mixNum(a.sun[1], b.sun[1], t);
-    mixColour(a.sun[0], b.sun[0], t, u.sunColour.value);
-    if (up && sunStrength > 0) {
-      sky.setLight(dir, mixColour(a.sun[0], b.sun[0], t, c1), sunStrength);
-      u.sunShown.value = 1;
+    const sunVec = sunAt(hour, tilt, dir, D);
+    const up = sunVec.y > 0;
+    let sunLit = false;
+    if (usePhysicalSun()) {
+      const elevationDeg = Math.asin(THREE.MathUtils.clamp(sunVec.y, -1, 1)) * (180 / Math.PI);
+      const { normalized } = sunlightAtElevation(Math.max(0, elevationDeg), { color: c1, ...(physicalSun || {}) });
+      u.sunColour.value.copy(c1);
+      if (up) {
+        const horizonFade = THREE.MathUtils.smoothstep(elevationDeg, 0, 2.0);
+        const sunStrength = normalized * sunIntensity * horizonFade;
+        sky.setLight(dir, c1, sunStrength);
+        u.sunShown.value = 1;
+        sunLit = true;
+      } else {
+        const moonFloor = physicalSun && physicalSun.moonFloor != null ? physicalSun.moonFloor : 0.25;
+        const moonStrength = Math.max(mixNum(a.moon[1], b.moon[1], t), moonFloor);
+        sky.setLight(moon, mixColour(a.moon[0], b.moon[0], t, c1), moonStrength);
+        u.sunShown.value = 0;
+      }
     } else {
-      sky.setLight(moon, mixColour(a.moon[0], b.moon[0], t, c1), mixNum(a.moon[1], b.moon[1], t));
-      u.sunShown.value = up ? 1 : 0;
+      const sunStrength = mixNum(a.sun[1], b.sun[1], t);
+      mixColour(a.sun[0], b.sun[0], t, u.sunColour.value);
+      if (up && sunStrength > 0) {
+        sky.setLight(dir, mixColour(a.sun[0], b.sun[0], t, c1), sunStrength);
+        u.sunShown.value = 1;
+        sunLit = true;
+      } else {
+        sky.setLight(moon, mixColour(a.moon[0], b.moon[0], t, c1), mixNum(a.moon[1], b.moon[1], t));
+        u.sunShown.value = up ? 1 : 0;
+      }
+    }
+
+    // Twilight. The one light moves from the sun to the moon as the sun crosses the horizon, and the sky used to
+    // go with it: a sunset sky one frame, the night sky the next. The sky now keeps the sun as its light until it
+    // is well below the horizon (the atmosphere fades it out by itself), and the night sky comes up meanwhile.
+    // `d` is the sine of how far below the horizon the sun is.
+    // Whatever else the sun lights through `sunShown` (its disc, god rays, the fog's glow toward it) would go
+    // out in that same frame, so over the last two degrees above the horizon `sunShown` falls to 0 and the
+    // twilight term, lit from the same place, makes up the sky's share: the sky does not change, the rest fades.
+    if (sky.setTwilight) {
+      const d = -sunVec.y;
+      if (D.twilight === false) sky.setTwilight(sunVec, 0, 1);
+      else if (sunLit) {
+        const shown = THREE.MathUtils.smoothstep(sunVec.y, 0, 0.035);
+        u.sunShown.value = shown;
+        sky.setTwilight(sunVec, 0.85 * (1 - shown), 1);
+      } else if (!up) sky.setTwilight(sunVec, 1 - THREE.MathUtils.smoothstep(d, 0.08, 0.16), THREE.MathUtils.smoothstep(d, 0, 0.1));
+      else sky.setTwilight(sunVec, 0, 1);
     }
 
     ctx.sun.dir.value.copy(sky.sunDir);
@@ -184,6 +230,8 @@ export function createDaylight({
     get adaptation() { return adaptation; },
     setGradeOverride(name) { gradeOverride = name && gradeNames.includes(name) ? name : null; apply(); },
     get gradeOverride() { return gradeOverride; },
+    setSunModel(mode) { sunModel = mode === 'physical' || mode === 'auto' ? mode : 'keys'; apply(); },
+    get sunModel() { return sunModel; },
     apply,
     update(dt) {
       if (!rate) return;

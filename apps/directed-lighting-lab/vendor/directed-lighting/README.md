@@ -2,6 +2,8 @@
 
 Complete standalone WebGPU lighting, global illumination, hybrid BVH ray tracing, GPU lightmapping, photometric IES/Projector lights, volumetrics, look presets, diagnostics, post-processing, and TSL shader pack (`three@0.187.x`, `three/webgpu` + `three/tsl`).
 
+![Raymarched god rays in The Room](docs/images/the-room-godrays.jpg)
+
 **For AI agents:** integrating the kit into a game? Read [INTEGRATION.md](INTEGRATION.md) (shipped in the package at `node_modules/directed-lighting/INTEGRATION.md`). It has the install, the review workflow, every option and what each `rig.check()` item means. [llms.txt](llms.txt) indexes the docs.
 
 ## Install
@@ -9,8 +11,8 @@ Complete standalone WebGPU lighting, global illumination, hybrid BVH ray tracing
 The package is not published on npm yet. Install it from GitHub (public, no login needed) and pin a commit:
 
 ```sh
-git ls-remote https://github.com/idnn-productions/directed-lighting HEAD   # prints "<sha>	HEAD"
-npm install github:idnn-productions/directed-lighting#<sha>
+git ls-remote https://github.com/directed-games/directed-lighting HEAD   # prints "<sha>	HEAD"
+npm install github:directed-games/directed-lighting#<sha>
 ```
 
 Pin a tag (`#<tag>`) once release tags exist.
@@ -73,6 +75,10 @@ Then run `rig.check()` and apply each `fix` until `ok` is true. Options (`sun`, 
   - `createPost`, `displayOf`, `createColorGradeUniforms`, `applyLiveColorGrade`, `parseCubeLUT`, `createAutoExposure`, `createReflection`, `createControls` (`F2`).
   - `directed-lighting/shaders`: `SkyReflection`, `applyBakedLight`, `createLayeredSurfaceMaterial`, `createEmissiveMaterial`, `createFoliageMaterial`, `createSpills`, `createWaterMaterial`, `createGlassMaterial`, `createSubsurfaceMaterial`.
 
+## Looking for Collaborators
+
+We are looking for collaborators! If you're interested in contributing to WebGPU lighting, GI, shaders, or demo scenes for Three.js, reach out on X at [x.com/jgrebski](https://x.com/jgrebski).
+
 ## License & Contributing
 
 Released under the [MIT License](LICENSE): free to use, change, and ship in commercial or non-commercial projects, as long as the copyright and license notice stay with the code. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -82,8 +88,11 @@ Released under the [MIT License](LICENSE): free to use, change, and ship in comm
 ```sh
 npm install
 npm test                                    # unit tests (vitest, no GPU)
-npm run dev                                 # 5-scene interactive WebGPU demo on http://127.0.0.1:8785/
+npm run assets                              # fetch the demo's Poly Haven assets (dev, build:demo, test:render run it)
+npm run dev                                 # 5-scene interactive WebGPU demo (The Room first) on http://127.0.0.1:8785/
 npm run build:demo                          # production demo bundle
 npx directed-lighting themes                # list built-in Look Themes
 npx directed-lighting validate my-look.json # validate a Look Preset JSON file
 ```
+
+**Demo assets.** The demo's first scene, The Room, uses CC0 models and textures from [Poly Haven](https://polyhaven.com) (credited although CC0 does not require it). They are not in the repository or the npm package: `npm run assets` downloads the files pinned in `demo/assets.manifest.json` (checked by size and MD5) into the gitignored `demo/public/assets/`, and does nothing when they are already there. The list, with sources, is in [demo/ASSETS.md](demo/ASSETS.md).

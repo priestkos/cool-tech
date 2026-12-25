@@ -1,16 +1,14 @@
 {
-  "auditedAtUtc": "2026-12-16T22:17:51.830Z",
-  "cutoffUtc": "2026-12-03T12:50:00.000Z",
-  "note": "72h publish-age gate for Dec 6, 2026 ~12:50 UTC lab build",
-  "pinnedForma": "forma-3d@0.4.2 (published 2026-12-03T01:00:38.707Z per npm)",
-  "packageCount": 411,
+  "auditedAtUtc": "2026-12-25T13:35:11.751Z",
+  "cutoffUtc": "2026-12-22T11:29:00.000Z",
+  "pinnedSculta": "sculta-3d@0.4.7 (published 2026-12-14T08:58:01.699Z per npm)",
+  "packageCount": 415,
   "ineligibleCount": 0,
   "allEligible": true,
-  "downgrades": [
-    {
-      "package": "lucide-react",
-      "note": "0.544.0 pinned (last 0.x line before 72h cutoff at lab build time)"
-    }
-  ],
+  "bunAuditClean": true,
+  "bunAudit": {
+    "clean": true,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 370 packages) [98.00ms]"
+  },
   "ineligible": []
 }

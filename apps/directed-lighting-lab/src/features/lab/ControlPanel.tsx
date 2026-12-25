@@ -34,7 +34,7 @@ export function ControlPanel(props: Props) {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Directed Lighting kit</CardTitle>
           <CardDescription className="text-xs">
-            Coexist mode · commit <code className="text-[10px]">41f8a54…</code>
+            Coexist mode · commit <code className="text-[10px]">5016ea0…</code>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

@@ -2,17 +2,17 @@
   "id": "explainer-video-style-lab",
   "title": "Explainer Video Style Lab",
   "url": "https://github.com/doorlessai/explainer-video",
-  "date": "2026-12-16",
+  "date": "2026-12-25",
   "sourceRefs": [
     "https://github.com/doorlessai/explainer-video",
     "https://doorlessai.github.io/explainer-video/",
-    "https://x.com/mr_mofun/status/2132873219652935809"
+    "54a75ec737d3f184998b5efeff1e823d6253c048"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "gitCommit": "c07f287d3828deda3fcffb15ea1887cb532e1a01",
-    "committed": "2026-12-13T06:09:35Z",
+    "gitCommit": "54a75ec737d3f184998b5efeff1e823d6253c048",
+    "committed": "2026-12-20T11:40:13Z",
     "license": "MIT (vendored three.js r170 MIT)",
-    "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\")."
+    "note": "Import-graph vendored under public/vendor/explainer-video/."
   }
 }

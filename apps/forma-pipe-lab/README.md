@@ -1,10 +1,10 @@
 # Forma Pipe Lab
 
-Browser demo for [Forma](https://github.com/wrong-nebula/forma) using the real **`forma-3d@0.4.2`** WebAssembly library (GPL-3.0). Edit Forma-Pipe scripts, scrub pipeline stages, highlight semantic face selectors, preview in three.js beside Forma's CPU four-view render, and export meshes.
+Browser demo for [Sculta](https://github.com/wrong-nebula/sculta) using the real **`sculta-3d@0.4.7`** WebAssembly library (GPL-3.0-or-later). Edit Sculta-Pipe / Forma-Pipe scripts, scrub pipeline stages, highlight semantic face selectors, preview in three.js beside Sculta's CPU four-view render, and export meshes.
 
 ## License notice
 
-This app bundles Forma's engine via the `forma-3d` npm package. See [`LICENSE-forma`](./LICENSE-forma) for the upstream GPL-3.0-or-later text. Lab-specific UI code in `src/` is part of the cool-tech monorepo demo collection.
+This app bundles Sculta's engine via the `sculta-3d` npm package. See [`LICENSE-forma`](./LICENSE-forma) for the upstream GPL-3.0-or-later text. Lab-specific UI code in `src/` is part of the cool-tech monorepo demo collection.
 
 ## Run
 

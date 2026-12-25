@@ -312,29 +312,17 @@ const RAD2DEG = 180 / Math.PI;
 function generateUUID() {
 
 	const rand = new Uint32Array( 4 );
-	if ( typeof crypto !== 'undefined' && crypto.getRandomValues ) {
-
-		crypto.getRandomValues( rand );
-
-	} else {
-
-		rand[ 0 ] = ( _seed = ( _seed * 16807 ) % 2147483647 ) | 0;
-		rand[ 1 ] = ( _seed = ( _seed * 16807 ) % 2147483647 ) | 0;
-		rand[ 2 ] = ( _seed = ( _seed * 16807 ) % 2147483647 ) | 0;
-		rand[ 3 ] = ( _seed = ( _seed * 16807 ) % 2147483647 ) | 0;
-
-	}
+	crypto.getRandomValues( rand );
 
 	const d0 = rand[ 0 ] | 0;
 	const d1 = rand[ 1 ] | 0;
 	const d2 = rand[ 2 ] | 0;
 	const d3 = rand[ 3 ] | 0;
 	const uuid = _lut[ d0 & 0xff ] + _lut[ d0 >> 8 & 0xff ] + _lut[ d0 >> 16 & 0xff ] + _lut[ d0 >> 24 & 0xff ] + '-' +
-			_lut[ d1 & 0xff ] + _lut[ d1 >> 8 & 0xff ] + '-' + _lut[ d1 >> 16 & 0x0f | 0x40 ] + _lut[ d1 >> 24 & 0xff ] + '-' +
-			_lut[ d2 & 0x3f | 0x80 ] + _lut[ d2 >> 8 & 0xff ] + '-' + _lut[ d2 >> 16 & 0xff ] + _lut[ d2 >> 24 & 0xff ] +
-			_lut[ d3 & 0xff ] + _lut[ d3 >> 8 & 0xff ] + _lut[ d3 >> 16 & 0xff ] + _lut[ d3 >> 24 & 0xff ];
+		_lut[ d1 & 0xff ] + _lut[ d1 >> 8 & 0xff ] + _lut[ d1 >> 16 & 0xff ] + _lut[ ( d1 >> 24 & 0x0f ) | 0x40 ] + '-' +
+		_lut[ ( d2 & 0x3f ) | 0x80 ] + _lut[ d2 >> 8 & 0xff ] + _lut[ d2 >> 16 & 0xff ] + _lut[ d2 >> 24 & 0xff ] + '-' +
+		_lut[ d3 & 0xff ] + _lut[ d3 >> 8 & 0xff ] + _lut[ d3 >> 16 & 0xff ] + _lut[ d3 >> 24 & 0xff ];
 
-	// .toLowerCase() here flattens concatenated strings to save heap memory space.
 	return uuid.toLowerCase();
 
 }

@@ -1,6 +1,6 @@
 # Directed Lighting Lab
 
-Interactive lab for the real [directed-lighting](https://github.com/directed-games/directed-lighting) WebGPU kit (MIT), vendored at commit `41f8a54e0c8e8f7abe83224946d979c5e20f8009`.
+Interactive lab for the real [directed-lighting](https://github.com/directed-games/directed-lighting) WebGPU kit (MIT), vendored at commit `5016ea0698ddf2e60eac4879115348f8a0d270cf`.
 
 ## Commands
 

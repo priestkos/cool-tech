@@ -1,30 +1,34 @@
-import { loadForma, type FormaEngine, type FormaObservation } from "forma-3d"
+import {
+  loadSculta,
+  type ScultaEngine,
+  type ScultaObservation,
+} from "sculta-3d"
 import type { FormaMeshInvariants } from "./forma-types"
 
-const FORMA_WASM_URL = `${import.meta.env.BASE_URL}forma.wasm`
+const SCULTA_WASM_URL = `${import.meta.env.BASE_URL}sculta.wasm`
 
-let enginePromise: Promise<FormaEngine> | null = null
+let enginePromise: Promise<ScultaEngine> | null = null
 
 async function fetchWasm(): Promise<Uint8Array> {
-  const response = await fetch(FORMA_WASM_URL)
+  const response = await fetch(SCULTA_WASM_URL)
   if (!response.ok) {
-    throw new Error(`Failed to fetch Forma WASM (${response.status})`)
+    throw new Error(`Failed to fetch Sculta WASM (${response.status})`)
   }
   return new Uint8Array(await response.arrayBuffer())
 }
 
-export async function getFormaEngine(): Promise<FormaEngine> {
+export async function getFormaEngine(): Promise<ScultaEngine> {
   if (!enginePromise) {
     enginePromise = (async () => {
       const bytes = await fetchWasm()
-      return loadForma(bytes)
+      return loadSculta(bytes)
     })()
   }
   return enginePromise
 }
 
 export interface EvalResult {
-  observation: FormaObservation
+  observation: ScultaObservation
   invariants: FormaMeshInvariants
   glb: Uint8Array
   png: Uint8Array
@@ -36,7 +40,7 @@ export async function evaluatePipeScript(code: string): Promise<EvalResult> {
   try {
     const observation = session.eval(code, { strict: true, dialect: "pipe" })
     if (!observation.ok) {
-      throw new Error(observation.text || "Forma eval failed")
+      throw new Error(observation.text || "Sculta eval failed")
     }
     const invariants = session.invariants() as FormaMeshInvariants
     const glb = session.exportBytes("glb")

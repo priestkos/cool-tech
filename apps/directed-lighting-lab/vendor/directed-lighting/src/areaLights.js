@@ -61,6 +61,11 @@ export function createAreaLight(scene, {
   return {
     light,
     panel: mesh,
+    syncPanel() {
+      if (!mesh) return;
+      mesh.position.copy(light.position);
+      mesh.quaternion.copy(light.quaternion);
+    },
     setIntensity(v) {
       light.intensity = v;
       if (mesh) mesh.material.emissiveIntensity = panelGlow * (v / Math.max(1e-4, intensity));
@@ -135,6 +140,10 @@ export function createSpotLightPool(scene, {
       spot.shadow.normalBias = shadowNormalBias;
       spot.shadow.camera.near = 0.5;
       spot.shadow.camera.far = 35;
+      // Pause per-frame shadow-map rendering while the pool slot is idle (intensity 0); one initial
+      // update allocates the depth attachment without triggering shader recompiles when activated later.
+      spot.shadow.autoUpdate = false;
+      spot.shadow.needsUpdate = true;
       enableShadowLayer(spot);
     }
     scene.add(spot, spot.target);
@@ -203,16 +212,30 @@ export function createSpotLightController({
       }
       pool.forEach((spot, i) => {
         const { source: s, w } = slots[i];
-        if (!s) { spot.intensity = 0; return; }
+        if (!s) {
+          spot.intensity = 0;
+          if (spot.castShadow && spot.shadow) spot.shadow.autoUpdate = false;
+          return;
+        }
         spot.position.copy(s.at);
         spot.target.position.copy(s.target);
         spot.target.updateMatrixWorld();
         spot.color.copy(s.colour);
-        spot.distance = s.reach ?? 25;
+        const reach = s.reach ?? 25;
+        spot.distance = reach;
         spot.angle = s.angle ?? Math.PI / 5;
         spot.penumbra = s.penumbra ?? 0.45;
+        if (spot.castShadow && spot.shadow && spot.shadow.camera) {
+          const wantFar = Math.max(reach, 5);
+          if (Math.abs(spot.shadow.camera.far - wantFar) > 0.25) {
+            spot.shadow.camera.far = wantFar;
+            spot.shadow.camera.updateProjectionMatrix();
+          }
+        }
         if (s.map !== undefined && spot.map !== s.map) spot.map = s.map;
-        spot.intensity = s.strength * gainOf(s) * share * w * w * (3 - 2 * w);
+        const nextIntensity = s.strength * gainOf(s) * share * w * w * (3 - 2 * w);
+        spot.intensity = nextIntensity;
+        if (spot.castShadow && spot.shadow) spot.shadow.autoUpdate = nextIntensity > 0.001;
       });
     },
   };

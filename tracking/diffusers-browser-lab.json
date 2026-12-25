@@ -2,7 +2,7 @@
   "id": "diffusers-browser-lab",
   "title": "Diffusers.js Browser Lab",
   "url": "https://github.com/huggingface/diffusers.js",
-  "date": "2026-12-18",
+  "date": "2026-12-25",
   "sourceRefs": [
     "https://github.com/huggingface/diffusers.js",
     "https://www.npmjs.com/package/@huggingface/diffusers",
@@ -10,9 +10,9 @@
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
-    "package": "@huggingface/diffusers@0.0.1-preview.1",
-    "published": "2026-12-15T16:55:57.829Z",
+    "package": "@huggingface/diffusers@0.0.1-preview.2",
+    "published": "2026-12-18T20:12:04.123Z",
     "license": "Apache-2.0",
-    "note": "Sai approved this on Dec 16, 2026 at 11:43 AM IST (\"Build both\")."
+    "note": "Batch upstream refresh 2026-12-25; lockfile cutoff 2026-12-22T11:29:00Z, bun audit clean."
   }
 }

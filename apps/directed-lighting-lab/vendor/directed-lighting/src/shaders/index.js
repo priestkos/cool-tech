@@ -22,9 +22,18 @@ export {
   parallaxOcclusion,
   tilingBreakRead,
   stackCompressedTextures,
+  stackTextures,
   createEmissiveMaterial,
   createLayeredSurfaceMaterial,
+  specularOcclusion,
+  horizonFade,
+  softenShadowTerminator,
 } from './surface.js';
+
+export {
+  STYLIZED_DEFAULTS,
+  createStylizedMaterial,
+} from './stylized.js';
 
 export {
   FROND,

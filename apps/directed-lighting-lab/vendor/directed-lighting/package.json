@@ -5,11 +5,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/idnn-productions/directed-lighting.git"
+    "url": "git+https://github.com/directed-games/directed-lighting.git"
   },
-  "homepage": "https://github.com/idnn-productions/directed-lighting#readme",
+  "homepage": "https://github.com/directed-games/directed-lighting#readme",
   "bugs": {
-    "url": "https://github.com/idnn-productions/directed-lighting/issues"
+    "url": "https://github.com/directed-games/directed-lighting/issues"
   },
   "type": "module",
   "main": "./src/index.js",
@@ -27,6 +27,7 @@
     "./presets": "./src/presets.js",
     "./photometric": "./src/photometric.js",
     "./autoscaler": "./src/autoscaler.js",
+    "./budget": "./src/budget.js",
     "./raytracing": "./src/raytracing.js",
     "./lightmapper": "./src/lightmapper.js",
     "./diagnostics": "./src/diagnostics.js",
@@ -68,11 +69,12 @@
     "LICENSE"
   ],
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 8785",
-    "build:demo": "vite build",
+    "assets": "node tools/assets/fetch.mjs",
+    "dev": "node tools/assets/fetch.mjs && vite --host 127.0.0.1 --port 8785",
+    "build:demo": "node tools/assets/fetch.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 8785",
     "test": "vitest run",
-    "test:render": "node --test --test-concurrency=1 tests/render/"
+    "test:render": "node tools/assets/fetch.mjs && node --test --test-concurrency=1 tests/render/"
   },
   "peerDependencies": {
     "three": "0.187.x",

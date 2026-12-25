@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import fs from "node:fs"
+import { execSync } from 'node:child_process'
+import fs from 'node:fs'
 
-const cutoff = new Date("2026-12-06T07:20:00.000Z")
-const lockText = fs.readFileSync(new URL("../bun.lock", import.meta.url), "utf8")
+const cutoff = new Date('2026-12-22T11:29:00.000Z')
+const lockText = fs.readFileSync(new URL('../bun.lock', import.meta.url), 'utf8')
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
 const seen = new Set()
 const packageTimeCache = new Map()
@@ -15,7 +16,7 @@ async function publishedAt(name, version) {
     packageTimeCache.set(name, (await res.json()).time ?? {})
   }
   const time = packageTimeCache.get(name)[version]
-  if (!time) throw new Error("missing time entry")
+  if (!time) throw new Error('missing time entry')
   return new Date(time)
 }
 
@@ -23,18 +24,17 @@ for (const match of lockText.matchAll(pkgRegex)) {
   const id = match[1]
   if (seen.has(id)) continue
   seen.add(id)
-  const at = id.lastIndexOf("@")
+  const at = id.lastIndexOf('@')
   if (at <= 0) continue
   const name = id.slice(0, at)
   const version = id.slice(at + 1)
-  if (!/^\d/.test(version)) continue
   try {
     const published = await publishedAt(name, version)
     entries.push({
       name,
       version,
       published: published.toISOString(),
-      eligible: published <= cutoff,
+      eligible: published < cutoff,
     })
   } catch (error) {
     entries.push({ name, version, eligible: false, error: String(error) })
@@ -42,24 +42,29 @@ for (const match of lockText.matchAll(pkgRegex)) {
 }
 
 const ineligible = entries.filter((e) => !e.eligible)
+let bunAudit = { clean: true, output: '' }
+try {
+  bunAudit.output = execSync('bun audit', {
+    cwd: new URL('..', import.meta.url).pathname,
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'pipe'],
+  }).trim()
+} catch (error) {
+  const combined = `${error.stdout ?? ''}\n${error.stderr ?? ''}`.trim()
+  bunAudit = { clean: false, output: combined }
+}
+
 const summary = {
   auditedAtUtc: new Date().toISOString(),
   cutoffUtc: cutoff.toISOString(),
   packageCount: entries.length,
   ineligibleCount: ineligible.length,
   allEligible: ineligible.length === 0,
-  downgrades: [],
+  bunAuditClean: bunAudit.clean,
+  bunAudit,
   ineligible,
 }
 
-fs.writeFileSync(
-  new URL("../lockfile-age-audit.json", import.meta.url),
-  `${JSON.stringify(summary, null, 2)}\n`,
-)
-console.log(
-  JSON.stringify({
-    packageCount: summary.packageCount,
-    allEligible: summary.allEligible,
-    ineligibleCount: summary.ineligibleCount,
-  }),
-)
+fs.writeFileSync(new URL('../lockfile-age-audit.json', import.meta.url), `${JSON.stringify(summary, null, 2)}\n`)
+if (!summary.allEligible || !bunAudit.clean) process.exit(1)
+console.log(JSON.stringify({ packageCount: summary.packageCount, allEligible: true }))

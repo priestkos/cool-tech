@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const MIN_AGE_MS = 259200 * 1000
-const cutoff = new Date(Date.now() - MIN_AGE_MS)
+const cutoff = new Date('2026-12-22T11:29:00.000Z')
 const lockPath = path.join(__dirname, '../bun.lock')
 const lockText = fs.readFileSync(lockPath, 'utf8')
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
@@ -18,8 +17,7 @@ async function publishedAt(name, version) {
   if (!packageTimeCache.has(name)) {
     const res = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const meta = await res.json()
-    packageTimeCache.set(name, meta.time ?? {})
+    packageTimeCache.set(name, (await res.json()).time ?? {})
   }
   const time = packageTimeCache.get(name)[version]
   if (!time) throw new Error('missing time entry')
@@ -30,30 +28,21 @@ for (const match of lockText.matchAll(pkgRegex)) {
   const id = match[1]
   if (seen.has(id)) continue
   seen.add(id)
-
   const at = id.lastIndexOf('@')
   if (at <= 0) continue
   const name = id.slice(0, at)
   const version = id.slice(at + 1)
-
   if (version.startsWith('file:')) {
-    entries.push({
-      name,
-      version,
-      published: null,
-      eligible: true,
-      note: 'local vendored package (not from npm registry)',
-    })
+    entries.push({ name, version, published: null, eligible: true, note: 'local vendored package' })
     continue
   }
-
   try {
     const published = await publishedAt(name, version)
     entries.push({
       name,
       version,
       published: published.toISOString(),
-      eligible: published <= cutoff,
+      eligible: published < cutoff,
     })
   } catch (error) {
     entries.push({ name, version, eligible: false, error: String(error) })
@@ -68,19 +57,15 @@ const summary = {
   packageCount: entries.length,
   ineligibleCount: ineligible.length,
   allEligible: ineligible.length === 0,
-  packages: entries,
-  ineligible,
   bunAudit: {
     status: auditRun.status,
     stdout: auditRun.stdout?.trim() ?? '',
     stderr: auditRun.stderr?.trim() ?? '',
+    clean: auditRun.status === 0,
   },
+  ineligible,
 }
 
-const outPath = path.join(__dirname, '../lockfile-age-audit.json')
-fs.writeFileSync(outPath, `${JSON.stringify(summary, null, 2)}\n`)
-if (!summary.allEligible) {
-  console.error('Lockfile age audit failed:', ineligible)
-  process.exit(1)
-}
-console.log(`Wrote ${outPath} (${entries.length} packages, all eligible)`)
+fs.writeFileSync(path.join(__dirname, '../lockfile-age-audit.json'), `${JSON.stringify(summary, null, 2)}\n`)
+if (!summary.allEligible || auditRun.status !== 0) process.exit(1)
+console.log(`Wrote lockfile-age-audit.json (${entries.length} packages, all eligible)`)
