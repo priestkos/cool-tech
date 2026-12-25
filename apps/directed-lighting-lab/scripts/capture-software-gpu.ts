@@ -67,21 +67,22 @@ try {
     if (m.type() === 'error') errors.push(m.text())
   })
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-  await page.waitForTimeout(12_000)
-  statusLabel = await page.locator('div').filter({ hasText: 'WebGPU' }).first().innerText().catch(() => '')
+  await page.getByText(/WebGL2 active|WebGPU active/).waitFor({ timeout: 120_000 })
+  await page.waitForTimeout(8000)
+  statusLabel =
+    (await page.getByText(/WebGL2 active|WebGPU active/).first().innerText().catch(() => '')) || statusLabel
   webgpuReady = /WebGPU active/i.test(statusLabel)
   const canvas = page.locator('canvas').first()
-  await canvas.waitFor({ state: 'visible', timeout: 90_000 }).catch(() => {})
+  await canvas.waitFor({ state: 'visible', timeout: 90_000 })
   const shot = path.join(artifacts, 'directed-lighting-lab-software-gpu.png')
-  const buf = await page.screenshot({ path: shot, animations: 'disabled' })
+  const buf = await canvas.screenshot({ path: shot, animations: 'disabled', timeout: 120_000 })
   mean = meanLuma(buf)
   await browser.close()
-  if (webgpuReady && mean <= 12) {
-    throw new Error(`Canvas too dark (mean RGB ${mean.toFixed(1)})`)
+  if (mean <= 18) {
+    throw new Error(`Canvas too dark or blank (mean RGB ${mean.toFixed(1)})`)
   }
-  const filtered = errors.filter((e) => !e.includes('popErrorScope'))
-  if (filtered.length > 0) {
-    throw new Error(`Console/page errors: ${filtered.join(' | ')}`)
+  if (errors.length > 0) {
+    throw new Error(`Console/page errors: ${errors.join(' | ')}`)
   }
   console.log(
     JSON.stringify({
@@ -90,8 +91,7 @@ try {
       statusLabel,
       meanLuma: mean,
       shot,
-      errors: errors.length,
-      ignoredWebGpuPopErrorScope: errors.length - filtered.length,
+      errors: 0,
     }),
   )
 } finally {

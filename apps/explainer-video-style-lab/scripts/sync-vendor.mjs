@@ -131,18 +131,6 @@ try {
   fs.cpSync(path.join(up, 'docs/runtime'), path.join(vendor, 'runtime'), { recursive: true })
   fs.cpSync(path.join(up, 'docs/vendor'), path.join(vendor, 'vendor'), { recursive: true })
   fs.copyFileSync(path.join(up, 'LICENSE'), path.join(vendor, 'LICENSE'))
-  fs.copyFileSync(path.join(up, 'docs/styles-data.js'), path.join(vendor, 'styles-data.js'))
-
-  const stylesDir = path.join(vendor, 'styles')
-  fs.mkdirSync(stylesDir, { recursive: true })
-  for (const id of fs.readdirSync(path.join(vendor, 'demos'))) {
-    const srcJson = path.join(up, 'styles', id, 'style.json')
-    if (!fs.existsSync(srcJson)) continue
-    const dst = path.join(stylesDir, id)
-    fs.mkdirSync(dst, { recursive: true })
-    fs.copyFileSync(srcJson, path.join(dst, 'style.json'))
-  }
-
   execSync(`node ${path.join(root, 'scripts/trace-vendor-imports.mjs')}`, {
     cwd: root,
     stdio: 'inherit',
@@ -150,7 +138,7 @@ try {
 
   patchThree(path.join(vendor, 'vendor/three.module.js'))
   patchStage(path.join(vendor, 'runtime/stage.js'))
-  writeCatalog(path.join(vendor, 'styles-data.js'))
+  writeCatalog(path.join(up, 'docs/styles-data.js'))
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }

@@ -82,13 +82,7 @@ const reachableVendor = [...seen].filter(
 )
 const reachableSrc = reachableVendor.filter((f) => f.includes(`${path.sep}src${path.sep}`))
 
-const keepAlways = [
-  'package.json',
-  'LICENSE',
-  'README.md',
-  'types/index.d.ts',
-  'schemas/look.schema.json',
-].map((rel) => path.join(vendorRoot, rel))
+const keepAlways = ['package.json', 'LICENSE'].map((rel) => path.join(vendorRoot, rel))
 
 const keep = new Set([...reachableVendor, ...keepAlways.filter((p) => fs.existsSync(p))])
 

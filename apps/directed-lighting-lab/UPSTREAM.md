@@ -10,6 +10,6 @@
 
 Sai approved integration on 2026-12-03 (source: X post https://x.com/jgrebski/status/2127539192783581379).
 
-Import-graph vendoring: `scripts/sync-vendor.mjs` copies upstream then `scripts/trace-import-graph.mjs` prunes modules not reachable from this lab’s `src/` imports of `directed-lighting`.
+Import-graph vendoring: `scripts/sync-vendor.mjs` copies upstream then `scripts/trace-import-graph.mjs` prunes modules not reachable from this lab’s `src/` imports of `directed-lighting`. Pruned extras include `controls.js`, `storm.js`, `tour.js`, unused shader barrels (`baked.js`, `spills.js`, `stylized.js`, `subsurface.js`, `shaders/index.js`), `README.md`, `schemas/look.schema.json`, and `types/index.d.ts`. On SwiftShader/ANGLE the lab forces **WebGL2** (`allowWebGL`); hardware WebGPU remains the default elsewhere.
 
 This lab is an independent demo; it is not affiliated with directed-games.
