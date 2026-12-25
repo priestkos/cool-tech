@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const cutoff = new Date('2026-11-30T05:30:00.000Z');
+const cutoff = new Date('2026-12-22T11:29:00.000Z');
 const lockPath = path.join(__dirname, '../bun.lock');
 const lockText = fs.readFileSync(lockPath, 'utf8');
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g;
@@ -69,12 +70,34 @@ const downgrades = [
   },
 ];
 
+let bunAudit = { advisoryCount: 0, clean: true, output: '' };
+try {
+  const output = execSync('bun audit', {
+    cwd: path.join(__dirname, '..'),
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  bunAudit = { advisoryCount: 0, clean: true, output: output.trim() };
+} catch (error) {
+  const stdout = error?.stdout?.toString?.() ?? '';
+  const stderr = error?.stderr?.toString?.() ?? '';
+  const combined = `${stdout}\n${stderr}`.trim();
+  const match = combined.match(/(\d+)\s+vulnerabilit/i);
+  bunAudit = {
+    advisoryCount: match ? Number(match[1]) : -1,
+    clean: false,
+    output: combined,
+  };
+}
+
 const summary = {
   auditedAtUtc: new Date().toISOString(),
   cutoffUtc: cutoff.toISOString(),
   packageCount: entries.length,
   ineligibleCount: ineligible.length,
   allEligible: ineligible.length === 0,
+  bunAuditClean: bunAudit.clean,
+  bunAudit,
   downgrades,
   ineligible,
 };

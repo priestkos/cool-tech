@@ -30,7 +30,7 @@ The upstream studio ships **200+ procedural/catalog assets** in code plus downlo
 
 ## Dependency downgrades (72h rule)
 
-See `lockfile-age-audit.json` for the full transitive audit. Notable pins vs upstream `package.json`:
+See `lockfile-age-audit.json` for the full transitive audit (cutoff before `2026-12-22T11:29:00Z`, `bun audit` clean). Lab toolchain pins include `vite@8.4.5`, `@vitejs/plugin-react@6.4.0`, `parse5@8.1.1` (override via `jsdom`), and `hono@4.13.28` override. Notable pins vs upstream `package.json`:
 
 - `three` 0.177.0 (upstream 0.186.1)
 - `@mediapipe/tasks-vision` 0.10.20 (upstream ^1.2.2)
