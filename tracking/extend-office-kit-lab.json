@@ -1,0 +1,44 @@
+{
+  "id": "extend-office-kit-lab",
+  "title": "Extend Office Kit Lab",
+  "url": "https://github.com/extend-hq/office-kit",
+  "date": "2026-12-25",
+  "sourceRefs": [
+    "https://github.com/extend-hq/office-kit",
+    "https://www.extend.ai/officekit",
+    "https://docs.extend.ai/office-kit/overview",
+    "https://x.com/kushalbyatnal/status/2135424027992666562"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npm": [
+      {
+        "name": "@extend-ai/pages",
+        "version": "0.6.7",
+        "published": "2026-12-22T08:08:50.871Z"
+      },
+      {
+        "name": "@extend-ai/slides",
+        "version": "0.6.4",
+        "published": "2026-12-22T08:12:32.922Z"
+      },
+      {
+        "name": "@extend-ai/react-docx",
+        "version": "0.16.0",
+        "published": "2026-12-22T09:02:06.861Z"
+      },
+      {
+        "name": "@extend-ai/react-xlsx",
+        "version": "0.27.0",
+        "published": "2026-12-22T09:01:58.700Z"
+      },
+      {
+        "name": "@extend-ai/react-pptx",
+        "version": "0.8.0",
+        "published": "2026-12-22T08:56:45.531Z"
+      }
+    ],
+    "license": "MIT (React packages); MIT AND Apache-2.0 AND OFL-1.1 (WASM packages)",
+    "note": "Sai approved this on Dec 25, 2026 (\"Build both\")."
+  }
+}

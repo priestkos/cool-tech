@@ -1,0 +1,35 @@
+{
+  "name": "extend-office-kit-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Extend Office Kit Lab — local DOCX, XLSX, and PPTX viewers and editors via published @extend-ai packages",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "audit": "bun audit",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "capture": "node scripts/capture-walkthrough.mjs",
+    "samples:fetch": "node scripts/fetch-samples.mjs",
+    "samples:docx": "node scripts/create-sample-docx.mjs"
+  },
+  "dependencies": {
+    "@extend-ai/pages": "0.6.7",
+    "@extend-ai/react-docx": "0.16.0",
+    "@extend-ai/react-pptx": "0.8.0",
+    "@extend-ai/react-xlsx": "0.27.0",
+    "@extend-ai/slides": "0.6.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

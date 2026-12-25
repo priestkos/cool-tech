@@ -1,0 +1,15 @@
+{
+  "base": "http://127.0.0.1:9877/apps/extend-office-kit-lab/",
+  "sameOriginRequestCount": 41,
+  "externalRequests": [],
+  "docsArtifacts": [
+    "apps/extend-office-kit-lab/docs/desktop-1440x900.png",
+    "apps/extend-office-kit-lab/docs/mobile-390x844.png",
+    "apps/extend-office-kit-lab/docs/walkthrough.webm"
+  ],
+  "artifactCopies": [
+    "/opt/cursor/artifacts/extend-office-kit-desktop-1440x900.png",
+    "/opt/cursor/artifacts/extend-office-kit-mobile-390x844.png",
+    "/opt/cursor/artifacts/extend-office-kit-walkthrough.webm"
+  ]
+}
