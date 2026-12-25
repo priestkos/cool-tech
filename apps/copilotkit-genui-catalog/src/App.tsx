@@ -17,6 +17,7 @@ import {
   createAgentForMode,
   useAgentMode,
 } from "@/lib/agent-mode";
+import { ChatThreadProvider } from "@/lib/genui-threads";
 
 function CopilotShell() {
   const { mode } = useAgentMode();
@@ -46,13 +47,15 @@ function CopilotShell() {
       <div className="min-h-screen bg-background">
         <AppHeader />
         <GenuiErrorBanner />
-        <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-2">
-          <CatalogBrowser />
-          <div className="space-y-4">
-            <ChatPanel />
-            <PinnedPanel />
-          </div>
-        </main>
+        <ChatThreadProvider>
+          <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-2">
+            <CatalogBrowser />
+            <div className="space-y-4">
+              <ChatPanel />
+              <PinnedPanel />
+            </div>
+          </main>
+        </ChatThreadProvider>
       </div>
     </CopilotKitProvider>
   );

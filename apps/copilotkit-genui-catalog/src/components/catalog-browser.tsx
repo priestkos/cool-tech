@@ -1,8 +1,7 @@
-import { useMemo, useState, type ChangeEvent } from "react";
-import {
-  GenerativeUISurface,
-  MarkdownSurfaces,
-} from "@copilotkit/react-core/v2/generative-ui";
+import { useLayoutEffect, useMemo, useState, type ChangeEvent } from "react";
+import { getMarkdownSurfaceSource } from "@copilotkit/core/generative-ui";
+import { useGenerativeUIRuntime } from "@copilotkit/react-core/v2/generative-ui";
+import { ThreadBoundGenerativeSurface } from "@/components/thread-bound-generative-surface";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
@@ -20,8 +19,10 @@ import {
   previewOperations,
   previewSurfaceId,
 } from "@/lib/a2ui";
+import { CATALOG_PREVIEW_THREAD } from "@/lib/genui-threads";
 
 function CatalogPreview({ componentName }: { componentName: string }) {
+  const runtime = useGenerativeUIRuntime();
   const surfaceId = previewSurfaceId(componentName);
   const { components, data } = minimalPreviewTree(componentName);
   const ops = previewOperations(componentName, components, data);
@@ -31,12 +32,20 @@ function CatalogPreview({ componentName }: { componentName: string }) {
   );
   const messageId = `preview-msg-${componentName}`;
 
+  useLayoutEffect(() => {
+    if (!runtime) return;
+    getMarkdownSurfaceSource(runtime).sync(
+      CATALOG_PREVIEW_THREAD,
+      "catalog-preview",
+      [{ id: messageId, role: "assistant", content: markdown }],
+      { running: false },
+    );
+  }, [runtime, messageId, markdown]);
+
   return (
     <div className="rounded-lg border bg-background p-3">
-      <div className="sr-only">
-        <MarkdownSurfaces messageId={messageId} content={markdown} />
-      </div>
-      <GenerativeUISurface
+      <ThreadBoundGenerativeSurface
+        threadId={CATALOG_PREVIEW_THREAD}
         id={surfaceId}
         fallback={
           <p className="text-muted-foreground text-sm">Loading preview…</p>
