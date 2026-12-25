@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@svedit/core": "0.16.0",
-    "@svedit/react": "0.16.0",
+    "@svedit/core": "0.16.3",
+    "@svedit/react": "0.16.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.70.0",
@@ -39,8 +39,23 @@
     "vite": "8.3.7"
   },
   "overrides": {
+    "@hono/node-server": "2.1.11",
+    "body-parser": "2.4.0",
     "cross-spawn": "7.1.1",
-    "@ts-morph/common": { "minimatch": "11.0.10" },
-    "ws": "8.23.1"
+    "fast-uri": "3.1.9",
+    "hono": "4.13.28",
+    "node-forge": "1.4.4",
+    "systeminformation": "5.33.16",
+    "tinypool": "2.2.0",
+    "ws": "8.23.1",
+    "zod": "4.6.7",
+    "@ts-morph/common": {
+      "minimatch": "11.0.10"
+    },
+    "katex": "0.18.2",
+    "fflate": "0.8.3",
+    "protobufjs": "7.6.3",
+    "sharp": "0.35.6",
+    "@opentelemetry/core": "2.12.1"
   }
 }

@@ -18,7 +18,7 @@ export default function App() {
               <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                 screen-relay Console
               </h1>
-              <Badge variant="outline">screen-relay@0.1.0</Badge>
+              <Badge variant="outline">screen-relay@0.2.0</Badge>
             </div>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">
               Local lab for the real Vercel Labs desktop relay: SDK attach, viewer, agent control

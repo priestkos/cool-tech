@@ -30,8 +30,8 @@ describe("sanitizePlatform", () => {
 })
 
 describe("upstream detector", () => {
-  test("lists 44 rules", () => {
-    expect(listUpstreamRules().length).toBe(44)
+  test("lists 55 rules (unslop-anything@4.0.0)", () => {
+    expect(listUpstreamRules().length).toBe(55)
   })
 
   test("filterRules matches query", () => {

@@ -18,9 +18,8 @@ export function AboutPanel() {
           >
             vercel-labs/screen-relay
           </a>{" "}
-          pin <code className="text-xs">screen-relay@0.1.0</code> (tag{" "}
-          <code className="text-xs">v0.1.0</code> /{" "}
-          <code className="text-xs">ff50f4327fabe834f09fe774158297aa481d23d9</code>), Apache-2.0 —
+          pin <code className="text-xs">screen-relay@0.2.0</code> (commit{" "}
+          <code className="text-xs">a6fef3d4d9</code>), Apache-2.0 —
           Copyright 2026 Vercel Inc.
         </p>
         <p>

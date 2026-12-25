@@ -96,7 +96,7 @@ export default function App() {
           <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
             unslop-anything Detector Lab
           </h1>
-          <Badge variant="outline">unslop-anything@3.5.0</Badge>
+          <Badge variant="outline">unslop-anything@4.0.0</Badge>
           <Badge variant="secondary">local Bun API</Badge>
         </div>
         <p className="text-sm text-muted-foreground">

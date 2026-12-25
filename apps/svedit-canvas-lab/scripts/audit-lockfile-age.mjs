@@ -4,8 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const MIN_AGE_MS = 259200 * 1000
-const cutoff = new Date(Date.now() - MIN_AGE_MS)
+const cutoff = new Date('2026-12-22T11:29:00.000Z')
 const lockPath = path.join(__dirname, '../bun.lock')
 const lockText = fs.readFileSync(lockPath, 'utf8')
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g

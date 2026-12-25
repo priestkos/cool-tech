@@ -10,21 +10,21 @@
     "https://www.npmjs.com/package/svedit",
     "https://www.npmjs.com/package/@svedit/react",
     "https://www.npmjs.com/package/@svedit/core",
-    "https://x.com/_mql/status/2130830387769147900"
+    "https://x.com/_mql/status/2130830387769147900",
+    "c714c484d8"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "npmVersions": {
-      "@svedit/react": "0.16.0",
-      "@svedit/core": "0.16.0"
+      "@svedit/react": "0.16.3",
+      "@svedit/core": "0.16.3"
     },
     "npmPublishedUtc": {
-      "@svedit/core": "2026-12-10T00:48:35.288Z",
-      "@svedit/react": "2026-12-10T00:49:13.361Z",
-      "svedit": "2026-12-10T00:52:14.707Z"
+      "@svedit/core": "2026-12-10T17:48:37.718Z",
+      "@svedit/react": "2026-12-10T17:48:51.222Z"
     },
-    "gitCommit": "5c5bbac4fa43752ec0b729d66daa3827a35e2ce6",
+    "gitCommit": "c714c484d8",
     "license": "MIT",
-    "note": "Sai approved this on Dec 12, 2026, 1:51 AM IST (\"Build both: Ultra-Text now, Svedit on Dec 13\")."
+    "note": "Dec 25, 2026 batch refresh: @svedit/*@0.16.3, hono@4.13.28 overrides aligned with other labs."
   }
 }

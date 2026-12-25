@@ -152,7 +152,7 @@ describe("rules and health", () => {
       }),
     )
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ ok: true, upstream: "unslop-anything@3.5.0" })
+    expect(await response.json()).toEqual({ ok: true, upstream: "unslop-anything@4.0.0" })
   })
 
   test("rules reject an unknown platform and filter a query", async () => {
