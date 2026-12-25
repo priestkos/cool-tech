@@ -1,10 +1,10 @@
 # ASOG Player Lab — PLAN
 
-**Goal:** Local offline lab that plays the two bundled Rubloff `.asog` clips through the real vendored `AsogThreePlayer` from arrival-space/animated-sog at pin `69e2de2`.
+**Goal:** Local offline lab that plays the two bundled Rubloff `.asog` clips through the real vendored `AsogThreePlayer` from arrival-space/animated-sog at pin `49ecea5`.
 
 ## Mode: real upstream code
 
-Vendored MIT tree at `vendor/animated-sog/` (commit `69e2de220813904f8ac9c4b69841b21468ca160c`, committer 2026-11-20T11:55:02Z). No clean-room decoder, no Spark stand-in.
+Vendored MIT tree at `vendor/animated-sog/` (commit `49ecea578d34891bb945e496d31c260463ca1b29`, committer 2026-11-30T02:01:19Z). Import-graph pruning; see `UPSTREAM.md`. No clean-room decoder, no Spark stand-in.
 
 ## Single-user MVP
 

@@ -66,7 +66,7 @@ describe("playback clock", () => {
 
 describe("vendor file hashes", () => {
   test("decode.js matches pin SHA256", () => {
-    const pin = "1bd0180597a0e607b8675d90825fc0dcbb254ff85327350a13ba7b179013d43b"
+    const pin = "0335514c1907a4ff009b95114df144fd723c4fef2eac82e40962079e5aa9e784"
     const local = createHash("sha256")
       .update(readFileSync(path.join(ROOT, "vendor/animated-sog/js/src/three/AsogThreePlayer.js")))
       .digest("hex")

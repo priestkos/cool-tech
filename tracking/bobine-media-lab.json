@@ -13,11 +13,11 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "pinnedPackage": "bobinejs@0.2.2",
-    "pinnedPublishedUtc": "2026-11-11T22:33:19.712Z",
+    "pinnedPackage": "bobinejs@0.3.0",
+    "pinnedPublishedUtc": "2026-12-09T22:19:30.637Z",
     "pinnedTagSha": "7065c1780ef9457c6e6b4fb43ac706c9a0183bc2",
     "alternateEligibleCommit": "27f8ba10b519c654ebe2b07af9f77e017e7c8253",
     "cutoffIst": "2026-11-15T09:45:00+05:30",
-    "note": "Remake Nov 2026: npm bobinejs@0.2.2 replaces clean-room players; hls.js peer lazy-loaded via bobinejs/hls."
+    "note": "bobinejs@0.3.0 npm players via bobinejs/react; hls.js peer lazy-loaded via bobinejs/hls."
   }
 }

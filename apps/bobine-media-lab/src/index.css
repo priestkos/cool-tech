@@ -1,5 +1,9 @@
+@layer theme, base, bobine, components, utilities;
+
 @import "tailwindcss";
-@import "bobinejs/styles.css";
+@import "bobinejs/bobine.css" layer(bobine);
+@import "bobinejs/themes/shadcn.css" layer(bobine);
+@import "bobinejs/tailwind.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @custom-variant dark (&:is(.dark *));

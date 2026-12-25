@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { VideoPlayer } from "bobinejs"
+import { VideoPlayer } from "bobinejs/react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FIXTURES, captionTracks } from "./fixtures"

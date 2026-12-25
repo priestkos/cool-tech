@@ -30,7 +30,7 @@ export default function App() {
               <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">
                 Citygen Town Lab
               </h1>
-              <Badge variant="outline">citygen 0.1.0</Badge>
+              <Badge variant="outline">citygen 0.1.1</Badge>
               <Badge variant="secondary">three 0.169.0</Badge>
             </div>
             <p className="text-muted-foreground max-w-2xl text-xs sm:text-sm">

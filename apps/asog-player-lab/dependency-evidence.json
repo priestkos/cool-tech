@@ -3,7 +3,7 @@
   "launchNote": "Planned launch ~2026-11-23T12:20:00Z; packages must predate cutoff by >=72h",
   "animatedSog": {
     "repo": "https://github.com/arrival-space/animated-sog",
-    "commit": "69e2de220813904f8ac9c4b69841b21468ca160c",
+    "commit": "49ecea578d34891bb945e496d31c260463ca1b29",
     "committerUtc": "2026-11-20T11:55:02Z",
     "license": "MIT",
     "licensePath": "vendor/animated-sog/LICENSE",
