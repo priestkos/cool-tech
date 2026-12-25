@@ -15,15 +15,15 @@ Source buzz: https://x.com/GitRanks/status/2113295563768602750 (@GitRanks, Oct 2
 **Out of scope:** the HeyGen cloud, auth, publish, the catalog/`hyperframes add`, audio and video clips, multiple compositions per project, saving projects, deploy.
 
 ## Tasks (vertical slices)
-1. Read the HyperFrames README, quickstart and the 0.8.186 CLI and player packages. Check every pin is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install pinned versions with overrides, shadcn init (minimalist).
+1. Read the HyperFrames README, quickstart and the pinned CLI and player packages. Check every pin is at least 3 days old. Scaffold Vite React TS (skip install), bunfig.toml, install pinned versions with overrides, shadcn init (minimalist).
 2. Templates and editor feeding a live `<hyperframes-player>` preview, with the timeline slider, play/pause and time readout.
 3. Bun.serve server with /api/capabilities, the Vite proxy, and one `bun run dev` for both. Status card and the missing-tools notice.
 4. /api/render: temp dir, local GSAP copy, spawn `hyperframes render` under Bun, status polling, MP4 playback and download.
 5. README, screenshot and video (preview mode; plus a real render if the VM can), PR.
 
 ## Stack
-- `hyperframes` 0.8.186 CLI: the tech being demoed; the server spawns its `render` command, pinned past the 3-day rule.
-- `@hyperframes/player` 0.8.186: the official web component for previewing and seeking a composition.
+- `hyperframes` (see `UPSTREAM.md`) CLI: the tech being demoed; the server spawns its `render` command, pinned past the 3-day rule.
+- `@hyperframes/player` (same pin): the official web component for previewing and seeking a composition.
 - `gsap` 3.15.0, served locally: the seekable animation the templates use, so preview and render work offline.
 - Bun.serve: rendering needs a server process; this is the smallest one with no extra framework.
 - Vite + React + TS with a dev proxy: least wiring for a one-screen client.
