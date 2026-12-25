@@ -1,6 +1,6 @@
 # Sonic UI Kit
 
-Demo app for [React Bits Sound Lab](https://reactbits.dev/tools): shadcn/ui components wired to installable sound recipes (TypeScript, not audio files).
+Demo app for [React Bits Sound Lab](https://reactbits.dev/tools): shadcn/ui components wired to installable sound recipes (TypeScript, not audio files). Upstream sounds are vendored from [react-bits](https://github.com/DavidHDev/react-bits) at [`7fe393495a`](https://github.com/DavidHDev/react-bits/tree/7fe393495a743d9ffa48665818c5a60ff99b77bc) — see `UPSTREAM.md`.
 
 ## Run locally
 
@@ -29,3 +29,4 @@ Playback uses `playSound` / `useSound` from the generated `react-bits-sound` eng
 - `bun run build` — production build
 - `bun run test` — unit tests (settings persistence)
 - `bun run preview` — preview production build
+- `bun run audit:lockfile` — 72h npm publish-age gate + writes `lockfile-age-audit.json`

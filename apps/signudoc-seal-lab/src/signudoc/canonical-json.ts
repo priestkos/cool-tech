@@ -1,5 +1,5 @@
 /**
- * Adapted from SignuDoc (MIT) — NYLLON-SOFTWARE/SignuDoc @ 23add989
+ * Adapted from SignuDoc (MIT) — nyllon-software/SignuDoc @ ab249876
  * src/lib/utils/canonical-json.ts
  */
 export function canonicalJson(value: unknown): string {

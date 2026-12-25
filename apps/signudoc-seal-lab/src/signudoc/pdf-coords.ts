@@ -1,5 +1,5 @@
 /**
- * Adapted from SignuDoc (MIT) — pdf-coords.ts @ 23add989
+ * Adapted from SignuDoc (MIT) — pdf-coords.ts @ ab249876
  */
 export type NormalizedFieldRect = {
   height: number
