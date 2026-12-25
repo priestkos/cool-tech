@@ -1,0 +1,8 @@
+{
+  "rendererBackend": "WebGL 2",
+  "captureBackend": "WebGL 2 (?gl) with SwiftShader ANGLE",
+  "desktopArt": "/opt/cursor/artifacts/fireyjs-fire-lab-desktop-1440x900.png",
+  "mobileArt": "/opt/cursor/artifacts/fireyjs-fire-lab-mobile-390x844.png",
+  "videoArt": "/opt/cursor/artifacts/fireyjs-fire-lab-walkthrough.webm",
+  "consoleErrorCount": 0
+}
