@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { APP_CATALOG, CATEGORY_ORDER } from "./catalog.mjs"
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const script = path.join(repoRoot, "scripts/make-index.mjs")
@@ -56,7 +57,6 @@ const NEVERDEPLOYED_SLUGS = [
   "reverb-voice-lab",
 ]
 
-// Static apps that deploy with the rest but were not visually verified on software GPU.
 const UNVERIFIED_SLUGS = [
   "swash-beach-lab",
   "mote-planet-lab",
@@ -75,6 +75,30 @@ function writeApp(siteDir, slug, titleTag) {
   mkdirSync(dir, { recursive: true })
   writeFileSync(path.join(dir, "index.html"), `<!doctype html><title>${titleTag}</title>`)
 }
+
+function expectedLiveSlugs() {
+  const appsDir = path.join(repoRoot, "apps")
+  const never = new Set(NEVERDEPLOYED_SLUGS)
+  return readdirSync(appsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .filter((slug) => !never.has(slug))
+    .sort()
+}
+
+test("catalog lists every live deployed app with category and description", () => {
+  const live = expectedLiveSlugs()
+  assert.equal(live.length, 77, "expected 77 live apps in apps/")
+  const catalogSlugs = Object.keys(APP_CATALOG).sort()
+  assert.deepEqual(catalogSlugs, live)
+  for (const slug of live) {
+    const entry = APP_CATALOG[slug]
+    assert.ok(entry.category, slug)
+    assert.ok(CATEGORY_ORDER.includes(entry.category), `${slug} category`)
+    assert.ok(entry.description.length >= 20, slug)
+    assert.equal(entry.description.includes("—"), false, `${slug} em dash`)
+  }
+})
 
 test("missing site dir argument exits with usage", () => {
   const result = run([])
@@ -119,37 +143,9 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     assert.match(result.stdout, /index\.html: 13 live, 44 never deployed/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
-    const unverified =
-      ' <span class="unverified">Unverified</span> <span class="unverified-note">Not visually verified on software GPU.</span>'
-    const liveHrefs = [
-      '/apps/blank-title/">Blank Title',
-      '/apps/ding-toast-lab/">Ding Toast Lab',
-      '/apps/rich-title/">Hi',
-      '/apps/koipond-lab/">Koipond Lab',
-      '/apps/lower-case-lab/">Lower Case Lab',
-      `/apps/mote-planet-lab/">Mote Planet Lab</a>${unverified}`,
-      `/apps/pascal-building-lab/">Pascal Building Lab</a>${unverified}`,
-      `/apps/shaders-layer-lab/">Shaders Layer Lab</a>${unverified}`,
-      `/apps/sharingan-hero-gallery/">Sharingan Hero Gallery</a>${unverified}`,
-      '/apps/soundcn-board/">soundcn Board',
-      `/apps/stained-glass-vfx-lab/">Stained Glass VFX Lab</a>${unverified}`,
-      `/apps/swash-beach-lab/">Swash Beach Lab</a>${unverified}`,
-      '/apps/zen-sand-garden/">Zen Sand Garden',
-    ]
-    let previous = -1
-    for (const href of liveHrefs) {
-      const at = html.indexOf(href)
-      assert.ok(at > previous, href)
-      previous = at
-    }
-    assert.equal(html.includes('href="/apps/asog-player-lab/'), false)
-    assert.equal(html.includes('href="/apps/cve-triage/'), false)
-    assert.equal(html.includes('href="/apps/megamemory-graph-lab/'), false)
-    assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
-    assert.equal(html.includes('href="/apps/notes-only/'), false)
-    assert.match(html, /<code>asog-player-lab<\/code>/)
-    assert.match(html, /<code>cve-triage<\/code>/)
-    assert.match(html, /13 browser-based demos/)
+    assert.match(html, /13 browser demos/)
+    assert.match(html, /data-app-card/)
+    assert.match(html, /id="search"/)
     assert.match(html, /<h2 id="never-deployed-heading">Never deployed<\/h2>/)
     assert.match(html, /The 44 apps below/)
     assert.equal(html.includes("Not yet deployed"), false)
@@ -157,16 +153,26 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     assert.match(html, /no in-browser interpreter/)
     assert.match(html, /Removed from Pages deployment by maintainer\./)
 
+    assert.equal(html.includes('href="/apps/megamemory-graph-lab/'), false)
+    assert.equal(html.includes('href="/apps/psychoscript-lab/'), false)
+    assert.equal(html.includes('href="/apps/notes-only/'), false)
+    assert.equal(html.includes('href="/apps/asog-player-lab/'), false)
+
+    assert.match(html, /href="\/apps\/zen-sand-garden\/"/)
+    assert.match(html, />Zen Sand Garden<\/h3>/)
+    assert.match(html, /href="\/apps\/ding-toast-lab\/"/)
+    assert.match(html, /card-slug">lower-case-lab</)
+
     assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 6)
     assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 6)
-    assert.match(html, /<a href="\/apps\/zen-sand-garden\/">Zen Sand Garden<\/a><\/li>/)
+
+    for (const slug of UNVERIFIED_SLUGS) assert.equal(html.includes(`<code>${slug}</code>`), false, slug)
 
     const positions = NEVERDEPLOYED_SLUGS.map((slug) => html.indexOf(`<code>${slug}</code>`))
     for (const at of positions) assert.ok(at > 0)
     for (let i = 1; i < positions.length; i += 1) {
       assert.ok(positions[i] > positions[i - 1], NEVERDEPLOYED_SLUGS[i])
     }
-    for (const slug of UNVERIFIED_SLUGS) assert.equal(html.includes(`<code>${slug}</code>`), false, slug)
     const workersAt = html.indexOf("Can become static with a Workers function")
     const processAt = html.indexOf("Needs a real process at runtime")
     const excludedAt = html.indexOf("Excluded from deployment by maintainer")
@@ -174,6 +180,9 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     assert.ok(processAt > positions[2] && processAt < positions[3])
     assert.ok(excludedAt > positions[19] && excludedAt < positions[20])
     assert.equal((html.match(/<code>/g) ?? []).length, 44)
+
+    assert.equal(html.includes("innerHTML"), false)
+    assert.equal(html.includes("RegExp"), false)
   } finally {
     rmSync(siteDir, { recursive: true, force: true })
   }
@@ -186,8 +195,8 @@ test("a site with no apps still lists every never-deployed lab", () => {
     assert.equal(result.status, 0, result.stderr)
     assert.match(result.stdout, /index\.html: 0 live, 44 never deployed/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
-    assert.match(html, /0 browser-based demos/)
-    assert.equal(html.includes("<li>"), false)
+    assert.match(html, /0 browser demos/)
+    assert.equal(html.includes('class="card" data-app-card'), false)
     assert.match(html, /<code>megamemory-graph-lab<\/code>/)
     assert.match(html, /<code>psychoscript-lab<\/code>/)
     assert.match(html, /<code>reverb-voice-lab<\/code>/)
@@ -196,3 +205,33 @@ test("a site with no apps still lists every never-deployed lab", () => {
     rmSync(siteDir, { recursive: true, force: true })
   }
 })
+
+test("full repo mirror build includes catalog copy for every built live slug", () => {
+  const siteDir = mkdtempSync(path.join(tmpdir(), "make-index-full-"))
+  try {
+    const never = new Set(NEVERDEPLOYED_SLUGS)
+    for (const slug of expectedLiveSlugs()) {
+      const src = path.join(repoRoot, "apps", slug, "index.html")
+      const title = existsSync(src)
+        ? readFileSync(src, "utf8").match(/<title>([^<]*)</)?.[1] ?? slug
+        : slug
+      writeApp(siteDir, slug, title)
+    }
+
+    const result = run([siteDir])
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /index\.html: 77 live/)
+
+    const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
+    for (const slug of Object.keys(APP_CATALOG)) {
+      const desc = APP_CATALOG[slug].description
+      assert.match(html, new RegExp(escapeRegExp(desc.slice(0, 40))), slug)
+    }
+  } finally {
+    rmSync(siteDir, { recursive: true, force: true })
+  }
+})
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
