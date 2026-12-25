@@ -5,17 +5,17 @@
   "date": "2026-11-23",
   "sourceRefs": [
     "https://github.com/bilalgursen/liquid-glass",
-    "https://github.com/bilalgursen/liquid-glass/tree/d11b3f62407f8d5ec1573c8591e2047248c52cbf",
+    "https://github.com/bilalgursen/liquid-glass/tree/9f6e5cf674b2927786a6da934864bc67037d93e9",
     "https://liquid-glass-interface.pages.dev",
     "https://x.com/bilalgursen777/status/2124533364283552065"
   ],
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "pinCommit": "d11b3f62407f8d5ec1573c8591e2047248c52cbf",
-    "pinCommitterUtc": "2026-11-19T12:46:57Z",
-    "threePackage": "three@0.185.1",
-    "cutoffUtc": "2026-11-20T05:35:00Z",
-    "note": "Vendored liquid-glass/ at pin; no analytics script; post-pin dd8497f excluded."
+    "pinCommit": "9f6e5cf674b2927786a6da934864bc67037d93e9",
+    "pinCommitterUtc": "2026-12-22T05:30:43Z",
+    "uiSdk": "@ui-sdk/core@0.1.0-beta.13, @ui-sdk/react@0.1.0-beta.13",
+    "cutoffUtc": "2026-12-22T11:29:00Z",
+    "note": "Import-graph vendored kit; no analytics script."
   }
 }

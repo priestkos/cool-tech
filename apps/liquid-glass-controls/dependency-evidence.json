@@ -6,12 +6,12 @@
     "cutoffIst": "2026-11-20T11:05:00+05:30",
     "minimumReleaseAgeSeconds": 259200,
     "lockfile": "bun.lock",
-    "decision": "Direct deps pinned per cool-tech brief; three@0.185.1 required for vendored TSL runtime. Transitive audit spot-checked via bun age gate + lockfile; full transitive time audit deferred to lockfile commit."
+    "decision": "Vendored kit @ 9f6e5cf with @ui-sdk/* behaviour deps; lockfile-age-audit.json holds full transitive gate."
   },
   "liquidGlassPin": {
     "repository": "https://github.com/bilalgursen/liquid-glass",
-    "commit": "d11b3f62407f8d5ec1573c8591e2047248c52cbf",
-    "committerUtc": "2026-11-19T12:46:57Z",
+    "commit": "9f6e5cf674b2927786a6da934864bc67037d93e9",
+    "committerUtc": "2026-12-22T05:30:43Z",
     "licensePath": "THIRD_PARTY_LICENSES.liquid-glass",
     "license": "MIT",
     "vendoredPath": "src/components/liquid-glass/",

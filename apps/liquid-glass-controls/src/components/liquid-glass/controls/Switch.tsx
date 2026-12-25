@@ -1,5 +1,9 @@
 'use client'
 
+// Behaviour (role, keyboard, the hidden input a form reads) comes from UI SDK's switch.
+// Needs @ui-sdk/core and @ui-sdk/react.
+
+import { Switch as SwitchControl } from '@ui-sdk/react/switch'
 import { useId, useRef, type PointerEvent } from 'react'
 
 import { drawTrack, scaleOptics } from './glass/draw'
@@ -18,6 +22,8 @@ export type SwitchProps = {
   size?: 'sm' | 'md' | 'lg'
   labelSide?: 'left' | 'right'
   disabled?: boolean
+  /** Submits with the form around it under this name while on. */
+  name?: string
   /** Pressed lens size relative to the resting knob. */
   lensScale?: number
   refraction?: number
@@ -30,6 +36,8 @@ const KNOB = { w: 81, h: 51 }
 const PAD = (TRACK.h - KNOB.h) / 2
 const MARGIN = { x: 60, top: 50, bottom: 130 }
 const heights = { sm: 22, md: 28, lg: 36 }
+/** A flick: let go while the knob still moves at least `speed` px per ms (over the last `window` ms), and it goes the way it was flicked. */
+const FLICK = { speed: 0.11, window: 80 }
 
 export function Switch({
   checked = false,
@@ -41,6 +49,7 @@ export function Switch({
   size = 'md',
   labelSide = 'right',
   disabled = false,
+  name,
   lensScale = 1.55,
   refraction = 26,
   knobBounce = 0.3,
@@ -58,7 +67,8 @@ export function Switch({
     pressed: false,
     dragPos: null as number | null,
   })
-  const drag = useRef<{ startX: number; startPos: number; moved: boolean } | null>(null)
+  // One pointer at a time (a second finger changes nothing), and where it has been lately: a flick toggles whatever the knob's place.
+  const drag = useRef<{ id: number; startX: number; startPos: number; moved: boolean; trail: { x: number; t: number }[] } | null>(null)
   const pointerToggled = useRef(false)
 
   const { canvasRef } = useGlassCanvas({
@@ -111,44 +121,54 @@ export function Switch({
 
   const localX = (e: PointerEvent<HTMLButtonElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || e.button !== 0) return
+    if (disabled || e.button !== 0 || drag.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
     sim.current.pressed = true
-    drag.current = { startX: localX(e), startPos: on ? 1 : 0, moved: false }
+    drag.current = { id: e.pointerId, startX: localX(e), startPos: on ? 1 : 0, moved: false, trail: [{ x: localX(e), t: e.timeStamp }] }
   }
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
-    if (!d) return
+    if (!d || e.pointerId !== d.id) return
+    d.trail.push({ x: localX(e), t: e.timeStamp })
+    while (d.trail.length > 2 && e.timeStamp - d.trail[0].t > FLICK.window) d.trail.shift()
     const dx = localX(e) - d.startX
     if (!d.moved && Math.abs(dx) < 3) return
     d.moved = true
     sim.current.dragPos = saturate(d.startPos + dx / (travel * unit))
   }
-  const onPointerUp = () => {
+  const onPointerUp = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
+    if (d && e.pointerId !== d.id) return
     drag.current = null
     const s = sim.current
     s.pressed = false
     if (!d) return
-    const next = d.moved ? (s.dragPos ?? 0) > 0.5 : !on
+    // Taken by the browser (a scroll, a system gesture): nothing is toggled.
+    if (e.type === 'pointercancel') {
+      s.dragPos = null
+      return
+    }
+    const first = d.trail[0]
+    const span = e.timeStamp - first.t
+    const speed = span > 0 && span <= FLICK.window * 2 ? (localX(e) - first.x) / span : 0
+    const next = !d.moved ? !on : Math.abs(speed) >= FLICK.speed ? speed > 0 : (s.dragPos ?? 0) > 0.5
     s.dragPos = null
     pointerToggled.current = true
     setOn(next)
   }
-  // Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
-  const onClick = () => {
-    if (pointerToggled.current) pointerToggled.current = false
-    else setOn(!on)
-  }
 
   const control = (
-    <button
+    <SwitchControl
       id={id}
-      type="button"
-      role="switch"
-      aria-checked={on}
+      checked={on}
+      // Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
+      onCheckedChange={(next, details) => {
+        if (!pointerToggled.current) return setOn(next)
+        pointerToggled.current = false
+        details.cancel()
+      }}
       disabled={disabled}
-      onClick={onClick}
+      name={name}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -167,7 +187,7 @@ export function Switch({
           height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
         }}
       />
-    </button>
+    </SwitchControl>
   )
 
   if (!label) return <span data-theme={theme} className="inline-flex">{control}</span>

@@ -16,7 +16,7 @@ import {
 
 const APP_ROOT = resolve(import.meta.dir, "../..")
 const KIT_ROOT = resolve(APP_ROOT, "components/liquid-glass")
-const PIN = "d11b3f62407f8d5ec1573c8591e2047248c52cbf"
+const PIN = "9f6e5cf674b2927786a6da934864bc67037d93e9"
 
 describe("vendored Liquid Glass pin", () => {
   test("core modules exist under apps/liquid-glass-controls", () => {

@@ -1,14 +1,16 @@
 # ThreeRT Scene Lab
 
-Browser lab that builds scenes with the official [`@threert/scene`](https://www.npmjs.com/package/@threert/scene/v/0.1.1) package (physical lux / cd / nits) and previews them with real **three.js** rasterization. Hardware path tracing remains in ThreeRT’s native clients, not in this Vite app.
+Browser lab that builds scenes with the official [`@threert/scene`](https://www.npmjs.com/package/@threert/scene/v/0.2.1) package (physical lux / cd / nits) and previews them with real **three.js** rasterization. Hardware path tracing remains in ThreeRT’s native clients, not in this Vite app.
 
 ## Upstream pin
 
 | Artifact | Pin |
 |----------|-----|
-| npm | `@threert/scene@0.1.1` (published 2026-11-13T00:35:32Z) |
-| Git | [meshy-dev/ThreeRT](https://github.com/meshy-dev/ThreeRT) @ `1aae0b7f81a5ba6a4491bc624baf4a5799ffb060` |
+| npm | `@threert/scene@0.2.1` (published 2026-12-17T16:47:52Z) |
+| Git | [meshy-dev/ThreeRT](https://github.com/meshy-dev/ThreeRT) (see npm package source) |
 | License | MIT — see `THIRD_PARTY_LICENSES/threert-scene-MIT.txt` |
+
+Security: `hono@4.13.28` override, `vite@8.3.7`, `lockfile-age-audit.json` (cutoff `2026-12-22T11:29:00Z`).
 
 ## What changed (remake)
 

@@ -1,6 +1,6 @@
 # Liquid Glass Controls
 
-Offline lab for the **real** [Liquid Glass](https://github.com/bilalgursen/liquid-glass) UI kit (MIT, Bilal Abdullah Gürşen): glass buttons, switch, and sliders as refracting lenses with spring physics. Vendored from commit [`d11b3f62407f8d5ec1573c8591e2047248c52cbf`](https://github.com/bilalgursen/liquid-glass/tree/d11b3f62407f8d5ec1573c8591e2047248c52cbf) (2026-11-19) — no cookieless analytics script.
+Offline lab for the **real** [Liquid Glass](https://github.com/bilalgursen/liquid-glass) UI kit (MIT, Bilal Abdullah Gürşen): glass buttons, switch, and sliders as refracting lenses with spring physics. Vendored from commit [`9f6e5cf674b2927786a6da934864bc67037d93e9`](https://github.com/bilalgursen/liquid-glass/tree/9f6e5cf674b2927786a6da934864bc67037d93e9) (2026-12-22) — no cookieless analytics script; behaviour via `@ui-sdk/*` at the same pin as upstream.
 
 **Independent demo** — not official upstream software.
 
@@ -31,7 +31,7 @@ Follow [liquid-glass-interface.pages.dev](https://liquid-glass-interface.pages.d
 
 ## Credits & license
 
-- Upstream: [github.com/bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), pin `d11b3f62407f8d5ec1573c8591e2047248c52cbf`, demo [liquid-glass-interface.pages.dev](https://liquid-glass-interface.pages.dev), launch [X post](https://x.com/bilalgursen777/status/2124533364283552065).
+- Upstream: [github.com/bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), pin `9f6e5cf674b2927786a6da934864bc67037d93e9`, demo [liquid-glass-interface.pages.dev](https://liquid-glass-interface.pages.dev), launch [X post](https://x.com/bilalgursen777/status/2124533364283552065). See `UPSTREAM.md` and `lockfile-age-audit.json`.
 - **MIT** — Copyright (c) 2026 Bilal Abdullah Gürşen. Full text in `THIRD_PARTY_LICENSES.liquid-glass` and the in-app **About** panel.
 
 Provenance audit: `dependency-evidence.json`.

@@ -2,7 +2,7 @@
   "cutoffUtc": "2026-11-21T11:04:15Z",
   "papercraft": {
     "repo": "https://github.com/xikhar/papercraft",
-    "commit": "57c4c93a1f3b2743066b6ed41094d1bcbb69c3b5",
+    "commit": "d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b",
     "committerUtc": "2026-11-21T00:26:56Z",
     "licensePath": "public/papercraft-LICENSE",
     "vendorHashes": {

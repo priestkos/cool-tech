@@ -107,7 +107,7 @@ export function ControlBoard({ backdrop, onBackdropChange, tuning, onTuningChang
                 Liquid Glass Controls
               </h1>
               <p className="mt-1 text-sm text-neutral-600 dark:text-white/80">
-                Vendored kit at pin <code className="text-xs">d11b3f6</code> — press, flip, and slide real glass
+                Vendored kit at pin <code className="text-xs">9f6e5cf</code> — press, flip, and slide real glass
                 lenses over a swappable backdrop.
               </p>
             </div>
@@ -250,7 +250,7 @@ export function ControlBoard({ backdrop, onBackdropChange, tuning, onTuningChang
                   github.com/bilalgursen/liquid-glass
                 </a>{" "}
                 (MIT). Vendored commit{" "}
-                <code className="text-xs">d11b3f62407f8d5ec1573c8591e2047248c52cbf</code>, committer 2026-11-19. See{" "}
+                <code className="text-xs">9f6e5cf674b2927786a6da934864bc67037d93e9</code>, committer 2026-12-22. See{" "}
                 <code className="text-xs">THIRD_PARTY_LICENSES.liquid-glass</code> in this app folder.
               </p>
               <p>
