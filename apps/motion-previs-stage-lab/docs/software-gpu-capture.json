@@ -1,0 +1,28 @@
+{
+  "capturedAtUtc": "2026-12-25T12:32:34.939Z",
+  "chromium": "/opt/google/chrome/chrome",
+  "chromiumArgs": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--disable-gpu-sandbox"
+  ],
+  "origin": "http://127.0.0.1:4226/",
+  "frames": [
+    {
+      "label": "desktop.png",
+      "meanLuma": 90.80151800490783
+    },
+    {
+      "label": "mobile.png",
+      "meanLuma": 48.58140350877193
+    }
+  ],
+  "artifacts": {
+    "desktop": "/opt/cursor/artifacts/desktop.png",
+    "mobile": "/opt/cursor/artifacts/mobile.png",
+    "walkthrough": "/opt/cursor/artifacts/walkthrough.webm"
+  },
+  "pass": true
+}
