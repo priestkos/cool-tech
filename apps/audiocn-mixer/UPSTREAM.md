@@ -7,7 +7,7 @@
 | Commit time (UTC) | `2026-12-17T14:47:38Z` |
 | License | MIT |
 
-Registry built with `npx shadcn@4.22.1 build registry.json --output /tmp/audiocn-r` at the pinned commit, then `shadcn add` against `http://127.0.0.1:3101/{name}.json` (see `scripts/apply-upstream-registry.mjs`).
+Registry built with `npx shadcn@4.22.1 build registry.json --output /tmp/audiocn-r` at the pinned commit, then materialized with `node scripts/vendor-from-registry.mjs` and pruned with `scripts/prune-vendored-import-graph.mjs` (see `scripts/apply-upstream-registry.mjs`).
 
 ## Kept (import graph from `src/main.tsx`)
 
@@ -15,7 +15,7 @@ Registry built with `npx shadcn@4.22.1 build registry.json --output /tmp/audiocn
 - **Hooks** (`src/hooks/`): `use-audio-context`, `use-audio-config`, `use-frame-source`, `use-clip-hold`, `use-reduced-motion`, `use-visibility`, `use-audio-analyser`, `use-microphone`, `use-mixer`, `use-web-audio-mixer`, and app wiring in `MixerBoard.tsx` / `ChannelStripRow.tsx`.
 - **Core** (`src/lib/audio/*`): full `@audiocn/core` closure installed by registry.
 
-No extra audiocn registry items (e.g. `soundboard`, `waveform`, `knob`) are committed.
+No extra audiocn registry items (e.g. `soundboard`, `waveform`, `knob`) are committed. Pruned unreachable modules: `bar-levels`, `click`, `history-playback`, `time`, `wave-line`, and unused shadcn `sonner` toast shell.
 
 ## Patches on vendored code
 

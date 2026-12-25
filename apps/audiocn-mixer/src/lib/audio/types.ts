@@ -1,3 +1,4 @@
+/** A level reading for one audio channel, in dBFS. */
 export interface ChannelLevel {
   /** Sample peak in dBFS. `-Infinity` is digital silence. */
   peakDb: number;
