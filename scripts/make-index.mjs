@@ -392,24 +392,31 @@ function titleFor(slug) {
   return raw
 }
 
+function stubCatalog() {
+  const FALLBACK_CATEGORY = "Playgrounds"
+  return {
+    CATEGORY_ORDER: [FALLBACK_CATEGORY],
+    FALLBACK_CATEGORY,
+    catalogFor: () => ({
+      category: FALLBACK_CATEGORY,
+      description: "Open this browser playground and explore what it does in the live build.",
+    }),
+    categoryAnchorId: (category) =>
+      `cat-${String(category)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}`,
+  }
+}
+
 async function loadCatalog() {
   try {
     return await import("./catalog.mjs")
-  } catch {
-    const FALLBACK_CATEGORY = "Playgrounds"
-    return {
-      CATEGORY_ORDER: [FALLBACK_CATEGORY],
-      FALLBACK_CATEGORY,
-      catalogFor: () => ({
-        category: FALLBACK_CATEGORY,
-        description: "Open this browser playground and explore what it does in the live build.",
-      }),
-      categoryAnchorId: (category) =>
-        `cat-${String(category)
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")}`,
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === "ERR_MODULE_NOT_FOUND") {
+      return stubCatalog()
     }
+    throw err
   }
 }
 
@@ -481,7 +488,9 @@ const categoryNav = CATEGORY_ORDER.filter((category) => byCategory[category].len
   .join("\n")
 
 let fallbackSection = ""
-if (byCategory[FALLBACK_CATEGORY].length > 0) {
+const showFallbackSection =
+  byCategory[FALLBACK_CATEGORY].length > 0 && !CATEGORY_ORDER.includes(FALLBACK_CATEGORY)
+if (showFallbackSection) {
   const id = categoryAnchorId(FALLBACK_CATEGORY)
   fallbackSection = `
     <section class="category-block" data-category-section id="${id}">

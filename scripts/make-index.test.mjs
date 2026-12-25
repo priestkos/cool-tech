@@ -235,3 +235,25 @@ test("full repo mirror build includes catalog copy for every built live slug", (
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
+
+test("fixture build without catalog.mjs does not duplicate cards", () => {
+  const siteDir = mkdtempSync(path.join(tmpdir(), "make-index-stub-catalog-"))
+  const onlyScript = mkdtempSync(path.join(tmpdir(), "make-index-script-only-"))
+  try {
+    const isolatedScript = path.join(onlyScript, "make-index.mjs")
+    writeFileSync(isolatedScript, readFileSync(script))
+    writeApp(siteDir, "zen-sand-garden", "Zen Sand Garden")
+    writeApp(siteDir, "koipond-lab", "Koipond Lab")
+    const result = spawnSync(process.execPath, [isolatedScript, siteDir], {
+      encoding: "utf8",
+      cwd: onlyScript,
+    })
+    assert.equal(result.status, 0, result.stderr)
+    const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
+    assert.equal((html.match(/<article class="card" data-app-card/g) ?? []).length, 2)
+    assert.equal((html.match(/id="cat-playgrounds"/g) ?? []).length, 1)
+  } finally {
+    rmSync(siteDir, { recursive: true, force: true })
+    rmSync(onlyScript, { recursive: true, force: true })
+  }
+})
