@@ -1,4 +1,4 @@
-import type { VideoTrack } from "bobinejs"
+import type { VideoTrack } from "bobinejs/react"
 
 export const FIXTURES = {
   videoMp4: `${import.meta.env.BASE_URL}fixtures/test-clip.mp4`,

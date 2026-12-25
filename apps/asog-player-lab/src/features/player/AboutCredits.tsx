@@ -11,12 +11,12 @@ export function AboutCredits() {
           Independent demo lab — not affiliated with Arrival.Space. Plays Animated SOG (MIT) via the vendored
           decoder at commit{" "}
           <a
-            href="https://github.com/arrival-space/animated-sog/tree/69e2de220813904f8ac9c4b69841b21468ca160c"
+            href="https://github.com/arrival-space/animated-sog/tree/49ecea578d34891bb945e496d31c260463ca1b29"
             className="text-foreground underline underline-offset-2"
             target="_blank"
             rel="noreferrer"
           >
-            69e2de2
+            49ecea5
           </a>
           .
         </p>

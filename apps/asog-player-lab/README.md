@@ -2,7 +2,7 @@
 
 Local offline lab for **[Animated SOG](https://github.com/arrival-space/animated-sog)** (MIT, Arrival.Space): a compact `.asog` format for 4D Gaussian splat clips with TRiGS rigid motion and SOG-v2 static attributes.
 
-This app vendors the real JavaScript decoder and `AsogThreePlayer` at commit [`69e2de220813904f8ac9c4b69841b21468ca160c`](https://github.com/arrival-space/animated-sog/tree/69e2de220813904f8ac9c4b69841b21468ca160c). It is an independent demo, not an official Arrival viewer.
+This app vendors the real JavaScript decoder and `AsogThreePlayer` at commit [`49ecea578d34891bb945e496d31c260463ca1b29`](https://github.com/arrival-space/animated-sog/tree/49ecea578d34891bb945e496d31c260463ca1b29). It is an independent demo, not an official Arrival viewer.
 
 ## Commands
 
@@ -30,7 +30,7 @@ To run the official examples from the upstream repo, follow [animated-sog](https
 
 ## Credits
 
-- [arrival-space/animated-sog](https://github.com/arrival-space/animated-sog) · pin `69e2de2` · Copyright (c) 2026 Arrival.Space (MIT) — see `THIRD_PARTY_LICENSES.md` and `vendor/animated-sog/LICENSE`
+- [arrival-space/animated-sog](https://github.com/arrival-space/animated-sog) · pin `49ecea5` · Copyright (c) 2026 Arrival.Space (MIT) — see `THIRD_PARTY_LICENSES.md`, `UPSTREAM.md`, and `vendor/animated-sog/LICENSE`
 - [Arrival.Space](https://arrival.space)
 - Launch context: [PixelBilly on X](https://x.com/PixelBilly/status/2123790744183816344)
 - Sample **Rubloff** flip-book clips from the pin’s `test-data/`

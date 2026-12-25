@@ -1,6 +1,6 @@
 {
   "id": "citygen-town-lab",
-  "title": "Citygen Town Lab (citygen 0.1.0)",
+  "title": "Citygen Town Lab (citygen 0.1.1)",
   "url": "https://github.com/hxtnv/citygen",
   "date": "2026-11-29",
   "sourceRefs": [
@@ -11,9 +11,9 @@
   "upstreamAgeAssessment": {
     "mode": "real-code",
     "license": "MIT",
-    "packages": ["citygen@0.1.0"],
+    "packages": ["citygen@0.1.1"],
     "publishedUtc": {
-      "citygen@0.1.0": "2026-11-25T20:18:29.544Z"
+      "citygen@0.1.1": "2026-11-29T19:28:01.298Z"
     },
     "note": "Sai approved this on Nov 28 (Approve citygen)."
   }

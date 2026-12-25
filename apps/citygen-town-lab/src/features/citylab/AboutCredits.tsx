@@ -17,7 +17,7 @@ export function AboutCredits() {
           <SheetTitle>Citygen Town Lab</SheetTitle>
           <SheetDescription>
             Independent demo built on the real npm package{" "}
-            <code className="text-xs">citygen@0.1.0</code> (MIT). Not affiliated with the upstream
+            <code className="text-xs">citygen@0.1.1</code> (MIT). Not affiliated with the upstream
             author.
           </SheetDescription>
         </SheetHeader>

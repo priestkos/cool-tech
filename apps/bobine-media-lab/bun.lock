@@ -6,7 +6,7 @@
       "name": "bobine-media-lab",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "bobinejs": "0.2.2",
+        "bobinejs": "0.3.0",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "hls.js": "1.7.4",
@@ -39,7 +39,7 @@
     "cross-spawn": "7.1.1",
     "fast-uri": "3.1.9",
     "fflate": "0.8.3",
-    "hono": "4.13.23",
+    "hono": "4.13.28",
     "katex": "0.18.2",
     "node-forge": "1.4.4",
     "protobufjs": "7.6.3",
@@ -260,7 +260,7 @@
 
     "baseline-browser-mapping": ["baseline-browser-mapping@2.11.37", "", { "bin": { "baseline-browser-mapping": "dist/cli.cjs" } }, "sha512-QYph+vfurmaxhNwi9FprfmtkT5cx2Keg8FzZ0vnjO8ukscIybVyZGMFwdllKGlTI6qyU8ck43OM9UXh+IFJihQ=="],
 
-    "bobinejs": ["bobinejs@0.2.2", "", { "dependencies": { "clsx": "^2.1.1", "tailwind-merge": "^3.3.1" }, "peerDependencies": { "hls.js": ">=1.5", "react": ">=19", "react-dom": ">=19", "tailwindcss": ">=4" }, "optionalPeers": ["hls.js"] }, "sha512-wJBE2JC47yIF9qmwmgCLxKGuoIsXh3UnLpta/F7Peqb14d9YEwcohpU+9hqwbSZdsAwtW1lLxTAy+AwP5Fy3GA=="],
+    "bobinejs": ["bobinejs@0.3.0", "", { "peerDependencies": { "hls.js": ">=1.5", "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["hls.js", "react", "react-dom"] }, "sha512-Qx64Gyz42xSZmN6IGytUynAAnqnPBbToah1NaMzTLxf/adKtT44cwobSlKB7bqS+dVD7ZPEAUM4ZlYt/HKqmiw=="],
 
     "body-parser": ["body-parser@2.4.0", "", { "dependencies": { "bytes": "^3.1.2", "content-type": "^2.1.0", "debug": "^4.4.3", "http-errors": "^2.0.1", "iconv-lite": "^0.7.3", "on-finished": "^2.4.1", "qs": "^6.16.1", "raw-body": "^3.0.2", "type-is": "^2.1.0" } }, "sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ=="],
 
@@ -434,7 +434,7 @@
 
     "hls.js": ["hls.js@1.7.4", "", {}, "sha512-3GlxGdPvT2YHvQYOt+yOzT/DEior/qJVNIylHA77kgeoBTdQQqi70GwefNEUmHQeNGyjC8U62+bruqW/Tpm+tg=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
 

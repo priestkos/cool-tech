@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { AudioPlayer, VideoPlayer } from "bobinejs"
+import { AudioPlayer, VideoPlayer } from "bobinejs/react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,7 +11,7 @@ import { ShortcutOverlay } from "@/features/lab/ShortcutOverlay"
 import { SwapPanel } from "@/features/lab/SwapPanel"
 import { applyTheme, resolveInitialTheme, toggleTheme, type LabTheme } from "@/features/lab/theme"
 
-const BOBINE_PIN = "bobinejs@0.2.2"
+const BOBINE_PIN = "bobinejs@0.3.0"
 
 export default function App() {
   const [theme, setTheme] = useState<LabTheme>(() => resolveInitialTheme())

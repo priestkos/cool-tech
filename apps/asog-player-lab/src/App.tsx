@@ -36,7 +36,7 @@ export default function App() {
               <h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                 ASOG Player Lab
               </h1>
-              <Badge variant="outline">animated-sog @ 69e2de2</Badge>
+              <Badge variant="outline">animated-sog @ 49ecea5</Badge>
             </div>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">
               Offline WebGL 2 playback of bundled{" "}
