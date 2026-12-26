@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 const file = (path) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
-  base: './',
+  base: '/apps/wateryjs-lab/',
   build: {
     rolldownOptions: {
       input: {

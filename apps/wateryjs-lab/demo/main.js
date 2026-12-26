@@ -4,7 +4,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createAirProbe, createWaterSpray, createSplash, createSurfSplash, createBedSurvey, createDropletCloud, createWater, createWaterSound, createWaterListener } from '../src/index.js'
 import { wadeStudy } from './wade.js'
 import { inland as names, setPlay } from './dock.js'
-import { createPacer } from './pace.js'
 import { qualityControl } from './quality.js'
 import { preparePlants, prepareDetail, bankDetail } from './plants.js'
 import { shore, surfStudy } from './shore.js'
@@ -87,6 +86,7 @@ async function start() {
   r.shadowMap.type = T.PCFShadowMap
   r.shadowMap.autoUpdate = false
   document.body.appendChild(r.domElement)
+  let warming = !fixed
   const camera = new T.PerspectiveCamera(46, 1, 0.035, 220)
   const orbit = new OrbitControls(camera, r.domElement)
   orbit.enablePan = false
@@ -97,7 +97,8 @@ async function start() {
   const rig=diveRig(camera,orbit,r.domElement,refresh)
   const pause = $('#play'), audio = $('#sound')
   let spray, mode, scene, site, water, sound, context, audible = false, lab = null
-  let seconds = Number(params.get('frame') || 2.1), last, request, dirty = true, auto = true
+  let seconds = Number(params.get('frame') || 2.1), last, dirty = true, auto = true
+  let animationLoopActive = false
   let playing = !fixed && !matchMedia('(prefers-reduced-motion: reduce)').matches
   let clipEnded = false
   const soundMix = () => ({current: {creek:0.43,rapids:0.94,falls:1,rain:0.28,lake:0.03,shore:0.49}[mode],
@@ -123,7 +124,6 @@ async function start() {
     await water.setSplash(splash)
   }
   const quality=qualityControl(r,params,async level=>{
-    pacer=createPacer(quality.fps)
     water.set({mirror:mirrorScale(),lightField:lightSize(mode)})
     resize()
     if(neutral||mode==='shore')return
@@ -353,10 +353,17 @@ async function start() {
     else water.render(scene,camera,now)
     dirty = moving
   }
-  function schedule() {
-    if (!request && !document.hidden && !fixed && !warming) request = requestAnimationFrame(update)
+  function startAnimationLoop() {
+    if (fixed || animationLoopActive) return
+    animationLoopActive = true
+    r.setAnimationLoop((time) => update(time))
   }
-  function refresh() { dirty = true; schedule() }
+  function stopAnimationLoop() {
+    if (!animationLoopActive) return
+    animationLoopActive = false
+    r.setAnimationLoop(null)
+  }
+  function refresh() { dirty = true }
   function resize() {
     snellMargin=undefined
     const dpr = Math.min(1.75,devicePixelRatio,Math.sqrt(2304000/(innerWidth*innerHeight)))
@@ -368,7 +375,6 @@ async function start() {
     else refresh()
   }
   // The notice stays up, and the page responsive, until the shader is ready.
-  let warming = !fixed
   async function warm() {
     if (fixed) return
     warming = true
@@ -378,19 +384,23 @@ async function start() {
     status.hidden = true
     refresh()
   }
-  let pacer = createPacer(quality.fps)
   function update(now) {
-    request = undefined
-    if (document.hidden || warming) return
-    const dt = now - (last ?? now)
-    if (pacer.due(now) || last == null) {
-      const clip=lab?.clip
-      const next=seconds+(playing?Math.min(.075,dt*.001)*(clip?.speed??1):0)
-      draw(clip?Math.min(clip.end,next):next)
-      if(clip && playing && next>=clip.end){clipEnded=true;playing=false;label();mute()}
-      last = now
+    if (document.hidden) return
+    if (warming) return
+    const elapsed = last == null ? 0 : Math.min(.09, (now - last) / 1000)
+    const clip = lab?.clip
+    if (playing) {
+      const stepped = seconds + Math.min(.075, elapsed) * (clip?.speed ?? 1)
+      seconds = clip ? Math.min(clip.end, stepped) : stepped
+      if (clip && stepped >= clip.end) {
+        clipEnded = true
+        playing = false
+        label()
+        mute()
+      }
     }
-    if (playing || dirty) schedule()
+    if (playing || dirty || last == null) draw(seconds)
+    last = now
   }
   function label() {
     setPlay(playing)
@@ -418,7 +428,7 @@ async function start() {
   pause.onclick = () => {
     clipEnded=false
     if(!playing && lab?.clip && seconds>=lab.clip.end){seconds=lab.clip.start;auto=true}
-    playing = !playing; last = undefined; label(); mute(); schedule()
+    playing = !playing; last = undefined; label(); mute()
   }
   function clearView(){
     if(params.get('study')==='optics' && params.get('inspect')==='1'){
@@ -505,11 +515,17 @@ async function start() {
       sound?.disturb(0.84,x)
     }
   })
-  document.addEventListener('visibilitychange',()=>{last = undefined; mute(); schedule()})
+  document.addEventListener('visibilitychange',()=>{
+    last = undefined
+    mute()
+    if (document.hidden) stopAnimationLoop()
+    else startAnimationLoop()
+  })
   window.addEventListener('resize',resize)
   resize()
   await warm()
   label()
+  if (!fixed) startAnimationLoop()
   status.hidden = true
   if (fixed) {
     window.renderAt = draw
@@ -529,6 +545,7 @@ async function start() {
     else rig.holdFrame()
   }
   window.ready = water.stats
+  if (!fixed) Object.defineProperty(window, '__waterySeconds', { get: () => seconds })
 }
 export const open = () => start().catch(e=>{
   window.failure = e.message

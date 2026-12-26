@@ -12,7 +12,7 @@ import {
   type PlaybackState,
 } from "@/lib/playback-state"
 import { pickRandomStudy } from "@/lib/shuffle"
-import { StudyRenderer } from "@/lib/study-renderer"
+import { SafeStudyRenderer } from "@/lib/safe-study-renderer"
 import { filterStudies } from "@/lib/study-filter"
 import type { StudyEntry } from "@/lib/types"
 import { collectionLabel, cn } from "@/lib/utils"
@@ -51,10 +51,13 @@ export function GlslStudiesLab() {
   const [rendererInfo, setRendererInfo] = useState("")
   const [shaderReadyForId, setShaderReadyForId] = useState<string | null>(null)
   const [committedTitle, setCommittedTitle] = useState("")
+  const [contextLost, setContextLost] = useState(false)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const rendererRef = useRef<StudyRenderer | null>(null)
+  const rendererRef = useRef<SafeStudyRenderer | null>(null)
+  const loadTokenRef = useRef(0)
   const valuesRef = useRef<Record<string, unknown>>({})
+  const playbackRef = useRef(playback)
   const rafRef = useRef<number | null>(null)
   const fenceRef = useRef<WebGLSync | null>(null)
   const lastTickRef = useRef(0)
@@ -80,6 +83,10 @@ export function GlslStudiesLab() {
   }, [allStudies, collection, query, studyMap])
 
   const selected = selectedId ? studyMap.get(selectedId) : undefined
+
+  useEffect(() => {
+    playbackRef.current = playback
+  }, [playback])
 
   const stopAnimation = useCallback(() => {
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
@@ -114,16 +121,15 @@ export function GlslStudiesLab() {
   const drawFrame = useCallback(() => {
     const renderer = rendererRef.current
     const canvas = canvasRef.current
-    if (!renderer || !canvas) return
+    if (!renderer || !canvas || renderer.isContextLost()) return
     const width = canvas.clientWidth || 640
     const height = Math.round(width * 0.75)
-    const values = { ...valuesRef.current, uTime: playback.timeSeconds }
+    const timeSeconds = playbackRef.current.timeSeconds
+    const values = { ...valuesRef.current, uTime: timeSeconds }
     valuesRef.current = values
-    renderer.draw(width, height, values)
-    setStatus(
-      `WebGL2 · ${width}×${height} · ${playback.timeSeconds.toFixed(2)}s / ${LOOP_SECONDS}s`,
-    )
-  }, [playback.timeSeconds])
+    renderer.draw(width, height, values, loadTokenRef.current)
+    setStatus(`WebGL2 · ${width}×${height} · ${timeSeconds.toFixed(2)}s / ${LOOP_SECONDS}s`)
+  }, [])
 
   useEffect(() => {
     if (shaderReadyForId === selectedId && selected) {
@@ -132,16 +138,20 @@ export function GlslStudiesLab() {
   }, [shaderReadyForId, selectedId, selected])
 
   useEffect(() => {
-    if (!webglOk || !selected) return
+    if (!webglOk || !selectedId) return
+    const study = studyMap.get(selectedId)
+    if (!study) return
+
     let cancelled = false
     stopAnimation()
-    setPlayback(createPlayback(selected.defaults.uTime as number | undefined ?? 1.2))
+    setPlayback(createPlayback(study.defaults.uTime as number | undefined ?? 1.2))
     setLoadError(null)
     setShaderReadyForId(null)
+    setContextLost(false)
 
     const load = async () => {
       try {
-        const url = resolveShaderUrl(selected.shaderPath)
+        const url = resolveShaderUrl(study.shaderPath)
         const response = await fetch(url)
         if (!response.ok) throw new Error(`Failed to load shader (${response.status})`)
         const source = await response.text()
@@ -149,10 +159,17 @@ export function GlslStudiesLab() {
         setShaderSource(source)
         const canvas = canvasRef.current
         if (!canvas) return
-        const renderer = rendererRef.current ?? new StudyRenderer(canvas)
+        const renderer = rendererRef.current ?? new SafeStudyRenderer(canvas)
         rendererRef.current = renderer
-        renderer.load(source)
-        valuesRef.current = { ...selected.defaults }
+        if (renderer.isContextLost()) {
+          setContextLost(true)
+          setLoadError("WebGL2 context lost. Select another study or reload the page to recover.")
+          return
+        }
+        const token = await renderer.load(source)
+        if (cancelled) return
+        loadTokenRef.current = token
+        valuesRef.current = { ...study.defaults }
         if (!rendererInfo) {
           const dbg = renderer.gl.getExtension("WEBGL_debug_renderer_info")
           if (dbg) {
@@ -162,11 +179,15 @@ export function GlslStudiesLab() {
           }
         }
         drawFrame()
-        if (!cancelled) markStudyPainted(selected.id)
+        if (!cancelled) markStudyPainted(study.id)
       } catch (error) {
         if (!cancelled) {
-          setLoadError(error instanceof Error ? error.message : "Shader failed to compile.")
+          const message = error instanceof Error ? error.message : "Shader failed to compile."
+          setLoadError(message)
           setShaderReadyForId(null)
+          if (rendererRef.current?.isContextLost() || message.includes("context lost")) {
+            setContextLost(true)
+          }
         }
       }
     }
@@ -174,12 +195,13 @@ export function GlslStudiesLab() {
     void load()
     return () => {
       cancelled = true
+      loadTokenRef.current += 1
     }
-  }, [drawFrame, markStudyPainted, rendererInfo, selected, stopAnimation, webglOk])
+  }, [drawFrame, markStudyPainted, rendererInfo, selectedId, stopAnimation, studyMap, webglOk])
 
   useEffect(() => {
     drawFrame()
-  }, [drawFrame, playback.timeSeconds])
+  }, [drawFrame, playback.timeSeconds, shaderReadyForId, selectedId])
 
   useEffect(() => {
     if (!playback.playing || !webglOk) {
@@ -190,6 +212,12 @@ export function GlslStudiesLab() {
     const tick = (time: number) => {
       const renderer = rendererRef.current
       const gl = renderer?.gl
+      if (!renderer || renderer.isContextLost()) {
+        stopAnimation()
+        setContextLost(true)
+        setLoadError("WebGL2 context lost. Select another study or reload the page to recover.")
+        return
+      }
       if (gl && fenceRef.current && gl.getSyncParameter(fenceRef.current, gl.SYNC_STATUS) === gl.SIGNALED) {
         gl.deleteSync(fenceRef.current)
         fenceRef.current = null
@@ -202,10 +230,10 @@ export function GlslStudiesLab() {
         lastTickRef.current = time
       }
 
-      if (!fenceRef.current && renderer) {
+      if (!fenceRef.current && renderer && gl && !renderer.isContextLost()) {
         drawFrame()
-        fenceRef.current = renderer.gl.fenceSync(renderer.gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-        renderer.gl.flush()
+        fenceRef.current = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+        if (fenceRef.current) gl.flush()
       }
 
       fpsFramesRef.current += 1
@@ -342,7 +370,7 @@ export function GlslStudiesLab() {
                   : committedTitle || (selectedId ? "Loading shader…" : "No study selected")}
               </CardTitle>
               <p className="text-[11px] text-muted-foreground" data-testid="status-line">
-                {loadError ?? status}
+                {contextLost ? (loadError ?? "WebGL2 context lost.") : (loadError ?? status)}
               </p>
             </div>
             <div className="flex shrink-0 gap-1">
@@ -389,9 +417,10 @@ export function GlslStudiesLab() {
                   max={LOOP_SECONDS}
                   step={0.01}
                   value={playback.timeSeconds}
-                  onInput={(e) => {
+                  onChange={(e) => {
                     stopAnimation()
-                    setPlayback((state) => scrubTime(state, Number(e.currentTarget.value)))
+                    const next = Number(e.target.value)
+                    if (Number.isFinite(next)) setPlayback((state) => scrubTime(state, next))
                   }}
                   className="w-full"
                 />
