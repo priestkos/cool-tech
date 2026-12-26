@@ -1,4 +1,4 @@
-// Curated metadata for live Cloudflare Pages playgrounds (78 deployed slugs).
+// Curated metadata for live Cloudflare Pages playgrounds (79 deployed slugs).
 // Descriptions are sourced from each app's README.md (or tracking) in the monorepo.
 
 export const FALLBACK_CATEGORY = "Playgrounds"
