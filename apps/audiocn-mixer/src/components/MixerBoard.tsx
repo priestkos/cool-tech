@@ -212,11 +212,11 @@ export function MixerBoard() {
           <CardTitle className="text-base">Mixer</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <Mixer className="min-w-[56rem]" orientation="horizontal">
+          <Mixer className="min-w-0" orientation="horizontal">
             <MixerHeader>
               <MixerTitle>Channels</MixerTitle>
             </MixerHeader>
-            <MixerChannels className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <MixerChannels className="min-h-80 flex-row! flex-nowrap gap-3 overflow-x-auto pb-2">
               <ChannelStripRow
                 disabled={!audioReady}
                 headerExtra={
@@ -328,7 +328,7 @@ export function MixerBoard() {
             <MixerSeparator />
             <MixerMaster>
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-                <LcdDisplay className="min-w-[18rem] flex-1" size="sm">
+                <LcdDisplay className="min-w-[16rem] flex-1" size="sm">
                   <LcdDisplayRow>
                     <LcdDisplayLabel>Master</LcdDisplayLabel>
                   </LcdDisplayRow>
@@ -339,7 +339,7 @@ export function MixerBoard() {
                     source={graph.master.meter}
                   />
                 </LcdDisplay>
-                <ChannelStrip className="w-32" variant="master">
+                <ChannelStrip className="w-[7.5rem] shrink-0" orientation="vertical" variant="master">
                   <ChannelStripHeader>
                     <ChannelStripTitle>Master</ChannelStripTitle>
                   </ChannelStripHeader>
@@ -367,7 +367,7 @@ export function MixerBoard() {
                       value={mixer.master.gainDb}
                     />
                   </ChannelStripValue>
-                  <ChannelStripControls className="flex flex-col items-center gap-2">
+                  <ChannelStripControls className="flex w-full flex-col items-center gap-2 px-1">
                     <MuteToggle
                       aria-label="Mute master"
                       onPressedChange={(m) => mixer.setMasterMuted(m)}
@@ -376,7 +376,11 @@ export function MixerBoard() {
                     >
                       M
                     </MuteToggle>
-                    <ClipIndicator showCount source={graph.master.meter}>
+                    <ClipIndicator
+                      className="w-full max-w-full justify-center px-0.5"
+                      showCount
+                      source={graph.master.meter}
+                    >
                       CLIP
                     </ClipIndicator>
                   </ChannelStripControls>

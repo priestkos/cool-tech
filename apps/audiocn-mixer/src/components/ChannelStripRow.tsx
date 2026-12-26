@@ -55,10 +55,13 @@ export function ChannelStripRow({
 
   return (
     <ChannelStrip
+      className="shrink-0"
       dimmed={mixer.isDimmed(id)}
       disabled={disabled}
       muted={channel.muted}
+      orientation="vertical"
       solo={channel.solo}
+      variant="card"
     >
       <ChannelStripHeader>
         <ChannelStripTitle>{title}</ChannelStripTitle>
