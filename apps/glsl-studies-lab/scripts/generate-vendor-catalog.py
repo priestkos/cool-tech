@@ -17,9 +17,6 @@ PUBLIC = APP_ROOT / "public"
 SHADERS = PUBLIC / "shaders"
 META = APP_ROOT / "src" / "generated"
 
-sys.path.insert(0, str(UPSTREAM / "tools"))
-from studies import animated, catalog, defaults  # noqa: E402
-
 
 def slug_key(key: str) -> str:
     return key.replace("/", "-")
@@ -75,6 +72,9 @@ def sync_vendor_legal_and_renderer() -> None:
 
 def main() -> None:
     ensure_upstream()
+    sys.path.insert(0, str(UPSTREAM / "tools"))
+    from studies import animated, catalog, defaults
+
     studies = catalog()
 
     prune_vendor_glsl()
