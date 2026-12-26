@@ -30,6 +30,8 @@ class StudyRenderer {
 
   load(source) {
     const gl = this.gl;
+    if (gl.isContextLost()) throw Error("WebGL2 context lost");
+    if (this.program) gl.useProgram(null);
     const shader = this.compile(gl.FRAGMENT_SHADER, source);
     const program = gl.createProgram();
     gl.attachShader(program, this.vertex);
@@ -53,6 +55,8 @@ class StudyRenderer {
 
   draw(width, height, values, read = false) {
     const gl = this.gl;
+    if (gl.isContextLost()) throw Error("WebGL2 context lost");
+    if (this.program) gl.useProgram(this.program);
     if (width !== this.width || height !== this.height) {
       gl.canvas.width = width;
       gl.canvas.height = height;
