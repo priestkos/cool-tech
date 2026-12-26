@@ -28,15 +28,14 @@ export function MasterControls({
         <CardTitle className="text-base">Master audio</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <Label htmlFor="master-mute" className="min-w-0 flex flex-1 flex-col gap-0.5">
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="master-mute" className="flex flex-col gap-0.5">
             <span>Mute all sounds</span>
-            <span className="text-muted-foreground text-xs font-normal leading-snug">
+            <span className="text-muted-foreground text-xs font-normal">
               Stops any sound currently playing
             </span>
           </Label>
           <Switch
-            className="shrink-0"
             id="master-mute"
             checked={muted}
             onCheckedChange={onMutedChange}

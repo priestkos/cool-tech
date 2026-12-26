@@ -80,7 +80,6 @@ export function GlslStudiesLab() {
   }, [allStudies, collection, query, studyMap])
 
   const selected = selectedId ? studyMap.get(selectedId) : undefined
-  const shaderReady = Boolean(selectedId && shaderReadyForId === selectedId && !loadError)
 
   const stopAnimation = useCallback(() => {
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
@@ -179,12 +178,11 @@ export function GlslStudiesLab() {
   }, [drawFrame, markStudyPainted, rendererInfo, selected, stopAnimation, webglOk])
 
   useEffect(() => {
-    if (!shaderReady) return
     drawFrame()
-  }, [drawFrame, playback.timeSeconds, shaderReady])
+  }, [drawFrame, playback.timeSeconds])
 
   useEffect(() => {
-    if (!playback.playing || !webglOk || !shaderReady) {
+    if (!playback.playing || !webglOk) {
       stopAnimation()
       return
     }
@@ -223,11 +221,9 @@ export function GlslStudiesLab() {
     lastTickRef.current = performance.now()
     rafRef.current = requestAnimationFrame(tick)
     return stopAnimation
-  }, [drawFrame, playback.playing, shaderReady, stopAnimation, webglOk])
+  }, [drawFrame, playback.playing, stopAnimation, webglOk])
 
   const onSelect = (study: StudyEntry) => {
-    sourceDialogRef.current?.close()
-    setLoadError(null)
     setSelectedId(study.id)
     setPlayback(createPlayback(study.defaults.uTime as number | undefined ?? 1.2))
   }

@@ -1,7 +1,7 @@
 export function AppHeader() {
   return (
     <header className="border-b bg-card/80 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-2 px-4 py-4 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted-foreground">
             Unofficial community demo. Not affiliated with patch-gg / Patch, Hugo Duprez or Sprite

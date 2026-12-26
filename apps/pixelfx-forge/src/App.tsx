@@ -193,18 +193,18 @@ export default function App() {
     <TooltipProvider>
       <div className="min-h-screen bg-background text-foreground">
         <AppHeader />
-        <main className="mx-auto grid w-full max-w-[1600px] gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-          <section className="min-w-0 space-y-4">
-            <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div className="min-w-0 flex-1 space-y-2">
+        <main className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[1fr_420px]">
+          <section className="space-y-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div className="space-y-2">
                 <Input
                   placeholder="Search name, tags, description…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label="Search effects"
                 />
-                <ScrollArea className="w-full max-w-full">
-                  <div className="flex w-max max-w-full gap-2 pb-2">
+                <ScrollArea className="w-full whitespace-nowrap">
+                  <div className="flex gap-2 pb-2">
                     <Button
                       size="sm"
                       variant={category === "all" ? "default" : "outline"}

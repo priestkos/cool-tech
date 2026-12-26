@@ -61,13 +61,9 @@ export function PlaygroundControls({
             value={componentId}
             onValueChange={(value) => onComponentId(value as HeroComponentId)}
           >
-            <TabsList className="grid h-auto! w-full grid-cols-2 content-start gap-1 bg-muted/60 p-1 group-data-horizontal/tabs:h-auto">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-muted/60 p-1">
               {HERO_CATALOG.map((item) => (
-                <TabsTrigger
-                  key={item.id}
-                  value={item.id}
-                  className="h-8 shrink-0 px-2 text-[11px] leading-tight whitespace-normal"
-                >
+                <TabsTrigger key={item.id} value={item.id} className="text-xs">
                   {item.label}
                 </TabsTrigger>
               ))}
