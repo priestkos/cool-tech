@@ -12,5 +12,11 @@
     "pinnedCommitAtUtc": "2026-09-14T19:28:54Z",
     "eligibleAtLaunch": true,
     "note": "Only report-schema.json and dependency-free .cjs validators vendored with MIT notice."
+  },
+  "deployment": {
+    "status": "neverdeployed",
+    "cloudflarePages": false,
+    "list": "NEVERDEPLOYED in scripts/make-index.mjs (excluded group)",
+    "note": "Dec 26, 2026: maintainer removed from Cloudflare Pages deployment; app sources remain under apps/security-audit-explorer/."
   }
 }

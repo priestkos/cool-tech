@@ -15,5 +15,11 @@
     "pinnedCommitterUtc": "2026-12-22T00:36:25Z",
     "cutoffUtc": "2026-12-22T11:29:00Z",
     "note": "Import-graph vendoring in src/signudoc/; npm lockfile age gate 2026-12-22T11:29:00Z."
+  },
+  "deployment": {
+    "status": "neverdeployed",
+    "cloudflarePages": false,
+    "list": "NEVERDEPLOYED in scripts/make-index.mjs (excluded group)",
+    "note": "Dec 26, 2026: maintainer removed from Cloudflare Pages deployment; app sources remain under apps/signudoc-seal-lab/."
   }
 }

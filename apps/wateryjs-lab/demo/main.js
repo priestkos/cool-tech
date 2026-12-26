@@ -43,7 +43,9 @@ const $ = s => document.querySelector(s)
 const status = $('#status')
 const panel=$('#panel'), plants=$('#plants')
 // Below 1 the water creeps while the camera keeps its own pace.
-const pace = Math.min(4, Math.max(0, Number(params.get('speed') ?? 1) || 0))
+const paceRaw = Number(params.get('speed') ?? 1)
+const pace = Math.min(4, Math.max(0, Number.isFinite(paceRaw) ? paceRaw : 1))
+const timeScale = pace > 0 ? pace : 1
 const seed = Number(params.get('seed') ?? 6138) >>> 0
 
 async function renderer() {
@@ -320,7 +322,7 @@ async function start() {
     seconds = t
     if (rig.active && camera.view?.enabled && params.get('view')==='snell') {clearView();panel.update(mode)}
     if (auto && !rig.active) frame(t)
-    const now = lab?.time?.(t) ?? t*pace
+    const now = lab?.time?.(t) ?? t * timeScale
     const moving = rig.apply(performance.now())
     // A low orbit over the lake's bank must not sink into the earth.
     if(site.lake && !fixed && !rig.active){

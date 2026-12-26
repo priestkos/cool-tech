@@ -26,5 +26,11 @@
     "gitCommit": "c714c484d8",
     "license": "MIT",
     "note": "Dec 25, 2026 batch refresh: @svedit/*@0.16.3, hono@4.13.28 overrides aligned with other labs."
+  },
+  "deployment": {
+    "status": "neverdeployed",
+    "cloudflarePages": false,
+    "list": "NEVERDEPLOYED in scripts/make-index.mjs (excluded group)",
+    "note": "Dec 26, 2026: maintainer removed from Cloudflare Pages deployment; app sources remain under apps/svedit-canvas-lab/."
   }
 }

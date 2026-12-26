@@ -4,7 +4,7 @@ A daily tech-demo playground. The repo holds **121** self-contained apps under `
 
 Live site: **https://priestkos-cool-tech.pages.dev/** (one path per published app). No paid backend or model is enabled on Pages.
 
-**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** **77** live static demos ship in the static site index; **44** are on the `NEVERDEPLOYED` skip list; **6** static demos stay on the live list with an "Unverified" badge (`UNVERIFIED`). The repo holds **121** app directories under `apps/`.
+**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** **74** live static demos ship in the static site index; **49** are on the `NEVERDEPLOYED` skip list; **0** static demos are on the `UNVERIFIED` badge list (mechanism remains for future software-GPU holds). The repo holds **123** app directories under `apps/`.
 
 ## Layout
 
@@ -52,7 +52,7 @@ Some labs need more than the dev server:
 | `apps/psychoscript-lab/` | `bun run dev` starts Vite and a Bun API on `127.0.0.1:4177` (`PSYCHOSCRIPT_LAB_API_PORT`). Runs, snapshots, and escape probes post to `/api/*`. The static bundle has no interpreter. |
 | `apps/unkernel-shell-lab/` | `bun install` downloads and hash-checks `public/distros/alpine.erofs`. Dev and preview set COOP/COEP. The Pages tree does not. Optional Debian image: `FETCH_DEBIAN=1 bun run scripts/fetch-assets.ts`. |
 | `apps/openvector-trace-lab/` | Dev and preview set COOP/COEP and serve the WASM editor at `/app/`. The iframe and fixtures use `import.meta.env.BASE_URL` paths (`app/`, `fixtures/...`), so they work under `/apps/openvector-trace-lab/`. Rebuilding the editor is a separate Rust/WASI toolchain; see the app README. Tracking marks `refreshHold` (pinned MIT v0.1.6; newer upstream is AGPL). |
-| `apps/pascal-building-lab/` | The 3D viewer needs a WebGPU browser. `bun run dev` is otherwise a normal Vite app. Listed in `UNVERIFIED` for software-GPU visual sign-off. |
+| `apps/pascal-building-lab/` | The 3D viewer needs a WebGPU browser. `bun run dev` is otherwise a normal Vite app. |
 | `apps/openbone-player-lab/` | Run `bun run fetch-assets` when `public/examples` is missing. Default renderer is WebGL; `renderer="canvas"` is the fallback. |
 | `apps/mirage-terminal-lab/` | `bun run preview` after `build` is the reliable UI. Raw `vite` dev can fail while prebundling unused optional peers. |
 | `apps/excaliflow-flow-lab/` | iframe `src` is `import.meta.env.BASE_URL` + `excaliflow/index.html` (`useExcaliflowFrame.ts`), so it works under `/apps/excaliflow-flow-lab/`. The engine at `public/excaliflow/` uses relative paths. |
@@ -71,7 +71,7 @@ Some labs need more than the dev server:
 | `apps/immersive-map-lab/` | The globe needs a WebGPU browser (Chrome, Edge, or Safari 18+). Default tiles are the package's hosted PMTiles (no API key). An offline archive is `ImmersiveMapSettings.tileArchive` pointed at a range-request PMTiles URL. |
 | `apps/ultra-text-lab/` | `ultra-text@1.3.0` renders on WebGPU. Headless captures use `--enable-unsafe-webgpu` (Lavapipe-class). `--use-angle=swiftshader` has produced all-black frames; see `apps/ultra-text-lab/docs/SOFTWARE_GPU.md`. |
 | `apps/nedo-sim-lab/` | Vendored Atelier and Gelée scenes use WebGPU. Missing `shader-f16` drops the lab to FP32. Weights stay under `vendor/NeDO-Web-Sim/assets/weights/`. |
-| `apps/svedit-canvas-lab/` | Static `@svedit/react@0.16.0` editor. The sample figure `src` is `import.meta.env.BASE_URL` + `lab-figure.svg` (`public/lab-figure.svg`), so it works under `/apps/svedit-canvas-lab/`. |
+| `apps/svedit-canvas-lab/` | Static `@svedit/react@0.16.0` editor. NEVERDEPLOYED (maintainer excluded from Pages). |
 
 ## Deploy
 
@@ -132,12 +132,12 @@ The demos below do not include the project's original code. A demo that does shi
 
 ## Never deployed
 
-Forty-four apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#never-deployed) shows that list after the next Pages deploy.
+Forty-nine apps are left off the live index. `scripts/make-index.mjs` lists each one and its reason. The [live index](https://priestkos-cool-tech.pages.dev/#never-deployed) shows that list after the next Pages deploy.
 
 - **Workers (`group: "workers"`, 3):** `openui-agent-ui`, `copilotkit-genui-catalog`, `web-fetch-lab`
 - **Local process or runtime (`group: "process"`, 16):** `bun-fmt-playground`, `hyperframes-studio-lite`, `open-code-review-playground`, `sandbox-runtime-playground`, `hyper-elements-studio`, `screen-relay-console`, `sprite-stack-studio`, `eve-agent-lab`, `megamemory-graph-lab`, `psychoscript-lab`, `tui-terminal-lab`, `open-scenes-lab`, `archify-map-lab`, `unslop-detector-lab`, `tla-ts-lab`, `anagram-detector-lab`
 - **Pages per-file cap (`group: "process"`, 1):** `img-auto-parallax-lab` (static locally; asyncify WASM over the 25 MiB cap)
-- **Maintainer excluded (`group: "excluded"`, 24):** `agent-desktop-tree-lab`, `anatomy-machine-lab`, `asog-player-lab`, `astryx-agent-ui-lab`, `benchup-board-lab`, `bobine-media-lab`, `motion-previs-stage-lab`, `cve-triage`, `diagram-design-lab`, `bottle-studio-lab`, `glass-logo-reveal`, `glorpies-agent-roster`, `kitesurf-cdp-lab`, `mirage-terminal-lab`, `opencrawl-board-lab`, `openvector-trace-lab`, `panelo-agent-dashboard`, `pele-diagram-race`, `threert-scene-lab`, `screenshot-to-tokens-lab`, `recreate-aaa-replay-lab`, `vybbench-lab`, `spark-radix-explorer`, `reverb-voice-lab`
+- **Maintainer excluded (`group: "excluded"`, 29):** `agent-desktop-tree-lab`, `anatomy-machine-lab`, `asog-player-lab`, `astryx-agent-ui-lab`, `benchup-board-lab`, `bobine-media-lab`, `motion-previs-stage-lab`, `cve-triage`, `diagram-design-lab`, `bottle-studio-lab`, `glass-logo-reveal`, `glorpies-agent-roster`, `kitesurf-cdp-lab`, `mirage-terminal-lab`, `opencrawl-board-lab`, `openvector-trace-lab`, `panelo-agent-dashboard`, `pele-diagram-race`, `threert-scene-lab`, `screenshot-to-tokens-lab`, `recreate-aaa-replay-lab`, `vybbench-lab`, `spark-radix-explorer`, `reverb-voice-lab`, `polyfork-kit-lab`, `svedit-canvas-lab`, `signudoc-seal-lab`, `unkernel-shell-lab`, `security-audit-explorer`
 
 No paid backend is enabled for the Workers or process entries.
 
@@ -145,15 +145,4 @@ Slugs and copy for this section must match the `NEVERDEPLOYED` array in `scripts
 
 ## Unverified
 
-Six static demos are in `UNVERIFIED` in `scripts/make-index.mjs`. They still build and deploy with the other live apps; the index shows an "Unverified" badge next to each.
-
-| Slug | Why |
-|---|---|
-| `swash-beach-lab` | Headless Chromium on our Linux capture setup hits SwiftShader texture limits below what Swash needs. |
-| `mote-planet-lab` | Headless SwiftShader WebGPU lacks desktop features mote requires (atomics tier, texture formats). |
-| `shaders-layer-lab` | Maintainer-approved: not signed off on software-GPU visual capture in the cloud build environment. |
-| `pascal-building-lab` | Same maintainer-approved software-GPU sign-off hold as above. |
-| `sharingan-hero-gallery` | Same maintainer-approved software-GPU sign-off hold as above. |
-| `stained-glass-vfx-lab` | Same maintainer-approved software-GPU sign-off hold as above. |
-
-The badge text on the live index is always "Not visually verified on software GPU." even when the slug reason in code mentions maintainer sign-off.
+No demos are in `UNVERIFIED` in `scripts/make-index.mjs` right now. Previously listed software-GPU holds (`swash-beach-lab`, `mote-planet-lab`, `shaders-layer-lab`, `pascal-building-lab`, `sharingan-hero-gallery`, `stained-glass-vfx-lab`) were cleared after manual verification on real GPU. The script still supports `UNVERIFIED` entries and shows an "Unverified" badge plus "Not visually verified on software GPU." on the live index when a slug is added again.

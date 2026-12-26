@@ -184,11 +184,6 @@ const entries = [
     "Draw 2D wall plans with doors and windows, orbit WebGPU 3D viewer, import JSON, PNG snapshots.",
   ],
   [
-    "polyfork-kit-lab",
-    "Maps, Terrain & Spatial",
-    "Browse Polyfork catalog, preview low-poly three.js kits, tune createAsset knobs, compose scenes.",
-  ],
-  [
     "terrain-studio",
     "Maps, Terrain & Spatial",
     "Control topographic WebGL terrain for real places or procedural shapes, export PNG settings.",
@@ -344,11 +339,6 @@ const entries = [
     "Parse and view Word, Excel, and PowerPoint files locally with pinned Extend Office Kit packages.",
   ],
   [
-    "signudoc-seal-lab",
-    "Diagrams, Docs & Canvases",
-    "Sign PDFs in-browser with pads, hash-chained audit trail, verify registry, certificate export page.",
-  ],
-  [
     "stack-diagram-studio",
     "Diagrams, Docs & Canvases",
     "Parse a one-sentence stack into layered SVG architecture diagram with drag tiles and PNG export.",
@@ -357,11 +347,6 @@ const entries = [
     "openpencil-node-studio",
     "Diagrams, Docs & Canvases",
     "Edit OpenPencil scene graphs with CanvasKit canvas, HTML import, variables, and DESIGN.md preview.",
-  ],
-  [
-    "svedit-canvas-lab",
-    "Diagrams, Docs & Canvases",
-    "Edit Svedit canvas blocks with undo, JSON pane, schema validation, static client-only session.",
   ],
   [
     "devl-dev-components",
@@ -394,11 +379,6 @@ const entries = [
     "Practice post-quantum encrypt, decrypt, sign, and verify in the browser with pqckit demos.",
   ],
   [
-    "security-audit-explorer",
-    "Developer & Security Tools",
-    "Upload or browse synthetic security-audit-skill findings, coverage ledgers, REPORT markdown offline.",
-  ],
-  [
     "selfgraph-lab",
     "Developer & Security Tools",
     "Turn pasted text into an in-memory knowledge graph with supersession, BM25 retrieval, force layout.",
@@ -407,11 +387,6 @@ const entries = [
     "svgt-component-forge",
     "Developer & Security Tools",
     "Convert SVG samples to framework components in-browser with @svgt/core transform toggles.",
-  ],
-  [
-    "unkernel-shell-lab",
-    "Developer & Security Tools",
-    "Boot Alpine Linux in WASM via unkernel with xterm pty, exec fixtures, framebuffer, data disk.",
   ],
 ]
 
