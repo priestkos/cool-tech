@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { createDefaultEditorState, createEditor } from '@open-pencil/core'
 import { SceneGraph } from '@open-pencil/scene-graph'
 
-import { applyPlannerAction } from './layout-planner'
+import { applyPlannerAction, responsiveWrapWidth } from './layout-planner'
 import { loadPreset } from './presets'
 
 function editorWithPricing() {
@@ -30,5 +30,11 @@ describe('layout planner', () => {
     applyPlannerAction(editor, 'responsive-2col')
     const top = editor.graph.getChildren(editor.state.currentPageId)
     expect(top.some((n) => n.name === 'Responsive grid')).toBe(true)
+  })
+
+  test('responsive wrap width fits pairs but not only single-child width', () => {
+    expect(responsiveWrapWidth([920])).toBe(952)
+    expect(responsiveWrapWidth([200, 200])).toBe(448)
+    expect(responsiveWrapWidth([200, 200])).toBeGreaterThan(232)
   })
 })

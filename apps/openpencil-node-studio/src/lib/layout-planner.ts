@@ -45,13 +45,28 @@ export function applyPlannerAction(editor: Editor, action: PlannerActionId): voi
   })
 }
 
+export function responsiveWrapWidth(childWidths: number[]): number {
+  const horizontalPad = 32
+  const itemSpacing = 16
+  const minWidth = 420
+  const maxWidth = 1024
+  if (childWidths.length === 0) return minWidth
+  const maxChildW = Math.max(...childWidths)
+  const singleFit = maxChildW + horizontalPad
+  if (childWidths.length === 1) {
+    return Math.min(maxWidth, singleFit)
+  }
+  const sorted = [...childWidths].sort((a, b) => a - b)
+  const widestPair =
+    sorted[sorted.length - 1]! + sorted[sorted.length - 2]! + itemSpacing + horizontalPad
+  return Math.min(maxWidth, Math.max(minWidth, widestPair, Math.min(singleFit, maxWidth)))
+}
+
 function applyResponsive(editor: Editor) {
   const kids = pageChildren(editor)
   if (kids.length === 0) return
   editor.select(kids.map((k) => k.id))
-  const horizontalPad = 32
-  const maxChildW = Math.max(...kids.map((k) => k.width))
-  const wrapWidth = Math.min(1024, Math.max(420, maxChildW + horizontalPad))
+  const wrapWidth = responsiveWrapWidth(kids.map((k) => k.width))
   const wrapperProps: Partial<SceneNode> = {
     name: 'Responsive grid',
     layoutMode: 'HORIZONTAL',
