@@ -1,0 +1,20 @@
+{
+  "id": "esp32sim-board-lab",
+  "title": "esp32sim Board Lab (esp32sim v0.4.0 WASM)",
+  "url": "https://github.com/mikroverk/esp32sim",
+  "date": "2026-12-26",
+  "sourceRefs": [
+    "https://github.com/mikroverk/esp32sim",
+    "https://x.com/ahm3dhub/status/2136220882360221774"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "packages": [],
+    "pin": "v0.4.0",
+    "publishedUtc": {
+      "esp32sim@v0.4.0": "2026-11-15T21:41:31Z"
+    },
+    "note": "WASM prebuilt from tag v0.4.0 commit 357b0e542dfe97d4c62ec4a15c01c4969164448c; JS deps gated by lockfile-age-audit.json."
+  }
+}

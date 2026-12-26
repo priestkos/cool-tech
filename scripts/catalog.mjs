@@ -374,6 +374,11 @@ const entries = [
     "Exercise Hugging Face diffusers in-browser with WebGPU checks, checkpoints, IndexedDB gallery.",
   ],
   [
+    "esp32sim-board-lab",
+    "Developer & Security Tools",
+    "Boot real esp32sim v0.4.0 WASM firmware with UART console, virtual LCD, GPIO trace, and presets.",
+  ],
+  [
     "hallmark-slop-lint-lab",
     "Developer & Security Tools",
     "Compare Hallmark sloplint results on sloppy versus cleaned landing fixtures across widths.",
