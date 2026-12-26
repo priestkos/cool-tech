@@ -46,7 +46,7 @@ type WorkerOut =
   | { pace?: { mips: number; speed: number | null; resyncs: number } }
   | { created?: boolean; bootId?: number }
   | { loaded?: string | number; ok?: boolean; bootId?: number }
-  | { started?: boolean; error?: string }
+  | { started?: boolean; error?: string; bootId?: number }
   | { stopped?: number }
   | { paused?: boolean }
   | { resumed?: boolean }
@@ -246,9 +246,17 @@ export class Esp32SimClient {
       return
     }
     if ("started" in m && m.started !== undefined) {
+      const entry = this.pending.get("started")
+      if (entry && this.acceptWorkerReply(m, entry)) {
+        this.pending.delete("started")
+        entry.resolve(!!m.started)
+      }
       const running = !!m.started
       this.emit({ type: "running", running })
-      this.emit({ type: "status", text: running ? "Running in WebAssembly" : `Boot failed: ${"error" in m && m.error ? m.error : "see console"}` })
+      this.emit({
+        type: "status",
+        text: running ? "Running in WebAssembly" : `Boot failed: ${"error" in m && m.error ? m.error : "see console"}`,
+      })
       return
     }
     if ("stopped" in m && m.stopped !== undefined) {
@@ -324,7 +332,6 @@ export class Esp32SimClient {
   }
 
   async loadManifest(manifestUrl: string, manifestFile?: string) {
-    this.uploadSession = null
     return this.runBoot(async () => {
       const base = manifestUrl.replace(/[^/]+$/, "")
       const manRes = await fetch(manifestUrl, { cache: "no-cache" })
@@ -348,6 +355,7 @@ export class Esp32SimClient {
         files.push(["flash", await r.arrayBuffer(), parseInt(off, 16)])
       }
       await this.boot(manifest, files)
+      this.uploadSession = null
     })
   }
 
@@ -410,7 +418,13 @@ export class Esp32SimClient {
       this.post({ op: "stub", spec: stubSpec(st, manifest.symbols) })
     }
     if (manifest.wifi) this.post({ op: "wifi", spec: manifest.wifi })
-    this.post({ op: "start", appDirect: !!manifest.app_direct })
+    const started = await this.ask(
+      "started",
+      { op: "start", appDirect: !!manifest.app_direct },
+      [],
+      bootId
+    )
+    if (!started) throw new Error("Firmware failed to start")
   }
 
   pause() {
@@ -442,9 +456,11 @@ export class Esp32SimClient {
   }
 
   async reloadPreset(manifestFile: string) {
-    this.uploadSession = null
+    const savedUpload = this.uploadSession
     this.stop()
-    return this.loadManifest(this.fwUrl(`wasm/fw/${manifestFile}`), manifestFile)
+    const ok = await this.loadManifest(this.fwUrl(`wasm/fw/${manifestFile}`), manifestFile)
+    if (!ok) this.uploadSession = savedUpload
+    return ok
   }
 
   sendSerial(line: string, src = "uart0") {

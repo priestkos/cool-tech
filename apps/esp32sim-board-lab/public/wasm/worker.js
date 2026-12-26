@@ -160,7 +160,7 @@ onmessage = async (ev) => {
       if (smoothDisplay && (!wasm.esp32sim_set_smooth_display || wasm.esp32sim_set_smooth_display(emu, 1) !== 0)) throw new Error('smooth display publication is unsupported');
       // A manifest's `imu_motion`: the board's scripted handling (its IMU and magnetometers), from the first instruction.
       if (imuMotion && (!wasm.esp32sim_set_imu_motion || wasm.esp32sim_set_imu_motion(emu, imuMotion) !== 0)) throw new Error('scripted IMU motion is unsupported on this board');
-      const rc = wasm.esp32sim_boot(emu, m.appDirect ? 1 : 0); if (rc === 0) { running = true; t0 = performance.now(); lastStat = { wall: t0, insns: wasm.esp32sim_insns(emu), cycles: wasm.esp32sim_cycles(emu) }; loop(); } postMessage({ started: rc === 0 }); }
+      const rc = wasm.esp32sim_boot(emu, m.appDirect ? 1 : 0); if (rc === 0) { running = true; t0 = performance.now(); lastStat = { wall: t0, insns: wasm.esp32sim_insns(emu), cycles: wasm.esp32sim_cycles(emu) }; loop(); } postMessage({ started: rc === 0, bootId: m.bootId }); }
     else if (m.op === 'net-create') {
       setupError = null;
       running = false;
@@ -223,5 +223,5 @@ onmessage = async (ev) => {
       }
       withBytes(data, (p, n) => wasm.esp32sim_in_bin(emu, p, n));
     }
-  } catch (err) { const msg = err && err.message ? String(err.message) : 'worker error'; postMessage({ log: '[worker] ' + msg }); running = false; if (m.op === 'start' || m.op === 'net-start') postMessage({ started: false, error: msg }); else postMessage({ stopped: 1 }); }
+  } catch (err) { const msg = err && err.message ? String(err.message) : 'worker error'; postMessage({ log: '[worker] ' + msg }); running = false; if (m.op === 'start' || m.op === 'net-start') postMessage({ started: false, error: msg, bootId: m.bootId }); else postMessage({ stopped: 1 }); }
 };
