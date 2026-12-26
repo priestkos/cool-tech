@@ -13,8 +13,16 @@ type Props = {
   onPause: () => void
   onReset: () => void
   onSpeed: (n: number) => void
+  uploadBoard: string
+  onUploadBoard: (board: string) => void
   onUpload: (file: File) => void
 }
+
+const UPLOAD_TARGETS = [
+  { id: "none", label: "S3 bare" },
+  { id: "esp32c3", label: "ESP32-C3" },
+  { id: "waveshare-c6-lcd147", label: "C6 LCD" },
+] as const
 
 export function ControlBar({
   presets,
@@ -28,6 +36,8 @@ export function ControlBar({
   onPause,
   onReset,
   onSpeed,
+  uploadBoard,
+  onUploadBoard,
   onUpload,
 }: Props) {
   return (
@@ -49,6 +59,18 @@ export function ControlBar({
               {p.title}
             </Button>
           ))}
+          <select
+            value={uploadBoard}
+            onChange={(e) => onUploadBoard(e.target.value)}
+            className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-xs text-zinc-100"
+            aria-label="Upload target board"
+          >
+            {UPLOAD_TARGETS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.label}
+              </option>
+            ))}
+          </select>
           <label className="inline-flex cursor-pointer items-center rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700">
             Upload .bin
             <input

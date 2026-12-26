@@ -25,6 +25,7 @@ export default function App() {
   const [ringLeds, setRingLeds] = useState<RingLed[]>([])
   const [lcd, setLcd] = useState<ImageData | null>(null)
   const [lcdSize, setLcdSize] = useState<{ w: number; h: number } | null>(null)
+  const [uploadBoard, setUploadBoard] = useState("none")
   const [telemetry, setTelemetry] = useState<Telemetry>({
     timeSec: 0,
     insns: 0,
@@ -72,6 +73,7 @@ export default function App() {
           setBoard(ev.name)
           setLines([])
           setGpioHistory([])
+          setRingLeds([])
           setLcd(null)
           setLcdSize(null)
           break
@@ -110,6 +112,7 @@ export default function App() {
       setActiveManifest(manifest)
       setLines([])
       setGpioHistory([])
+      setRingLeds([])
       await client.reloadPreset(manifest)
     },
     [client]
@@ -132,11 +135,14 @@ export default function App() {
           setSpeed(n)
           client?.setSpeed(n)
         }}
+        uploadBoard={uploadBoard}
+        onUploadBoard={setUploadBoard}
         onUpload={async (file) => {
           if (!client) return
           const buf = await file.arrayBuffer()
           setActiveManifest(null)
-          await client.bootFromUserBin("none", buf)
+          setRingLeds([])
+          await client.bootFromUserBin(uploadBoard, buf)
         }}
       />
       <main className="mx-auto grid max-w-[1600px] gap-4 px-4 pt-4 lg:grid-cols-2">

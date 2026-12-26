@@ -9,7 +9,12 @@ const traceNow = () => performance.timeOrigin + performance.now();
 // esp32sim in a Web Worker: owns the wasm instance, paces it to wall time, and relays the UI
 // protocol (docs/web-ui.md) to the page as postMessage — text as strings, binary as ArrayBuffers.
 let CPU_HZ = 240e6;   // replaced from the module once an emulator exists: the C3 runs at 160 MHz
-let wasm = null, emu = 0, running = false, paused = false, speedFactor = 1, t0 = 0, resyncs = 0, lastStat = { wall: 0, insns: 0, cycles: 0 };
+let wasm = null, emu = 0, running = false, paused = false, pauseWallAt = 0, speedFactor = 1, t0 = 0, resyncs = 0, lastStat = { wall: 0, insns: 0, cycles: 0 };
+const paceFactor = () => Math.max(0.1, Math.min(4, speedFactor));
+function rebaseWallClock(now, cur) {
+  if (!emu || !wasm) return;
+  t0 = now - (cur / CPU_HZ / paceFactor()) * 1000;
+}
 let net = 0, netNodes = 0, netT0 = 0;   // a network of motes: several emulators on one medium
 const enc = new TextEncoder(), dec = new TextDecoder();
 const mem = () => new Uint8Array(wasm.memory.buffer);
@@ -44,8 +49,8 @@ function loop() {
   if (!running) return;
   const now = performance.now();
   let cur = wasm.esp32sim_cycles(emu);
-  let target = (now - t0) / 1000 * CPU_HZ * Math.max(0.1, Math.min(4, speedFactor));
-  if (target - cur > CPU_HZ * 0.5) { t0 = now - cur / CPU_HZ * 1000; target = cur + CPU_HZ * 0.02; resyncs++; }   // hopelessly behind: skip, don't burst
+  let target = (now - t0) / 1000 * CPU_HZ * paceFactor();
+  if (target - cur > CPU_HZ * 0.5) { rebaseWallClock(now, cur); target = cur + CPU_HZ * 0.02; resyncs++; }   // hopelessly behind: skip, don't burst
   const turnMs = pacing.turnMs(now);
   while (cur < target) {
     const before = performance.now();
@@ -61,7 +66,7 @@ function loop() {
     if (rc !== 0) { running = false; postMessage({ stopped: rc }); return; }
     if (performance.now() - now >= turnMs) break;                       // let messages flow, come back
   }
-  const aheadMs = cur / CPU_HZ * 1000 - (performance.now() - t0);
+  const aheadMs = cur / CPU_HZ / paceFactor() * 1000 - (performance.now() - t0);
   const wall = performance.now();
   if (wall - lastStat.wall > 1000) {
     const insns = wasm.esp32sim_insns(emu);
@@ -176,9 +181,23 @@ onmessage = async (ev) => {
     else if (m.op === 'net-stub') { if (withBytes(enc.encode(m.spec), (p, n) => wasm.esp32sim_net_stub_spec(net, m.node, p, n)) !== 0) setupError ||= 'invalid stub for node ' + m.node + ': ' + m.spec; }
     else if (m.op === 'net-start') { if (setupError) throw new Error(setupError); const rc = wasm.esp32sim_net_boot(net); if (rc === 0) { running = true; netT0 = performance.now(); netLoop(); } postMessage({ started: rc === 0 }); }
     else if (m.op === 'stop') { running = false; paused = false; postMessage({ stopped: 0 }); }
-    else if (m.op === 'pause') { running = false; paused = true; postMessage({ paused: true }); }
-    else if (m.op === 'resume') { if (emu && paused) { paused = false; running = true; loop(); } postMessage({ resumed: true }); }
-    else if (m.op === 'set-speed') { speedFactor = typeof m.factor === 'number' ? m.factor : 1; postMessage({ speedFactor }); }
+    else if (m.op === 'pause') {
+      if (running) { pauseWallAt = performance.now(); running = false; paused = true; postMessage({ paused: true }); }
+      else postMessage({ paused: false });
+    }
+    else if (m.op === 'resume') {
+      if (emu && paused) {
+        const now = performance.now();
+        if (pauseWallAt) t0 += now - pauseWallAt;
+        pauseWallAt = 0; paused = false; running = true; loop(); postMessage({ resumed: true });
+      } else postMessage({ resumed: false });
+    }
+    else if (m.op === 'set-speed') {
+      const factor = typeof m.factor === 'number' ? m.factor : 1;
+      if (emu && wasm) rebaseWallClock(performance.now(), wasm.esp32sim_cycles(emu));
+      speedFactor = factor;
+      postMessage({ speedFactor: paceFactor() });
+    }
     else if (m.op === 'text') {
       if (traceEnabled && m.touchTrace) {
         postMessage({ touchTrace: { stage: 'worker-receive', ...m.touchTrace, atMs: traceNow(), cycles: wasm.esp32sim_cycles(emu) } });

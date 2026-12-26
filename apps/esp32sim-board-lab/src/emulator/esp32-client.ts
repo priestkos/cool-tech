@@ -80,7 +80,7 @@ function frameToImage(buf: ArrayBuffer) {
     const p = dv.getUint16(5 + i * 2, true)
     d[i * 4] = ((p >> 11) & 0x1f) * 255/31
     d[i * 4 + 1] = ((p >> 5) & 0x3f) * 255/63
-    d[i * 4 + 2] = (p & 0x31) * 255/31
+    d[i * 4 + 2] = (p & 0x1f) * 255/31
     d[i * 4 + 3] = 255
   }
   return { image, w, h }
@@ -100,6 +100,10 @@ export class Esp32SimClient {
   private pending = new Map<string, (v: boolean) => void>()
   private serialBuf: Record<string, string> = {}
   private lastManifestFile: string | null = null
+  private uploadSession: { board: string; app: ArrayBuffer; flashMb: number; psramMb: number } | null =
+    null
+  private bootGen = 0
+  private bootChain: Promise<void> = Promise.resolve()
   private telemetry: Telemetry = {
     timeSec: 0,
     insns: 0,
@@ -145,11 +149,32 @@ export class Esp32SimClient {
     }
   }
 
+  private clearPendingWaiters() {
+    for (const resolve of this.pending.values()) resolve(false)
+    this.pending.clear()
+  }
+
   private ask(key: string, msg: object, transfer: Transferable[] = []) {
     return new Promise<boolean>((res) => {
       this.pending.set(key, res)
       this.post(msg, transfer)
     })
+  }
+
+  private runBoot(task: () => Promise<void>) {
+    const gen = ++this.bootGen
+    this.clearPendingWaiters()
+    this.bootChain = this.bootChain
+      .then(async () => {
+        if (gen !== this.bootGen) return
+        await task()
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err)
+        this.emit({ type: "status", text: `Boot error: ${msg}` })
+        this.emit({ type: "running", running: false })
+      })
+    return this.bootChain
   }
 
   private async initWasm() {
@@ -220,13 +245,19 @@ export class Esp32SimClient {
       this.emit({ type: "running", running: false })
       this.emit({ type: "status", text: `Stopped (code ${m.stopped})` })
     }
-    if ("paused" in m && m.paused) {
-      this.emit({ type: "running", running: false })
-      this.emit({ type: "status", text: "Paused" })
+    if ("paused" in m) {
+      if (m.paused) {
+        this.emit({ type: "running", running: false })
+        this.emit({ type: "status", text: "Paused" })
+      }
+      return
     }
-    if ("resumed" in m && m.resumed) {
-      this.emit({ type: "running", running: true })
-      this.emit({ type: "status", text: "Running" })
+    if ("resumed" in m) {
+      if (m.resumed) {
+        this.emit({ type: "running", running: true })
+        this.emit({ type: "status", text: "Running" })
+      }
+      return
     }
   }
 
@@ -283,45 +314,50 @@ export class Esp32SimClient {
   }
 
   async loadManifest(manifestUrl: string, manifestFile?: string) {
-    const base = manifestUrl.replace(/[^/]+$/, "")
-    const manRes = await fetch(manifestUrl, { cache: "no-cache" })
-    if (!manRes.ok) throw new Error(`manifest ${manRes.status}`)
-    const manifest = (await manRes.json()) as FirmwareManifest
-    if (manifestFile) this.lastManifestFile = manifestFile
-    else {
-      const name = manifestUrl.split("/").pop()
-      if (name) this.lastManifestFile = name
-    }
-    this.emit({ type: "status", text: "Loading firmware images…" })
-    const files: [string, ArrayBuffer, number?][] = []
-    for (const [kind, url] of Object.entries(manifest.files)) {
-      const r = await fetch(`${base}${url}`, { cache: "no-cache" })
-      if (!r.ok) throw new Error(`${url}: ${r.status}`)
-      files.push([kind, await r.arrayBuffer()])
-    }
-    for (const [off, url] of Object.entries(manifest.flash_at ?? {})) {
-      const r = await fetch(`${base}${url}`, { cache: "no-cache" })
-      if (!r.ok) throw new Error(`${url}: ${r.status}`)
-      files.push(["flash", await r.arrayBuffer(), parseInt(off, 16)])
-    }
-    await this.boot(manifest, files)
+    return this.runBoot(async () => {
+      const base = manifestUrl.replace(/[^/]+$/, "")
+      const manRes = await fetch(manifestUrl, { cache: "no-cache" })
+      if (!manRes.ok) throw new Error(`manifest ${manRes.status}`)
+      const manifest = (await manRes.json()) as FirmwareManifest
+      this.uploadSession = null
+      if (manifestFile) this.lastManifestFile = manifestFile
+      else {
+        const name = manifestUrl.split("/").pop()
+        if (name) this.lastManifestFile = name
+      }
+      this.emit({ type: "status", text: "Loading firmware images…" })
+      const files: [string, ArrayBuffer, number?][] = []
+      for (const [kind, url] of Object.entries(manifest.files)) {
+        const r = await fetch(`${base}${url}`, { cache: "no-cache" })
+        if (!r.ok) throw new Error(`${url}: ${r.status}`)
+        files.push([kind, await r.arrayBuffer()])
+      }
+      for (const [off, url] of Object.entries(manifest.flash_at ?? {})) {
+        const r = await fetch(`${base}${url}`, { cache: "no-cache" })
+        if (!r.ok) throw new Error(`${url}: ${r.status}`)
+        files.push(["flash", await r.arrayBuffer(), parseInt(off, 16)])
+      }
+      await this.boot(manifest, files)
+    })
   }
 
   async bootFromUserBin(board: string, app: ArrayBuffer, extras: Partial<FirmwareManifest> = {}) {
-    const romName = ROM_BY_BOARD[board] ?? "esp32s3_rev0_rom.elf"
-    const romUrl = this.fwUrl(`wasm/fw/${romName}`)
-    const romRes = await fetch(romUrl)
-    if (!romRes.ok) throw new Error(`ROM ${romName} missing`)
-    const manifest: FirmwareManifest = {
-      board,
-      flash_mb: extras.flash_mb ?? 8,
-      psram_mb: extras.psram_mb ?? 0,
-      app_direct: true,
-      files: { app: "upload.bin" },
-      ...extras,
-    }
-    const files: [string, ArrayBuffer, number?][] = [["app", app]]
-    await this.boot(manifest, files)
+    const flashMb = extras.flash_mb ?? (board === "esp32c3" || board.includes("c6") ? 4 : 8)
+    const psramMb = extras.psram_mb ?? (board === "none" ? 2 : 0)
+    const copy = app.slice(0)
+    this.uploadSession = { board, app: copy, flashMb, psramMb }
+    this.lastManifestFile = null
+    return this.runBoot(async () => {
+      const manifest: FirmwareManifest = {
+        board,
+        flash_mb: flashMb,
+        psram_mb: psramMb,
+        app_direct: true,
+        files: { app: "upload.bin" },
+        ...extras,
+      }
+      await this.boot(manifest, [["app", copy]])
+    })
   }
 
   private async boot(manifest: FirmwareManifest, files: [string, ArrayBuffer, number?][]) {
@@ -376,9 +412,14 @@ export class Esp32SimClient {
   }
 
   async reset() {
+    this.stop()
+    if (this.uploadSession) {
+      const { board, app, flashMb, psramMb } = this.uploadSession
+      await this.bootFromUserBin(board, app, { flash_mb: flashMb, psram_mb: psramMb })
+      return
+    }
     if (!this.lastManifestFile) return
     const file = this.lastManifestFile
-    this.stop()
     await this.loadManifest(this.fwUrl(`wasm/fw/${file}`), file)
   }
 
