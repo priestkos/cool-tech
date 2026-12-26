@@ -44,7 +44,7 @@ Under `public/wasm/fw/`:
 
 `public/wasm/worker.js` (documented deviations):
 
-1. **Pause / resume / speed** — `op: 'pause'`, `op: 'resume'`, `op: 'set-speed'` for the Board Lab transport bar; wall clock is rebased on pause/resume and speed changes so emulated time does not jump.
+1. **Pause / resume / speed** — `op: 'pause'`, `op: 'resume'`, `op: 'set-speed'` for the Board Lab transport bar; pause state resets on `create`/`start`; wall clock is rebased on resume and on speed changes (using the previous pace factor, skipped while paused); `create`/`load` echo optional `bootId` for stale-reply filtering.
 2. **CodeQL hygiene** — worker catch handler logs `err.message` only (no stack traces to the page).
 
 No Rust source changes; emulator behavior matches upstream v0.4.0.
