@@ -11,9 +11,9 @@ const traceNow = () => performance.timeOrigin + performance.now();
 let CPU_HZ = 240e6;   // replaced from the module once an emulator exists: the C3 runs at 160 MHz
 let wasm = null, emu = 0, running = false, paused = false, pauseWallAt = 0, speedFactor = 1, t0 = 0, resyncs = 0, lastStat = { wall: 0, insns: 0, cycles: 0 };
 const paceFactor = () => Math.max(0.1, Math.min(4, speedFactor));
-function rebaseWallClock(now, cur) {
+function rebaseWallClock(now, cur, pace = paceFactor()) {
   if (!emu || !wasm) return;
-  t0 = now - (cur / CPU_HZ / paceFactor()) * 1000;
+  t0 = now - (cur / CPU_HZ / pace) * 1000;
 }
 let net = 0, netNodes = 0, netT0 = 0;   // a network of motes: several emulators on one medium
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -129,6 +129,8 @@ onmessage = async (ev) => {
     if (m.op === 'init') { frameAck = m.frameAck === true; traceEnabled = !!m.touchTrace; const r = await WebAssembly.instantiate(m.wasm, imports); wasm = r.instance.exports;  postMessage({ ready: true }); }
     else if (m.op === 'create') {
       running = false;
+      paused = false;
+      pauseWallAt = 0;
       // Keep credits for already posted frames until their ACKs arrive, but never send
       // a retained frame from the emulator being replaced.
       pendingFrame = null;
@@ -142,14 +144,16 @@ onmessage = async (ev) => {
       smoothDisplay = m.smoothDisplay === true;
       imuMotion = m.imuMotion | 0;
       if (emu !== 0 && wasm.esp32sim_cpu_hz) CPU_HZ = wasm.esp32sim_cpu_hz(emu);
-      postMessage({ created: emu !== 0 });
+      postMessage({ created: emu !== 0, bootId: m.bootId });
     }
-    else if (m.op === 'load') { const rc = withBytes(new Uint8Array(m.data), (p, n) => m.at !== undefined ? wasm.esp32sim_load_at(emu, m.at >>> 0, p, n) : wasm.esp32sim_load(emu, m.kind, p, n)); postMessage({ loaded: m.at !== undefined ? 'at' + m.at : m.kind, ok: rc === 0 }); }
+    else if (m.op === 'load') { const rc = withBytes(new Uint8Array(m.data), (p, n) => m.at !== undefined ? wasm.esp32sim_load_at(emu, m.at >>> 0, p, n) : wasm.esp32sim_load(emu, m.kind, p, n)); postMessage({ loaded: m.at !== undefined ? 'at' + m.at : m.kind, ok: rc === 0, bootId: m.bootId }); }
     else if (m.op === 'stub') { if (withBytes(enc.encode(m.spec), (p, n) => wasm.esp32sim_stub_spec(emu, p, n)) !== 0) setupError ||= 'invalid stub: ' + m.spec; }
     else if (m.op === 'wifi') { if (withBytes(enc.encode(m.spec), (p, n) => wasm.esp32sim_wifi(emu, p, n)) !== 0) setupError ||= 'invalid WiFi configuration (see console)'; }
     else if (m.op === 'start') {
       // Optional timing-model exports (`?timing=hw`), applied after the loads and before the first instruction.
       running = false;
+      paused = false;
+      pauseWallAt = 0;
       if (!emu) throw new Error('no emulator to start');
       if (setupError) throw new Error(setupError);
       applyExperiments(wasm, emu, experiments);
@@ -194,7 +198,11 @@ onmessage = async (ev) => {
     }
     else if (m.op === 'set-speed') {
       const factor = typeof m.factor === 'number' ? m.factor : 1;
-      if (emu && wasm) rebaseWallClock(performance.now(), wasm.esp32sim_cycles(emu));
+      if (emu && wasm && !paused) {
+        const oldPace = paceFactor();
+        const cur = wasm.esp32sim_cycles(emu);
+        rebaseWallClock(performance.now(), cur, oldPace);
+      }
       speedFactor = factor;
       postMessage({ speedFactor: paceFactor() });
     }

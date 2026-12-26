@@ -94,7 +94,9 @@ export default function App() {
           break
       }
     })
-    void c.reloadPreset("hello.json").then(() => setActiveManifest("hello.json"))
+    void c.reloadPreset("hello.json").then((ok) => {
+      if (ok) setActiveManifest("hello.json")
+    })
     return () => {
       unsub()
       if (clientRef.current === c) {
@@ -109,11 +111,11 @@ export default function App() {
   const loadPreset = useCallback(
     async (manifest: string) => {
       if (!client) return
-      setActiveManifest(manifest)
       setLines([])
       setGpioHistory([])
       setRingLeds([])
-      await client.reloadPreset(manifest)
+      const ok = await client.reloadPreset(manifest)
+      if (ok) setActiveManifest(manifest)
     },
     [client]
   )

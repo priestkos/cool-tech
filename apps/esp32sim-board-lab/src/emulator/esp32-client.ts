@@ -44,8 +44,8 @@ type WorkerOut =
   | { bin?: ArrayBuffer; ack?: boolean }
   | { log?: string }
   | { pace?: { mips: number; speed: number | null; resyncs: number } }
-  | { created?: boolean }
-  | { loaded?: string | number; ok?: boolean }
+  | { created?: boolean; bootId?: number }
+  | { loaded?: string | number; ok?: boolean; bootId?: number }
   | { started?: boolean; error?: string }
   | { stopped?: number }
   | { paused?: boolean }
@@ -97,7 +97,7 @@ export class Esp32SimClient {
   private listeners = new Set<EmulatorListener>()
   private ready = false
   private queue: [object, Transferable[]][] = []
-  private pending = new Map<string, (v: boolean) => void>()
+  private pending = new Map<string, { resolve: (v: boolean) => void; bootId: number }>()
   private serialBuf: Record<string, string> = {}
   private lastManifestFile: string | null = null
   private uploadSession: { board: string; app: ArrayBuffer; flashMb: number; psramMb: number } | null =
@@ -150,31 +150,39 @@ export class Esp32SimClient {
   }
 
   private clearPendingWaiters() {
-    for (const resolve of this.pending.values()) resolve(false)
+    for (const entry of this.pending.values()) entry.resolve(false)
     this.pending.clear()
   }
 
-  private ask(key: string, msg: object, transfer: Transferable[] = []) {
+  private acceptWorkerReply(m: { bootId?: number }, entry: { bootId: number }) {
+    return m.bootId === undefined || m.bootId === entry.bootId
+  }
+
+  private ask(key: string, msg: object, transfer: Transferable[] = [], bootId: number) {
     return new Promise<boolean>((res) => {
-      this.pending.set(key, res)
-      this.post(msg, transfer)
+      this.pending.set(key, { resolve: res, bootId })
+      this.post({ ...msg, bootId }, transfer)
     })
   }
 
-  private runBoot(task: () => Promise<void>) {
+  private runBoot(task: () => Promise<void>): Promise<boolean> {
     const gen = ++this.bootGen
     this.clearPendingWaiters()
-    this.bootChain = this.bootChain
-      .then(async () => {
-        if (gen !== this.bootGen) return
+    const bootPromise = this.bootChain.then(async (): Promise<boolean> => {
+      if (gen !== this.bootGen) return false
+      try {
         await task()
-      })
-      .catch((err: unknown) => {
+        return gen === this.bootGen
+      } catch (err: unknown) {
+        if (gen !== this.bootGen) return false
         const msg = err instanceof Error ? err.message : String(err)
         this.emit({ type: "status", text: `Boot error: ${msg}` })
         this.emit({ type: "running", running: false })
-      })
-    return this.bootChain
+        return false
+      }
+    })
+    this.bootChain = bootPromise.then(() => undefined, () => undefined)
+    return bootPromise
   }
 
   private async initWasm() {
@@ -223,16 +231,18 @@ export class Esp32SimClient {
       return
     }
     if ("created" in m && m.created !== undefined) {
-      const r = this.pending.get("created")
+      const entry = this.pending.get("created")
+      if (!entry || !this.acceptWorkerReply(m, entry)) return
       this.pending.delete("created")
-      r?.(!!m.created)
+      entry.resolve(!!m.created)
       return
     }
     if ("loaded" in m && m.loaded !== undefined) {
       const key = typeof m.loaded === "string" && m.loaded.startsWith("at") ? `loadat${m.loaded.slice(2)}` : `load${m.loaded}`
-      const r = this.pending.get(key)
+      const entry = this.pending.get(key)
+      if (!entry || !this.acceptWorkerReply(m, entry)) return
       this.pending.delete(key)
-      r?.(!!m.ok)
+      entry.resolve(!!m.ok)
       return
     }
     if ("started" in m && m.started !== undefined) {
@@ -314,12 +324,12 @@ export class Esp32SimClient {
   }
 
   async loadManifest(manifestUrl: string, manifestFile?: string) {
+    this.uploadSession = null
     return this.runBoot(async () => {
       const base = manifestUrl.replace(/[^/]+$/, "")
       const manRes = await fetch(manifestUrl, { cache: "no-cache" })
       if (!manRes.ok) throw new Error(`manifest ${manRes.status}`)
       const manifest = (await manRes.json()) as FirmwareManifest
-      this.uploadSession = null
       if (manifestFile) this.lastManifestFile = manifestFile
       else {
         const name = manifestUrl.split("/").pop()
@@ -344,10 +354,10 @@ export class Esp32SimClient {
   async bootFromUserBin(board: string, app: ArrayBuffer, extras: Partial<FirmwareManifest> = {}) {
     const flashMb = extras.flash_mb ?? (board === "esp32c3" || board.includes("c6") ? 4 : 8)
     const psramMb = extras.psram_mb ?? (board === "none" ? 2 : 0)
-    const copy = app.slice(0)
-    this.uploadSession = { board, app: copy, flashMb, psramMb }
     this.lastManifestFile = null
+    const copy = app.slice(0)
     return this.runBoot(async () => {
+      this.uploadSession = { board, app: copy, flashMb, psramMb }
       const manifest: FirmwareManifest = {
         board,
         flash_mb: flashMb,
@@ -361,20 +371,27 @@ export class Esp32SimClient {
   }
 
   private async boot(manifest: FirmwareManifest, files: [string, ArrayBuffer, number?][]) {
+    const bootId = this.bootGen
+    this.stop()
     const board = manifest.board
     if (!files.some(([k]) => k === "rom") && !manifest.app_direct) {
       const rom = ROM_BY_BOARD[board] ?? "esp32s3_rev0_rom.elf"
       const r = await fetch(this.fwUrl(`wasm/fw/${rom}`))
       if (r.ok) files.unshift(["rom", await r.arrayBuffer()])
     }
-    const ok = await this.ask("created", {
-      op: "create",
-      board,
-      flash_mb: manifest.flash_mb ?? 8,
-      psram_mb: manifest.psram_mb ?? 0,
-      jit: true,
-      experiments: [],
-    })
+    const ok = await this.ask(
+      "created",
+      {
+        op: "create",
+        board,
+        flash_mb: manifest.flash_mb ?? 8,
+        psram_mb: manifest.psram_mb ?? 0,
+        jit: true,
+        experiments: [],
+      },
+      [],
+      bootId
+    )
     if (!ok) throw new Error("Could not create emulator")
     for (const [kind, data, at] of files) {
       const k = KINDS[kind]
@@ -384,7 +401,8 @@ export class Esp32SimClient {
       const loaded = await this.ask(
         key,
         at !== undefined ? { op: "load", at, data: copy } : { op: "load", kind: k, data: copy },
-        [copy]
+        [copy],
+        bootId
       )
       if (!loaded) throw new Error(`Failed to load ${kind}`)
     }
@@ -424,8 +442,9 @@ export class Esp32SimClient {
   }
 
   async reloadPreset(manifestFile: string) {
+    this.uploadSession = null
     this.stop()
-    await this.loadManifest(this.fwUrl(`wasm/fw/${manifestFile}`), manifestFile)
+    return this.loadManifest(this.fwUrl(`wasm/fw/${manifestFile}`), manifestFile)
   }
 
   sendSerial(line: string, src = "uart0") {
