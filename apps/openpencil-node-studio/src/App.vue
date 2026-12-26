@@ -17,9 +17,15 @@ import { applyPlannerAction, PLANNER_ACTIONS } from '@/lib/layout-planner'
 import { pageTreeJson, patchNodeFromTreeObject } from '@/lib/node-tree'
 import { loadPreset, type PresetId } from '@/lib/presets'
 import { createStudioEditor } from '@/lib/studio-editor'
+import { fitPageInView } from '@/lib/viewport-fit'
 
 const editor = createStudioEditor()
 provideEditor(editor)
+
+if (typeof window !== 'undefined') {
+  ;(window as Window & { __studioFitViewport?: () => void }).__studioFitViewport = () =>
+    fitPageInView(editor)
+}
 
 const activeTab = ref<'presets' | 'html' | 'plan' | 'variables'>('presets')
 const designMd = ref('---\n# Load design-system preset to preview tokens\n---\n')
@@ -107,6 +113,8 @@ onMounted(async () => {
 function onCanvasReady() {
   canvasReady.value = true
   status.value = 'Ready'
+  fitPageInView(editor)
+  window.setTimeout(() => fitPageInView(editor), 200)
 }
 
 function onCanvasFailed(err: unknown) {
@@ -120,6 +128,7 @@ async function runSafe(label: string, fn: () => Promise<void> | void) {
     await fn()
     refreshTree()
     await refreshDesignMd()
+    if (canvasReady.value) fitPageInView(editor)
     status.value = 'Ready'
   } catch (e) {
     status.value = `Error: ${String(e)}`

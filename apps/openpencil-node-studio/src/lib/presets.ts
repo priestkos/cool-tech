@@ -1,7 +1,8 @@
 import type { Editor } from '@open-pencil/core'
 import { SceneGraph, type SceneNode } from '@open-pencil/scene-graph'
 
-import { solidFill } from './fills'
+import { NO_FILL, solidFill } from './fills'
+import { fitPageInView } from './viewport-fit'
 
 export type PresetId = 'mobile-card' | 'saas-header' | 'pricing-grid' | 'design-system'
 
@@ -78,7 +79,7 @@ function label(
 }
 
 function buildMobileCard(editor: Editor) {
-  const card = frame(editor, 48, 48, 344, 480, 'Card', undefined, {
+  const card = frame(editor, 32, 32, 320, 460, 'Card', undefined, {
     layoutMode: 'VERTICAL',
     primaryAxisSizing: 'HUG',
     counterAxisSizing: 'FIXED',
@@ -98,6 +99,7 @@ function buildMobileCard(editor: Editor) {
     itemSpacing: 12,
     primaryAxisSizing: 'HUG',
     counterAxisSizing: 'HUG',
+    fills: NO_FILL,
   })
   rect(editor, 0, 0, 120, 40, 'Primary', row, solidFill(0.29, 0.56, 0.89))
   rect(editor, 0, 0, 120, 40, 'Ghost', row, solidFill(0.2, 0.22, 0.28))
@@ -119,6 +121,7 @@ function buildSaasHeader(editor: Editor) {
     itemSpacing: 20,
     primaryAxisSizing: 'HUG',
     counterAxisSizing: 'HUG',
+    fills: NO_FILL,
   })
   label(editor, 0, 0, 80, 24, 'Product', nav, 14)
   label(editor, 0, 0, 80, 24, 'Pricing', nav, 14)
@@ -173,6 +176,7 @@ function buildDesignSystem(editor: Editor) {
   const swatches = frame(editor, 0, 0, 460, 64, 'Colors', sheet, {
     layoutMode: 'HORIZONTAL',
     itemSpacing: 12,
+    fills: NO_FILL,
   })
   rect(editor, 0, 0, 64, 64, 'Primary', swatches, solidFill(0.29, 0.56, 0.89))
   rect(editor, 0, 0, 64, 64, 'Accent', swatches, solidFill(0.58, 0.4, 0.95))
@@ -180,6 +184,7 @@ function buildDesignSystem(editor: Editor) {
   const type = frame(editor, 0, 0, 460, 120, 'Type', sheet, {
     layoutMode: 'VERTICAL',
     itemSpacing: 8,
+    fills: NO_FILL,
   })
   label(editor, 0, 0, 400, 28, 'Display / 32', type, 32, true)
   label(editor, 0, 0, 400, 22, 'Body / 16 regular', type, 16)
@@ -213,6 +218,6 @@ export function loadPreset(editor: Editor, preset: PresetId): void {
     editor.moveToPage(page.id)
     BUILDERS[preset](editor)
     editor.select([])
-    editor.zoomToFit()
+    fitPageInView(editor)
   })
 }

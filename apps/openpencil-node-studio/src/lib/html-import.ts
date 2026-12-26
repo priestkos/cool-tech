@@ -2,6 +2,7 @@ import { readHTMLDocument } from '@open-pencil/core/io/formats/html/import'
 import type { Editor } from '@open-pencil/core'
 
 import type { HtmlSnippet } from './html-snippets'
+import { fitPageInView } from './viewport-fit'
 
 export async function importHtmlSnippet(editor: Editor, snippet: HtmlSnippet): Promise<void> {
   const { graph } = await readHTMLDocument(snippet.html, {
@@ -15,6 +16,6 @@ export async function importHtmlSnippet(editor: Editor, snippet: HtmlSnippet): P
     const page = graph.getPages()[0]
     if (page) editor.moveToPage(page.id)
     editor.select([])
-    editor.zoomToFit()
+    fitPageInView(editor)
   })
 }

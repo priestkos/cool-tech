@@ -46,6 +46,11 @@ async function capture() {
   await page.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
   await page.getByTestId('studio-root').waitFor({ timeout: 90_000 })
   await page.waitForTimeout(3500)
+  await page.evaluate(() => {
+    const fit = (window as Window & { __studioFitViewport?: () => void }).__studioFitViewport
+    fit?.()
+  })
+  await page.waitForTimeout(1200)
   const initial = await page.screenshot({ fullPage: true })
   await assertScreenshotHasContent(initial)
   await Bun.write('/opt/cursor/artifacts/openpencil-studio-initial.png', initial)
