@@ -49,17 +49,22 @@ function applyResponsive(editor: Editor) {
   const kids = pageChildren(editor)
   if (kids.length === 0) return
   editor.select(kids.map((k) => k.id))
+  const wrapWidth = Math.min(
+    760,
+    Math.max(360, ...kids.map((k) => k.width + k.x)) + kids.length * 16,
+  )
   const wrapperProps: Partial<SceneNode> = {
     name: 'Responsive grid',
     layoutMode: 'HORIZONTAL',
     layoutWrap: 'WRAP',
+    width: wrapWidth,
     itemSpacing: 16,
     counterAxisSpacing: 16,
     paddingTop: 16,
     paddingBottom: 16,
     paddingLeft: 16,
     paddingRight: 16,
-    primaryAxisSizing: 'HUG',
+    primaryAxisSizing: 'FIXED',
     counterAxisSizing: 'HUG',
   }
   const wrapper = editor.wrapSelectionInContainer('FRAME', kids, wrapperProps)
@@ -74,27 +79,29 @@ function applyTighten(editor: Editor) {
   for (const id of ids) {
     const node = editor.graph.getNode(id)
     if (!node || node.layoutMode === 'NONE') continue
-    const gap = Math.max(4, Math.floor(node.itemSpacing * 0.55))
-    const pad = Math.max(8, Math.floor(node.paddingTop * 0.65))
+    const tighten = (value: number, min: number) =>
+      value <= 0 ? value : Math.max(min, Math.floor(value * 0.65))
     editor.updateNodeWithUndo(id, {
-      itemSpacing: gap,
-      paddingTop: pad,
-      paddingBottom: pad,
-      paddingLeft: pad,
-      paddingRight: pad,
+      itemSpacing: tighten(node.itemSpacing, 4),
+      paddingTop: tighten(node.paddingTop, 0),
+      paddingBottom: tighten(node.paddingBottom, 0),
+      paddingLeft: tighten(node.paddingLeft, 0),
+      paddingRight: tighten(node.paddingRight, 0),
     })
   }
 }
 
 function applyDarkTokens(editor: Editor) {
-  for (const variable of editor.graph.variables.values()) {
+  const theme = [...editor.graph.variableCollections.values()].find((c) => c.name === 'Theme')
+  if (!theme) return
+
+  for (const variable of editor.getVariablesForCollection(theme.id)) {
     if (variable.type !== 'COLOR') continue
-    const collection = editor.graph.variableCollections.get(variable.collectionId)
-    if (!collection) continue
-    const modeId = collection.defaultModeId
-    const resolved = editor.graph.resolveVariable(variable.id, modeId)
-    if (!resolved || typeof resolved !== 'object' || !('r' in resolved)) continue
-    const c = resolved as { r: number; g: number; b: number; a: number }
+    const modeId = theme.defaultModeId
+    const raw = variable.valuesByMode[modeId]
+    if (raw && typeof raw === 'object' && 'aliasId' in raw) continue
+    if (!raw || typeof raw !== 'object' || !('r' in raw)) continue
+    const c = raw as { r: number; g: number; b: number; a: number }
     editor.updateVariableValue(variable.id, modeId, {
       r: Math.min(1, c.r * 0.55),
       g: Math.min(1, c.g * 0.55),

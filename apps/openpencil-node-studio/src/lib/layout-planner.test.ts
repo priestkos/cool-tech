@@ -22,7 +22,7 @@ describe('layout planner', () => {
     expect(before?.itemSpacing).toBe(16)
     applyPlannerAction(editor, 'tighten-spacing')
     const after = editor.graph.getNode(before!.id)
-    expect(after?.itemSpacing).toBe(8)
+    expect(after?.itemSpacing).toBe(10)
   })
 
   test('responsive plan wraps page content', () => {

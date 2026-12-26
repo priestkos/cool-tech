@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import type { Tool } from '@open-pencil/core'
+import type { SceneNode } from '@open-pencil/scene-graph'
 import { provideEditor } from '@open-pencil/vue'
 import { CanvasRoot, CanvasSurface } from '@open-pencil/vue/canvas'
 import { LayerTreeItem, LayerTreeRoot } from '@open-pencil/vue/primitives/LayerTree'
@@ -30,10 +31,12 @@ if (typeof window !== 'undefined') {
 const activeTab = ref<'presets' | 'html' | 'plan' | 'variables'>('presets')
 const designMd = ref('---\n# Load design-system preset to preview tokens\n---\n')
 const treeText = ref('')
+const treeDirty = ref(false)
 const treeError = ref('')
 const canvasReady = ref(false)
 const busy = ref(false)
 const status = ref('CanvasKit loading…')
+let designMdGeneration = 0
 
 const canUndo = computed(() => editor.undo.canUndo)
 const canRedo = computed(() => editor.undo.canRedo)
@@ -79,18 +82,27 @@ function currentValue(position: PositionSlot, field: PositionField): FieldValue 
 function setField(position: PositionSlot, field: PositionField, event: Event) {
   const value = Number((event.target as HTMLInputElement).value)
   const previous = currentValue(position, field)
+  if (typeof previous !== 'number') {
+    position.actions.updateProp(field, value)
+    return
+  }
   position.actions.updateProp(field, value)
-  position.actions.commitProp(field, value, typeof previous === 'number' ? previous : value)
+  position.actions.commitProp(field, value, previous)
 }
 
 function refreshTree() {
   treeText.value = pageTreeJson(editor.graph, editor.state.currentPageId)
+  treeDirty.value = false
 }
 
 async function refreshDesignMd() {
+  const generation = ++designMdGeneration
   try {
-    designMd.value = await exportDesignMarkdown(editor.graph)
+    const md = await exportDesignMarkdown(editor.graph)
+    if (generation !== designMdGeneration) return
+    designMd.value = md
   } catch {
+    if (generation !== designMdGeneration) return
     designMd.value = '---\n# Token export unavailable for this document\n---\n'
   }
 }
@@ -98,7 +110,7 @@ async function refreshDesignMd() {
 watch(
   () => [editor.state.currentPageId, editor.state.selectedIds, editor.state.renderVersion],
   () => {
-    refreshTree()
+    if (!treeDirty.value) refreshTree()
     void refreshDesignMd()
   },
   { deep: true },
@@ -137,6 +149,11 @@ async function runSafe(label: string, fn: () => Promise<void> | void) {
   }
 }
 
+function onTreeInput(event: Event) {
+  treeText.value = (event.target as HTMLTextAreaElement).value
+  treeDirty.value = true
+}
+
 function applyTreeEdits() {
   treeError.value = ''
   const selected = [...editor.state.selectedIds][0]
@@ -163,7 +180,12 @@ function applyTreeEdits() {
       treeError.value = 'Selected node not found in tree JSON.'
       return
     }
-    const patch = patchNodeFromTreeObject(selected, target)
+    const node = editor.graph.getNode(selected)
+    if (!node) {
+      treeError.value = 'Selected layer no longer exists.'
+      return
+    }
+    const patch = patchNodeFromTreeObject(selected, target, node)
     if (!patch) {
       treeError.value = 'No editable fields changed.'
       return
@@ -176,6 +198,7 @@ function applyTreeEdits() {
 }
 
 function onFigInput(event: Event) {
+  if (busy.value) return
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
@@ -193,9 +216,34 @@ function downloadFig() {
     const a = document.createElement('a')
     a.href = url
     a.download = 'openpencil-studio.fig'
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000)
   })
+}
+
+type LayoutSlot = {
+  node: SceneNode | null
+  editor: typeof editor
+  actions: {
+    updateProp: (key: 'itemSpacing', value: number) => void
+    commitProp: (key: 'itemSpacing', value: number, previous: number) => void
+  }
+}
+
+function setLayoutFlow(layout: LayoutSlot, event: Event) {
+  if (!layout.node) return
+  const mode = (event.target as HTMLSelectElement).value as 'HORIZONTAL' | 'VERTICAL'
+  layout.editor.setLayoutMode(layout.node.id, mode)
+}
+
+function setLayoutGap(layout: LayoutSlot, event: Event) {
+  if (!layout.node) return
+  const value = Number((event.target as HTMLInputElement).value)
+  const previous = layout.node.itemSpacing
+  layout.actions.updateProp('itemSpacing', value)
+  layout.actions.commitProp('itemSpacing', value, previous)
 }
 
 function tuneVariable(delta: number) {
@@ -277,7 +325,13 @@ function tuneVariable(delta: number) {
           <h3>.fig import / export</h3>
           <label class="file">
             Import .fig
-            <input type="file" accept=".fig" data-testid="fig-input" @change="onFigInput" />
+            <input
+              type="file"
+              accept=".fig"
+              data-testid="fig-input"
+              :disabled="busy"
+              @change="onFigInput"
+            />
           </label>
           <button type="button" class="row-btn" :disabled="busy" @click="downloadFig">
             Export .fig
@@ -370,20 +424,35 @@ function tuneVariable(delta: number) {
         </PositionControlsRoot>
 
         <LayoutControlsRoot v-slot="layout">
-          <div v-if="layout.isInAutoLayout" class="section">
+          <div v-if="layout.node && layout.node.layoutMode !== 'NONE'" class="section">
             <h3>Auto layout</h3>
-            <p class="hint">Adjust direction, gap, and padding for the selected frame.</p>
+            <label>
+              Flow
+              <select :value="layout.node.layoutMode" @change="setLayoutFlow(layout, $event)">
+                <option value="VERTICAL">Vertical</option>
+                <option value="HORIZONTAL">Horizontal</option>
+              </select>
+            </label>
+            <label>
+              Gap
+              <input
+                type="number"
+                :value="layout.node.itemSpacing"
+                @change="setLayoutGap(layout, $event)"
+              />
+            </label>
           </div>
         </LayoutControlsRoot>
 
         <div class="section">
           <h3>Node tree JSON</h3>
           <textarea
-            v-model="treeText"
+            :value="treeText"
             data-testid="tree-json"
             class="code"
             spellcheck="false"
             rows="10"
+            @input="onTreeInput"
           />
           <button type="button" class="row-btn" data-testid="apply-tree" @click="applyTreeEdits">
             Apply to selection

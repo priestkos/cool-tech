@@ -10,6 +10,7 @@ export async function importFigFile(editor: Editor, file: File): Promise<void> {
     editor.replaceGraph(graph)
     const page = graph.getPages()[0]
     if (page) editor.moveToPage(page.id)
+    editor.select([])
     fitPageInView(editor)
   })
 }

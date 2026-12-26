@@ -1,5 +1,7 @@
 import { chromium } from 'playwright'
 
+import { ARTIFACTS_DIR, ensureArtifactsDir } from './artifacts-dir.mjs'
+
 const PORT = process.env.OPENCIL_STUDIO_PORT ?? '5197'
 const base = process.env.LAB_URL ?? `http://127.0.0.1:${PORT}`
 
@@ -36,9 +38,11 @@ async function smoke() {
   await page.waitForTimeout(3000)
 
   const canvas = page.locator('canvas').first()
-  const shot = await canvas.screenshot({ path: '/opt/cursor/artifacts/openpencil-smoke-canvas.png' })
+  ensureArtifactsDir()
+  const shot = await canvas.screenshot({ path: `${ARTIFACTS_DIR}/openpencil-smoke-canvas.png` })
   if (!shot || shot.length < 1000) throw new Error('Canvas screenshot too small')
 
+  await page.getByRole('button', { name: 'HTML' }).click()
   await page.getByTestId('html-snippet').first().click()
   await page.waitForTimeout(4000)
 

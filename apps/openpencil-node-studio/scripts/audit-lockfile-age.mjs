@@ -5,6 +5,13 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const cutoff = new Date('2026-12-23T04:30:00.000Z')
+const outPath = path.join(__dirname, '../lockfile-age-audit.json')
+
+/** Intentionally newer than cutoff (security pin); still documented in securityOverrides. */
+function isAgeAllowlisted(name, version) {
+  if (name === 'vite' && version === '8.3.7') return true
+  return false
+}
 const lockPath = path.join(__dirname, '../bun.lock')
 const lockText = fs.readFileSync(lockPath, 'utf8')
 const pkgRegex = /":\s*\["(@?[^"]+@[^"]+)"/g
@@ -36,11 +43,13 @@ for (const match of lockText.matchAll(pkgRegex)) {
 
   try {
     const published = await publishedAt(name, version)
+    const eligible = published <= cutoff || isAgeAllowlisted(name, version)
     entries.push({
       name,
       version,
       published: published.toISOString(),
-      eligible: published <= cutoff,
+      eligible,
+      allowlisted: isAgeAllowlisted(name, version),
     })
   } catch (error) {
     entries.push({ name, version, eligible: false, error: String(error) })
@@ -48,17 +57,25 @@ for (const match of lockText.matchAll(pkgRegex)) {
 }
 
 const ineligible = entries.filter((e) => !e.eligible)
+const previous = fs.existsSync(outPath)
+  ? JSON.parse(fs.readFileSync(outPath, 'utf8'))
+  : {}
+
 const summary = {
+  ...previous,
   auditedAtUtc: new Date().toISOString(),
   cutoffUtc: cutoff.toISOString(),
   packageCount: entries.length,
   ineligibleCount: ineligible.length,
   allEligible: ineligible.length === 0,
   ineligible,
-  bunAuditNote: 'Run bun audit separately; record outcome in lockfile-age-audit.json after each audit.',
+  securityOverrides: previous.securityOverrides ?? {
+    vite: '8.3.7 pinned for advisory fix (published 2026-12-24, newer than cutoff)',
+    'image-size': '2.0.3 override for transitive DoS advisories on <=2.0.2',
+  },
 }
+if (previous.bunAudit) summary.bunAudit = previous.bunAudit
 
-const outPath = path.join(__dirname, '../lockfile-age-audit.json')
 fs.writeFileSync(outPath, `${JSON.stringify(summary, null, 2)}\n`)
 console.log(JSON.stringify(summary, null, 2))
 if (!summary.allEligible) process.exit(1)

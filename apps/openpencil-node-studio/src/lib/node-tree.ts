@@ -64,6 +64,7 @@ const EDITABLE_KEYS = new Set([
 export function patchNodeFromTreeObject(
   nodeId: string,
   raw: unknown,
+  existing: SceneNode,
 ): Partial<SceneNode> | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const record = raw as Record<string, unknown>
@@ -72,10 +73,13 @@ export function patchNodeFromTreeObject(
   for (const key of EDITABLE_KEYS) {
     if (!(key in record)) continue
     const val = record[key]
-    if (key === 'name' && typeof val === 'string') {
+    if (key === 'name' && typeof val === 'string' && val !== existing.name) {
       changes.name = val
     } else if (typeof val === 'number' && Number.isFinite(val)) {
-      Object.assign(changes, { [key]: val })
+      const current = existing[key as keyof SceneNode]
+      if (current !== val) {
+        Object.assign(changes, { [key]: val })
+      }
     }
   }
   return Object.keys(changes).length > 0 ? changes : null

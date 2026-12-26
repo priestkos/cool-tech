@@ -1,5 +1,7 @@
 import { chromium } from 'playwright'
 
+import { ARTIFACTS_DIR, ensureArtifactsDir } from './artifacts-dir.mjs'
+
 const PORT = process.env.OPENCIL_STUDIO_PORT ?? '5198'
 const base = process.env.LAB_URL ?? `http://127.0.0.1:${PORT}`
 
@@ -37,10 +39,11 @@ async function assertScreenshotHasContent(png: Buffer) {
 }
 
 async function capture() {
+  ensureArtifactsDir()
   const browser = await launch()
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: '/opt/cursor/artifacts', size: { width: 1440, height: 900 } },
+    recordVideo: { dir: ARTIFACTS_DIR, size: { width: 1440, height: 900 } },
   })
   const page = await context.newPage()
   await page.goto(base, { waitUntil: 'networkidle', timeout: 120_000 })
@@ -53,21 +56,21 @@ async function capture() {
   await page.waitForTimeout(1200)
   const initial = await page.screenshot({ fullPage: true })
   await assertScreenshotHasContent(initial)
-  await Bun.write('/opt/cursor/artifacts/openpencil-studio-initial.png', initial)
+  await Bun.write(`${ARTIFACTS_DIR}/openpencil-studio-initial.png`, initial)
 
   await page.getByRole('button', { name: 'HTML' }).click()
   await page.getByTestId('html-snippet').first().click()
   await page.waitForTimeout(5000)
   const htmlShot = await page.screenshot({ fullPage: true })
   await assertScreenshotHasContent(htmlShot)
-  await Bun.write('/opt/cursor/artifacts/openpencil-studio-html-import.png', htmlShot)
+  await Bun.write(`${ARTIFACTS_DIR}/openpencil-studio-html-import.png`, htmlShot)
 
   await page.getByRole('button', { name: 'Tokens' }).click()
   await page.getByRole('button', { name: 'Presets' }).click()
   await page.getByRole('button', { name: 'design-system' }).click()
   await page.waitForTimeout(2500)
   const tokenShot = await page.screenshot({ fullPage: true })
-  await Bun.write('/opt/cursor/artifacts/openpencil-studio-design-md.png', tokenShot)
+  await Bun.write(`${ARTIFACTS_DIR}/openpencil-studio-design-md.png`, tokenShot)
 
   await page.getByTestId('canvas-panel').locator('canvas').first().click({ position: { x: 420, y: 320 } })
   await page.mouse.wheel(0, -120)
@@ -80,7 +83,7 @@ async function capture() {
   await page.close()
   await context.close()
   if (video) {
-    await video.saveAs('/opt/cursor/artifacts/openpencil-studio-verify.webm')
+    await video.saveAs(`${ARTIFACTS_DIR}/openpencil-studio-verify.webm`)
   }
   await browser.close()
 }
@@ -95,7 +98,7 @@ const vite = Bun.spawn(['bun', 'run', 'vite', 'preview', '--port', PORT, '--host
 try {
   await waitForOk(base)
   await capture()
-  console.log(JSON.stringify({ ok: true, artifacts: '/opt/cursor/artifacts' }, null, 2))
+  console.log(JSON.stringify({ ok: true, artifacts: ARTIFACTS_DIR }, null, 2))
 } finally {
   vite.kill()
 }
