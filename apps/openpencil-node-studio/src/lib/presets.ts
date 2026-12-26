@@ -91,10 +91,10 @@ function buildMobileCard(editor: Editor) {
     cornerRadius: 24,
     fills: solidFill(0.11, 0.12, 0.15),
   })
-  rect(editor, 0, 0, 304, 140, 'Hero', card, solidFill(0.29, 0.45, 0.92))
+  rect(editor, 0, 0, 280, 140, 'Hero', card, solidFill(0.29, 0.45, 0.92))
   label(editor, 0, 0, 280, 32, 'Weekend getaway', card, 22, true)
   label(editor, 0, 0, 280, 48, 'Cabin with lake views, 2 nights from $240', card, 14)
-  const row = frame(editor, 0, 0, 304, 44, 'Actions', card, {
+  const row = frame(editor, 0, 0, 280, 44, 'Actions', card, {
     layoutMode: 'HORIZONTAL',
     itemSpacing: 12,
     primaryAxisSizing: 'HUG',

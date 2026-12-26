@@ -122,25 +122,33 @@ onMounted(async () => {
   await refreshDesignMd()
 })
 
+let initialViewportFit = false
+
 function onCanvasReady() {
   canvasReady.value = true
   status.value = 'Ready'
-  fitPageInView(editor)
-  window.setTimeout(() => fitPageInView(editor), 200)
+  if (!initialViewportFit) {
+    fitPageInView(editor)
+    initialViewportFit = true
+  }
 }
 
 function onCanvasFailed(err: unknown) {
   status.value = `Canvas failed: ${String(err)}`
 }
 
-async function runSafe(label: string, fn: () => Promise<void> | void) {
+async function runSafe(
+  label: string,
+  fn: () => Promise<void> | void,
+  options?: { fitViewport?: boolean },
+) {
   busy.value = true
   status.value = label
   try {
     await fn()
     refreshTree()
     await refreshDesignMd()
-    if (canvasReady.value) fitPageInView(editor)
+    if (options?.fitViewport !== false && canvasReady.value) fitPageInView(editor)
     status.value = 'Ready'
   } catch (e) {
     status.value = `Error: ${String(e)}`
@@ -209,7 +217,9 @@ function onFigInput(event: Event) {
 }
 
 function downloadFig() {
-  void runSafe('Exporting .fig…', async () => {
+  void runSafe(
+    'Exporting .fig…',
+    async () => {
     const bytes = await exportFigDocument(editor)
     const blob = new Blob([Uint8Array.from(bytes)], { type: 'application/octet-stream' })
     const url = URL.createObjectURL(blob)
@@ -220,7 +230,9 @@ function downloadFig() {
     a.click()
     a.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 2000)
-  })
+    },
+    { fitViewport: false },
+  )
 }
 
 type LayoutSlot = {
