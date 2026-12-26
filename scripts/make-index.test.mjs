@@ -88,7 +88,7 @@ function expectedLiveSlugs() {
 
 test("catalog lists every live deployed app with category and description", () => {
   const live = expectedLiveSlugs()
-  assert.equal(live.length, 77, "expected 77 live apps in apps/")
+  assert.equal(live.length, 78, "expected 78 live apps in apps/")
   const catalogSlugs = Object.keys(APP_CATALOG).sort()
   assert.deepEqual(catalogSlugs, live)
   for (const slug of live) {
@@ -220,7 +220,7 @@ test("full repo mirror build includes catalog copy for every built live slug", (
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 77 live/)
+    assert.match(result.stdout, /index\.html: 78 live/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     for (const slug of Object.keys(APP_CATALOG)) {

@@ -1,0 +1,26 @@
+{
+  "id": "openpencil-node-studio",
+  "title": "OpenPencil Node Studio",
+  "url": "https://github.com/open-pencil/open-pencil",
+  "date": "2026-12-26",
+  "sourceRefs": [
+    "https://github.com/open-pencil/open-pencil",
+    "https://github.com/open-pencil/open-pencil/releases/tag/v0.19.0-beta.2",
+    "https://www.npmjs.com/package/@open-pencil/core/v/0.19.0-beta.2",
+    "https://x.com/OpenPencilDev/status/2136060412714180760"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "npmVersions": {
+      "@open-pencil/core": "0.19.0-beta.2",
+      "@open-pencil/vue": "0.19.0-beta.2"
+    },
+    "npmPublishedUtc": {
+      "@open-pencil/core": "2026-12-20T15:21:15.000Z",
+      "@open-pencil/vue": "2026-12-20T15:21:15.000Z"
+    },
+    "gitTag": "v0.19.0-beta.2",
+    "license": "MIT",
+    "note": "Pinned @open-pencil/* at 0.19.0-beta.2 per 72h upstream rule; Vite 8.3.7 security pin documented in lockfile-age-audit.json."
+  }
+}

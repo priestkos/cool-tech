@@ -1,4 +1,4 @@
-// Curated metadata for live Cloudflare Pages playgrounds (77 deployed slugs).
+// Curated metadata for live Cloudflare Pages playgrounds (78 deployed slugs).
 // Descriptions are sourced from each app's README.md (or tracking) in the monorepo.
 
 export const FALLBACK_CATEGORY = "Playgrounds"
@@ -352,6 +352,11 @@ const entries = [
     "stack-diagram-studio",
     "Diagrams, Docs & Canvases",
     "Parse a one-sentence stack into layered SVG architecture diagram with drag tiles and PNG export.",
+  ],
+  [
+    "openpencil-node-studio",
+    "Diagrams, Docs & Canvases",
+    "Edit OpenPencil scene graphs with CanvasKit canvas, HTML import, variables, and DESIGN.md preview.",
   ],
   [
     "svedit-canvas-lab",

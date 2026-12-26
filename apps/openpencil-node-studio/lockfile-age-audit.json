@@ -1,0 +1,17 @@
+{
+  "auditedAtUtc": "2026-12-26T04:43:39.198Z",
+  "cutoffUtc": "2026-12-23T04:30:00.000Z",
+  "packageCount": 273,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": [],
+  "bunAudit": {
+    "auditedAtUtc": "2026-12-26T04:43:50.000Z",
+    "vulnerabilities": [],
+    "summary": "No vulnerabilities found (263 packages checked)."
+  },
+  "securityOverrides": {
+    "vite": "8.3.7 pinned for advisory fix (published 2026-12-24, newer than cutoff)",
+    "image-size": "2.0.3 override for transitive DoS advisories on <=2.0.2"
+  }
+}

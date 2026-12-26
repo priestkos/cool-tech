@@ -1,0 +1,40 @@
+{
+  "name": "openpencil-node-studio",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc -b",
+    "test": "bun test src/lib",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "smoke": "bun run scripts/browser-smoke.ts",
+    "capture": "bun run scripts/capture-verify.ts"
+  },
+  "dependencies": {
+    "@open-pencil/core": "0.19.0-beta.2",
+    "@open-pencil/vue": "0.19.0-beta.2",
+    "vue": "3.5.42"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/node": "24.19.2",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/tsconfig": "0.8.1",
+    "playwright": "1.64.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.7",
+    "vue-tsc": "3.1.5"
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.11",
+    "cross-spawn": "7.1.1",
+    "hono": "4.13.28",
+    "image-size": "2.0.3",
+    "node-forge": "1.4.4",
+    "ws": "8.23.1",
+    "zod": "4.6.7"
+  }
+}
