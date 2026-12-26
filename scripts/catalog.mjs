@@ -1,4 +1,4 @@
-// Curated metadata for live Cloudflare Pages playgrounds (77 deployed slugs).
+// Curated metadata for live Cloudflare Pages playgrounds (78 deployed slugs).
 // Descriptions are sourced from each app's README.md (or tracking) in the monorepo.
 
 export const FALLBACK_CATEGORY = "Playgrounds"
@@ -367,6 +367,11 @@ const entries = [
     "diffusers-browser-lab",
     "Developer & Security Tools",
     "Exercise Hugging Face diffusers in-browser with WebGPU checks, checkpoints, IndexedDB gallery.",
+  ],
+  [
+    "esp32sim-board-lab",
+    "Developer & Security Tools",
+    "Boot real esp32sim v0.4.0 WASM firmware with UART console, virtual LCD, GPIO trace, and presets.",
   ],
   [
     "hallmark-slop-lint-lab",
