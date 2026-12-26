@@ -1,0 +1,5 @@
+[
+  {"id":"hello","title":"ESP32-S3 hello_world","note":"IDF hello boots ROM, prints, watchdog reboots. UART serial only.","manifest":"hello.json"},
+  {"id":"c3-hello","title":"ESP32-C3 hello_world","note":"RISC-V mask ROM through bootloader into FreeRTOS app_main loop.","manifest":"c3-hello.json"},
+  {"id":"c6-energy-scan","title":"ESP32-C6 energy scanner","note":"LVGL spectrum on ST7789, WS2812 heartbeat, 802.15.4 energy detect.","manifest":"c6-energy-scan.json"}
+]
