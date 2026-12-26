@@ -53,7 +53,7 @@ export function PlaygroundControls({
   const entry = HERO_CATALOG.find((item) => item.id === componentId)
 
   return (
-    <ScrollArea className="h-full">
+    <ScrollArea className="h-full min-h-[280px] lg:max-h-[calc(100dvh-57px)]">
       <div className="flex flex-col gap-6 p-4">
         <div className="space-y-2">
           <Label className="text-sm font-medium">Background component</Label>
@@ -61,9 +61,13 @@ export function PlaygroundControls({
             value={componentId}
             onValueChange={(value) => onComponentId(value as HeroComponentId)}
           >
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-muted/60 p-1">
+            <TabsList className="!inline-grid h-auto! w-full grid-cols-2 gap-1 bg-muted/60 p-1 group-data-horizontal/tabs:h-auto!">
               {HERO_CATALOG.map((item) => (
-                <TabsTrigger key={item.id} value={item.id} className="text-xs">
+                <TabsTrigger
+                  key={item.id}
+                  value={item.id}
+                  className="h-8 shrink-0 whitespace-normal px-2 py-1 text-xs leading-tight"
+                >
                   {item.label}
                 </TabsTrigger>
               ))}

@@ -106,7 +106,7 @@ function App() {
         </main>
 
         <aside
-          className="border-t border-border/60 bg-background lg:w-[min(100%,360px)] lg:border-t-0 lg:border-l"
+          className="border-t border-border/60 bg-background lg:sticky lg:top-[57px] lg:flex lg:max-h-[calc(100dvh-57px)] lg:w-[min(100%,360px)] lg:shrink-0 lg:flex-col lg:border-t-0 lg:border-l"
           style={{
             display: panelOpen ? undefined : 'none',
           }}

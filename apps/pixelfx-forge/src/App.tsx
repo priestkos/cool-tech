@@ -193,18 +193,20 @@ export default function App() {
     <TooltipProvider>
       <div className="min-h-screen bg-background text-foreground">
         <AppHeader />
-        <main className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[1fr_420px]">
-          <section className="space-y-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div className="space-y-2">
+        <div className="mx-auto w-full max-w-[min(100%,1400px)] px-4 sm:px-6">
+          <main className="grid w-full min-w-0 max-w-full gap-6 overflow-x-hidden py-6 lg:grid-cols-[minmax(0,1fr)_min(420px,38vw)] lg:items-start">
+            <section className="min-w-0 space-y-4 overflow-hidden">
+            <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div className="min-w-0 flex-1 space-y-2">
                 <Input
+                  className="w-full max-w-full"
                   placeholder="Search name, tags, description…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label="Search effects"
                 />
-                <ScrollArea className="w-full whitespace-nowrap">
-                  <div className="flex gap-2 pb-2">
+                <ScrollArea className="w-full max-w-full">
+                  <div className="flex w-max gap-2 pb-2 pr-1">
                     <Button
                       size="sm"
                       variant={category === "all" ? "default" : "outline"}
@@ -234,7 +236,7 @@ export default function App() {
             />
           </section>
 
-          <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+            <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-w-[420px] lg:justify-self-stretch">
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">{selected?.name ?? "Loading…"}</CardTitle>
@@ -473,8 +475,9 @@ export default function App() {
               MIT — Copyright (c) 2026 Patch; Copyright (c) 2026 Hugo Duprez. NOTICE also credits
               Sprite Fusion / Hugo Duprez and Hollow Crown (rehan-remade, MIT).
             </footer>
-          </aside>
-        </main>
+            </aside>
+          </main>
+        </div>
       </div>
     </TooltipProvider>
   );
