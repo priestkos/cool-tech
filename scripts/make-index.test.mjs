@@ -55,16 +55,14 @@ const NEVERDEPLOYED_SLUGS = [
   "vybbench-lab",
   "spark-radix-explorer",
   "reverb-voice-lab",
+  "polyfork-kit-lab",
+  "svedit-canvas-lab",
+  "signudoc-seal-lab",
+  "unkernel-shell-lab",
+  "security-audit-explorer",
 ]
 
-const UNVERIFIED_SLUGS = [
-  "swash-beach-lab",
-  "mote-planet-lab",
-  "shaders-layer-lab",
-  "pascal-building-lab",
-  "sharingan-hero-gallery",
-  "stained-glass-vfx-lab",
-]
+const UNVERIFIED_SLUGS = []
 
 function run(args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: "utf8" })
@@ -88,7 +86,7 @@ function expectedLiveSlugs() {
 
 test("catalog lists every live deployed app with category and description", () => {
   const live = expectedLiveSlugs()
-  assert.equal(live.length, 79, "expected 79 live apps in apps/")
+  assert.equal(live.length, 74, "expected 74 live apps in apps/")
   const catalogSlugs = Object.keys(APP_CATALOG).sort()
   assert.deepEqual(catalogSlugs, live)
   for (const slug of live) {
@@ -104,6 +102,13 @@ test("missing site dir argument exits with usage", () => {
   const result = run([])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /usage: node scripts\/make-index\.mjs <site-dir>/)
+})
+
+test("make-index.mjs still declares UNVERIFIED for future software-GPU badges", () => {
+  const source = readFileSync(script, "utf8")
+  assert.match(source, /const UNVERIFIED = \[\]/)
+  assert.match(source, /unverifiedSlugs\.has\(app\.slug\)/)
+  assert.match(source, /<span class="unverified">Unverified<\/span>/)
 })
 
 test("--neverdeployed-slugs lists only never-deployed apps, and --pending-slugs is an alias", () => {
@@ -140,14 +145,14 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 13 live, 44 never deployed/)
+    assert.match(result.stdout, /index\.html: 13 live, 49 never deployed/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /13 browser demos/)
     assert.match(html, /data-app-card/)
     assert.match(html, /id="search"/)
     assert.match(html, /<h2 id="never-deployed-heading">Never deployed<\/h2>/)
-    assert.match(html, /The 44 apps below/)
+    assert.match(html, /The 49 apps below/)
     assert.equal(html.includes("Not yet deployed"), false)
     assert.match(html, /vendored ONNX embeddings/)
     assert.match(html, /no in-browser interpreter/)
@@ -163,8 +168,8 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     assert.match(html, /href="\/apps\/ding-toast-lab\/"/)
     assert.match(html, /card-slug">lower-case-lab</)
 
-    assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 6)
-    assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 6)
+    assert.equal((html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length, 0)
+    assert.equal((html.match(/Not visually verified on software GPU\./g) ?? []).length, 0)
 
     for (const slug of UNVERIFIED_SLUGS) assert.equal(html.includes(`<code>${slug}</code>`), false, slug)
 
@@ -179,7 +184,7 @@ test("never-deployed labs stay off the live list and unverified labs stay on it"
     assert.ok(workersAt > 0 && workersAt < positions[0])
     assert.ok(processAt > positions[2] && processAt < positions[3])
     assert.ok(excludedAt > positions[19] && excludedAt < positions[20])
-    assert.equal((html.match(/<code>/g) ?? []).length, 44)
+    assert.equal((html.match(/<code>/g) ?? []).length, 49)
 
     assert.equal(html.includes("innerHTML"), false)
     assert.equal(html.includes("RegExp"), false)
@@ -193,7 +198,7 @@ test("a site with no apps still lists every never-deployed lab", () => {
   try {
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 0 live, 44 never deployed/)
+    assert.match(result.stdout, /index\.html: 0 live, 49 never deployed/)
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     assert.match(html, /0 browser demos/)
     assert.equal(html.includes('class="card" data-app-card'), false)
@@ -220,7 +225,7 @@ test("full repo mirror build includes catalog copy for every built live slug", (
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 79 live/)
+    assert.match(result.stdout, /index\.html: 74 live/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     for (const slug of Object.keys(APP_CATALOG)) {

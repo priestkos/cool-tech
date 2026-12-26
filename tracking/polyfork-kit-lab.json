@@ -14,5 +14,11 @@
     "polyforkCli": "0.1.1 (MIT, Nov 2 2026) referenced in UI only",
     "runtimeCdnModules": "mutable; loaded only in Live Polyfork CDN mode; never committed",
     "note": "Offline default uses snapshot + placeholders; three@0.187.0 and React/Vite pins match sibling demos vs launch-minus-72h cutoff."
+  },
+  "deployment": {
+    "status": "neverdeployed",
+    "cloudflarePages": false,
+    "list": "NEVERDEPLOYED in scripts/make-index.mjs (excluded group)",
+    "note": "Dec 26, 2026: maintainer removed from Cloudflare Pages deployment; app sources remain under apps/polyfork-kit-lab/."
   }
 }

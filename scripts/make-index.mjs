@@ -298,47 +298,40 @@ const NEVERDEPLOYED = [
     title: "Reverb Voice Lab",
     reason: "Removed from Pages deployment by maintainer.",
   },
+  {
+    group: "excluded",
+    slug: "polyfork-kit-lab",
+    title: "Polyfork Kit Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "svedit-canvas-lab",
+    title: "Svedit Canvas Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "signudoc-seal-lab",
+    title: "Signudoc Seal Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "unkernel-shell-lab",
+    title: "Unkernel Shell Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
+    slug: "security-audit-explorer",
+    title: "Security Audit Explorer",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
 ]
 
 // Static apps that deploy with the rest but were not visually verified on software GPU.
-const UNVERIFIED = [
-  {
-    slug: "swash-beach-lab",
-    title: "Swash Beach Lab",
-    reason:
-      "Not visually verified on software GPU: headless Chromium Dawn on our Linux build/capture environment falls back to SwiftShader (maxSampledTexturesPerShaderStage = 16), while Swash needs 17-20 sampled fragment textures. The app is static and deploys with the rest.",
-  },
-  {
-    slug: "mote-planet-lab",
-    title: "Mote Planet Lab",
-    reason:
-      "Not visually verified on software GPU: headless Chrome SwiftShader WebGPU on our Linux build/capture environment lacks the desktop WebGPU features mote requires (64-bit atomics via atomic-vec2u-min-max, and texture-formats-tier1). The app is static and deploys with the rest.",
-  },
-  {
-    slug: "shaders-layer-lab",
-    title: "Shaders Layer Lab",
-    reason:
-      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
-  },
-  {
-    slug: "pascal-building-lab",
-    title: "Pascal Building Lab",
-    reason:
-      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
-  },
-  {
-    slug: "sharingan-hero-gallery",
-    title: "Sharingan Hero Gallery",
-    reason:
-      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
-  },
-  {
-    slug: "stained-glass-vfx-lab",
-    title: "Stained Glass VFX Lab",
-    reason:
-      "Marked UNVERIFIED (maintainer-approved): not signed off on software-GPU visual capture in the cloud build environment. The app is static and deploys with the rest.",
-  },
-]
+const UNVERIFIED = []
 
 const neverdeployedSlugs = new Set(NEVERDEPLOYED.map((item) => item.slug))
 const unverifiedSlugs = new Set(UNVERIFIED.map((item) => item.slug))

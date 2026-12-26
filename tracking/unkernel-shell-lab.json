@@ -16,5 +16,11 @@
       "unkernel@0.3.0-261211-8c60aa6": "2026-12-11T01:54:49.063Z"
     },
     "note": "Batch security refresh Dec 2026: unkernel 0.3.0-261211-8c60aa6; hono 4.13.28. MIT applies to JS SDK/web; GPL-2.0 to shipped kernel wasm."
+  },
+  "deployment": {
+    "status": "neverdeployed",
+    "cloudflarePages": false,
+    "list": "NEVERDEPLOYED in scripts/make-index.mjs (excluded group)",
+    "note": "Dec 26, 2026: maintainer removed from Cloudflare Pages deployment; app sources remain under apps/unkernel-shell-lab/."
   }
 }
