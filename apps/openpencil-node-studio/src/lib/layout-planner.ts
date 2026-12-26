@@ -49,10 +49,9 @@ function applyResponsive(editor: Editor) {
   const kids = pageChildren(editor)
   if (kids.length === 0) return
   editor.select(kids.map((k) => k.id))
-  const wrapWidth = Math.min(
-    760,
-    Math.max(360, ...kids.map((k) => k.width + k.x)) + kids.length * 16,
-  )
+  const horizontalPad = 32
+  const maxChildW = Math.max(...kids.map((k) => k.width))
+  const wrapWidth = Math.min(1024, Math.max(420, maxChildW + horizontalPad))
   const wrapperProps: Partial<SceneNode> = {
     name: 'Responsive grid',
     layoutMode: 'HORIZONTAL',

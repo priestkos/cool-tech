@@ -32,6 +32,7 @@ const activeTab = ref<'presets' | 'html' | 'plan' | 'variables'>('presets')
 const designMd = ref('---\n# Load design-system preset to preview tokens\n---\n')
 const treeText = ref('')
 const treeDirty = ref(false)
+const treeBaselineJson = ref('')
 const treeError = ref('')
 const canvasReady = ref(false)
 const busy = ref(false)
@@ -82,17 +83,18 @@ function currentValue(position: PositionSlot, field: PositionField): FieldValue 
 function setField(position: PositionSlot, field: PositionField, event: Event) {
   const value = Number((event.target as HTMLInputElement).value)
   const previous = currentValue(position, field)
-  if (typeof previous !== 'number') {
-    position.actions.updateProp(field, value)
-    return
-  }
   position.actions.updateProp(field, value)
-  position.actions.commitProp(field, value, previous)
+  position.actions.commitProp(
+    field,
+    value,
+    typeof previous === 'number' ? previous : value,
+  )
 }
 
 function refreshTree() {
   treeText.value = pageTreeJson(editor.graph, editor.state.currentPageId)
   treeDirty.value = false
+  treeBaselineJson.value = ''
 }
 
 async function refreshDesignMd() {
@@ -122,15 +124,10 @@ onMounted(async () => {
   await refreshDesignMd()
 })
 
-let initialViewportFit = false
-
 function onCanvasReady() {
   canvasReady.value = true
   status.value = 'Ready'
-  if (!initialViewportFit) {
-    fitPageInView(editor)
-    initialViewportFit = true
-  }
+  fitPageInView(editor, { settlePasses: 5 })
 }
 
 function onCanvasFailed(err: unknown) {
@@ -157,7 +154,21 @@ async function runSafe(
   }
 }
 
+function findNodeInTree(nodes: unknown, nodeId: string): Record<string, unknown> | null {
+  if (!Array.isArray(nodes)) return null
+  for (const n of nodes) {
+    if (n && typeof n === 'object' && !Array.isArray(n)) {
+      const obj = n as Record<string, unknown>
+      if (obj.id === nodeId) return obj
+      const nested = findNodeInTree(obj.children, nodeId)
+      if (nested) return nested
+    }
+  }
+  return null
+}
+
 function onTreeInput(event: Event) {
+  if (!treeDirty.value) treeBaselineJson.value = treeText.value
   treeText.value = (event.target as HTMLTextAreaElement).value
   treeDirty.value = true
 }
@@ -171,19 +182,7 @@ function applyTreeEdits() {
   }
   try {
     const parsed = JSON.parse(treeText.value) as unknown
-    const findNode = (nodes: unknown): Record<string, unknown> | null => {
-      if (!Array.isArray(nodes)) return null
-      for (const n of nodes) {
-        if (n && typeof n === 'object' && !Array.isArray(n)) {
-          const obj = n as Record<string, unknown>
-          if (obj.id === selected) return obj
-          const nested = findNode(obj.children)
-          if (nested) return nested
-        }
-      }
-      return null
-    }
-    const target = findNode(parsed)
+    const target = findNodeInTree(parsed, selected)
     if (!target) {
       treeError.value = 'Selected node not found in tree JSON.'
       return
@@ -193,7 +192,24 @@ function applyTreeEdits() {
       treeError.value = 'Selected layer no longer exists.'
       return
     }
-    const patch = patchNodeFromTreeObject(selected, target, node)
+    let patch = patchNodeFromTreeObject(selected, target, node)
+    if (treeDirty.value && treeBaselineJson.value) {
+      try {
+        const baselineRoot = JSON.parse(treeBaselineJson.value) as unknown
+        const baseline = findNodeInTree(baselineRoot, selected)
+        if (patch && baseline) {
+          const filtered: Partial<SceneNode> = {}
+          for (const [key, val] of Object.entries(patch)) {
+            if (baseline[key] !== target[key]) {
+              Object.assign(filtered, { [key]: val })
+            }
+          }
+          patch = Object.keys(filtered).length > 0 ? filtered : null
+        }
+      } catch {
+        /* apply without baseline filter if baseline JSON is invalid */
+      }
+    }
     if (!patch) {
       treeError.value = 'No editable fields changed.'
       return
@@ -438,13 +454,18 @@ function tuneVariable(delta: number) {
         <LayoutControlsRoot v-slot="layout">
           <div v-if="layout.node && layout.node.layoutMode !== 'NONE'" class="section">
             <h3>Auto layout</h3>
-            <label>
-              Flow
-              <select :value="layout.node.layoutMode" @change="setLayoutFlow(layout, $event)">
-                <option value="VERTICAL">Vertical</option>
-                <option value="HORIZONTAL">Horizontal</option>
-              </select>
-            </label>
+            <template v-if="layout.isFlex">
+              <label>
+                Flow
+                <select :value="layout.node.layoutMode" @change="setLayoutFlow(layout, $event)">
+                  <option value="VERTICAL">Vertical</option>
+                  <option value="HORIZONTAL">Horizontal</option>
+                </select>
+              </label>
+            </template>
+            <p v-else-if="layout.isGrid" class="hint">
+              Grid layout — use the canvas to change grid structure.
+            </p>
             <label>
               Gap
               <input

@@ -57,10 +57,20 @@ const scheduleFrame =
       }
 
 /** Fit the current page in the viewport after layout and canvas size are known. */
-export function fitPageInView(editor: Editor): void {
+export function fitPageInView(editor: Editor, options?: { settlePasses?: number }): void {
+  const settlePasses = Math.max(1, options?.settlePasses ?? 1)
+  let settleLeft = settlePasses
+
   const attempt = (triesLeft: number) => {
     scheduleFrame(() => {
       const ok = fitOnce(editor)
+      if (ok) {
+        settleLeft -= 1
+        if (settleLeft > 0) {
+          attempt(triesLeft)
+          return
+        }
+      }
       if (!ok && triesLeft > 0) attempt(triesLeft - 1)
     })
   }
