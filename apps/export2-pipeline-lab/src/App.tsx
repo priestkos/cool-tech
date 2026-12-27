@@ -122,7 +122,9 @@ export default function App() {
   const [status, setStatus] = useState<string>("Load a bundled sample or drop a creative file.")
   const [engineReady, setEngineReady] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const runSeqRef = useRef(0)
+  const filePickSeqRef = useRef(0)
+  const assetSeqRef = useRef(0)
+  const pipelineSeqRef = useRef(0)
   const blobUrlsRef = useRef<Set<string>>(new Set())
 
   const trackBlobUrl = useCallback((url: string | null) => {
@@ -157,7 +159,7 @@ export default function App() {
           fileName: state.fileName,
           toggles: nextToggles,
         })
-        if (seq !== runSeqRef.current) {
+        if (seq !== pipelineSeqRef.current) {
           revokePreviewUrls(next.beforeUrl, next.afterUrl, next.heatmapUrl)
           return
         }
@@ -174,7 +176,7 @@ export default function App() {
             : `No structural ops (passthrough ${next.result.outputFormat}).`,
         )
       } catch {
-        if (seq !== runSeqRef.current) return
+        if (seq !== pipelineSeqRef.current) return
         setPreview((prev) => {
           releaseBlobUrls(prev?.beforeUrl, prev?.afterUrl, prev?.heatmapUrl)
           return null
@@ -187,12 +189,13 @@ export default function App() {
 
   const loadBytes = useCallback(
     async (bytes: Uint8Array, fileName: string) => {
-      const seq = ++runSeqRef.current
+      const seq = ++assetSeqRef.current
+      ++pipelineSeqRef.current
       setBusy(true)
       setStatus("Inspecting with export2-wasm…")
       try {
         const state = await inspectBytes(bytes, fileName)
-        if (seq !== runSeqRef.current) {
+        if (seq !== assetSeqRef.current) {
           revokePreviewUrls(state.previewUrl)
           return
         }
@@ -203,7 +206,7 @@ export default function App() {
         })
         setEngineReady(true)
       } catch {
-        if (seq !== runSeqRef.current) return
+        if (seq !== assetSeqRef.current) return
         setInspect((prev) => {
           releaseBlobUrls(prev?.previewUrl)
           return null
@@ -214,7 +217,7 @@ export default function App() {
         })
         setStatus("Inspect failed. Ensure export2_wasm.wasm loaded and the file is supported.")
       } finally {
-        if (seq === runSeqRef.current) setBusy(false)
+        if (seq === assetSeqRef.current) setBusy(false)
       }
     },
     [releaseBlobUrls, trackBlobUrl],
@@ -229,16 +232,17 @@ export default function App() {
 
   const onFileChange = (file: File | null, input?: HTMLInputElement | null) => {
     if (!file || busy) return
-    const pickSeq = ++runSeqRef.current
+    const pickSeq = ++filePickSeqRef.current
+    ++assetSeqRef.current
     setBusy(true)
     void file
       .arrayBuffer()
       .then((buf) => {
-        if (pickSeq !== runSeqRef.current) return
+        if (pickSeq !== filePickSeqRef.current) return
         return loadBytes(new Uint8Array(buf), file.name)
       })
       .catch(() => {
-        if (pickSeq !== runSeqRef.current) return
+        if (pickSeq !== filePickSeqRef.current) return
         setStatus("Could not read the selected file.")
         setBusy(false)
       })
@@ -254,10 +258,10 @@ export default function App() {
 
   useEffect(() => {
     if (!inspect) return
-    const seq = ++runSeqRef.current
+    const seq = ++pipelineSeqRef.current
     setBusy(true)
     void refreshPipeline(inspect, toggles, seq).finally(() => {
-      if (seq === runSeqRef.current) setBusy(false)
+      if (seq === pipelineSeqRef.current) setBusy(false)
     })
   }, [inspect, toggles, refreshPipeline])
 
