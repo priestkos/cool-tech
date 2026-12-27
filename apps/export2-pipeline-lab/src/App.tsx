@@ -229,9 +229,19 @@ export default function App() {
 
   const onFileChange = (file: File | null, input?: HTMLInputElement | null) => {
     if (!file || busy) return
-    void file.arrayBuffer().then((buf) => {
-      void loadBytes(new Uint8Array(buf), file.name)
-    })
+    const pickSeq = ++runSeqRef.current
+    setBusy(true)
+    void file
+      .arrayBuffer()
+      .then((buf) => {
+        if (pickSeq !== runSeqRef.current) return
+        return loadBytes(new Uint8Array(buf), file.name)
+      })
+      .catch(() => {
+        if (pickSeq !== runSeqRef.current) return
+        setStatus("Could not read the selected file.")
+        setBusy(false)
+      })
     if (input) input.value = ""
   }
 
