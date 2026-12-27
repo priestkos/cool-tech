@@ -1,0 +1,26 @@
+{
+  "id": "export2",
+  "title": "Export² Pipeline Lab",
+  "url": "https://github.com/wrong-nebula/export2",
+  "date": "2026-12-24",
+  "sourceRefs": [
+    "https://github.com/wrong-nebula/export2",
+    "https://github.com/wrong-nebula/export2/commit/8c2c2e57166c54d064d0dd4d556baae39c490111",
+    "https://x.com/WrongNebula/status/2135955588534431950"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "pinnedCommit": "8c2c2e57166c54d064d0dd4d556baae39c490111",
+    "pinnedCommitterUtc": "2026-12-24T11:42:51Z",
+    "cutoffUtc": "2026-12-24T11:46:00Z",
+    "note": "Vendored export2-wasm + desktop worker bridge at pinned commit; npm lockfile age gate 2026-12-24T11:46:00Z."
+  },
+  "deployment": {
+    "status": "live",
+    "cloudflarePages": true,
+    "largestBuiltAssetBytes": 3047198,
+    "largestBuiltAssetPath": "wasm/export2_wasm.wasm",
+    "note": "Static Pages app; largest artifact export2_wasm.wasm under 25 MiB CF limit."
+  }
+}

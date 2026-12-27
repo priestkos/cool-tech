@@ -1,0 +1,11 @@
+# Third-party licenses (Export² Pipeline Lab)
+
+## export2 (MIT)
+
+Source: https://github.com/wrong-nebula/export2 @ 8c2c2e57166c54d064d0dd4d556baae39c490111
+
+Vendored files listed in UPSTREAM.md. See upstream LICENSE.
+
+## npm dependencies
+
+See each package in `node_modules` and `bun.lock`. Lockfile age audit in `lockfile-age-audit.json`.

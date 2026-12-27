@@ -364,6 +364,11 @@ const entries = [
     "Boot real esp32sim v0.4.0 WASM firmware with UART console, virtual LCD, GPIO trace, and presets.",
   ],
   [
+    "export2-pipeline-lab",
+    "Developer & Security Tools",
+    "Inspect SVG, raster, GLB, and palette samples with export2-wasm; chain strip, recolor, resize; export in-browser.",
+  ],
+  [
     "hallmark-slop-lint-lab",
     "Developer & Security Tools",
     "Compare Hallmark sloplint results on sloppy versus cleaned landing fixtures across widths.",
