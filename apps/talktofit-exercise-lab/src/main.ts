@@ -39,6 +39,7 @@ let queueIndex = 0
 let restUntil = 0
 let lastFrame = -1
 let queueCountLoops = false
+let queueSuppressLoops = false
 let queueSession = 0
 let restTimer: ReturnType<typeof setTimeout> | null = null
 const REST_SECONDS = 20
@@ -61,7 +62,7 @@ const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
     time.value = String(frame)
     time.style.setProperty('--at', `${(100 * frame) / Math.max(1, player.frames - 1)}%`)
     $('frame').textContent = `${frame + 1} / ${player.frames}`
-    if (queuePlaying && queueCountLoops && player.playing) {
+    if (queuePlaying && queueCountLoops && !queueSuppressLoops && player.playing) {
       const item = queue[queueIndex]
       if (item && current?.id === item.id && frameLooped(lastFrame, frame, player.frames, player.playing)) {
         onQueueLoopComplete()
@@ -154,6 +155,7 @@ function stopQueue(statusMessage = '') {
   queueIndex = 0
   restUntil = 0
   queueCountLoops = false
+  queueSuppressLoops = false
   queueSession += 1
   if (restTimer !== null) {
     clearTimeout(restTimer)
@@ -186,8 +188,17 @@ async function playQueueItem() {
   if (!queuePlaying || session !== queueSession) return
   lastFrame = player.frame
   queueCountLoops = true
+  queueSuppressLoops = false
   player.play()
   press()
+}
+
+function resumeQueueLoopCounting() {
+  if (!queuePlaying || !queueCountLoops) return
+  const item = queue[queueIndex]
+  if (!item || current?.id !== item.id) return
+  queueSuppressLoops = false
+  lastFrame = player.frame
 }
 
 function onQueueLoopComplete() {
@@ -303,7 +314,10 @@ function step(by: number) {
 
 function toggle() {
   if (player.playing) player.pause()
-  else player.play()
+  else {
+    player.play()
+    resumeQueueLoopCounting()
+  }
   press()
 }
 
@@ -311,7 +325,7 @@ $('previous').onclick = () => step(-1)
 $('next').onclick = () => step(1)
 $('play').onclick = toggle
 time.oninput = () => {
-  queueCountLoops = false
+  if (queuePlaying && queueCountLoops) queueSuppressLoops = true
   player.pause()
   player.seek(Number(time.value))
   lastFrame = player.frame
