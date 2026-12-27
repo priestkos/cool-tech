@@ -43,9 +43,12 @@ let queueSession = 0
 let restTimer: ReturnType<typeof setTimeout> | null = null
 const REST_SECONDS = 20
 
-function frameLooped(prev: number, next: number, frames: number) {
-  if (frames <= 1 || prev < 0 || next >= prev) return false
-  return prev >= frames - 3 || prev - next > frames / 2
+/** Autoplay loop wrap: large backward frame jump (not a one-frame glitch or manual scrub). */
+function frameLooped(prev: number, next: number, frames: number, autoplaying: boolean) {
+  if (!autoplaying || frames <= 1 || prev < 0 || next >= prev) return false
+  const back = prev - next
+  if (back <= 1) return false
+  return back > frames / 2 || (prev > frames / 3 && next < frames / 3)
 }
 
 function resolvePublic(pathname: string) {
@@ -58,9 +61,9 @@ const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
     time.value = String(frame)
     time.style.setProperty('--at', `${(100 * frame) / Math.max(1, player.frames - 1)}%`)
     $('frame').textContent = `${frame + 1} / ${player.frames}`
-    if (queuePlaying && queueCountLoops) {
+    if (queuePlaying && queueCountLoops && player.playing) {
       const item = queue[queueIndex]
-      if (item && current?.id === item.id && frameLooped(lastFrame, frame, player.frames)) {
+      if (item && current?.id === item.id && frameLooped(lastFrame, frame, player.frames, player.playing)) {
         onQueueLoopComplete()
       }
     }
@@ -142,12 +145,11 @@ function queueAddCurrent() {
 
 function queueClearAll() {
   queue.length = 0
-  stopQueue(false)
-  queueStatus.textContent = 'Queue cleared.'
+  stopQueue('Queue cleared.')
   renderQueue()
 }
 
-function stopQueue(clearStatus = true) {
+function stopQueue(statusMessage = '') {
   queuePlaying = false
   queueIndex = 0
   restUntil = 0
@@ -157,7 +159,7 @@ function stopQueue(clearStatus = true) {
     clearTimeout(restTimer)
     restTimer = null
   }
-  if (clearStatus) queueStatus.textContent = ''
+  queueStatus.textContent = statusMessage
 }
 
 async function startQueue() {
@@ -171,8 +173,7 @@ async function startQueue() {
 async function playQueueItem() {
   const session = queueSession
   if (!queuePlaying || queueIndex >= queue.length) {
-    stopQueue(false)
-    queueStatus.textContent = 'Workout complete.'
+    stopQueue('Workout complete.')
     renderQueue()
     return
   }
@@ -197,8 +198,7 @@ function onQueueLoopComplete() {
   queueCountLoops = false
   queueIndex += 1
   if (queueIndex >= queue.length) {
-    stopQueue(false)
-    queueStatus.textContent = 'Workout complete.'
+    stopQueue('Workout complete.')
     renderQueue()
     return
   }
@@ -281,10 +281,7 @@ function list() {
       link.onclick = (event) => {
         if (event.metaKey || event.ctrlKey) return
         event.preventDefault()
-        if (queuePlaying) {
-          stopQueue(false)
-          queueStatus.textContent = 'Workout stopped.'
-        }
+        if (queuePlaying) stopQueue('Workout stopped.')
         go(e.id)
       }
       item.append(link)
@@ -297,8 +294,7 @@ function list() {
 function step(by: number) {
   if (!shown.length) return
   if (queuePlaying) {
-    stopQueue(false)
-    queueStatus.textContent = 'Workout stopped.'
+    stopQueue('Workout stopped.')
     renderQueue()
   }
   const at = shown.findIndex((e) => e.id === current?.id)
@@ -315,8 +311,10 @@ $('previous').onclick = () => step(-1)
 $('next').onclick = () => step(1)
 $('play').onclick = toggle
 time.oninput = () => {
+  queueCountLoops = false
   player.pause()
   player.seek(Number(time.value))
+  lastFrame = player.frame
   press()
 }
 speed.oninput = () => {
