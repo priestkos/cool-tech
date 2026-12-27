@@ -1,0 +1,11 @@
+{
+  "auditedAtUtc": "2026-12-27T11:48:51.445Z",
+  "cutoffUtc": "2026-12-24T11:46:00.000Z",
+  "note": "Packages must be published strictly before cutoff (eligible when published < cutoff).",
+  "packageCount": 400,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "bunAuditExitCode": 0,
+  "bunAuditOutput": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 356 packages) [112.00ms]",
+  "ineligible": []
+}
