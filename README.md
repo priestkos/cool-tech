@@ -4,7 +4,7 @@ A daily tech-demo playground. The repo holds **121** self-contained apps under `
 
 Live site: **https://priestkos-cool-tech.pages.dev/** (one path per published app). No paid backend or model is enabled on Pages.
 
-**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** **74** live static demos ship in the static site index; **49** are on the `NEVERDEPLOYED` skip list; **0** static demos are on the `UNVERIFIED` badge list (mechanism remains for future software-GPU holds). The repo holds **123** app directories under `apps/`.
+**Scale (from `scripts/make-index.mjs` and the `apps/` tree):** **75** live static demos ship in the static site index; **49** are on the `NEVERDEPLOYED` skip list; **0** static demos are on the `UNVERIFIED` badge list (mechanism remains for future software-GPU holds). The repo holds **124** app directories under `apps/`.
 
 ## Layout
 

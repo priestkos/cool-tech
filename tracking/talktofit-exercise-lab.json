@@ -1,0 +1,30 @@
+{
+  "id": "talktofit-exercise-lab",
+  "title": "TalktoFit 3D Exercises Lab",
+  "url": "https://github.com/cihataykas/talktofit-3d-exercises",
+  "date": "2026-12-27",
+  "sourceRefs": [
+    "https://github.com/cihataykas/talktofit-3d-exercises",
+    "https://x.com/cihataykas/status/2135747945756782783",
+    "https://x.com/the_futureAI/status/2136688306750697589"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitTag": "v2.0.0",
+    "gitCommit": "f28f0b3bc43bdb826dd366a48aceba1b00261d20",
+    "committed": "2026-12-24T09:59:52Z",
+    "license": "MIT",
+    "npmPackage": "none",
+    "note": "Sai approved build Dec 27, 2026 (scout pitch). Pin cleared 72h rule at 3:29:52 PM IST."
+  },
+  "verification": {
+    "status": "completed",
+    "renderer": "SwiftShader ANGLE WebGL2",
+    "detail": "Headless Chromium with --use-angle=swiftshader; canvas mean luminance above black-floor threshold."
+  },
+  "deployment": {
+    "status": "live",
+    "cloudflarePages": true,
+    "list": "none"
+  }
+}
