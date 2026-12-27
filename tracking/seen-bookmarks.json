@@ -1879,6 +1879,44 @@
         "license": "MIT",
         "note": "Pinned @open-pencil/* at 0.19.0-beta.2 per 72h upstream rule; Vite 8.3.7 security pin documented in lockfile-age-audit.json. PR #307 merged into main at 4f526a2 on 2026-12-26."
       }
+    },
+    {
+      "id": "talktofit-exercise-lab",
+      "title": "TalktoFit 3D Exercises Lab",
+      "url": "https://github.com/cihataykas/talktofit-3d-exercises",
+      "date": "2026-12-27",
+      "sourceRefs": [
+        "https://github.com/cihataykas/talktofit-3d-exercises",
+        "https://x.com/cihataykas/status/2135747945756782783",
+        "https://x.com/the_futureAI/status/2136688306750697589"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitTag": "v2.0.0",
+        "gitCommit": "f28f0b3bc43bdb826dd366a48aceba1b00261d20",
+        "committed": "2026-12-24T09:59:52Z",
+        "license": "MIT",
+        "npmPackage": "none",
+        "note": "Sai approved build Dec 27, 2026 (scout pitch). Pin cleared 72h rule at 3:29:52 PM IST. Headless Chromium SwiftShader WebGL2 verification. Demo slug talktofit-exercise-lab (apps/talktofit-exercise-lab); merged in PR #312 (6c75fcc) on Dec 27, 2026."
+      }
+    },
+    {
+      "id": "export2-pipeline-lab",
+      "title": "Export² Pipeline Lab",
+      "url": "https://github.com/wrong-nebula/export2",
+      "date": "2026-12-24",
+      "sourceRefs": [
+        "https://github.com/wrong-nebula/export2",
+        "https://github.com/wrong-nebula/export2/commit/8c2c2e57166c54d064d0dd4d556baae39c490111",
+        "https://x.com/WrongNebula/status/2135955588534431950"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "8c2c2e57166c54d064d0dd4d556baae39c490111",
+        "committed": "2026-12-24T11:42:51Z",
+        "license": "MIT",
+        "note": "Vendored export2-wasm + desktop worker bridge at pinned commit; npm lockfile age gate 2026-12-24T11:46:00Z. Static Pages app; largest artifact export2_wasm.wasm under 25 MiB CF limit. Demo slug export2-pipeline-lab (apps/export2-pipeline-lab); merged in PR #313 (aa1385e) on Dec 27, 2026."
+      }
     }
   ],
   "skipped": [
