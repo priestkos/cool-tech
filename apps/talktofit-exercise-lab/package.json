@@ -1,0 +1,26 @@
+{
+  "name": "talktofit-exercise-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/patch-three-uuid.mjs",
+    "sync": "node scripts/sync-upstream.mjs",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs",
+    "verify:gpu": "node scripts/software-gpu-verify.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.188.0",
+    "playwright": "1.57.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.5"
+  }
+}

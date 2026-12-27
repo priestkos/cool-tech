@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TalktoFit 3D Exercises Lab</title>
+    <meta
+      name="description"
+      content="Curated 3D exercise lab: muscle highlights, form mistakes, and mini workout queues in the browser."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <aside id="library">
+      <header>
+        <h1>Exercises Lab</h1>
+        <p class="credit">3D player vendored from <a href="https://github.com/cihataykas/talktofit-3d-exercises">talktofit-3d-exercises</a> (MIT).</p>
+        <input id="search" type="search" placeholder="Search" aria-label="Search exercises" autocomplete="off" />
+        <select id="muscle" aria-label="Muscle group"><option value="">All muscles</option></select>
+        <select id="equipment" aria-label="Equipment"><option value="">All equipment</option></select>
+        <p id="count" role="status"></p>
+      </header>
+      <ul id="list"></ul>
+      <section id="queue-panel" aria-label="Workout queue">
+        <h3>Workout queue</h3>
+        <ol id="queue-list"></ol>
+        <div class="queue-actions">
+          <button type="button" id="queue-add" disabled>Add current</button>
+          <button type="button" id="queue-clear" disabled>Clear</button>
+          <button type="button" id="queue-run" disabled>Play queue</button>
+        </div>
+        <p id="queue-status" role="status"></p>
+      </section>
+    </aside>
+    <main>
+      <canvas id="stage" aria-label="3D exercise. Drag to orbit, scroll to zoom."></canvas>
+      <div id="top">
+        <div>
+          <h2 id="name"></h2>
+          <div id="muscles" class="chips" role="group" aria-label="Working muscles"></div>
+        </div>
+        <div id="sex" class="pair" role="group" aria-label="Body">
+          <button type="button" data-sex="male">Male</button><button type="button" data-sex="female">Female</button>
+        </div>
+      </div>
+      <p id="message" role="alert" hidden></p>
+      <div id="bottom">
+        <div id="forms">
+          <div id="form" class="pair" role="group" aria-label="Form comparison">
+            <button type="button" data-form="good">Correct form</button><button type="button" data-form="wrong">Wrong form</button>
+          </div>
+          <div id="mistakes" class="chips" role="group" aria-label="Spot the mistake"></div>
+        </div>
+        <div id="transport">
+          <button type="button" id="previous" aria-label="Previous exercise">‹</button>
+          <button type="button" id="play">Pause</button>
+          <button type="button" id="next" aria-label="Next exercise">›</button>
+          <label class="speed-wrap">
+            <span>Speed</span>
+            <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" aria-label="Playback speed" />
+            <output id="speed-label">1×</output>
+          </label>
+          <input id="time" type="range" min="0" value="0" aria-label="Frame scrubber" />
+          <output id="frame"></output>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
