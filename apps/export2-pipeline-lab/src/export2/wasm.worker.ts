@@ -47,6 +47,8 @@ type JsonFnName =
   | "export2_compile_nl"
   | "export2_explode";
 
+import { publicUrl } from "@/lib/public-url";
+
 type WorkerRequest =
   | { id: number; kind: "json"; fnName: JsonFnName; payload: unknown }
   | { id: number; kind: "inspect_bin"; meta: unknown; bytes: Uint8Array }
@@ -61,8 +63,7 @@ let enginePromise: Promise<Export2WasmExports> | null = null;
 function getExport2Wasm(): Promise<Export2WasmExports> {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const wasmUrl = new URL("/wasm/export2_wasm.wasm", self.location.origin);
-      const res = await fetch(wasmUrl);
+      const res = await fetch(publicUrl("wasm/export2_wasm.wasm"));
       if (!res.ok) {
         throw new Error(`Failed to fetch export2_wasm.wasm (${res.status})`);
       }

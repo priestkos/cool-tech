@@ -122,6 +122,8 @@ export interface ProcessPreview {
   result: Omit<WasmProcessResult, "outputBase64"> & { outputBytesRaw: Uint8Array }
 }
 
+const IMAGE_PREVIEW_FORMATS = new Set<Format>(["png", "svg", "jpeg", "webp", "gif"])
+
 function previewUrlFromBase64(b64: string | null): string | null {
   if (!b64) return null
   const bin = atob(b64)
@@ -138,62 +140,83 @@ export async function runPipeline(params: {
   toggles: PipelineToggles
   targetFormat?: Format | null
 }): Promise<ProcessPreview> {
-  const ops = buildPipelineOps(params.toggles)
-  const inspectFirst = await wasmInspectBytes(params.bytes, params.fileName)
-  const target =
-    params.targetFormat ??
-    (ops.length > 0 ? defaultTargetFormat(inspectFirst.inspection) : inspectFirst.inspection.format)
-
-  const beforeInspect = await wasmInspectBytes(params.bytes, params.fileName)
-  let beforeUrl: string | null = null
-  if (beforeInspect.previewPng && beforeInspect.previewPng.length > 0) {
-    beforeUrl = URL.createObjectURL(new Blob([blobPart(beforeInspect.previewPng)], { type: "image/png" }))
-  } else if (beforeInspect.inspection.format === "svg") {
-    beforeUrl = URL.createObjectURL(new Blob([blobPart(params.bytes)], { type: "image/svg+xml" }))
+  const pendingUrls: string[] = []
+  const track = (url: string | null): string | null => {
+    if (url) pendingUrls.push(url)
+    return url
   }
+  try {
+    const ops = buildPipelineOps(params.toggles)
+    const inspectFirst = await wasmInspectBytes(params.bytes, params.fileName)
+    const target =
+      params.targetFormat ??
+      (ops.length > 0 ? defaultTargetFormat(inspectFirst.inspection) : inspectFirst.inspection.format)
 
-  const result = await wasmProcessBytes({
-    bytes: params.bytes,
-    fileName: params.fileName,
-    ops,
-    targetFormat: ops.length > 0 ? target : null,
-    quality: null,
-  })
-
-  const afterUrl = previewUrlFromBase64(result.previewPngBase64 ?? null)
-  let afterFallback: string | null = null
-  if (!afterUrl && result.outputBytesRaw.length > 0) {
-    const mime =
-      result.outputFormat === "svg"
-        ? "image/svg+xml"
-        : result.outputFormat === "png"
-          ? "image/png"
-          : "application/octet-stream"
-    afterFallback = URL.createObjectURL(new Blob([blobPart(result.outputBytesRaw)], { type: mime }))
-  }
-
-  let heatmapUrl: string | null = null
-  if (ops.length > 0 && result.outputBytesRaw.length > 0) {
-    try {
-      const diff = await wasmDiffBytes({
-        before: params.bytes,
-        after: result.outputBytesRaw,
-        beforeName: params.fileName,
-        afterName: exportFileName(params.fileName, result.outputFormat),
-      })
-      if (diff.heatmapPng && diff.heatmapPng.length > 0) {
-        heatmapUrl = URL.createObjectURL(new Blob([blobPart(diff.heatmapPng)], { type: "image/png" }))
-      }
-    } catch {
-      // Diff may be unavailable for some format pairs; preview still works.
+    let beforeUrl: string | null = null
+    if (inspectFirst.previewPng && inspectFirst.previewPng.length > 0) {
+      beforeUrl = track(
+        URL.createObjectURL(new Blob([blobPart(inspectFirst.previewPng)], { type: "image/png" })),
+      )
+    } else if (inspectFirst.inspection.format === "svg") {
+      beforeUrl = track(
+        URL.createObjectURL(new Blob([blobPart(params.bytes)], { type: "image/svg+xml" })),
+      )
     }
-  }
 
-  return {
-    beforeUrl,
-    afterUrl: afterUrl ?? afterFallback,
-    heatmapUrl,
-    result,
+    const result = await wasmProcessBytes({
+      bytes: params.bytes,
+      fileName: params.fileName,
+      ops,
+      targetFormat: ops.length > 0 ? target : null,
+      quality: null,
+    })
+
+    const afterUrl = track(previewUrlFromBase64(result.previewPngBase64 ?? null))
+    let afterFallback: string | null = null
+    if (!afterUrl && result.outputBytesRaw.length > 0 && IMAGE_PREVIEW_FORMATS.has(result.outputFormat)) {
+      const mime =
+        result.outputFormat === "svg"
+          ? "image/svg+xml"
+          : result.outputFormat === "png"
+            ? "image/png"
+            : result.outputFormat === "jpeg"
+              ? "image/jpeg"
+              : result.outputFormat === "webp"
+                ? "image/webp"
+                : "image/gif"
+      afterFallback = track(
+        URL.createObjectURL(new Blob([blobPart(result.outputBytesRaw)], { type: mime })),
+      )
+    }
+
+    let heatmapUrl: string | null = null
+    if (ops.length > 0 && result.outputBytesRaw.length > 0) {
+      try {
+        const diff = await wasmDiffBytes({
+          before: params.bytes,
+          after: result.outputBytesRaw,
+          beforeName: params.fileName,
+          afterName: exportFileName(params.fileName, result.outputFormat),
+        })
+        if (diff.heatmapPng && diff.heatmapPng.length > 0) {
+          heatmapUrl = track(
+            URL.createObjectURL(new Blob([blobPart(diff.heatmapPng)], { type: "image/png" })),
+          )
+        }
+      } catch {
+        // Diff may be unavailable for some format pairs; preview still works.
+      }
+    }
+
+    return {
+      beforeUrl,
+      afterUrl: afterUrl ?? afterFallback,
+      heatmapUrl,
+      result,
+    }
+  } catch (err) {
+    revokePreviewUrls(...pendingUrls)
+    throw err
   }
 }
 

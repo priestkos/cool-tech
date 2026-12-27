@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
 export default defineConfig({
+  base: "/apps/export2-pipeline-lab/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

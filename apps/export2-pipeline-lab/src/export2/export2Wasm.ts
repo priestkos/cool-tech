@@ -1,3 +1,4 @@
+import { publicUrl } from "@/lib/public-url";
 import type {
   AssetDiff,
   AssetInspection,
@@ -135,7 +136,7 @@ function callWorker(
 async function getExport2Wasm(): Promise<Export2WasmExports> {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const res = await fetch("/wasm/export2_wasm.wasm");
+      const res = await fetch(publicUrl("wasm/export2_wasm.wasm"));
       if (!res.ok) {
         throw new Error(`Failed to fetch export2_wasm.wasm (${res.status})`);
       }

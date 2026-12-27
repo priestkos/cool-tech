@@ -122,87 +122,134 @@ export default function App() {
   const [status, setStatus] = useState<string>("Load a bundled sample or drop a creative file.")
   const [engineReady, setEngineReady] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const runSeqRef = useRef(0)
+  const blobUrlsRef = useRef<Set<string>>(new Set())
 
-  const clearPreviews = useCallback(() => {
-    revokePreviewUrls(inspect?.previewUrl, preview?.beforeUrl, preview?.afterUrl, preview?.heatmapUrl)
-  }, [inspect?.previewUrl, preview])
+  const trackBlobUrl = useCallback((url: string | null) => {
+    if (url) blobUrlsRef.current.add(url)
+    return url
+  }, [])
+
+  const releaseBlobUrls = useCallback((...urls: Array<string | null | undefined>) => {
+    for (const u of urls) {
+      if (u && blobUrlsRef.current.has(u)) {
+        URL.revokeObjectURL(u)
+        blobUrlsRef.current.delete(u)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     return () => {
-      clearPreviews()
+      for (const u of blobUrlsRef.current) {
+        URL.revokeObjectURL(u)
+      }
+      blobUrlsRef.current.clear()
     }
-  }, [clearPreviews])
+  }, [])
 
   const refreshPipeline = useCallback(
-    async (state: InspectState, nextToggles: PipelineToggles) => {
-      setBusy(true)
+    async (state: InspectState, nextToggles: PipelineToggles, seq: number) => {
       setStatus("Running export2-wasm pipeline…")
       try {
-        revokePreviewUrls(preview?.beforeUrl, preview?.afterUrl, preview?.heatmapUrl)
         const next = await runPipeline({
           bytes: state.bytes,
           fileName: state.fileName,
           toggles: nextToggles,
         })
-        setPreview(next)
+        if (seq !== runSeqRef.current) {
+          revokePreviewUrls(next.beforeUrl, next.afterUrl, next.heatmapUrl)
+          return
+        }
+        setPreview((prev) => {
+          releaseBlobUrls(prev?.beforeUrl, prev?.afterUrl, prev?.heatmapUrl)
+          trackBlobUrl(next.beforeUrl)
+          trackBlobUrl(next.afterUrl)
+          trackBlobUrl(next.heatmapUrl)
+          return next
+        })
         setStatus(
           next.result.appliedOps.length > 0
             ? `Applied ${next.result.appliedOps.length} ops → ${next.result.outputFormat}`
             : `No structural ops (passthrough ${next.result.outputFormat}).`,
         )
       } catch {
-        setPreview(null)
+        if (seq !== runSeqRef.current) return
+        setPreview((prev) => {
+          releaseBlobUrls(prev?.beforeUrl, prev?.afterUrl, prev?.heatmapUrl)
+          return null
+        })
         setStatus("Pipeline failed. Try another format or toggle fewer ops.")
-      } finally {
-        setBusy(false)
       }
     },
-    [preview],
+    [releaseBlobUrls, trackBlobUrl],
   )
 
   const loadBytes = useCallback(
     async (bytes: Uint8Array, fileName: string) => {
+      const seq = ++runSeqRef.current
       setBusy(true)
       setStatus("Inspecting with export2-wasm…")
       try {
-        clearPreviews()
         const state = await inspectBytes(bytes, fileName)
-        setInspect(state)
+        if (seq !== runSeqRef.current) {
+          revokePreviewUrls(state.previewUrl)
+          return
+        }
+        setInspect((prev) => {
+          releaseBlobUrls(prev?.previewUrl)
+          trackBlobUrl(state.previewUrl)
+          return state
+        })
         setEngineReady(true)
-        await refreshPipeline(state, toggles)
       } catch {
-        setInspect(null)
-        setPreview(null)
+        if (seq !== runSeqRef.current) return
+        setInspect((prev) => {
+          releaseBlobUrls(prev?.previewUrl)
+          return null
+        })
+        setPreview((prev) => {
+          releaseBlobUrls(prev?.beforeUrl, prev?.afterUrl, prev?.heatmapUrl)
+          return null
+        })
         setStatus("Inspect failed. Ensure export2_wasm.wasm loaded and the file is supported.")
       } finally {
-        setBusy(false)
+        if (seq === runSeqRef.current) setBusy(false)
       }
     },
-    [clearPreviews, refreshPipeline, toggles],
+    [releaseBlobUrls, trackBlobUrl],
   )
 
   const onPickSample = (sampleId: string) => {
+    if (busy) return
     const sample = samples.find((s) => s.id === sampleId)
     if (!sample) return
     void loadBytes(sampleToBytes(sample), sample.name)
   }
 
-  const onFileChange = (file: File | null) => {
-    if (!file) return
-    void file.arrayBuffer().then((buf) => loadBytes(new Uint8Array(buf), file.name))
+  const onFileChange = (file: File | null, input?: HTMLInputElement | null) => {
+    if (!file || busy) return
+    void file.arrayBuffer().then((buf) => {
+      void loadBytes(new Uint8Array(buf), file.name)
+    })
+    if (input) input.value = ""
   }
 
   const onDrop = (event: React.DragEvent) => {
     event.preventDefault()
+    if (busy) return
     const file = event.dataTransfer.files[0]
     if (file) onFileChange(file)
   }
 
   useEffect(() => {
-    if (!inspect || busy) return
-    void refreshPipeline(inspect, toggles)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-run pipeline when toggles change
-  }, [toggles])
+    if (!inspect) return
+    const seq = ++runSeqRef.current
+    setBusy(true)
+    void refreshPipeline(inspect, toggles, seq).finally(() => {
+      if (seq === runSeqRef.current) setBusy(false)
+    })
+  }, [inspect, toggles, refreshPipeline])
 
   const exportOutput = () => {
     if (!preview?.result.outputBytesRaw.length || !inspect) return
@@ -264,30 +311,34 @@ export default function App() {
                   </Button>
                 ))}
               </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="sr-only"
+                accept=".svg,.png,.jpg,.jpeg,.webp,.gif,.glb,.gltf,.ase,.gpl,.aco,.lottie,.json"
+                disabled={busy}
+                onChange={(e) => onFileChange(e.target.files?.[0] ?? null, e.target)}
+              />
               <div
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click()
-                }}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={onDrop}
-                onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-8 text-center transition-colors",
-                  "hover:bg-muted/40",
+                  "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-8 text-center",
+                  busy ? "opacity-60" : "hover:bg-muted/40",
                 )}
               >
                 <FileImage className="text-muted-foreground size-8" />
                 <p className="text-sm font-medium">Drag & drop a creative file</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Browse files
+                </Button>
                 <p className="text-muted-foreground text-xs">Runs entirely in export2-wasm (no upload).</p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="sr-only"
-                  accept=".svg,.png,.jpg,.jpeg,.webp,.gif,.glb,.gltf,.ase,.gpl,.aco,.lottie,.json"
-                  onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
-                />
               </div>
               <p className="text-muted-foreground text-xs" aria-live="polite">
                 {busy ? (
