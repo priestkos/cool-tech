@@ -59,6 +59,13 @@ function readClipHeader(filePath) {
   return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 8, start - 8)))
 }
 
+function addEquipmentFromHeader(header, equipment) {
+  if (header.prop) equipment.add(header.prop)
+  if (header.stationary) equipment.add(header.stationary)
+  for (const p of header.pieces ?? []) equipment.add(p[0])
+  for (const r of header.rigid ?? []) equipment.add(r)
+}
+
 function equipLabel(h) {
   const gym = [...(h.pieces ?? []).map((p) => p[0]), ...(h.rigid ?? [])].filter((n) => n.startsWith('gym-'))
   if (gym.length) {
@@ -106,17 +113,14 @@ for (const id of CURATED) {
     const clipName = `${id}-${sex}.bin`
     copyFile(path.join(dataSrc, 'clips', clipName), path.join(publicData, 'clips', clipName))
   }
-  let header = readClipHeader(path.join(dataSrc, 'clips', `${id}-male.bin`))
-  rigs.add(header.rig)
-  for (const sex of ['female']) {
-    const femaleHeader = readClipHeader(path.join(dataSrc, 'clips', `${id}-${sex}.bin`))
-    rigs.add(femaleHeader.rig)
+  let labelHeader
+  for (const sex of ['male', 'female']) {
+    const header = readClipHeader(path.join(dataSrc, 'clips', `${id}-${sex}.bin`))
+    rigs.add(header.rig)
+    addEquipmentFromHeader(header, equipment)
+    if (sex === 'male') labelHeader = header
   }
-  if (header.prop) equipment.add(header.prop)
-  if (header.stationary) equipment.add(header.stationary)
-  for (const p of header.pieces ?? []) equipment.add(p[0])
-  for (const r of header.rigid ?? []) equipment.add(r)
-  outCatalog.push({ ...meta, equipment: equipLabel(header) })
+  outCatalog.push({ ...meta, equipment: equipLabel(labelHeader) })
 }
 
 for (const rig of rigs) {

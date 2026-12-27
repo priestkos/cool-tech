@@ -37,9 +37,16 @@ const queue: Exercise[] = []
 let queuePlaying = false
 let queueIndex = 0
 let restUntil = 0
-let lastFrame = 0
-let queueLoopSeen = false
+let lastFrame = -1
+let queueCountLoops = false
+let queueSession = 0
+let restTimer: ReturnType<typeof setTimeout> | null = null
 const REST_SECONDS = 20
+
+function frameLooped(prev: number, next: number, frames: number) {
+  if (frames <= 1 || prev < 0 || next >= prev) return false
+  return prev >= frames - 3 || prev - next > frames / 2
+}
 
 function resolvePublic(pathname: string) {
   return new URL(pathname, document.baseURI).href
@@ -51,9 +58,11 @@ const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
     time.value = String(frame)
     time.style.setProperty('--at', `${(100 * frame) / Math.max(1, player.frames - 1)}%`)
     $('frame').textContent = `${frame + 1} / ${player.frames}`
-    if (queuePlaying && player.frames > 1 && lastFrame >= player.frames - 2 && frame < lastFrame) {
-      queueLoopSeen = true
-      onQueueLoopComplete()
+    if (queuePlaying && queueCountLoops) {
+      const item = queue[queueIndex]
+      if (item && current?.id === item.id && frameLooped(lastFrame, frame, player.frames)) {
+        onQueueLoopComplete()
+      }
     }
     lastFrame = frame
   },
@@ -133,16 +142,22 @@ function queueAddCurrent() {
 
 function queueClearAll() {
   queue.length = 0
+  stopQueue(false)
   queueStatus.textContent = 'Queue cleared.'
-  stopQueue()
   renderQueue()
 }
 
-function stopQueue() {
+function stopQueue(clearStatus = true) {
   queuePlaying = false
   queueIndex = 0
   restUntil = 0
-  queueStatus.textContent = ''
+  queueCountLoops = false
+  queueSession += 1
+  if (restTimer !== null) {
+    clearTimeout(restTimer)
+    restTimer = null
+  }
+  if (clearStatus) queueStatus.textContent = ''
 }
 
 async function startQueue() {
@@ -154,39 +169,46 @@ async function startQueue() {
 }
 
 async function playQueueItem() {
+  const session = queueSession
   if (!queuePlaying || queueIndex >= queue.length) {
+    stopQueue(false)
     queueStatus.textContent = 'Workout complete.'
-    stopQueue()
     renderQueue()
     return
   }
-  queueLoopSeen = false
-  lastFrame = 0
+  queueCountLoops = false
+  lastFrame = -1
   const item = queue[queueIndex]!
   queueStatus.textContent = `Set ${queueIndex + 1} of ${queue.length}: ${item.name}`
   go(item.id)
   await open()
+  if (!queuePlaying || session !== queueSession) return
+  lastFrame = player.frame
+  queueCountLoops = true
   player.play()
   press()
 }
 
 function onQueueLoopComplete() {
-  if (!queuePlaying || !queueLoopSeen || restUntil > 0) return
+  if (!queuePlaying || restUntil > 0 || restTimer !== null) return
   const item = queue[queueIndex]
   if (!item || !current || item.id !== current.id) return
   player.pause()
-  queueLoopSeen = false
+  queueCountLoops = false
   queueIndex += 1
   if (queueIndex >= queue.length) {
+    stopQueue(false)
     queueStatus.textContent = 'Workout complete.'
-    stopQueue()
     renderQueue()
     return
   }
+  const session = queueSession
   restUntil = performance.now() + REST_SECONDS * 1000
   queueStatus.textContent = `Rest ${REST_SECONDS}s — next: ${queue[queueIndex]!.name}`
-  window.setTimeout(() => {
+  restTimer = window.setTimeout(() => {
+    restTimer = null
     restUntil = 0
+    if (!queuePlaying || session !== queueSession) return
     void playQueueItem()
   }, REST_SECONDS * 1000)
 }
@@ -259,7 +281,10 @@ function list() {
       link.onclick = (event) => {
         if (event.metaKey || event.ctrlKey) return
         event.preventDefault()
-        if (queuePlaying) stopQueue()
+        if (queuePlaying) {
+          stopQueue(false)
+          queueStatus.textContent = 'Workout stopped.'
+        }
         go(e.id)
       }
       item.append(link)
@@ -271,6 +296,11 @@ function list() {
 
 function step(by: number) {
   if (!shown.length) return
+  if (queuePlaying) {
+    stopQueue(false)
+    queueStatus.textContent = 'Workout stopped.'
+    renderQueue()
+  }
   const at = shown.findIndex((e) => e.id === current?.id)
   go(shown[at < 0 ? 0 : (at + by + shown.length) % shown.length].id)
 }
