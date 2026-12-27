@@ -1,4 +1,4 @@
-// Curated metadata for live Cloudflare Pages playgrounds (79 deployed slugs).
+// Curated metadata for live Cloudflare Pages playgrounds (80 deployed slugs).
 // Descriptions are sourced from each app's README.md (or tracking) in the monorepo.
 
 export const FALLBACK_CATEGORY = "Playgrounds"
@@ -387,6 +387,11 @@ const entries = [
     "svgt-component-forge",
     "Developer & Security Tools",
     "Convert SVG samples to framework components in-browser with @svgt/core transform toggles.",
+  ],
+  [
+    "talktofit-exercise-lab",
+    "Simulations & Worlds",
+    "Browse 24 curated 3D lifts with muscle chips, mistake compare, and a mini workout queue.",
   ],
 ]
 
