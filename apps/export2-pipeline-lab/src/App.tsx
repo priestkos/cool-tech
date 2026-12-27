@@ -116,6 +116,8 @@ function PreviewPane({
 export default function App() {
   const samples = useMemo(() => bundledSamples(), [])
   const [toggles, setToggles] = useState<PipelineToggles>(DEFAULT_TOGGLES)
+  const togglesRef = useRef(toggles)
+  togglesRef.current = toggles
   const [inspect, setInspect] = useState<InspectState | null>(null)
   const [preview, setPreview] = useState<ProcessPreview | null>(null)
   const [busy, setBusy] = useState(false)
@@ -205,6 +207,8 @@ export default function App() {
           return state
         })
         setEngineReady(true)
+        const pipelineSeq = ++pipelineSeqRef.current
+        await refreshPipeline(state, togglesRef.current, pipelineSeq)
       } catch {
         if (seq !== assetSeqRef.current) return
         setInspect((prev) => {
@@ -220,13 +224,14 @@ export default function App() {
         if (seq === assetSeqRef.current) setBusy(false)
       }
     },
-    [releaseBlobUrls, trackBlobUrl],
+    [refreshPipeline, releaseBlobUrls, trackBlobUrl],
   )
 
   const onPickSample = (sampleId: string) => {
     if (busy) return
     const sample = samples.find((s) => s.id === sampleId)
     if (!sample) return
+    ++filePickSeqRef.current
     void loadBytes(sampleToBytes(sample), sample.name)
   }
 
@@ -263,7 +268,8 @@ export default function App() {
     void refreshPipeline(inspect, toggles, seq).finally(() => {
       if (seq === pipelineSeqRef.current) setBusy(false)
     })
-  }, [inspect, toggles, refreshPipeline])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rerun pipeline on toggle changes only; new inspect runs in loadBytes
+  }, [toggles, refreshPipeline])
 
   const exportOutput = () => {
     if (!preview?.result.outputBytesRaw.length || !inspect) return
