@@ -17,6 +17,7 @@ Reachable from the production Vite build and runtime WASM load:
 | `public/wasm/export2_wasm.wasm` | Prebuilt engine from upstream `apps/desktop/public/wasm/` at pinned commit |
 | `src/export2/export2Wasm.ts` | Main-thread bridge + worker dispatch |
 | `src/export2/wasm.worker.ts` | Web Worker hosting WASM (binary C-ABI) |
+| `src/export2/jsonWasmDispatch.ts` | Cool-tech allowlisted JSON WASM entrypoint dispatch |
 | `src/export2/types.ts` | Shared TypeScript types for inspect/process ops |
 | `src/export2/samples.ts` | Bundled sample asset bytes (SVG, PNG, GLB, ASE subset in UI) |
 
@@ -37,4 +38,6 @@ Under Cloudflare Pages per-file limit (26,214,400 bytes).
 
 ## Vendored patches (cool-tech lab)
 
-None on upstream TypeScript/WASM at this pin. Lab UI lives under `src/` and does not modify `export2_*` exports.
+1. **`js/unvalidated-dynamic-method-call` (CodeQL #174):** Upstream `wasm.worker.ts` / `export2Wasm.ts` called `ex[fnName](ptr, len)` for JSON WASM entrypoints. This lab adds `src/export2/jsonWasmDispatch.ts` with an exhaustive `switch` over `JsonFnName` and uses `invokeJsonWasmFn()` from both the worker and main-thread fallback in `export2Wasm.ts`.
+
+Lab-specific UI lives under `src/` outside the vendored `export2/` bridge files above.

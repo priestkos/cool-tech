@@ -1,3 +1,4 @@
+import { invokeJsonWasmFn, type JsonFnName } from "@/export2/jsonWasmDispatch";
 import { publicUrl } from "@/lib/public-url";
 import type {
   AssetDiff,
@@ -43,19 +44,6 @@ interface Export2WasmExports extends WebAssembly.Exports {
   export2_compile_nl(ptr: number, len: number): void;
   export2_explode(ptr: number, len: number): void;
 }
-
-type JsonFnName =
-  | "export2_inspect"
-  | "export2_process"
-  | "export2_diff"
-  | "export2_atlas"
-  | "export2_contact_sheet"
-  | "export2_gif"
-  | "export2_apng"
-  | "export2_check"
-  | "export2_bundle_zip"
-  | "export2_compile_nl"
-  | "export2_explode";
 
 interface WorkerResponse {
   id: number;
@@ -206,7 +194,7 @@ async function callWasmJson<T>(fnName: JsonFnName, payload: unknown): Promise<T>
   const ptr = ex.export2_alloc(input.length);
   try {
     new Uint8Array(ex.memory.buffer, ptr, input.length).set(input);
-    ex[fnName](ptr, input.length);
+    invokeJsonWasmFn(ex, fnName, ptr, input.length);
   } finally {
     ex.export2_dealloc(ptr, input.length);
   }

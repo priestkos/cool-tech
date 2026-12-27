@@ -34,19 +34,7 @@ interface Export2WasmExports extends WebAssembly.Exports {
   export2_explode(ptr: number, len: number): void;
 }
 
-type JsonFnName =
-  | "export2_inspect"
-  | "export2_process"
-  | "export2_diff"
-  | "export2_atlas"
-  | "export2_contact_sheet"
-  | "export2_gif"
-  | "export2_apng"
-  | "export2_check"
-  | "export2_bundle_zip"
-  | "export2_compile_nl"
-  | "export2_explode";
-
+import { invokeJsonWasmFn, type JsonFnName } from "@/export2/jsonWasmDispatch";
 import { publicUrl } from "@/lib/public-url";
 
 type WorkerRequest =
@@ -135,7 +123,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const input = enc.encode(JSON.stringify(req.payload));
       const buf = writeBuffer(ex, input);
       try {
-        ex[req.fnName](buf.ptr, buf.len);
+        invokeJsonWasmFn(ex, req.fnName, buf.ptr, buf.len);
       } finally {
         ex.export2_dealloc(buf.ptr, buf.len);
       }
