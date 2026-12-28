@@ -309,6 +309,11 @@ const entries = [
     "Paste a dataset and compare area, candlestick, funnel, and radar charts with theme toggle.",
   ],
   [
+    "flint-chart-lab",
+    "Diagrams, Docs & Canvases",
+    "Edit a Flint semantic spec and compile the same chart to Vega-Lite, ECharts, and Chart.js offline.",
+  ],
+  [
     "darkline-pdf-lab",
     "Diagrams, Docs & Canvases",
     "Open PDFs in-browser with Darkline WASM to highlight, edit forms, redact, save copies locally.",
