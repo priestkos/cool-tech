@@ -1917,6 +1917,25 @@
         "license": "MIT",
         "note": "Vendored export2-wasm + desktop worker bridge at pinned commit; npm lockfile age gate 2026-12-24T11:46:00Z. Static Pages app; largest artifact export2_wasm.wasm under 25 MiB CF limit. Demo slug export2-pipeline-lab (apps/export2-pipeline-lab); merged in PR #313 (aa1385e) on Dec 27, 2026."
       }
+    },
+    {
+      "id": "flint-chart-lab",
+      "title": "Microsoft flint-chart (semantic compile to Vega-Lite, ECharts, Chart.js)",
+      "url": "https://github.com/microsoft/flint-chart",
+      "date": "2026-12-28",
+      "sourceRefs": [
+        "https://github.com/microsoft/flint-chart",
+        "https://microsoft.github.io/flint-chart/",
+        "https://www.npmjs.com/package/flint-chart/v/1.2.2",
+        "https://x.com/tranngocthuycom/status/2136998094478701005"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "npmPackage": "flint-chart@1.2.2",
+        "publishedUtc": "2026-12-16T19:40:12.591Z",
+        "note": "Published npm flint-chart@1.2.2 only (no vendored upstream); npm lockfile age gate 2026-12-25T04:15:00Z per lockfile-age-audit.json (all eligible, bun audit clean). Static offline triple-renderer lab. Demo slug flint-chart-lab (apps/flint-chart-lab); merged in PR #315 (fc30316) on Dec 28, 2026."
+      }
     }
   ],
   "skipped": [
