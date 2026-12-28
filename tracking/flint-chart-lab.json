@@ -1,0 +1,10 @@
+{
+  "id": "flint-chart",
+  "title": "Microsoft flint-chart (semantic compile to Vega-Lite, ECharts, Chart.js)",
+  "url": "https://x.com/tranngocthuycom/status/2136998094478701005",
+  "date": "2026-12-28",
+  "upstreamAgeAssessment": {
+    "pinnedVersion": "flint-chart@1.2.2",
+    "publishedAtUtc": "2026-12-16T19:40:12.591Z"
+  }
+}
