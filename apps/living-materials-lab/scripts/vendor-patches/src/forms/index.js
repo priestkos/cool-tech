@@ -36,63 +36,66 @@ export class Form {
   }
 }
 
-/** Linear-time: markup contains a root `<svg` after optional prolog (no backtracking regex). */
-function isSvgMarkup(src) {
-  const s = String(src);
+/** Root `<svg…>` open tag after prolog; skips comments so `<!-- <svg` cannot spoof the root. */
+function findRootSvgOpenTag(markup) {
+  const s = String(markup);
   let i = 0;
   const limit = Math.min(s.length, 65536);
   while (i < limit) {
     while (i < limit && /\s/.test(s[i])) i += 1;
-    if (i >= limit) return false;
-    if (s[i] !== '<') return false;
+    if (i >= limit) return null;
+    if (s[i] !== '<') return null;
     if (s.startsWith('<!--', i)) {
       const end = s.indexOf('-->', i + 4);
-      if (end < 0) return false;
+      if (end < 0) return null;
       i = end + 3;
       continue;
     }
     if (s.startsWith('<?xml', i)) {
       const end = s.indexOf('?>', i + 5);
-      if (end < 0) return false;
+      if (end < 0) return null;
       i = end + 2;
       continue;
     }
     if (s.slice(i, i + 9).toLowerCase() === '<!doctype') {
       const end = s.indexOf('>', i);
-      if (end < 0) return false;
+      if (end < 0) return null;
       i = end + 1;
       continue;
     }
     if (s.slice(i, i + 4).toLowerCase() === '<svg') {
       const next = s[i + 4];
-      return !next || /[\s/>]/.test(next);
+      if (next && !/[\s/>]/.test(next)) return null;
+      const start = i;
+      const gt = s.indexOf('>', start);
+      if (gt < 0 || gt - start > 8192) return null;
+      return { start, end: gt + 1, innerStart: start + 4, innerEnd: gt };
     }
-    return false;
+    return null;
   }
-  return false;
+  return null;
+}
+
+function isSvgMarkup(src) {
+  return findRootSvgOpenTag(src) != null;
+}
+
+function findSvgOpenTagEnd(markup) {
+  return findRootSvgOpenTag(markup);
 }
 
 function hasSvgRootXmlns(markup) {
-  const tag = findSvgOpenTagEnd(markup);
+  const tag = findRootSvgOpenTag(markup);
   if (!tag) return false;
   const attrs = String(markup).slice(tag.innerStart, tag.innerEnd);
   return readQuotedAttr(attrs, 'xmlns') != null;
 }
 
 function injectSvgXmlns(markup) {
+  const tag = findRootSvgOpenTag(markup);
+  if (!tag) return String(markup);
   const s = String(markup);
-  const i = s.toLowerCase().indexOf('<svg');
-  if (i < 0) return s;
-  return `${s.slice(0, i + 4)} xmlns="http://www.w3.org/2000/svg"${s.slice(i + 4)}`;
-}
-
-function findSvgOpenTagEnd(markup) {
-  const s = String(markup);
-  const start = s.toLowerCase().indexOf('<svg');
-  if (start < 0) return null;
-  const end = s.indexOf('>', start);
-  if (end < 0 || end - start > 8192) return null;
-  return { start, end: end + 1, innerStart: start + 4, innerEnd: end };
+  return `${s.slice(0, tag.innerStart)} xmlns="http://www.w3.org/2000/svg"${s.slice(tag.innerStart)}`;
 }
 
 function readSvgViewBoxSize(markup) {
