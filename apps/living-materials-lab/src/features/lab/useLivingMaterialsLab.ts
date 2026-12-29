@@ -3,6 +3,7 @@ import type { EnvironmentId, FieldToggleId, FormOptionId, MaterialTypeId } from 
 import { DEFAULT_PRESET_BY_TYPE, DEFAULT_WORD, FIELD_TOGGLES } from "@/lib/lab-catalog"
 import { isEnvironmentId, isFieldToggleId, isFormOptionId, isMaterialTypeId } from "@/lib/allowlist"
 import { frameGapToFps } from "@/lib/frame-gap"
+import { presetNameToCatalogKey } from "@/lib/preset-catalog-key"
 import { resolveMaterialPreset } from "@/lib/resolve-preset"
 import { probeWebGpu } from "@/lib/webgpu-capability"
 import { createStage, NoWebGPU, presets, type Stage } from "living-materials"
@@ -85,6 +86,17 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
     }
   }, [])
 
+  useEffect(() => {
+    if (presetRows.length === 0) return
+    setPresetName((current) => {
+      const next = presetNameToCatalogKey(presetRows, materialType, current)
+      return next === current ? current : next
+    })
+  }, [presetRows, materialType])
+
+  const isRebuildCurrent = (gen: number, stage: Stage) =>
+    gen === rebuildGen.current && stageRef.current === stage
+
   const runRebuild = useCallback(async () => {
     const stage = stageRef.current
     if (!stage) return
@@ -93,45 +105,53 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
     const params = sceneRef.current
     setStatus({ kind: "loading", detail: "Rebuilding matter…" })
 
-    while (stage.objects.length > 0) {
-      stage.objects[0]?.dispose()
-    }
-
-    const form = buildForm(params.formId, params.word)
-    const material = await resolveMaterialPreset(params.materialType, params.presetName)
-    if (gen !== rebuildGen.current) return
-
-    const count = params.formId === "text" ? 12000 : 9000
-
-    const obj = stage.add({
-      form,
-      material,
-      count,
-      fields: buildFieldList(params.enabledFields),
-      position: [0, 0, 0],
-    })
     try {
-      await obj.ready
-    } catch (e) {
-      if (gen !== rebuildGen.current) {
+      while (stage.objects.length > 0) {
+        stage.objects[0]?.dispose()
+      }
+
+      const form = buildForm(params.formId, params.word)
+      const material = await resolveMaterialPreset(params.materialType, params.presetName)
+      if (!isRebuildCurrent(gen, stage)) return
+
+      const count = params.formId === "text" ? 12000 : 9000
+
+      const obj = stage.add({
+        form,
+        material,
+        count,
+        fields: buildFieldList(params.enabledFields),
+        position: [0, 0, 0],
+      })
+      try {
+        await obj.ready
+      } catch (e) {
+        if (!isRebuildCurrent(gen, stage)) {
+          obj.dispose()
+          return
+        }
+        setStatus({
+          kind: "error",
+          message: e instanceof Error ? e.message : "Failed to build the object.",
+        })
+        return
+      }
+      if (!isRebuildCurrent(gen, stage)) {
         obj.dispose()
         return
       }
       setStatus({
-        kind: "error",
-        message: e instanceof Error ? e.message : "Failed to build the object.",
+        kind: "ready",
+        fps: frameGapToFps(stage.stats.frame),
+        units: stage.stats.units,
       })
-      return
+    } catch (e) {
+      if (!isRebuildCurrent(gen, stage)) return
+      setStatus({
+        kind: "error",
+        message: e instanceof Error ? e.message : "Failed to rebuild the scene.",
+      })
     }
-    if (gen !== rebuildGen.current) {
-      obj.dispose()
-      return
-    }
-    setStatus({
-      kind: "ready",
-      fps: frameGapToFps(stage.stats.frame),
-      units: stage.stats.units,
-    })
   }, [])
 
   const scheduleRebuild = useCallback(() => {
@@ -146,6 +166,13 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
           rebuildAgain.current = false
           await runRebuild()
         } while (rebuildAgain.current)
+      } catch (e) {
+        if (stageRef.current) {
+          setStatus({
+            kind: "error",
+            message: e instanceof Error ? e.message : "Failed to rebuild the scene.",
+          })
+        }
       } finally {
         rebuildBusy.current = false
       }
@@ -202,6 +229,7 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
 
     return () => {
       active = false
+      rebuildGen.current += 1
       cancelAnimationFrame(frameHandle)
       stageRef.current?.dispose()
       stageRef.current = null
@@ -239,7 +267,10 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
     const row =
       presetRowsRef.current.find((r) => r.type === id && r.preset === fallback) ??
       presetRowsRef.current.find((r) => r.type === id)
-    setPresetName(row?.key ?? `${id}/${fallback}`)
+    setPresetName(
+      row?.key ??
+        presetNameToCatalogKey(presetRowsRef.current, id, `${id}/${fallback}`),
+    )
   }, [])
 
   const setEnvironmentSafe = useCallback((id: string) => {
