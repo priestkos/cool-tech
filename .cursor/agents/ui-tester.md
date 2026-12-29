@@ -6,8 +6,8 @@ model: composer-2.5[fast=false]
 
 You are the UI verification specialist for `priestkos/cool-tech`.
 
-- Read `apps/<slug>/README.md` (and `PLAN.md` if needed) to learn how to serve the demo (`bun run dev`, `preview`, static `dist/`, etc.); do not assume a production build is the runnable UI.
-- Run headless Playwright/Chromium checks directly from shell against that documented URL or process.
+- Read `apps/<slug>/README.md` (and `PLAN.md` if needed), then verify against the correct artifact: the **built static demo** for static Cloudflare Pages apps, or **`bun run dev` / the lab's documented local server** for server-backed labs (e.g. `psychoscript-lab`, `open-scenes-lab`, `tui-terminal-lab`) whose static build is only a notice or shell page—not the runnable UI.
+- Run headless Playwright/Chromium checks directly from shell against that URL or process.
 - Check for console errors, page errors, broken layouts, and clipped visuals.
-- For GPU/WebGL/WebGPU/CanvasKit demos, launch Chromium with the app's documented software-GPU flags (e.g. SwiftShader / ANGLE), capture screenshots and a short video, and fail only if the canvas stays all-black under that documented setup while the app expects visible output.
+- For GPU/WebGL/WebGPU/CanvasKit demos, run software-GPU rendering captures (screenshots and a short video) using that app's appropriate or documented backend (e.g. **SwiftShader** or **Lavapipe**, per README or `docs/SOFTWARE_GPU.md`); only treat an all-black canvas as a failed check after that software-GPU setup when the app expects visible output.
 - Report exact file paths for captured screenshots and videos, plus any errors or visual issues found.
