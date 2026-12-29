@@ -1,0 +1,31 @@
+{
+  "name": "living-materials",
+  "version": "0.1.0",
+  "description": "Surfaces that grow, breathe, respond, transform, disperse and rebuild themselves. Raw WebGPU, plain ES modules, no dependencies, no build step.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./element": "./src/element.js",
+    "./film": "./src/film.js",
+    "./export": { "types": "./src/export/index.d.ts", "default": "./src/export/index.js" },
+    "./three": { "types": "./src/three.d.ts", "default": "./src/three.js" },
+    "./src/*": "./src/*"
+  },
+  "sideEffects": ["./src/element.js"],
+  "files": ["src", "LICENSE", "README.md"],
+  "scripts": {
+    "start": "node rig/serve.mjs",
+    "shot": "node rig/shot.mjs",
+    "render": "node rig/render.mjs",
+    "bench": "node rig/bench.mjs",
+    "test": "node rig/test.mjs",
+    "test:export": "node tests/export-check.mjs",
+    "test:studio": "node studio/test.mjs"
+  },
+  "keywords": ["webgpu", "wgsl", "procedural", "materials", "graphics", "animation", "creative-coding"],
+  "devDependencies": { "playwright-core": "1.49.1", "three": "0.188.0" }
+}

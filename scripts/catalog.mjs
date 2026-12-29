@@ -1,4 +1,4 @@
-// Curated metadata for live Cloudflare Pages playgrounds (80 deployed slugs).
+// Curated metadata for live Cloudflare Pages playgrounds (81 deployed slugs).
 // Descriptions are sourced from each app's README.md (or tracking) in the monorepo.
 
 export const FALLBACK_CATEGORY = "Playgrounds"
@@ -107,6 +107,11 @@ const entries = [
     "gradient-playground",
     "Visual VFX & Generative Art",
     "Try free gradients.sh hero backgrounds live, tune colors, copy shadcn install commands.",
+  ],
+  [
+    "living-materials-lab",
+    "3D, Shaders & WebGPU",
+    "Drive vendored living-materials WebGPU stages: word forms, presets, environments, and pointer fields.",
   ],
   [
     "koipond-lab",
