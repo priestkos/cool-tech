@@ -25,7 +25,7 @@ function heart({ detail = 1, puff = 1 } = {}) {
   return mesh;
 }
 
-const MAKERS = {
+const MAKERS = Object.assign(Object.create(null), {
   sphere, box, torus, torusKnot, heart, ring, tube, revolve, plane,
   terrain: (o) => plane({ size: [8, 8], height: 'hills', ...o }),
   body: bodyMesh,
@@ -71,7 +71,29 @@ const MAKERS = {
     return mesh;
   },
   merge: (o) => merge(o.forms.map((f) => makeMesh(f))),
-};
+});
+
+const FLOW_GUIDES = Object.assign(Object.create(null), {
+  down: () => [0, -1, 0],
+  up: () => [0, 1, 0],
+  out: (x, y, z) => [x, y, z],
+  around: (x, y, z) => [-z, 0, x],
+});
+
+function resolveMaker(type) {
+  if (typeof type !== 'string' || !Object.hasOwn(MAKERS, type)) return null;
+  const fn = MAKERS[type];
+  return typeof fn === 'function' ? fn : null;
+}
+
+function resolveFlowGuide(flow) {
+  if (typeof flow === 'string' && Object.hasOwn(FLOW_GUIDES, flow)) {
+    const fn = FLOW_GUIDES[flow];
+    return typeof fn === 'function' ? fn : null;
+  }
+  if (flow != null) return () => flow;
+  return null;
+}
 
 /** Centre a foreign model and give it a familiar size. */
 function fit(mesh, size) {
@@ -105,7 +127,7 @@ function recall(spec, make) {
 }
 
 export function makeMesh(spec) {
-  const make = MAKERS[spec.type];
+  const make = resolveMaker(spec.type);
   if (!make) throw new Error(`living-materials: unknown form "${spec.type}". One of ${Object.keys(MAKERS).join(', ')}.`);
   const mesh = recall(spec, make);
   if (spec.at || spec.turn || spec.grow) { // placement inside a merge
@@ -113,7 +135,8 @@ export function makeMesh(spec) {
     transform(mesh, { position: spec.at || [0, 0, 0], scale: spec.grow || 1, rotate: q ? (v) => quat.rotate(q, v) : null });
   }
   if (spec.flow && !(spec.type === 'mesh' && spec.flow.length > 3 && typeof spec.flow !== 'string')) { // 'down', 'up', 'out', 'around' or a direction; a mesh may bring one per vertex
-    const f = mesh.flow, p = mesh.positions, guide = { down: () => [0, -1, 0], up: () => [0, 1, 0], out: (x, y, z) => [x, y, z], around: (x, y, z) => [-z, 0, x] }[spec.flow] || (() => spec.flow);
+    const f = mesh.flow, p = mesh.positions, guide = resolveFlowGuide(spec.flow);
+    if (typeof guide !== 'function') return mesh;
     for (let i = 0; i < p.length; i += 3) f.set(guide(p[i], p[i + 1], p[i + 2]), i);
   }
   return mesh;

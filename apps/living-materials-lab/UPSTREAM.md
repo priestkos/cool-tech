@@ -22,6 +22,14 @@ Pruned before commit: `examples/`, `studio/`, `rig/`, `tests/`, `skills/`, `elem
 
 ## Patches
 
-None on upstream logic at this pin. No `three.js` / `MathUtils.generateUUID` vendored.
+Minimal security hardening on the vendored pin (behavior preserved for normal inputs):
+
+| File | CodeQL / issue | Change |
+| --- | --- | --- |
+| `forms/build.js` | `js/unvalidated-dynamic-method-call` | `MAKERS` and `FLOW_GUIDES` use null-prototype tables; `resolveMaker` / `resolveFlowGuide` require `Object.hasOwn` + `typeof fn === 'function'` before calling. |
+| `forms/index.js` | `js/polynomial-redos` | SVG markup detection and root-tag rewrite use bounded `indexOf` / attribute scans instead of `/<svg…>/` backtracking regexes. |
+| `forms/index.js` | `js/unvalidated-dynamic-method-call` | `raster` dispatch uses `resolveRaster` with the same allowlist pattern as `build.js`. |
+
+No other upstream logic changes. No `three.js` / `MathUtils.generateUUID` vendored.
 
 Regenerate vendor: `bun run sync:vendor` from `apps/living-materials-lab/`.

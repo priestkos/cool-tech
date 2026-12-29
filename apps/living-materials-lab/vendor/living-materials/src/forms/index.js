@@ -36,7 +36,148 @@ export class Form {
   }
 }
 
-const raster = {
+/** Linear-time: first non-space chars are `<svg` (case-insensitive). */
+function isSvgMarkup(src) {
+  const s = String(src).trimStart();
+  if (s.length < 4) return false;
+  return s.slice(0, 4).toLowerCase() === '<svg';
+}
+
+function hasXmlns(markup) {
+  const s = String(markup);
+  const head = s.slice(0, 512).toLowerCase();
+  return head.includes('xmlns=');
+}
+
+function injectSvgXmlns(markup) {
+  const s = String(markup);
+  const i = s.toLowerCase().indexOf('<svg');
+  if (i < 0) return s;
+  return `${s.slice(0, i + 4)} xmlns="http://www.w3.org/2000/svg"${s.slice(i + 4)}`;
+}
+
+function findSvgOpenTagEnd(markup) {
+  const s = String(markup);
+  const start = s.toLowerCase().indexOf('<svg');
+  if (start < 0) return null;
+  const end = s.indexOf('>', start);
+  if (end < 0 || end - start > 8192) return null;
+  return { start, end: end + 1, innerStart: start + 4, innerEnd: end };
+}
+
+function readSvgViewBoxSize(markup) {
+  const tag = findSvgOpenTagEnd(markup);
+  let bw = 100;
+  let bh = 100;
+  if (!tag) return { width: bw, height: bh };
+  const attrs = String(markup).slice(tag.innerStart, tag.innerEnd);
+  const vb = readQuotedAttr(attrs, 'viewBox');
+  if (vb) {
+    const parts = vb.trim().split(/[\s,]+/).map(Number);
+    if (parts.length >= 4 && parts.every((n) => Number.isFinite(n))) {
+      bw = parts[2];
+      bh = parts[3];
+    }
+  } else {
+    const w = readQuotedAttr(attrs, 'width');
+    const h = readQuotedAttr(attrs, 'height');
+    if (w && h) {
+      const nw = Number.parseFloat(w);
+      const nh = Number.parseFloat(h);
+      if (Number.isFinite(nw) && Number.isFinite(nh)) {
+        bw = nw;
+        bh = nh;
+      }
+    }
+  }
+  return { width: bw, height: bh };
+}
+
+function readQuotedAttr(attrs, name) {
+  const lower = attrs.toLowerCase();
+  const needle = name.toLowerCase();
+  let i = 0;
+  while (i < lower.length) {
+    const at = lower.indexOf(needle, i);
+    if (at < 0) return null;
+    const before = at === 0 || /\s/.test(lower[at - 1]);
+    const after = at + needle.length >= lower.length || /[\s=]/.test(lower[at + needle.length]);
+    if (!before || !after) {
+      i = at + 1;
+      continue;
+    }
+    let j = at + needle.length;
+    while (j < attrs.length && /\s/.test(attrs[j])) j += 1;
+    if (attrs[j] !== '=') {
+      i = at + 1;
+      continue;
+    }
+    j += 1;
+    while (j < attrs.length && /\s/.test(attrs[j])) j += 1;
+    const q = attrs[j];
+    if (q !== '"' && q !== "'") return null;
+    j += 1;
+    const v0 = j;
+    while (j < attrs.length && attrs[j] !== q) j += 1;
+    if (j >= attrs.length) return null;
+    return attrs.slice(v0, j);
+  }
+  return null;
+}
+
+function stripSvgWidthHeightAttrs(attrs) {
+  let out = '';
+  let i = 0;
+  while (i < attrs.length) {
+    const wsStart = i;
+    while (i < attrs.length && /\s/.test(attrs[i])) i += 1;
+    out += attrs.slice(wsStart, i);
+    if (i >= attrs.length) break;
+
+    const nameStart = i;
+    while (i < attrs.length && /[A-Za-z0-9_:.-]/.test(attrs[i])) i += 1;
+    const name = attrs.slice(nameStart, i).toLowerCase();
+    if (!name) {
+      i += 1;
+      continue;
+    }
+
+  const skipValue = () => {
+      while (i < attrs.length && /\s/.test(attrs[i])) i += 1;
+      if (attrs[i] !== '=') return;
+      i += 1;
+      while (i < attrs.length && /\s/.test(attrs[i])) i += 1;
+      const q = attrs[i];
+      if (q === '"' || q === "'") {
+        i += 1;
+        while (i < attrs.length && attrs[i] !== q) i += 1;
+        if (i < attrs.length) i += 1;
+      } else {
+        while (i < attrs.length && !/\s/.test(attrs[i])) i += 1;
+      }
+    };
+
+    if (name === 'width' || name === 'height') {
+      skipValue();
+      continue;
+    }
+
+    const attrStart = nameStart;
+    skipValue();
+    out += attrs.slice(attrStart, i);
+  }
+  return out;
+}
+
+function resizeSvgRoot(markup, width, height) {
+  const tag = findSvgOpenTagEnd(markup);
+  if (!tag) return String(markup);
+  const attrs = stripSvgWidthHeightAttrs(String(markup).slice(tag.innerStart, tag.innerEnd));
+  const open = `<svg${attrs} width="${width}" height="${height}">`;
+  return `${String(markup).slice(0, tag.start)}${open}${String(markup).slice(tag.end)}`;
+}
+
+const raster = Object.assign(Object.create(null), {
   async text(o) {
     const text = String(o.text ?? 'Hello'), px = 160, font = o.font || '"Arial Black", "Segoe UI Black", "Helvetica Neue", system-ui, sans-serif', weight = o.weight || 900;
     const lines = text.split('\n'), probe = canvas(8, 8), css = `${weight} ${px}px ${font}`;
@@ -54,10 +195,14 @@ const raster = {
   },
   async svg(o) {
     const src = o.markup || o.path || o.svg;
-    if (/<svg/i.test(src)) {
-      const box = src.match(/viewBox\s*=\s*["']([^"']+)/i), [, , bw, bh] = box ? box[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 100, 100], k = 512 / Math.max(bw, bh);
-      let markup = /xmlns=/.test(src) ? src : src.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
-      markup = markup.replace(/<svg([^>]*)>/i, (_, a) => `<svg${a.replace(/\s(width|height)\s*=\s*["'][^"']*["']/gi, '')} width="${Math.round(bw * k)}" height="${Math.round(bh * k)}">`);
+    if (isSvgMarkup(src)) {
+      let markup = String(src);
+      if (!hasXmlns(markup)) {
+        markup = injectSvgXmlns(markup);
+      }
+      const { width: bw, height: bh } = readSvgViewBoxSize(markup);
+      const k = 512 / Math.max(bw, bh);
+      markup = resizeSvgRoot(markup, Math.round(bw * k), Math.round(bh * k));
       const img = new Image();
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
       await img.decode();
@@ -78,7 +223,13 @@ const raster = {
     g.fill(new Path2D(src), o.rule || 'nonzero');
     return trim(g, o.size ?? 2, null);
   },
-};
+});
+
+function resolveRaster(type) {
+  if (typeof type !== 'string' || !Object.hasOwn(raster, type)) return null;
+  const fn = raster[type];
+  return typeof fn === 'function' ? fn : null;
+}
 
 function canvas(w, h) {
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -124,7 +275,8 @@ function trim(g, size, unit, inks = false) {
 
 async function prepare(form) {
   const s = form.spec;
-  if (raster[form.type]) return { ...s, raster: await raster[form.type](s) };
+  const rasterFn = resolveRaster(form.type);
+  if (rasterFn) return { ...s, raster: await rasterFn(s) };
   if (form.type === 'image') {
     const source = s.data || await loadImage(s.url), w0 = source.width || source.videoWidth, h0 = source.height || source.videoHeight, k = Math.min(1, 512 / Math.max(w0, h0)), g = canvas(Math.max(2, Math.round(w0 * k)), Math.max(2, Math.round(h0 * k)));
     g.drawImage(source, 0, 0, g.canvas.width, g.canvas.height);
