@@ -62,7 +62,7 @@ const NEVERDEPLOYED_SLUGS = [
   "security-audit-explorer",
 ]
 
-const UNVERIFIED_SLUGS = []
+const UNVERIFIED_SLUGS = ["living-materials-lab"]
 
 function run(args) {
   return spawnSync(process.execPath, [script, ...args], { encoding: "utf8" })
@@ -86,7 +86,7 @@ function expectedLiveSlugs() {
 
 test("catalog lists every live deployed app with category and description", () => {
   const live = expectedLiveSlugs()
-  assert.equal(live.length, 77, "expected 77 live apps in apps/")
+  assert.equal(live.length, 78, "expected 78 live apps in apps/")
   const catalogSlugs = Object.keys(APP_CATALOG).sort()
   assert.deepEqual(catalogSlugs, live)
   for (const slug of live) {
@@ -104,9 +104,10 @@ test("missing site dir argument exits with usage", () => {
   assert.match(result.stderr, /usage: node scripts\/make-index\.mjs <site-dir>/)
 })
 
-test("make-index.mjs still declares UNVERIFIED for future software-GPU badges", () => {
+test("make-index.mjs still declares UNVERIFIED for software-GPU badges", () => {
   const source = readFileSync(script, "utf8")
-  assert.match(source, /const UNVERIFIED = \[\]/)
+  assert.match(source, /const UNVERIFIED = \[\s*\{/)
+  assert.match(source, /slug: "living-materials-lab"/)
   assert.match(source, /unverifiedSlugs\.has\(app\.slug\)/)
   assert.match(source, /<span class="unverified">Unverified<\/span>/)
 })
@@ -225,12 +226,20 @@ test("full repo mirror build includes catalog copy for every built live slug", (
 
     const result = run([siteDir])
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /index\.html: 77 live/)
+    assert.match(result.stdout, /index\.html: 78 live/)
 
     const html = readFileSync(path.join(siteDir, "index.html"), "utf8")
     for (const slug of Object.keys(APP_CATALOG)) {
       const desc = APP_CATALOG[slug].description
       assert.match(html, new RegExp(escapeRegExp(desc.slice(0, 40))), slug)
+    }
+    assert.equal(
+      (html.match(/<span class="unverified">Unverified<\/span>/g) ?? []).length,
+      UNVERIFIED_SLUGS.length,
+    )
+    for (const slug of UNVERIFIED_SLUGS) {
+      assert.match(html, new RegExp(`href="/apps/${slug}/"`))
+      assert.match(html, new RegExp(`<span class="unverified">Unverified</span>`))
     }
   } finally {
     rmSync(siteDir, { recursive: true, force: true })

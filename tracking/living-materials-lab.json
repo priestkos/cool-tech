@@ -1,0 +1,18 @@
+{
+  "id": "living-materials-lab",
+  "title": "Living Materials Lab",
+  "url": "https://github.com/pradeepxkapoor/living-materials",
+  "date": "2026-12-29",
+  "sourceRefs": [
+    "https://github.com/pradeepxkapoor/living-materials",
+    "https://x.com/pradeepXkapoor/status/2136967797142143348"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "a3504fe2ca811e7c88d5221026b445477117e440",
+    "releaseLabel": "Living Materials 0.1.0",
+    "committedUtc": "2026-12-26T20:25:08Z",
+    "license": "MIT",
+    "note": "Vendored import-graph src/ only; WebGPU demo shell in cool-tech."
+  }
+}

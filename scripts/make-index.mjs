@@ -331,7 +331,12 @@ const NEVERDEPLOYED = [
 ]
 
 // Static apps that deploy with the rest but were not visually verified on software GPU.
-const UNVERIFIED = []
+const UNVERIFIED = [
+  {
+    slug: "living-materials-lab",
+    reason: "WebGPU stage could not be visually verified on software GPU (cloud VM).",
+  },
+]
 
 const neverdeployedSlugs = new Set(NEVERDEPLOYED.map((item) => item.slug))
 const unverifiedSlugs = new Set(UNVERIFIED.map((item) => item.slug))
