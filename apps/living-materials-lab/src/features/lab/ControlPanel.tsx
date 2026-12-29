@@ -84,7 +84,7 @@ export function ControlPanel({ lab }: { lab: Lab }) {
                 <option value={lab.presetName}>{lab.presetName}</option>
               ) : (
                 lab.presetsForType.map((p) => (
-                  <option key={p.key} value={p.preset}>
+                  <option key={p.key} value={p.key}>
                     {p.label}
                   </option>
                 ))

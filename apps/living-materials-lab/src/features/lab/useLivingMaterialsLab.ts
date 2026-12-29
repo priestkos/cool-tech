@@ -1,12 +1,9 @@
-import {
-  buildFieldList,
-  buildForm,
-  materialFromTypePreset,
-  type MaterialSpec,
-} from "@/features/lab/build-scene-object"
+import { buildFieldList, buildForm } from "@/features/lab/build-scene-object"
 import type { EnvironmentId, FieldToggleId, FormOptionId, MaterialTypeId } from "@/lib/lab-catalog"
 import { DEFAULT_PRESET_BY_TYPE, DEFAULT_WORD, FIELD_TOGGLES } from "@/lib/lab-catalog"
 import { isEnvironmentId, isFieldToggleId, isFormOptionId, isMaterialTypeId } from "@/lib/allowlist"
+import { frameGapToFps } from "@/lib/frame-gap"
+import { resolveMaterialPreset } from "@/lib/resolve-preset"
 import { probeWebGpu } from "@/lib/webgpu-capability"
 import { createStage, NoWebGPU, presets, type Stage } from "living-materials"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -14,22 +11,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 export type LabStatus =
   | { kind: "loading"; detail: string }
   | { kind: "ready"; fps: number; units: number }
-  | { kind: "fallback"; message: string }
+  | { kind: "webgpu-unavailable"; message: string }
+  | { kind: "error"; message: string }
 
 type PresetRow = { key: string; type: string; preset: string; label: string }
+
+type SceneParams = {
+  word: string
+  formId: FormOptionId
+  materialType: MaterialTypeId
+  presetName: string
+  environment: EnvironmentId
+  enabledFields: ReadonlySet<FieldToggleId>
+}
 
 const DEFAULT_FIELDS = new Set<FieldToggleId>(["breathe", "touch", "wind"])
 
 export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
   const stageRef = useRef<Stage | null>(null)
   const rebuildGen = useRef(0)
+  const rebuildBusy = useRef(false)
+  const rebuildAgain = useRef(false)
 
   const gpuProbe = useMemo(() => probeWebGpu(), [])
 
   const [status, setStatus] = useState<LabStatus>(() =>
     gpuProbe.ready
       ? { kind: "loading", detail: "Starting WebGPU stage…" }
-      : { kind: "fallback", message: gpuProbe.reason },
+      : { kind: "webgpu-unavailable", message: gpuProbe.reason },
   )
   const [word, setWord] = useState(DEFAULT_WORD)
   const [formId, setFormId] = useState<FormOptionId>("text")
@@ -39,6 +48,19 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
   const [enabledFields, setEnabledFields] = useState<ReadonlySet<FieldToggleId>>(DEFAULT_FIELDS)
   const [presetRows, setPresetRows] = useState<PresetRow[]>([])
   const [fps, setFps] = useState(0)
+
+  const sceneRef = useRef<SceneParams>({
+    word,
+    formId,
+    materialType,
+    presetName,
+    environment,
+    enabledFields,
+  })
+
+  useEffect(() => {
+    sceneRef.current = { word, formId, materialType, presetName, environment, enabledFields }
+  }, [word, formId, materialType, presetName, environment, enabledFields])
 
   useEffect(() => {
     let cancelled = false
@@ -63,47 +85,72 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
     }
   }, [])
 
-  const rebuildScene = useCallback(async () => {
+  const runRebuild = useCallback(async () => {
     const stage = stageRef.current
     if (!stage) return
+
     const gen = ++rebuildGen.current
-  setStatus({ kind: "loading", detail: "Rebuilding matter…" })
+    const params = sceneRef.current
+    setStatus({ kind: "loading", detail: "Rebuilding matter…" })
 
     while (stage.objects.length > 0) {
       stage.objects[0]?.dispose()
     }
 
-    const form = buildForm(formId, word)
-    const mat: MaterialSpec = materialFromTypePreset(materialType, presetName)
-    const resolved = await presets.find(mat.preset)
-    const material = resolved ?? { type: mat.type, preset: mat.preset }
+    const form = buildForm(params.formId, params.word)
+    const material = await resolveMaterialPreset(params.materialType, params.presetName)
+    if (gen !== rebuildGen.current) return
 
-    const count = formId === "text" ? 12000 : 9000
+    const count = params.formId === "text" ? 12000 : 9000
 
     const obj = stage.add({
       form,
       material,
       count,
-      fields: buildFieldList(enabledFields),
-      position: [0, formId === "text" ? 0 : 0, 0],
+      fields: buildFieldList(params.enabledFields),
+      position: [0, 0, 0],
     })
     try {
       await obj.ready
     } catch (e) {
-      if (gen !== rebuildGen.current) return
+      if (gen !== rebuildGen.current) {
+        obj.dispose()
+        return
+      }
       setStatus({
-        kind: "fallback",
+        kind: "error",
         message: e instanceof Error ? e.message : "Failed to build the object.",
       })
       return
     }
-    if (gen !== rebuildGen.current) return
+    if (gen !== rebuildGen.current) {
+      obj.dispose()
+      return
+    }
     setStatus({
       kind: "ready",
-      fps: stage.stats.frame ?? 0,
+      fps: frameGapToFps(stage.stats.frame),
       units: stage.stats.units,
     })
-  }, [enabledFields, formId, materialType, presetName, word])
+  }, [])
+
+  const scheduleRebuild = useCallback(() => {
+    if (rebuildBusy.current) {
+      rebuildAgain.current = true
+      return
+    }
+    rebuildBusy.current = true
+    void (async () => {
+      try {
+        do {
+          rebuildAgain.current = false
+          await runRebuild()
+        } while (rebuildAgain.current)
+      } finally {
+        rebuildBusy.current = false
+      }
+    })()
+  }, [runRebuild])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -111,15 +158,13 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
 
     let active = true
     let frameHandle = 0
-    let booted = false
 
     const boot = async () => {
-      if (booted) return
-      booted = true
       try {
+        const params = sceneRef.current
         const stage = await createStage(canvas, {
           quality: "medium",
-          env: environment,
+          env: params.environment,
           autoplay: true,
           controls: true,
           camera: { position: [0.2, 0.35, 5.2], target: [0, 0.05, 0], fov: 34 },
@@ -129,23 +174,25 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
           return
         }
         stageRef.current = stage
-        await rebuildScene()
+        scheduleRebuild()
 
         const tick = () => {
           const s = stageRef.current
           if (!s) return
-          const f = s.stats.frame
-          if (typeof f === "number" && Number.isFinite(f)) setFps(Math.round(f))
+          const gap = s.stats.frame
+          if (typeof gap === "number" && Number.isFinite(gap)) {
+            setFps(frameGapToFps(gap))
+          }
           frameHandle = requestAnimationFrame(tick)
         }
         frameHandle = requestAnimationFrame(tick)
       } catch (e) {
         if (e instanceof NoWebGPU) {
-          setStatus({ kind: "fallback", message: e.message })
+          setStatus({ kind: "webgpu-unavailable", message: e.message })
           return
         }
         setStatus({
-          kind: "fallback",
+          kind: "error",
           message: e instanceof Error ? e.message : "WebGPU stage failed to start.",
         })
       }
@@ -159,14 +206,13 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
       stageRef.current?.dispose()
       stageRef.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- one mount per canvas
-  }, [canvasRef, gpuProbe.ready])
+  }, [canvasRef, gpuProbe.ready, scheduleRebuild])
 
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
     try {
-      stage.env = environment
+      stage.env = sceneRef.current.environment
     } catch {
       /* unknown env caught at apply */
     }
@@ -174,17 +220,26 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
 
   useEffect(() => {
     if (!stageRef.current) return
-    void rebuildScene()
-  }, [rebuildScene])
+    scheduleRebuild()
+  }, [word, formId, materialType, presetName, enabledFields, scheduleRebuild])
 
   const setFormSafe = useCallback((id: string) => {
     if (isFormOptionId(id)) setFormId(id)
   }, [])
 
+  const presetRowsRef = useRef(presetRows)
+  useEffect(() => {
+    presetRowsRef.current = presetRows
+  }, [presetRows])
+
   const setMaterialTypeSafe = useCallback((id: string) => {
     if (!isMaterialTypeId(id)) return
     setMaterialType(id)
-    setPresetName(DEFAULT_PRESET_BY_TYPE[id])
+    const fallback = DEFAULT_PRESET_BY_TYPE[id]
+    const row =
+      presetRowsRef.current.find((r) => r.type === id && r.preset === fallback) ??
+      presetRowsRef.current.find((r) => r.type === id)
+    setPresetName(row?.key ?? `${id}/${fallback}`)
   }, [])
 
   const setEnvironmentSafe = useCallback((id: string) => {
@@ -227,7 +282,7 @@ export function useLivingMaterialsLab(canvasRef: React.RefObject<HTMLCanvasEleme
     applyPresetRow: (row: PresetRow) => {
       if (!isMaterialTypeId(row.type)) return
       setMaterialType(row.type)
-      setPresetName(row.preset)
+      setPresetName(row.key)
     },
   }
 }
