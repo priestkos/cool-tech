@@ -1936,6 +1936,24 @@
         "publishedUtc": "2026-12-16T19:40:12.591Z",
         "note": "Published npm flint-chart@1.2.2 only (no vendored upstream); npm lockfile age gate 2026-12-25T04:15:00Z per lockfile-age-audit.json (all eligible, bun audit clean). Static offline triple-renderer lab. Demo slug flint-chart-lab (apps/flint-chart-lab); merged in PR #315 (fc30316) on Dec 28, 2026."
       }
+    },
+    {
+      "id": "living-materials-lab",
+      "title": "Living Materials Lab",
+      "url": "https://github.com/pradeepxkapoor/living-materials",
+      "date": "2026-12-29",
+      "sourceRefs": [
+        "https://github.com/pradeepxkapoor/living-materials",
+        "https://x.com/pradeepXkapoor/status/2136967797142143348"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "a3504fe2ca811e7c88d5221026b445477117e440",
+        "releaseLabel": "Living Materials 0.1.0",
+        "committed": "2026-12-26T20:25:08Z",
+        "license": "MIT",
+        "note": "Vendored import-graph src/ only; WebGPU demo shell in cool-tech. npm lockfile age gate 2026-12-26T20:35:09Z per lockfile-age-audit.json (all eligible, bun audit clean). Demo slug living-materials-lab (apps/living-materials-lab); merged in PR #318 (bb0b642) on Dec 29, 2026."
+      }
     }
   ],
   "skipped": [
