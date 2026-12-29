@@ -29,6 +29,10 @@ try {
     cwd: root,
     stdio: 'inherit',
   })
+  execSync(`node ${path.join(root, 'scripts/apply-vendor-patches.mjs')}`, {
+    cwd: root,
+    stdio: 'inherit',
+  })
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }

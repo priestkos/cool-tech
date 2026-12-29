@@ -32,4 +32,4 @@ Minimal security hardening on the vendored pin (behavior preserved for normal in
 
 No other upstream logic changes. No `three.js` / `MathUtils.generateUUID` vendored.
 
-Regenerate vendor: `bun run sync:vendor` from `apps/living-materials-lab/`.
+Regenerate vendor: `bun run sync:vendor` from `apps/living-materials-lab/`. That runs `scripts/trace-import-graph.mjs`, then `scripts/apply-vendor-patches.mjs`, which overlays the patched `src/forms/build.js` and `src/forms/index.js` from `scripts/vendor-patches/`.

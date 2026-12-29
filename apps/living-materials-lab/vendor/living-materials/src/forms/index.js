@@ -36,17 +36,47 @@ export class Form {
   }
 }
 
-/** Linear-time: first non-space chars are `<svg` (case-insensitive). */
+/** Linear-time: markup contains a root `<svg` after optional prolog (no backtracking regex). */
 function isSvgMarkup(src) {
-  const s = String(src).trimStart();
-  if (s.length < 4) return false;
-  return s.slice(0, 4).toLowerCase() === '<svg';
+  const s = String(src);
+  let i = 0;
+  const limit = Math.min(s.length, 65536);
+  while (i < limit) {
+    while (i < limit && /\s/.test(s[i])) i += 1;
+    if (i >= limit) return false;
+    if (s[i] !== '<') return false;
+    if (s.startsWith('<!--', i)) {
+      const end = s.indexOf('-->', i + 4);
+      if (end < 0) return false;
+      i = end + 3;
+      continue;
+    }
+    if (s.startsWith('<?xml', i)) {
+      const end = s.indexOf('?>', i + 5);
+      if (end < 0) return false;
+      i = end + 2;
+      continue;
+    }
+    if (s.slice(i, i + 9).toLowerCase() === '<!doctype') {
+      const end = s.indexOf('>', i);
+      if (end < 0) return false;
+      i = end + 1;
+      continue;
+    }
+    if (s.slice(i, i + 4).toLowerCase() === '<svg') {
+      const next = s[i + 4];
+      return !next || /[\s/>]/.test(next);
+    }
+    return false;
+  }
+  return false;
 }
 
-function hasXmlns(markup) {
-  const s = String(markup);
-  const head = s.slice(0, 512).toLowerCase();
-  return head.includes('xmlns=');
+function hasSvgRootXmlns(markup) {
+  const tag = findSvgOpenTagEnd(markup);
+  if (!tag) return false;
+  const attrs = String(markup).slice(tag.innerStart, tag.innerEnd);
+  return readQuotedAttr(attrs, 'xmlns') != null;
 }
 
 function injectSvgXmlns(markup) {
@@ -77,17 +107,6 @@ function readSvgViewBoxSize(markup) {
     if (parts.length >= 4 && parts.every((n) => Number.isFinite(n))) {
       bw = parts[2];
       bh = parts[3];
-    }
-  } else {
-    const w = readQuotedAttr(attrs, 'width');
-    const h = readQuotedAttr(attrs, 'height');
-    if (w && h) {
-      const nw = Number.parseFloat(w);
-      const nh = Number.parseFloat(h);
-      if (Number.isFinite(nw) && Number.isFinite(nh)) {
-        bw = nw;
-        bh = nh;
-      }
     }
   }
   return { width: bw, height: bh };
@@ -197,7 +216,7 @@ const raster = Object.assign(Object.create(null), {
     const src = o.markup || o.path || o.svg;
     if (isSvgMarkup(src)) {
       let markup = String(src);
-      if (!hasXmlns(markup)) {
+      if (!hasSvgRootXmlns(markup)) {
         markup = injectSvgXmlns(markup);
       }
       const { width: bw, height: bh } = readSvgViewBoxSize(markup);
