@@ -7,6 +7,11 @@ This repository is a sticky monorepo for daily tech demos. One small, self-conta
 - Never create a new repository per demo. Every demo lives in `apps/<kebab-slug>/` in this repo.
 - Cloud agents may only add or update files under `apps/<kebab-slug>/` for their demo (plus `apps/<slug>/PLAN.md`). Don't touch other apps, `skills/`, or `tracking/` unless the task says so.
 
+## UI verification (cloud agents)
+
+- Do **not** spawn built-in Browser or Explore subagents; they select their own models outside `composer-2.5` (often expensive tiers such as Claude Sonnet 5.5 High).
+- Run headless Playwright/Chromium verification directly in the shell, or if delegating UI testing, use only this repo's **`ui-tester`** subagent (`.cursor/agents/ui-tester.md`, pinned to `model: composer-2.5[fast=false]`).
+
 ## Planning and stack
 
 - Plan with `skills/project-planning/SKILL.md` before building. Keep the plan in `apps/<slug>/PLAN.md`.
