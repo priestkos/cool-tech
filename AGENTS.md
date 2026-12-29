@@ -10,7 +10,7 @@ This repository is a sticky monorepo for daily tech demos. One small, self-conta
 ## UI verification (cloud agents)
 
 - Do **not** spawn built-in Browser or Explore subagents; they select their own models outside `composer-2.5` (often expensive tiers such as Claude Sonnet 5.5 High).
-- Run headless Playwright/Chromium verification directly in the shell, or if delegating UI testing, use only this repo's **`ui-tester`** subagent (`.cursor/agents/ui-tester.md`, pinned to `model: composer-2.5[fast=false]`).
+- Run headless Playwright/Chromium verification directly in the shell (for WebGL/WebGPU/CanvasKit demos, include each app's documented software-GPU Chromium flags), or if delegating UI testing, use only this repo's **`ui-tester`** subagent (`.cursor/agents/ui-tester.md`, pinned to `model: composer-2.5[fast=false]`).
 
 ## Planning and stack
 
