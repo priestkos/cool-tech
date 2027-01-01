@@ -1,0 +1,53 @@
+{
+  "name": "uispace-motion-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "bun test",
+    "audit:lockfile": "node scripts/audit-lockfile-age.mjs"
+  },
+  "dependencies": {
+    "@uispace/core": "0.4.0",
+    "@uispace/maps": "0.4.0",
+    "@uispace/react": "0.4.0",
+    "@uispace/theme": "0.4.0",
+    "@uispace/web": "0.4.0",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "animejs": "4.3.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "world-atlas": "2.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/bun": "1.4.4",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "oxlint": "1.90.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.7"
+  },
+  "overrides": {
+    "@hono/node-server": "2.1.11",
+    "body-parser": "2.4.0",
+    "cross-spawn": "7.1.1",
+    "fast-uri": "3.1.9",
+    "hono": "4.13.28",
+    "postcss-selector-parser": "7.2.1",
+    "semver": "6.3.2",
+    "node-forge": "1.4.4",
+    "systeminformation": "5.33.16",
+    "tinypool": "2.2.0",
+    "ws": "8.23.1",
+    "zod": "4.6.7",
+    "@napi-rs/wasm-runtime": "1.2.6"
+  }
+}
