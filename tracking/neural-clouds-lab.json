@@ -1,0 +1,18 @@
+{
+  "id": "neural-clouds-lab",
+  "title": "Neural Clouds Lab",
+  "url": "https://github.com/kylemcdonald/neural-clouds",
+  "date": "2026-01-01",
+  "sourceRefs": [
+    "https://github.com/kylemcdonald/neural-clouds",
+    "https://kylemcdonald.github.io/neural-clouds/",
+    "https://x.com/kcimc/status/2137330981061488888"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "gitCommit": "d330d018ed3868fb9322812081cdd9762f62ee29",
+    "commitDate": "2026-12-27T23:32:45Z",
+    "license": "MIT",
+    "note": "Vendored WebGL flight renderer + v1.0.0 volume assets (flight subset). Static Vite app deployable on Cloudflare Pages."
+  }
+}
