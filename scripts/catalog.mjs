@@ -294,6 +294,11 @@ const entries = [
     "Bento of fictional brand moments using real Stageshow Stage and Act scripts from MIT kit.",
   ],
   [
+    "tahoe-ui-agent-board",
+    "UI Kits & Motion",
+    "Gallery of pinned Tahoe UI 0.1.4 components plus offline mock-agent growth board handoff.",
+  ],
+  [
     "ui-sdk-behavior-lab",
     "UI Kits & Motion",
     "Demo Vercel UI SDK popup, selection, typeahead, dismiss, sortable helpers with ARIA inspector.",

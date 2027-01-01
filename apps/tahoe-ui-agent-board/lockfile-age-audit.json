@@ -1,0 +1,18 @@
+{
+  "auditedAtUtc": "2027-01-01T08:39:15.151Z",
+  "cutoffUtc": "2026-12-29T03:49:31.378Z",
+  "minimumAgeHours": 72,
+  "pinnedUpstream": {
+    "tahoeui": "0.1.4",
+    "commit": "04f4508633bd43fc7047da271103ad752090348d"
+  },
+  "packageCount": 263,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": [],
+  "bunAudit": {
+    "exitCode": 0,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 244 packages) [101.00ms]",
+    "advisoryCount": 0
+  }
+}
