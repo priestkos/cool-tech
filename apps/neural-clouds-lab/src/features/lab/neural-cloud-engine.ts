@@ -13,6 +13,7 @@ export type EngineCallbacks = {
     renderWidth: number
     renderHeight: number
     compareSplit: number
+    playing: boolean
   }) => void
 }
 
@@ -233,6 +234,7 @@ export class NeuralCloudEngine {
       renderWidth: this.renderWidth,
       renderHeight: this.renderHeight,
       compareSplit,
+      playing: this.playing,
     })
     this.raf = requestAnimationFrame((t) => this.frame(t))
   }

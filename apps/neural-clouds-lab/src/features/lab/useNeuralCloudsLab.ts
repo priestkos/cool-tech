@@ -33,7 +33,7 @@ export function useNeuralCloudsLab() {
     if (!canvas) return
 
     const engine = new NeuralCloudEngine(canvas, {
-      onTelemetry: ({ time, shotName, fps, renderWidth, renderHeight, compareSplit }) => {
+      onTelemetry: ({ time, shotName, fps, renderWidth, renderHeight, compareSplit, playing }) => {
         setTelemetry((prev) => ({
           ...prev,
           time,
@@ -42,6 +42,7 @@ export function useNeuralCloudsLab() {
           renderWidth,
           renderHeight,
           compareSplit,
+          playing,
         }))
       },
     })
@@ -166,11 +167,10 @@ export function useNeuralCloudsLab() {
   )
 
   const replayFromStart = useCallback(() => {
+    setLightingMode("tour")
     setTime(0)
     setPlaying(true)
-    syncEngineOptions({ manualCompare: null, suppressWipe: false })
-    pushTelemetry({ manualCompare: false, lightingMode: "tour" })
-  }, [pushTelemetry, setPlaying, setTime, syncEngineOptions])
+  }, [setLightingMode, setPlaying, setTime])
 
   const formatClock = useMemo(() => {
     const m = Math.floor(telemetry.time / 60)
