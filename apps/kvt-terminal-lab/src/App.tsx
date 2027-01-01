@@ -23,13 +23,18 @@ import { useKvtTerminal } from "@/hooks/useKvtTerminal"
 const KVT_PIN = "@kovalang/kvt-headless@6.0.1"
 
 function BenchTable({ kvt, xterm }: { kvt: BenchResult; xterm: BenchResult }) {
-  const ratio = xterm.totalMs / Math.max(kvt.totalMs, 0.001)
+  const kvtWins = kvt.totalMs <= xterm.totalMs
+  const faster = kvtWins ? kvt : xterm
+  const slower = kvtWins ? xterm : kvt
+  const ratio = slower.totalMs / Math.max(faster.totalMs, 0.001)
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">kvt {kvt.mbPerSec.toFixed(1)} MiB/s</Badge>
         <Badge variant="outline">xterm {xterm.mbPerSec.toFixed(1)} MiB/s</Badge>
-        <Badge>{ratio.toFixed(1)}× faster (kvt)</Badge>
+        <Badge>
+          {ratio.toFixed(1)}× faster ({faster.engine})
+        </Badge>
       </div>
       <table className="w-full text-xs">
         <thead>
@@ -60,7 +65,8 @@ export default function App() {
   const [recordingId, setRecordingId] = useState(RECORDINGS[0]?.id ?? "build-progress")
   const [playing, setPlaying] = useState(false)
   const [playSpeed, setPlaySpeed] = useState(4)
-  const playRef = useRef<{ stop: boolean }>({ stop: false })
+  const [activeTab, setActiveTab] = useState("playback")
+  const playGenerationRef = useRef(0)
 
   const [inspectorInput, setInspectorInput] = useState(String.raw`\x1b[2J\x1b[H\x1b[31mhello \x1b[1;32mworld\x1b[0m`)
   const [bench, setBench] = useState<{ kvt: BenchResult; xterm: BenchResult } | null>(null)
@@ -74,32 +80,38 @@ export default function App() {
   const parsedRaw = useMemo(() => unescapeTerminalInput(inspectorInput), [inspectorInput])
   const parsedSequences = useMemo(() => listEscapeSequences(parsedRaw), [parsedRaw])
 
+  const stopPlayback = useCallback(() => {
+    playGenerationRef.current += 1
+    setPlaying(false)
+  }, [])
+
+  const clearTerminal = useCallback(() => {
+    stopPlayback()
+    reset()
+  }, [reset, stopPlayback])
+
   const applyInspector = useCallback(async () => {
+    stopPlayback()
     reset()
     await write(parsedRaw)
-  }, [parsedRaw, reset, write])
+  }, [parsedRaw, reset, stopPlayback, write])
 
   const runPlayback = useCallback(async () => {
     if (!recording) return
-    playRef.current.stop = true
-    await new Promise((r) => requestAnimationFrame(() => r(null)))
-    playRef.current = { stop: false }
+    const generation = playGenerationRef.current + 1
+    playGenerationRef.current = generation
     setPlaying(true)
     reset()
     const chunk = 48
     const data = recording.data
     for (let i = 0; i < data.length; i += chunk) {
-      if (playRef.current.stop) break
+      if (playGenerationRef.current !== generation) break
       await write(data.slice(i, i + chunk))
+      if (playGenerationRef.current !== generation) break
       await new Promise((r) => setTimeout(r, Math.max(1, 32 - playSpeed * 6)))
     }
-    setPlaying(false)
+    if (playGenerationRef.current === generation) setPlaying(false)
   }, [recording, reset, write, playSpeed])
-
-  const stopPlayback = () => {
-    playRef.current.stop = true
-    setPlaying(false)
-  }
 
   const runBench = async () => {
     setBenchBusy(true)
@@ -136,7 +148,15 @@ export default function App() {
         </p>
       </header>
 
-      <Tabs defaultValue="playback">
+      <Tabs
+        value={activeTab}
+        onValueChange={(tab) => {
+          if (tab) {
+            if (tab !== "playback") stopPlayback()
+            setActiveTab(tab)
+          }
+        }}
+      >
         <TabsList>
           <TabsTrigger value="playback">Playback</TabsTrigger>
           <TabsTrigger value="benchmark">Benchmark</TabsTrigger>
@@ -191,7 +211,7 @@ export default function App() {
                 <Button type="button" variant="secondary" onClick={stopPlayback}>
                   Stop
                 </Button>
-                <Button type="button" variant="secondary" onClick={() => reset()}>
+                <Button type="button" variant="secondary" onClick={clearTerminal}>
                   Clear
                 </Button>
               </div>

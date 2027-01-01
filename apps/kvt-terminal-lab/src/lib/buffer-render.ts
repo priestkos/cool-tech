@@ -1,8 +1,9 @@
 import type { IBuffer, IBufferCell, Terminal } from "@kovalang/kvt-headless"
-import { ANSI_PALETTE, TERMINAL_THEME, rgbHex } from "@/lib/ansi-theme"
+import { TERMINAL_THEME, rgbHex, xterm256Color } from "@/lib/ansi-theme"
 
 const CELL_W = 9
 const CELL_H = 18
+const MONO_FONT = "14px ui-monospace, Menlo, Consolas, monospace"
 
 export type RenderMetrics = {
   width: number
@@ -22,33 +23,35 @@ export function renderMetrics(cols: number, rows: number): RenderMetrics {
 
 function fgColor(cell: IBufferCell): string {
   if (cell.isFgRGB()) return rgbHex(cell.getFgColor())
-  if (cell.isFgPalette()) {
-    const idx = cell.getFgColor()
-    if (idx < ANSI_PALETTE.length) return ANSI_PALETTE[idx] ?? TERMINAL_THEME.foreground
-    return TERMINAL_THEME.foreground
-  }
+  if (cell.isFgPalette()) return xterm256Color(cell.getFgColor())
   if (cell.isFgDefault()) return TERMINAL_THEME.foreground
   return TERMINAL_THEME.foreground
 }
 
 function bgColor(cell: IBufferCell): string {
   if (cell.isBgRGB()) return rgbHex(cell.getBgColor())
-  if (cell.isBgPalette()) {
-    const idx = cell.getBgColor()
-    if (idx < ANSI_PALETTE.length) return ANSI_PALETTE[idx] ?? TERMINAL_THEME.background
-    return TERMINAL_THEME.background
-  }
+  if (cell.isBgPalette()) return xterm256Color(cell.getBgColor())
   if (cell.isBgDefault()) return TERMINAL_THEME.background
   return TERMINAL_THEME.background
+}
+
+function cellColors(cell: IBufferCell): { fg: string; bg: string } {
+  let fg = fgColor(cell)
+  let bg = bgColor(cell)
+  if (cell.isInverse()) {
+    const swap = fg
+    fg = bg
+    bg = swap
+  }
+  return { fg, bg }
 }
 
 export function paintTerminalBuffer(
   ctx: CanvasRenderingContext2D,
   terminal: Terminal,
-  options?: { showCursor?: boolean; fontFamily?: string },
+  options?: { showCursor?: boolean },
 ): void {
   const showCursor = options?.showCursor ?? true
-  const font = `${options?.fontFamily ?? "ui-monospace, Menlo, Consolas, monospace"} 14px`
   const buf: IBuffer = terminal.buffer.active
   const rows = terminal.rows
   const cols = terminal.cols
@@ -56,7 +59,7 @@ export function paintTerminalBuffer(
 
   ctx.fillStyle = TERMINAL_THEME.background
   ctx.fillRect(0, 0, cols * CELL_W, rows * CELL_H)
-  ctx.font = font
+  ctx.font = MONO_FONT
   ctx.textBaseline = "top"
 
   for (let y = 0; y < rows; y += 1) {
@@ -67,9 +70,10 @@ export function paintTerminalBuffer(
       if (!cell || cell.getWidth() === 0) continue
       const chars = cell.getChars()
       if (!chars) continue
-      ctx.fillStyle = bgColor(cell)
+      const { fg, bg } = cellColors(cell)
+      ctx.fillStyle = bg
       ctx.fillRect(x * CELL_W, y * CELL_H, CELL_W * cell.getWidth(), CELL_H)
-      ctx.fillStyle = fgColor(cell)
+      ctx.fillStyle = fg
       ctx.fillText(chars, x * CELL_W + 1, y * CELL_H + 1)
     }
   }

@@ -65,4 +65,4 @@ const summary = {
 const outPath = path.join(appDir, "lockfile-age-audit.json")
 fs.writeFileSync(outPath, `${JSON.stringify(summary, null, 2)}\n`)
 console.log(JSON.stringify(summary, null, 2))
-if (!summary.allEligible) process.exit(1)
+if (!summary.allEligible || audit.status !== 0) process.exit(1)

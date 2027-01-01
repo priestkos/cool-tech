@@ -24,14 +24,29 @@ export const TERMINAL_THEME = {
   cursor: "#f5f543",
 } as const
 
-export function paletteColor(index: number): string {
-  if (index < 0 || index > 15) return TERMINAL_THEME.foreground
-  return ANSI_PALETTE[index] ?? TERMINAL_THEME.foreground
-}
-
 export function rgbHex(code: number): string {
   const r = (code >> 16) & 0xff
   const g = (code >> 8) & 0xff
   const b = code & 0xff
   return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`
+}
+
+/** xterm 256-color cube (indices 16–255). */
+export function xterm256Color(index: number): string {
+  if (index < 0) return TERMINAL_THEME.foreground
+  if (index < 16) return ANSI_PALETTE[index] ?? TERMINAL_THEME.foreground
+  if (index < 232) {
+    const i = index - 16
+    const ri = Math.floor(i / 36)
+    const gi = Math.floor((i % 36) / 6)
+    const bi = i % 6
+    const channel = (step: number) => {
+      if (step === 0) return 0
+      return 55 + step * 40
+    }
+    return rgbHex((channel(ri) << 16) | (channel(gi) << 8) | channel(bi))
+  }
+  if (index > 255) return TERMINAL_THEME.foreground
+  const gray = (index - 232) * 10 + 8
+  return rgbHex((gray << 16) | (gray << 8) | gray)
 }
