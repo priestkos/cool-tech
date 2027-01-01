@@ -399,11 +399,6 @@ const entries = [
     "Compare Hallmark sloplint results on sloppy versus cleaned landing fixtures across widths.",
   ],
   [
-    "kvt-terminal-lab",
-    "Developer & Security Tools",
-    "Play bundled ANSI through kvt WASM, benchmark vs xterm headless, inspect escape sequences offline.",
-  ],
-  [
     "losat-blast-lab",
     "Developer & Security Tools",
     "Run LOSAT WebAssembly BLAST searches on bundled FASTA pairs with graphic summary alignments.",

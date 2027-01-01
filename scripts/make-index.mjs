@@ -234,6 +234,12 @@ const NEVERDEPLOYED = [
   },
   {
     group: "excluded",
+    slug: "kvt-terminal-lab",
+    title: "kvt Terminal Lab",
+    reason: "Removed from Pages deployment by maintainer.",
+  },
+  {
+    group: "excluded",
     slug: "mirage-terminal-lab",
     title: "Mirage Terminal Lab",
     reason: "Removed from Pages deployment by maintainer.",
