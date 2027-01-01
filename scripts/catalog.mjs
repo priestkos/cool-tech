@@ -64,6 +64,11 @@ const entries = [
     "Fly a WebGPU Earth built from GPU Gaussian splats without trained models or tiles.",
   ],
   [
+    "neural-clouds-lab",
+    "3D, Shaders & WebGPU",
+    "Scrub a WebGL2 cumulus flight, compare direct vs neural scattering, and try sun-angle presets.",
+  ],
+  [
     "openbone-player-lab",
     "3D, Shaders & WebGPU",
     "Play OpenBone sample rigs with state machines, skins, speed buses, and canvas renderers.",
