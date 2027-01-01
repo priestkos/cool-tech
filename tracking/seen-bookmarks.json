@@ -1954,6 +1954,69 @@
         "license": "MIT",
         "note": "Vendored import-graph src/ only; WebGPU demo shell in cool-tech. npm lockfile age gate 2026-12-26T20:35:09Z per lockfile-age-audit.json (all eligible, bun audit clean). Demo slug living-materials-lab (apps/living-materials-lab); merged in PR #318 (bb0b642) on Dec 29, 2026."
       }
+    },
+    {
+      "id": "tahoe-ui-agent-board",
+      "title": "Tahoe UI Agent Board",
+      "url": "https://github.com/bravohenry/tahoeui",
+      "date": "2026-12-28",
+      "sourceRefs": [
+        "https://github.com/bravohenry/tahoeui",
+        "https://www.z1han.com/tahoeui",
+        "https://x.com/z1hanhuang/status/2136941203300212798"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "pin": "04f4508633bd43fc7047da271103ad752090348d",
+        "package": "tahoeui@0.1.4",
+        "committerUtc": "2026-12-28T03:49:31.378Z",
+        "cutoffUtc": "2026-12-29T03:49:31.378Z",
+        "note": "Full component set via tahoeui CLI; growth handoff is a local scripted board, not the online-only upstream template. Demo slug tahoe-ui-agent-board (apps/tahoe-ui-agent-board); merged in PR #320 (cd38e2e2) on Jan 1, 2027."
+      }
+    },
+    {
+      "id": "uispace",
+      "title": "uispace (MIT motion UI kit — components, maps, React & Web adapters)",
+      "url": "https://x.com/zernonia/status/2135390562991931826",
+      "date": "2026-12-27",
+      "sourceRefs": [
+        "https://github.com/zernonia/uispace",
+        "https://uispace.dev",
+        "https://www.npmjs.com/package/@uispace/core"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-packages",
+        "pinnedPackages": [
+          "@uispace/core@0.4.0",
+          "@uispace/react@0.4.0",
+          "@uispace/theme@0.4.0",
+          "@uispace/maps@0.4.0",
+          "@uispace/web@0.4.0"
+        ],
+        "releaseTag": "256bfc6b (Release v0.4.0)",
+        "publishedUtc": "2026-12-27",
+        "license": "MIT",
+        "note": "Registry React/Web adapters vendored from the same commit; demo locked to 0.4.0 per launch scope. Demo slug uispace-motion-lab (apps/uispace-motion-lab); merged in PR #321 (92df43b2) on Jan 1, 2027."
+      }
+    },
+    {
+      "id": "neural-clouds-lab",
+      "title": "Neural Clouds Lab",
+      "url": "https://github.com/kylemcdonald/neural-clouds",
+      "date": "2026-01-01",
+      "sourceRefs": [
+        "https://github.com/kylemcdonald/neural-clouds",
+        "https://kylemcdonald.github.io/neural-clouds/",
+        "https://x.com/kcimc/status/2137330981061488888"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "gitCommit": "d330d018ed3868fb9322812081cdd9762f62ee29",
+        "commitDate": "2026-12-27T23:32:45Z",
+        "license": "MIT",
+        "note": "Vendored WebGL flight renderer + v1.0.0 volume assets (flight subset). Static Vite app deployable on Cloudflare Pages. Demo slug neural-clouds-lab (apps/neural-clouds-lab); merged in PR #322 (65414f27) on Jan 1, 2027."
+      }
     }
   ],
   "skipped": [
