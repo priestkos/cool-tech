@@ -1,0 +1,11 @@
+{
+  "auditedAtUtc": "2027-01-01T12:45:31.493Z",
+  "cutoffUtc": "2026-12-29T12:45:21.218Z",
+  "note": "Packages must be published strictly before cutoff (now minus 72h). @kovalang/kvt-headless@6.0.1 is an intentional pin.",
+  "packageCount": 410,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "bunAuditExitCode": 0,
+  "bunAuditOutput": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 365 packages) [103.00ms]",
+  "ineligible": []
+}
