@@ -1,0 +1,25 @@
+{
+  "id": "uispace",
+  "title": "uispace (MIT motion UI kit — components, maps, React & Web adapters)",
+  "url": "https://x.com/zernonia/status/2135390562991931826",
+  "date": "2026-12-27",
+  "sourceRefs": [
+    "https://github.com/zernonia/uispace",
+    "https://uispace.dev",
+    "https://www.npmjs.com/package/@uispace/core"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-packages",
+    "pinnedPackages": [
+      "@uispace/core@0.4.0",
+      "@uispace/react@0.4.0",
+      "@uispace/theme@0.4.0",
+      "@uispace/maps@0.4.0",
+      "@uispace/web@0.4.0"
+    ],
+    "releaseTag": "256bfc6b (Release v0.4.0)",
+    "publishedUtc": "2026-12-27",
+    "license": "MIT",
+    "note": "Registry React/Web adapters vendored from the same commit; demo locked to 0.4.0 per launch scope."
+  }
+}

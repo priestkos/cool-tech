@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@uispace/theme/index.css";
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    background: var(--ui-background, #0b0c10);
+    color: var(--ui-foreground, #f4f4f5);
+  }
+
+  html[data-us] {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  html[data-force-reduced-motion="true"] [data-us],
+  html[data-force-reduced-motion="true"] [data-us] * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

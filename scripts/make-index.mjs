@@ -440,10 +440,14 @@ function escapeHtml(value) {
 
 const groupNeverDeployed = (kind) =>
   NEVERDEPLOYED.filter((item) => item.group === kind)
-    .map(
-      (item) =>
-        `    <dt><code>${escapeHtml(item.slug)}</code></dt>\n    <dd>${escapeHtml(item.reason)}</dd>`,
-    )
+    .map((item) => {
+      const { description } = catalogFor(item.slug)
+      const catalogNote =
+        description && !description.startsWith("Playground for ")
+          ? ` ${description}`
+          : ""
+      return `    <dt><code>${escapeHtml(item.slug)}</code></dt>\n    <dd>${escapeHtml(item.reason)}${escapeHtml(catalogNote)}</dd>`
+    })
     .join("\n")
 
 const published = built.length

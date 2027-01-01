@@ -279,6 +279,11 @@ const entries = [
     "Walk record-to-verify motion loop with presets, spec tables, copy CSS, and drift curves.",
   ],
   [
+    "uispace-motion-lab",
+    "UI Kits & Motion",
+    "Tune uispace 0.4.0 springs live; compare React and Web Component docks, tickers, rings, choropleth, and globe.",
+  ],
+  [
     "sakuga-vfx-lab",
     "UI Kits & Motion",
     "Gallery of Sakuga VFX web controls with global tuning, panel builder, katakana paint specimen.",
