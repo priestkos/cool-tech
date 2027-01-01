@@ -1,0 +1,20 @@
+{
+  "id": "kvt-terminal-lab",
+  "title": "kvt Terminal Lab (@kovalang/kvt-headless 6.0.1)",
+  "url": "https://github.com/kovalang-org/kvt",
+  "date": "2027-01-01",
+  "sourceRefs": [
+    "https://github.com/kovalang-org/kvt",
+    "https://kovalang.org",
+    "https://x.com/AaronCQL/status/2137907745923961328"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "packages": ["@kovalang/kvt-headless@6.0.1"],
+    "publishedUtc": {
+      "@kovalang/kvt-headless@6.0.1": "2026-12-29T12:30:32.360Z"
+    },
+    "note": "WASM npm bundle only; MIT + NOTICES retained. Benchmark uses @xterm/headless@5.5.0."
+  }
+}
