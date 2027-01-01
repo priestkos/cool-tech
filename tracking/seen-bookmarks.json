@@ -203,7 +203,7 @@
     },
     {
       "id": "screenshot-to-tokens",
-      "title": "Screenshot to Tokens (screenshot \u2192 three-tier design tokens, CSS rewrite, pixel+WCAG verify; fixture lab)",
+      "title": "Screenshot to Tokens (screenshot → three-tier design tokens, CSS rewrite, pixel+WCAG verify; fixture lab)",
       "url": "https://x.com/precogpunk/status/2117740495526834365",
       "date": "2026-11-06"
     },
@@ -1244,7 +1244,7 @@
         "gitHead": "594dfa8e17d134dcb60b31336041c0cd1e7bf61f",
         "commitDateUtc": "2026-12-07T14:27:07Z",
         "license": "MIT",
-        "assetNotes": "Stone texture Dark Rock \u2014 Poly Haven (CC0)",
+        "assetNotes": "Stone texture Dark Rock — Poly Haven (CC0)",
         "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Upstream stained-glass-game-vfx at 594dfa8. Static-hostable. Demo slug stained-glass-vfx-lab (apps/stained-glass-vfx-lab); merged in PR #189 (30548e7a)."
       }
     },
@@ -2016,6 +2016,28 @@
         "commitDate": "2026-12-27T23:32:45Z",
         "license": "MIT",
         "note": "Vendored WebGL flight renderer + v1.0.0 volume assets (flight subset). Static Vite app deployable on Cloudflare Pages. Demo slug neural-clouds-lab (apps/neural-clouds-lab); merged in PR #322 (65414f27) on Jan 1, 2027."
+      }
+    },
+    {
+      "id": "kvt-terminal-lab",
+      "title": "kvt Terminal Lab (@kovalang/kvt-headless 6.0.1)",
+      "url": "https://github.com/kovalang-org/kvt",
+      "date": "2027-01-01",
+      "sourceRefs": [
+        "https://github.com/kovalang-org/kvt",
+        "https://kovalang.org",
+        "https://x.com/AaronCQL/status/2137907745923961328"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "packages": [
+          "@kovalang/kvt-headless@6.0.1"
+        ],
+        "publishedUtc": {
+          "@kovalang/kvt-headless@6.0.1": "2026-12-29T12:30:32.360Z"
+        },
+        "note": "WASM npm bundle only; MIT + NOTICES retained. Benchmark uses @xterm/headless@5.5.0. Demo slug kvt-terminal-lab (apps/kvt-terminal-lab); merged in PR #324 (4ae628a6) on Jan 1, 2027."
       }
     }
   ],
