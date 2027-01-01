@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+:root {
+  --tahoeui-font-sans: ui-sans-serif, system-ui, sans-serif;
+}
