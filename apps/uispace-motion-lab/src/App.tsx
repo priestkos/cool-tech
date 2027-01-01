@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Motion } from "@uispace/react"
 import { useSpring } from "@uispace/react"
 import { Dock } from "@/components/uispace/dock"
@@ -16,7 +16,7 @@ import {
   worldLand,
 } from "@/data/maps-data"
 import { applySpringTuning, defaultSpring, type SpringTuning } from "@/lib/spring-tuning"
-import { registerUispaceWebComponents } from "@/lib/register-web-components"
+import { clearOwnProp, useWebComponentProps } from "@/lib/web-component-props"
 
 const dockItems: DockItem[] = [
   { id: "spring", label: "Spring", icon: "🌀", color: "#7c3aed" },
@@ -60,49 +60,83 @@ function SpringSlider({
   )
 }
 
+type UsDock = HTMLElement & { items: DockItem[] }
+type UsNumberTicker = HTMLElement & { value: number }
+type UsProgressRing = HTMLElement & { value: number }
+type UsChoropleth = HTMLElement & {
+  geo: typeof worldCountries
+  data: typeof lifeExpectancy
+  label: string
+}
+type UsMagnetic = HTMLElement & { strength: number }
+type UsGlobe = HTMLElement & {
+  geo: typeof worldLand
+  markers: typeof offices
+  arcs: typeof officeLinks
+  list: boolean
+}
+
 function WebDock({ items }: { items: DockItem[] }) {
-  const ref = useRef<HTMLElement & { items?: DockItem[] }>(null)
-  useEffect(() => {
-    if (ref.current) ref.current.items = items
-  }, [items])
+  const ref = useWebComponentProps<UsDock>(
+    "us-dock",
+    (el) => {
+      clearOwnProp(el, "items")
+      el.items = items
+    },
+    [items],
+  )
   return <us-dock ref={ref as never} />
 }
 
 function WebNumberTicker({ value }: { value: number }) {
-  const ref = useRef<HTMLElement & { value?: number }>(null)
-  useEffect(() => {
-    if (ref.current) ref.current.value = value
-  }, [value])
+  const ref = useWebComponentProps<UsNumberTicker>(
+    "us-number-ticker",
+    (el) => {
+      clearOwnProp(el, "value")
+      el.value = value
+    },
+    [value],
+  )
   return <us-number-ticker ref={ref as never} />
 }
 
 function WebProgressRing({ value }: { value: number }) {
-  const ref = useRef<HTMLElement & { value?: number }>(null)
-  useEffect(() => {
-    if (ref.current) ref.current.value = value
-  }, [value])
+  const ref = useWebComponentProps<UsProgressRing>(
+    "us-progress-ring",
+    (el) => {
+      clearOwnProp(el, "value")
+      el.value = value
+    },
+    [value],
+  )
   return <us-progress-ring ref={ref as never} />
 }
 
 function WebChoropleth() {
-  const ref = useRef<
-    HTMLElement & { geo?: typeof worldCountries; data?: typeof lifeExpectancy; label?: string }
-  >(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    el.geo = worldCountries
-    el.data = lifeExpectancy
-    el.label = "Life expectancy (years)"
-  }, [])
+  const ref = useWebComponentProps<UsChoropleth>(
+    "us-choropleth-map",
+    (el) => {
+      clearOwnProp(el, "geo")
+      clearOwnProp(el, "data")
+      clearOwnProp(el, "label")
+      el.geo = worldCountries
+      el.data = lifeExpectancy
+      el.label = "Life expectancy (years)"
+    },
+    [],
+  )
   return <us-choropleth-map ref={ref as never} class="map-panel" />
 }
 
 function WebMagnetic() {
-  const ref = useRef<HTMLElement & { strength?: number }>(null)
-  useEffect(() => {
-    if (ref.current) ref.current.strength = 0.35
-  }, [])
+  const ref = useWebComponentProps<UsMagnetic>(
+    "us-magnetic",
+    (el) => {
+      clearOwnProp(el, "strength")
+      el.strength = 0.35
+    },
+    [],
+  )
   return (
     <us-magnetic ref={ref as never}>
       <button
@@ -116,25 +150,19 @@ function WebMagnetic() {
 }
 
 function WebGlobe() {
-  const ref = useRef<
-    HTMLElement & {
-      geo?: typeof worldLand
-      markers?: typeof offices
-      arcs?: typeof officeLinks
-      list?: boolean
-    }
-  >(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const frame = requestAnimationFrame(() => {
+  const ref = useWebComponentProps<UsGlobe>(
+    "us-globe-map",
+    (el) => {
+      for (const key of ["geo", "markers", "arcs", "list"] as const) {
+        clearOwnProp(el, key)
+      }
       el.geo = worldLand
       el.markers = offices
       el.arcs = officeLinks
       el.list = true
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [])
+    },
+    [],
+  )
   return <us-globe-map ref={ref as never} class="map-panel" />
 }
 
@@ -144,10 +172,6 @@ export default function App() {
   const [tickerValue, setTickerValue] = useState(128_456)
   const [ringValue, setRingValue] = useState(62)
   const spring = useSpring(0, { response: 0.45, damping: 0.72 })
-
-  useEffect(() => {
-    registerUispaceWebComponents()
-  }, [])
 
   useEffect(() => {
     const root = document.documentElement
