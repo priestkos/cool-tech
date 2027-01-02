@@ -203,7 +203,7 @@
     },
     {
       "id": "screenshot-to-tokens",
-      "title": "Screenshot to Tokens (screenshot → three-tier design tokens, CSS rewrite, pixel+WCAG verify; fixture lab)",
+      "title": "Screenshot to Tokens (screenshot \u2192 three-tier design tokens, CSS rewrite, pixel+WCAG verify; fixture lab)",
       "url": "https://x.com/precogpunk/status/2117740495526834365",
       "date": "2026-11-06"
     },
@@ -1244,7 +1244,7 @@
         "gitHead": "594dfa8e17d134dcb60b31336041c0cd1e7bf61f",
         "commitDateUtc": "2026-12-07T14:27:07Z",
         "license": "MIT",
-        "assetNotes": "Stone texture Dark Rock — Poly Haven (CC0)",
+        "assetNotes": "Stone texture Dark Rock \u2014 Poly Haven (CC0)",
         "note": "Sai approved this on Dec 9, 2026, 12:46 PM IST (\"Build both: Splat Lite now, Stained Glass Dec 10\"). Upstream stained-glass-game-vfx at 594dfa8. Static-hostable. Demo slug stained-glass-vfx-lab (apps/stained-glass-vfx-lab); merged in PR #189 (30548e7a)."
       }
     },
@@ -1902,7 +1902,7 @@
     },
     {
       "id": "export2-pipeline-lab",
-      "title": "Export² Pipeline Lab",
+      "title": "Export\u00b2 Pipeline Lab",
       "url": "https://github.com/wrong-nebula/export2",
       "date": "2026-12-24",
       "sourceRefs": [
@@ -1977,7 +1977,7 @@
     },
     {
       "id": "uispace",
-      "title": "uispace (MIT motion UI kit — components, maps, React & Web adapters)",
+      "title": "uispace (MIT motion UI kit \u2014 components, maps, React & Web adapters)",
       "url": "https://x.com/zernonia/status/2135390562991931826",
       "date": "2026-12-27",
       "sourceRefs": [
@@ -2038,6 +2038,26 @@
           "@kovalang/kvt-headless@6.0.1": "2026-12-29T12:30:32.360Z"
         },
         "note": "WASM npm bundle only; MIT + NOTICES retained. Benchmark uses @xterm/headless@5.5.0. Demo slug kvt-terminal-lab (apps/kvt-terminal-lab); merged in PR #324 (4ae628a6) on Jan 1, 2027."
+      }
+    },
+    {
+      "id": "bones-scene-lab",
+      "title": "Bones Scene Lab (bones-games-engine v0.10.0)",
+      "url": "https://github.com/spacemandev-git/bones-games-engine",
+      "date": "2027-01-02",
+      "sourceRefs": [
+        "https://github.com/spacemandev-git/bones-games-engine",
+        "https://bloodandbones.dev",
+        "https://github.com/spacemandev-git/bones-games-engine/releases/tag/v0.10.0",
+        "https://x.com/spacemandev/status/2137288973651255436"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "version": "v0.10.0",
+        "published": "2026-12-30T00:35:44Z",
+        "gitCommit": "ee1648b944e248919d52c6f1dd9a33c84d07ef74",
+        "note": "Blood-built browser bundles vendored under public/scenes/ (import graph only). Lab chrome uses npm deps audited in lockfile-age-audit.json. Demo slug bones-scene-lab (apps/bones-scene-lab); merged in PR #327 (b6c9d96a) on Jan 2, 2027."
       }
     }
   ],
