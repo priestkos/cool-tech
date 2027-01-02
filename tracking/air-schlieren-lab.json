@@ -1,0 +1,19 @@
+{
+  "id": "air-schlieren-lab",
+  "title": "Air Schlieren Lab (real Air WebGPU dot tracking)",
+  "url": "https://github.com/CyrisXD/Air",
+  "date": "2027-01-02",
+  "sourceRefs": [
+    "https://github.com/CyrisXD/Air",
+    "https://air.sudolabs.nz",
+    "https://x.com/sudo_overflow/status/2138150049863307558"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "pinnedCommit": "ebbaf58492e1415486a7099f2a957d4de485ba9c",
+    "pinnedCommitCommitterUtc": "2026-12-30T05:31:38Z",
+    "cutoffUtc": "2026-12-30T05:35:00.000Z",
+    "note": "Vendored gpu.js only; render/simulation ported from air.js at same commit."
+  }
+}
