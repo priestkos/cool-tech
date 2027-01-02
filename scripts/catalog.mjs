@@ -99,6 +99,11 @@ const entries = [
     "Render live HTML into WebGPU 3D text with ultra-text presets and stress readouts.",
   ],
   [
+    "ufo-lenses-lab",
+    "3D, Shaders & WebGPU",
+    "Compare ufo-lenses vintage bokeh to disk blur with six lens picks, sliders, and click-to-focus.",
+  ],
+  [
     "alembic-ornament-studio",
     "Visual VFX & Generative Art",
     "Pick seeded woodcut SVG frames and ornaments, preview on cards, export PNG or SVG.",
