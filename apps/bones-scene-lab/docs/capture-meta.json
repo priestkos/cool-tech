@@ -1,9 +1,9 @@
 {
   "renderer": "WebGL2 / software (google swiftshader)",
-  "luminance": 170.0559378878522,
+  "luminance": 163.8590085040254,
   "desktopShot": "/opt/cursor/artifacts/bones-scene-lab-demo.png",
   "video": "/opt/cursor/artifacts/bones-scene-lab-walkthrough.webm",
-  "capturedAt": "2027-01-02T03:19:18.286Z",
+  "capturedAt": "2027-01-02T03:40:06.078Z",
   "chromeArgs": [
     "--enable-unsafe-webgpu",
     "--ignore-gpu-blocklist",

@@ -21,10 +21,7 @@ export async function waitForBonesSceneReady(
         | null
       const bones = win?.bones
       const splash = doc?.getElementById('w')
-      const splashGone =
-        !splash ||
-        !splash.isConnected ||
-        Number.parseFloat(win?.getComputedStyle(splash).opacity ?? '1') < 0.05
+      const splashGone = !splash || !splash.isConnected
       const frames = bones?.frames ?? 0
       let fpsHint = 0
       try {

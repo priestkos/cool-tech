@@ -3,6 +3,21 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import { waitForBonesSceneReady } from './bones-scene-ready.ts'
+
+async function assertSceneRendered(page: import('playwright').Page) {
+  const st = await page.evaluate(() => {
+    const doc = document.querySelector('iframe')?.contentDocument
+    const win = document.querySelector('iframe')?.contentWindow as
+      | (Window & { bones?: { frames?: number } })
+      | null
+    return {
+      splash: Boolean(doc?.getElementById('w')),
+      frames: win?.bones?.frames ?? 0,
+    }
+  })
+  if (st.splash) throw new Error('splash #w still mounted before screenshot')
+  if (st.frames < 30) throw new Error(`too few frames before screenshot (${st.frames})`)
+}
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
 
 const PORT = process.env.BONES_LAB_PORT ?? '5322'
@@ -67,22 +82,31 @@ try {
   await page.getByRole('button', { name: /Apply recipe/i }).click()
   await waitForBonesSceneReady(page)
 
+  await page.waitForTimeout(8000)
+  await page
+    .locator('text=/[1-9]\\d*\\.\\d+ FPS|[1-9]\\d* frames/')
+    .first()
+    .waitFor({ timeout: 240_000 })
+
+  const desktopShot = path.join(artifacts, 'bones-scene-lab-demo.png')
+  await assertSceneRendered(page)
+  await page.screenshot({ path: desktopShot, animations: 'disabled' })
+  const lum = meanLuminance(desktopShot)
+  if (lum < 6) throw new Error(`capture too dark: ${lum}`)
+  const splashPixels = spawnSync(
+    process.execPath,
+    [path.join(import.meta.dir, 'png-splash-heuristic.mjs'), desktopShot],
+    { encoding: 'utf8' },
+  )
+  if (splashPixels.status === 0 && Number.parseFloat(splashPixels.stdout) > 0.12) {
+    throw new Error(`capture still looks like BONES splash (score ${splashPixels.stdout.trim()})`)
+  }
+
   const seedInput = page.locator('input[type="number"]')
   await seedInput.fill('42')
   await page.getByRole('button', { name: 'Reload' }).click()
   await waitForBonesSceneReady(page)
-  await page.waitForTimeout(4000)
-
-  await page
-    .locator('text=/[1-9]\\d*\\.\\d+ FPS|[1-9]\\d* frames/')
-    .first()
-    .waitFor({ timeout: 120_000 })
-    .catch(() => undefined)
-
-  const desktopShot = path.join(artifacts, 'bones-scene-lab-demo.png')
-  await page.screenshot({ path: desktopShot, animations: 'disabled' })
-  const lum = meanLuminance(desktopShot)
-  if (lum < 6) throw new Error(`capture too dark: ${lum}`)
+  await page.waitForTimeout(5000)
 
   await page.getByRole('button', { name: 'Terrain' }).click()
   await waitForBonesSceneReady(page)
