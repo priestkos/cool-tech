@@ -1,0 +1,139 @@
+import fs, { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { chromium } from 'playwright'
+import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
+
+const PORT = process.env.BONES_LAB_PORT ?? '5322'
+const base = `http://127.0.0.1:${PORT}/`
+const docsDir = path.join(import.meta.dir, '..', 'docs')
+const artifacts = '/opt/cursor/artifacts'
+mkdirSync(docsDir, { recursive: true })
+mkdirSync(artifacts, { recursive: true })
+
+function meanLuminance(file: string): number {
+  const script = path.join(import.meta.dir, 'png-mean-luminance.mjs')
+  const r = spawnSync(process.execPath, [script, file], { encoding: 'utf8' })
+  if (r.status !== 0) throw new Error(r.stderr || 'luminance failed')
+  return Number.parseFloat(r.stdout.trim())
+}
+
+async function waitForOk(url: string) {
+  for (let i = 0; i < 90; i++) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {
+      /* retry */
+    }
+    await Bun.sleep(300)
+  }
+  throw new Error(`timeout waiting for ${url}`)
+}
+
+async function waitForBones(page: import('playwright').Page) {
+  const deadline = Date.now() + 360_000
+  while (Date.now() < deadline) {
+    const st = await page.evaluate(() => {
+      const win = document.querySelector('iframe')?.contentWindow as
+        | (Window & { bones?: { frames?: number } })
+        | undefined
+      return { frames: win?.bones?.frames ?? 0 }
+    })
+    if (st.frames > 10) return
+    await Bun.sleep(4000)
+  }
+  throw new Error('Bones did not reach playable frames')
+}
+
+const cwd = `${import.meta.dir}/..`
+if (!process.env.BONES_SKIP_BUILD) {
+  spawnSync('bun', ['run', 'build'], { cwd, stdio: 'inherit' })
+}
+const vite = Bun.spawn(
+  ['bun', 'run', 'vite', 'preview', '--port', PORT, '--host', '127.0.0.1', '--strictPort'],
+  { cwd, stdout: 'ignore', stderr: 'inherit' },
+)
+
+let renderer = 'WebGPU (ANGLE GL software path)'
+try {
+  await waitForOk(base)
+  const browser = await chromium.launch({
+    executablePath: chromiumExecutable,
+    headless: true,
+    args: softwareGpuChromiumArgs(),
+  })
+  const videoScratch = fs.mkdtempSync(path.join(import.meta.dir, '..', '.tmp-video-'))
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    recordVideo: { dir: videoScratch, size: { width: 1440, height: 900 } },
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(300_000)
+  await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+  await page.locator('iframe').waitFor({ timeout: 60_000 })
+  await waitForBones(page)
+  await page.waitForTimeout(4000)
+
+  await page.getByRole('button', { name: 'Town' }).click()
+  await waitForBones(page)
+  await page.waitForTimeout(3000)
+
+  const draft = page.locator('#recipe')
+  await draft.fill('snowy alpine hamlet with a steeple')
+  await page.getByRole('button', { name: /Apply recipe/i }).click()
+  await waitForBones(page)
+
+  const seedInput = page.locator('input[type="number"]')
+  await seedInput.fill('42')
+  await page.getByRole('button', { name: 'Reload' }).click()
+  await waitForBones(page)
+
+  await page.getByRole('button', { name: 'Foliage' }).click()
+  await waitForBones(page)
+  await page.waitForTimeout(3000)
+
+  const desktopShot = path.join(artifacts, 'bones-scene-lab-demo.png')
+  await page.screenshot({ path: desktopShot, animations: 'disabled' })
+  const lum = meanLuminance(desktopShot)
+  if (lum < 6) throw new Error(`capture too dark: ${lum}`)
+
+  const badge = await page.locator('text=/WebGPU|WebGL2|software/i').first().textContent()
+  if (badge?.trim()) renderer = badge.trim()
+
+  const rawVideoPath = await page.video()?.path()
+  await page.close()
+  await context.close()
+  await browser.close()
+
+  const dest = path.join(artifacts, 'bones-scene-lab-walkthrough.webm')
+  const scratchWebm = fs
+    .readdirSync(videoScratch)
+    .find((name) => name.endsWith('.webm'))
+  const raw =
+    rawVideoPath && fs.existsSync(rawVideoPath)
+      ? rawVideoPath
+      : scratchWebm
+        ? path.join(videoScratch, scratchWebm)
+        : undefined
+  if (!raw || !fs.existsSync(raw)) {
+    throw new Error('No walkthrough webm was recorded')
+  }
+  const payload = fs.readFileSync(raw)
+  fs.writeFileSync(dest, payload)
+  const bytes = fs.statSync(dest).size
+  if (bytes < 10_000) throw new Error(`walkthrough webm too small: ${bytes}`)
+  fs.rmSync(videoScratch, { recursive: true, force: true })
+
+  const meta = {
+    renderer,
+    luminance: lum,
+    desktopShot,
+    video: dest,
+    capturedAt: new Date().toISOString(),
+    chromeArgs: softwareGpuChromiumArgs(),
+  }
+  await Bun.write(path.join(docsDir, 'capture-meta.json'), JSON.stringify(meta, null, 2))
+  console.log(JSON.stringify(meta, null, 2))
+} finally {
+  vite.kill()
+}

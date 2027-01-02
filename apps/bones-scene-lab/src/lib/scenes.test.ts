@@ -1,0 +1,46 @@
+import { describe, expect, test } from 'bun:test'
+import { bonesSceneFrameUrl } from './bones-frame-url'
+import { LAB_SCENES, sceneById } from './scenes'
+
+describe('scene registry', () => {
+  test('has five showcase scenes', () => {
+    expect(LAB_SCENES.map((s) => s.id)).toEqual(['meadow', 'town', 'terrain', 'foliage', 'sky'])
+  })
+
+  test('foliage and terrain share terrain_demo wasm', () => {
+    expect(sceneById('terrain').bundle).toBe('terrain_demo')
+    expect(sceneById('foliage').bundle).toBe('terrain_demo')
+    expect(sceneById('foliage').extraEnv?.PLANTS).toBe('1')
+  })
+})
+
+describe('bonesSceneFrameUrl', () => {
+  test('encodes RECIPE for town', () => {
+    const url = new URL(
+      bonesSceneFrameUrl(sceneById('town'), {
+        seed: 7,
+        recipeText: 'alpine inn',
+        reloadKey: 1,
+        pageHref: 'http://localhost:5173/apps/bones-scene-lab/',
+      }),
+      'http://localhost:5173/apps/bones-scene-lab/',
+    )
+    expect(url.pathname).toContain('town_demo/index.html')
+    expect(url.searchParams.get('SEED')).toBe('7')
+    expect(url.searchParams.get('RECIPE')).toBe('alpine inn')
+    expect(url.searchParams.get('BONES_PROFILE')).toBe('1')
+  })
+
+  test('uses LAND for terrain words', () => {
+    const url = new URL(
+      bonesSceneFrameUrl(sceneById('terrain'), {
+        seed: 2,
+        recipeText: 'icy fjord',
+        reloadKey: 2,
+        pageHref: 'https://example.test/lab/',
+      }),
+      'https://example.test/lab/',
+    )
+    expect(url.searchParams.get('LAND')).toBe('icy fjord')
+  })
+})
