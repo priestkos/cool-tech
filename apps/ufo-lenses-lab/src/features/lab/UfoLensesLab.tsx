@@ -17,6 +17,8 @@ import { defaultFocusForSubject } from "./scene-layout"
 
 const DEFAULT_LENS: LensKey = "zuiko"
 const DEFAULT_FOCUS = defaultFocusForSubject("cube")
+const SLIDER_FOCUS_MIN = 0.35
+const SLIDER_FOCUS_MAX = 1.05
 
 function sliderScalar(next: number | readonly number[], fallback: number): number {
   if (typeof next === "number" && Number.isFinite(next)) return next
@@ -31,6 +33,12 @@ export function UfoLensesLab() {
   const [compareAt, setCompareAt] = useState(0.5)
   const [pickedSubject, setPickedSubject] = useState<string | null>("cube")
   const [canvasReady, setCanvasReady] = useState(false)
+  const [focusSliderMin, setFocusSliderMin] = useState(() =>
+    Math.min(SLIDER_FOCUS_MIN, DEFAULT_FOCUS - 0.02),
+  )
+  const [focusSliderMax, setFocusSliderMax] = useState(() =>
+    Math.max(SLIDER_FOCUS_MAX, DEFAULT_FOCUS + 0.02),
+  )
 
   useEffect(() => {
     document.body.dataset.ready = canvasReady ? "true" : "false"
@@ -46,6 +54,8 @@ export function UfoLensesLab() {
   const onFocusPick = useCallback((metres: number, subjectId: string) => {
     setFocus(metres)
     setPickedSubject(subjectId)
+    setFocusSliderMin((prev) => Math.min(prev, metres))
+    setFocusSliderMax((prev) => Math.max(prev, metres))
   }, [])
 
   const lens = LENS_BY_KEY[lensKey]
@@ -105,6 +115,8 @@ export function UfoLensesLab() {
               fNumber={fNumber}
               compareAt={compareAt}
               wideOpen={wideOpen}
+              focusMin={focusSliderMin}
+              focusMax={focusSliderMax}
               onFocus={(value) => {
                 setFocus(value)
                 setPickedSubject(null)
@@ -131,6 +143,8 @@ function MotionFields({
   fNumber,
   compareAt,
   wideOpen,
+  focusMin,
+  focusMax,
   onFocus,
   onFNumber,
   onCompareAt,
@@ -139,6 +153,8 @@ function MotionFields({
   fNumber: number
   compareAt: number
   wideOpen: number
+  focusMin: number
+  focusMax: number
   onFocus: (v: number) => void
   onFNumber: (v: number) => void
   onCompareAt: (v: number) => void
@@ -152,10 +168,10 @@ function MotionFields({
             </div>
             <Slider
               id="focus-slider"
-              min={0.35}
-              max={1.05}
+              min={focusMin}
+              max={focusMax}
               step={0.005}
-              value={[focus]}
+              value={[Math.min(focusMax, Math.max(focusMin, focus))]}
               onValueChange={(value) => onFocus(sliderScalar(value, focus))}
             />
           </div>
