@@ -131,7 +131,9 @@ export default function App() {
             <Badge variant="secondary">{scene.bundle}</Badge>
             {perf ? (
               <>
-                <Badge variant="outline">{perf.rendererLabel}</Badge>
+                <Badge variant="outline" data-testid="bones-renderer-badge">
+                  {perf.rendererLabel}
+                </Badge>
                 <span className="text-muted-foreground">
                   {perf.fps > 0
                     ? `${perf.fps.toFixed(1)} FPS · frame ${perf.frameMs.toFixed(1)} ms`

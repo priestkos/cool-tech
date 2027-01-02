@@ -5,13 +5,22 @@ const RECIPE_KEYS = new Set(['SEED', 'LAND', 'RECIPE', 'PLANTS', 'WOODS', 'VIEW'
 /** Build a same-origin URL for a Blood browser build under public/scenes/. */
 export function bonesSceneFrameUrl(
   scene: LabScene,
-  opts: { seed: number; recipeText: string; reloadKey: number; pageHref?: string },
+  opts: {
+    seed: number
+    recipeText: string
+    reloadKey: number
+    pageHref?: string
+    /** Headless CI only — do not set for normal visitors */
+    forceSoftwareGpu?: boolean
+  },
 ): string {
   const q = new URLSearchParams()
   q.set('SEED', String(Math.max(0, Math.floor(opts.seed))))
   q.set('BONES_PROFILE', '1')
-  q.set('BONES_WORKER', '0')
-  q.set('gpu', 'software')
+  if (opts.forceSoftwareGpu) {
+    q.set('BONES_WORKER', '0')
+    q.set('gpu', 'software')
+  }
   if (scene.extraEnv) {
     for (const [k, v] of Object.entries(scene.extraEnv)) q.set(k, v)
   }

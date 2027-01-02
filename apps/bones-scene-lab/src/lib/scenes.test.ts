@@ -29,6 +29,21 @@ describe('bonesSceneFrameUrl', () => {
     expect(url.searchParams.get('SEED')).toBe('7')
     expect(url.searchParams.get('RECIPE')).toBeNull()
     expect(url.searchParams.get('BONES_PROFILE')).toBe('1')
+    expect(url.searchParams.get('BONES_WORKER')).toBeNull()
+    expect(url.searchParams.get('gpu')).toBeNull()
+  })
+
+  test('CI mode adds software GPU flags', () => {
+    const url = new URL(
+      bonesSceneFrameUrl(sceneById('meadow'), {
+        seed: 1,
+        recipeText: '',
+        reloadKey: 0,
+        pageHref: 'http://localhost/',
+        forceSoftwareGpu: true,
+      }),
+      'http://localhost/',
+    )
     expect(url.searchParams.get('BONES_WORKER')).toBe('0')
     expect(url.searchParams.get('gpu')).toBe('software')
   })

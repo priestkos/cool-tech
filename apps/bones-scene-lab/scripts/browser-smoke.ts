@@ -4,9 +4,10 @@ import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
 import { waitForBonesSceneReady } from './bones-scene-ready.ts'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
+import { LAB_SOFTWARE_GPU_QUERY } from '../src/lib/lab-software-gpu.ts'
 
 const PORT = process.env.BONES_LAB_PORT ?? '5321'
-const base = `http://127.0.0.1:${PORT}/`
+const base = `http://127.0.0.1:${PORT}/?${LAB_SOFTWARE_GPU_QUERY}`
 const origin = new URL(base).origin
 const artifacts = '/opt/cursor/artifacts'
 mkdirSync(artifacts, { recursive: true })

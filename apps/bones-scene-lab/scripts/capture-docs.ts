@@ -23,9 +23,10 @@ async function assertSceneRendered(page: import('playwright').Page) {
   throw new Error('scene not ready for screenshot (splash or low frame count)')
 }
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
+import { LAB_SOFTWARE_GPU_QUERY } from '../src/lib/lab-software-gpu.ts'
 
 const PORT = process.env.BONES_LAB_PORT ?? '5322'
-const base = `http://127.0.0.1:${PORT}/`
+const base = `http://127.0.0.1:${PORT}/?${LAB_SOFTWARE_GPU_QUERY}`
 const docsDir = path.join(import.meta.dir, '..', 'docs')
 const artifacts = '/opt/cursor/artifacts'
 mkdirSync(docsDir, { recursive: true })
@@ -116,8 +117,7 @@ try {
   await page.waitForTimeout(2500)
 
   const badge = await page
-    .locator('text=/WebGPU|WebGL2|software|Bones/i')
-    .first()
+    .getByTestId('bones-renderer-badge')
     .textContent({ timeout: 15_000 })
     .catch(() => null)
   if (badge?.trim()) renderer = badge.trim()
