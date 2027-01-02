@@ -43,8 +43,13 @@ function rendererFromAdapter(adapter: string): string {
     : `WebGPU (${adapter})`
 }
 
+export type PerfPollState = { frames: number; at: number }
+
 /** Read perf snapshot from an iframe running Bones host.js (same-origin). */
-export function sampleBonesPerf(win: Window | null): PerfSample | null {
+export function sampleBonesPerf(
+  win: Window | null,
+  poll?: PerfPollState,
+): PerfSample | null {
   if (!win) return null
   const bones = (win as unknown as { bones?: BonesHost }).bones
   if (!bones) return null
@@ -94,6 +99,23 @@ export function sampleBonesPerf(win: Window | null): PerfSample | null {
   }
 
   gpuMs = gpuSamples.length ? mean(gpuSamples) : null
+
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  if (frameCount != null && poll && frameCount > poll.frames && poll.at > 0) {
+    const dt = now - poll.at
+    const df = frameCount - poll.frames
+    if (dt > 250 && df > 0) {
+      const derivedFps = (df / dt) * 1000
+      if (derivedFps > 0 && derivedFps < 240) {
+        fps = derivedFps
+        frameMs = dt / df
+      }
+    }
+  }
+  if (poll && frameCount != null) {
+    poll.frames = frameCount
+    poll.at = now
+  }
 
   return { fps, frameMs, gpuMs, rendererLabel, frameCount }
 }

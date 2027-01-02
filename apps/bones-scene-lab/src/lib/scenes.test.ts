@@ -29,6 +29,8 @@ describe('bonesSceneFrameUrl', () => {
     expect(url.searchParams.get('SEED')).toBe('7')
     expect(url.searchParams.get('RECIPE')).toBe('alpine inn')
     expect(url.searchParams.get('BONES_PROFILE')).toBe('1')
+    expect(url.searchParams.get('BONES_WORKER')).toBe('0')
+    expect(url.searchParams.get('gpu')).toBe('software')
   })
 
   test('uses LAND for terrain words', () => {

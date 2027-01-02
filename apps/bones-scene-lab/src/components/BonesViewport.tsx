@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { bonesSceneFrameUrl } from '@/lib/bones-frame-url'
-import { sampleBonesPerf, type PerfSample } from '@/lib/perf-sample'
+import { sampleBonesPerf, type PerfPollState, type PerfSample } from '@/lib/perf-sample'
 import type { LabScene } from '@/lib/scenes'
 
 type Props = {
@@ -13,16 +13,18 @@ type Props = {
 
 export function BonesViewport({ scene, seed, recipeText, reloadKey, onPerf }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const perfPoll = useRef<PerfPollState>({ frames: 0, at: 0 })
   const [frameUrl, setFrameUrl] = useState('')
 
   useEffect(() => {
+    perfPoll.current = { frames: 0, at: 0 }
     setFrameUrl(bonesSceneFrameUrl(scene, { seed, recipeText, reloadKey }))
   }, [scene, seed, recipeText, reloadKey])
 
   useEffect(() => {
     const id = window.setInterval(() => {
       const win = iframeRef.current?.contentWindow ?? null
-      onPerf(sampleBonesPerf(win))
+      onPerf(sampleBonesPerf(win, perfPoll.current))
     }, 400)
     return () => window.clearInterval(id)
   }, [frameUrl, onPerf])

@@ -10,6 +10,8 @@ export function bonesSceneFrameUrl(
   const q = new URLSearchParams()
   q.set('SEED', String(Math.max(0, Math.floor(opts.seed))))
   q.set('BONES_PROFILE', '1')
+  q.set('BONES_WORKER', '0')
+  q.set('gpu', 'software')
   if (scene.extraEnv) {
     for (const [k, v] of Object.entries(scene.extraEnv)) q.set(k, v)
   }

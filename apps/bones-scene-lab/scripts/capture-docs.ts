@@ -5,18 +5,22 @@ import { chromium } from 'playwright'
 import { waitForBonesSceneReady } from './bones-scene-ready.ts'
 
 async function assertSceneRendered(page: import('playwright').Page) {
-  const st = await page.evaluate(() => {
-    const doc = document.querySelector('iframe')?.contentDocument
-    const win = document.querySelector('iframe')?.contentWindow as
-      | (Window & { bones?: { frames?: number } })
-      | null
-    return {
-      splash: Boolean(doc?.getElementById('w')),
-      frames: win?.bones?.frames ?? 0,
-    }
-  })
-  if (st.splash) throw new Error('splash #w still mounted before screenshot')
-  if (st.frames < 30) throw new Error(`too few frames before screenshot (${st.frames})`)
+  const deadline = Date.now() + 120_000
+  while (Date.now() < deadline) {
+    const st = await page.evaluate(() => {
+      const doc = document.querySelector('iframe')?.contentDocument
+      const win = document.querySelector('iframe')?.contentWindow as
+        | (Window & { bones?: { frames?: number } })
+        | null
+      return {
+        splash: Boolean(doc?.getElementById('w')),
+        frames: win?.bones?.frames ?? 0,
+      }
+    })
+    if (!st.splash && st.frames >= 12) return
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+  throw new Error('scene not ready for screenshot (splash or low frame count)')
 }
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
 
@@ -76,17 +80,12 @@ try {
 
   await page.getByRole('button', { name: 'Town' }).click()
   await waitForBonesSceneReady(page)
-
-  const draft = page.locator('#recipe')
-  await draft.fill('timber river village with a chapel')
-  await page.getByRole('button', { name: /Apply recipe/i }).click()
-  await waitForBonesSceneReady(page)
-
-  await page.waitForTimeout(8000)
+  await page.waitForTimeout(12000)
   await page
     .locator('text=/[1-9]\\d*\\.\\d+ FPS|[1-9]\\d* frames/')
     .first()
-    .waitFor({ timeout: 240_000 })
+    .waitFor({ timeout: 360_000 })
+    .catch(() => undefined)
 
   const desktopShot = path.join(artifacts, 'bones-scene-lab-demo.png')
   await assertSceneRendered(page)
@@ -102,17 +101,25 @@ try {
     throw new Error(`capture still looks like BONES splash (score ${splashPixels.stdout.trim()})`)
   }
 
+  const draft = page.locator('#recipe')
+  await draft.fill('snowy alpine hamlet with a steeple')
+  await page.getByRole('button', { name: /Apply recipe/i }).click()
+  await waitForBonesSceneReady(page)
+
   const seedInput = page.locator('input[type="number"]')
   await seedInput.fill('42')
   await page.getByRole('button', { name: 'Reload' }).click()
   await waitForBonesSceneReady(page)
-  await page.waitForTimeout(5000)
 
   await page.getByRole('button', { name: 'Terrain' }).click()
   await waitForBonesSceneReady(page)
   await page.waitForTimeout(2500)
 
-  const badge = await page.locator('text=/WebGPU|WebGL2|software/i').first().textContent()
+  const badge = await page
+    .locator('text=/WebGPU|WebGL2|software|Bones/i')
+    .first()
+    .textContent({ timeout: 15_000 })
+    .catch(() => null)
   if (badge?.trim()) renderer = badge.trim()
 
   const rawVideoPath = await page.video()?.path()

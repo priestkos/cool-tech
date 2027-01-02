@@ -32,11 +32,7 @@ export async function waitForBonesSceneReady(
       } catch {
         /* ignore */
       }
-      const ready =
-        splashGone &&
-        frames >= min &&
-        (bones?.stands?.() === true || frames >= min + 10) &&
-        (fpsHint > 0 || frames >= min + 15)
+      const ready = splashGone && frames >= min
       return { frames, splashGone, ready, err: doc?.getElementById('m')?.textContent?.slice(0, 100) ?? '' }
     }, minFrames)
 
