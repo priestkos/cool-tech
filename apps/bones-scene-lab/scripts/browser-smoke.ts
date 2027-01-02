@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
+import { waitForBonesSceneReady } from './bones-scene-ready.ts'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
 
 const PORT = process.env.BONES_LAB_PORT ?? '5321'
@@ -29,25 +30,6 @@ async function waitForOk(url: string) {
   throw new Error(`timeout waiting for ${url}`)
 }
 
-async function waitForBonesFrame(page: import('playwright').Page) {
-  const deadline = Date.now() + 360_000
-  while (Date.now() < deadline) {
-    const st = await page.evaluate(() => {
-      const win = document.querySelector('iframe')?.contentWindow as
-        | (Window & { bones?: { frames?: number } })
-        | undefined
-      const err = win?.document?.getElementById('m')?.textContent ?? ''
-      return { frames: win?.bones?.frames ?? 0, err: err.slice(0, 120) }
-    })
-    if (st.frames > 10 && !st.err) return
-    if (st.err && /could not be loaded|GPU was reset|no graphics/i.test(st.err)) {
-      throw new Error(`Bones failed to start: ${st.err}`)
-    }
-    await Bun.sleep(4000)
-  }
-  throw new Error('Timed out waiting for Bones frames (>10)')
-}
-
 async function smoke(name: string, width: number, height: number) {
   const browser = await chromium.launch({
     executablePath: chromiumExecutable,
@@ -71,8 +53,8 @@ async function smoke(name: string, width: number, height: number) {
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 180_000 })
   await page.locator('iframe').waitFor({ timeout: 60_000 })
   await page.getByTestId('bones-lab-shell').waitFor({ timeout: 60_000 })
-  await waitForBonesFrame(page)
-  await page.waitForTimeout(3000)
+  await waitForBonesSceneReady(page)
+  await page.waitForTimeout(2000)
 
   const shot = path.join(artifacts, `bones-scene-lab-smoke-${name}.png`)
   await page.screenshot({ path: shot, timeout: 90_000, animations: 'disabled' })

@@ -1,10 +1,9 @@
 {
   "renderer": "WebGL2 / software (google swiftshader)",
-  "luminance": 163.51038212661882,
+  "luminance": 170.0559378878522,
   "desktopShot": "/opt/cursor/artifacts/bones-scene-lab-demo.png",
   "video": "/opt/cursor/artifacts/bones-scene-lab-walkthrough.webm",
-  "videoNote": "PR walkthrough trimmed with ffmpeg (-ss 420 -t 50) from full Playwright capture; full raw recording is not committed.",
-  "capturedAt": "2027-01-02T02:45:37.727Z",
+  "capturedAt": "2027-01-02T03:19:18.286Z",
   "chromeArgs": [
     "--enable-unsafe-webgpu",
     "--ignore-gpu-blocklist",

@@ -2,6 +2,7 @@ import fs, { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
+import { waitForBonesSceneReady } from './bones-scene-ready.ts'
 import { chromiumExecutable, softwareGpuChromiumArgs } from './software-chromium-args.ts'
 
 const PORT = process.env.BONES_LAB_PORT ?? '5322'
@@ -30,21 +31,6 @@ async function waitForOk(url: string) {
   throw new Error(`timeout waiting for ${url}`)
 }
 
-async function waitForBones(page: import('playwright').Page) {
-  const deadline = Date.now() + 360_000
-  while (Date.now() < deadline) {
-    const st = await page.evaluate(() => {
-      const win = document.querySelector('iframe')?.contentWindow as
-        | (Window & { bones?: { frames?: number } })
-        | undefined
-      return { frames: win?.bones?.frames ?? 0 }
-    })
-    if (st.frames > 10) return
-    await Bun.sleep(4000)
-  }
-  throw new Error('Bones did not reach playable frames')
-}
-
 const cwd = `${import.meta.dir}/..`
 if (!process.env.BONES_SKIP_BUILD) {
   spawnSync('bun', ['run', 'build'], { cwd, stdio: 'inherit' })
@@ -71,31 +57,36 @@ try {
   page.setDefaultTimeout(300_000)
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 180_000 })
   await page.locator('iframe').waitFor({ timeout: 60_000 })
-  await waitForBones(page)
-  await page.waitForTimeout(4000)
+  await page.getByTestId('bones-lab-shell').waitFor({ timeout: 60_000 })
 
   await page.getByRole('button', { name: 'Town' }).click()
-  await waitForBones(page)
-  await page.waitForTimeout(3000)
+  await waitForBonesSceneReady(page)
 
   const draft = page.locator('#recipe')
-  await draft.fill('snowy alpine hamlet with a steeple')
+  await draft.fill('timber river village with a chapel')
   await page.getByRole('button', { name: /Apply recipe/i }).click()
-  await waitForBones(page)
+  await waitForBonesSceneReady(page)
 
   const seedInput = page.locator('input[type="number"]')
   await seedInput.fill('42')
   await page.getByRole('button', { name: 'Reload' }).click()
-  await waitForBones(page)
+  await waitForBonesSceneReady(page)
+  await page.waitForTimeout(4000)
 
-  await page.getByRole('button', { name: 'Foliage' }).click()
-  await waitForBones(page)
-  await page.waitForTimeout(3000)
+  await page
+    .locator('text=/[1-9]\\d*\\.\\d+ FPS|[1-9]\\d* frames/')
+    .first()
+    .waitFor({ timeout: 120_000 })
+    .catch(() => undefined)
 
   const desktopShot = path.join(artifacts, 'bones-scene-lab-demo.png')
   await page.screenshot({ path: desktopShot, animations: 'disabled' })
   const lum = meanLuminance(desktopShot)
   if (lum < 6) throw new Error(`capture too dark: ${lum}`)
+
+  await page.getByRole('button', { name: 'Terrain' }).click()
+  await waitForBonesSceneReady(page)
+  await page.waitForTimeout(2500)
 
   const badge = await page.locator('text=/WebGPU|WebGL2|software/i').first().textContent()
   if (badge?.trim()) renderer = badge.trim()
@@ -118,8 +109,18 @@ try {
   if (!raw || !fs.existsSync(raw)) {
     throw new Error('No walkthrough webm was recorded')
   }
-  const payload = fs.readFileSync(raw)
-  fs.writeFileSync(dest, payload)
+  const rawDest = path.join(docsDir, 'walkthrough-raw.webm')
+  fs.copyFileSync(raw, rawDest)
+  if (fs.statSync(rawDest).size > 25_000_000) {
+    const trim = spawnSync(
+      'ffmpeg',
+      ['-y', '-sseof', '-50', '-i', rawDest, '-c:v', 'libvpx-vp9', '-b:v', '1.2M', dest],
+      { encoding: 'utf8' },
+    )
+    if (trim.status !== 0) throw new Error(trim.stderr || 'ffmpeg trim failed')
+  } else {
+    fs.copyFileSync(rawDest, dest)
+  }
   const bytes = fs.statSync(dest).size
   if (bytes < 10_000) throw new Error(`walkthrough webm too small: ${bytes}`)
   fs.rmSync(videoScratch, { recursive: true, force: true })

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { LAB_SCENES, sceneById, type SceneId } from '@/lib/scenes'
+import { seedAfterReload } from '@/lib/lab-seed'
 import type { PerfSample } from '@/lib/perf-sample'
 
 export default function App() {
@@ -79,12 +80,18 @@ export default function App() {
                 min={0}
                 value={seedDraft}
                 onChange={(e) => setSeedDraft(Number(e.target.value) || 0)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setAppliedSeed(seedAfterReload(seedDraft))
+                    setReloadKey((k) => k + 1)
+                  }
+                }}
               />
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  setAppliedSeed(seedDraft)
+                  setAppliedSeed(seedAfterReload(seedDraft))
                   setReloadKey((k) => k + 1)
                 }}
               >
@@ -123,8 +130,12 @@ export default function App() {
               <>
                 <Badge variant="outline">{perf.rendererLabel}</Badge>
                 <span className="text-muted-foreground">
-                  {perf.fps.toFixed(1)} FPS · frame {perf.frameMs.toFixed(1)} ms
-                  {perf.gpuMs != null ? ` · GPU ${perf.gpuMs.toFixed(1)} ms` : ''}
+                  {perf.fps > 0
+                    ? `${perf.fps.toFixed(1)} FPS · frame ${perf.frameMs.toFixed(1)} ms`
+                    : perf.frameCount != null
+                      ? `${perf.frameCount} frames`
+                      : 'Measuring…'}
+                  {perf.gpuMs != null && perf.fps > 0 ? ` · GPU ${perf.gpuMs.toFixed(1)} ms` : ''}
                 </span>
               </>
             ) : (
