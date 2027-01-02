@@ -3,15 +3,16 @@ import { Canvas, useThree } from "@react-three/fiber"
 import { Lens } from "ufo-lenses/r3f"
 import { useLayoutEffect, useMemo, useRef } from "react"
 import type { PerspectiveCamera } from "three"
-import { Color, Vector3 } from "three"
+import { Color, type Vector3, Vector3 as Vec3 } from "three"
 import type { LensKey } from "./lens-catalog"
 import { LENS_BY_KEY } from "./lens-catalog"
 import { axialFocusMeters } from "./focus-math"
+import { CAMERA_POSITION, ORBIT_TARGET, SUBJECT_POSITIONS } from "./scene-layout"
 
 const SCENE_SUBJECTS = [
-  { id: "sphere", depth: 0.425, position: [-0.55, 0.22, -0.425] as const, geometry: "sphere" as const, color: "#ff6b4a" },
-  { id: "cube", depth: 0.565, position: [0, 0.18, -0.565] as const, geometry: "box" as const, color: "#5ec8ff" },
-  { id: "torus", depth: 0.835, position: [0.62, 0.2, -0.835] as const, geometry: "torus" as const, color: "#c4f572" },
+  { id: "sphere", position: SUBJECT_POSITIONS.sphere, geometry: "sphere" as const, color: "#ff6b4a" },
+  { id: "cube", position: SUBJECT_POSITIONS.cube, geometry: "box" as const, color: "#5ec8ff" },
+  { id: "torus", position: SUBJECT_POSITIONS.torus, geometry: "torus" as const, color: "#c4f572" },
 ] as const
 
 type BokehSceneProps = {
@@ -62,13 +63,13 @@ function ClickableSubject({
   onPick,
 }: {
   id: string
-  position: readonly [number, number, number]
+  position: Vector3
   color: string
   geometry: "sphere" | "box" | "torus"
   onPick: (metres: number, subjectId: string) => void
 }) {
   const { camera } = useThree()
-  const viewDir = useMemo(() => new Vector3(), [])
+  const viewDir = useMemo(() => new Vec3(), [])
 
   return (
     <mesh
@@ -110,7 +111,10 @@ function SceneContents({ onFocusPick }: { onFocusPick: BokehSceneProps["onFocusP
       ))}
 
       {SCENE_SUBJECTS.map((subject) => (
-        <mesh key={`${subject.id}-bokeh-orb`} position={[subject.position[0], subject.position[1] + 0.55, subject.position[2]]}>
+        <mesh
+          key={`${subject.id}-bokeh-orb`}
+          position={[subject.position.x, subject.position.y + 0.55, subject.position.z]}
+        >
           <sphereGeometry args={[0.028, 16, 16]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
@@ -130,12 +134,12 @@ export function BokehScene({ lensKey, focus, fNumber, compareAt, onFocusPick, on
         powerPreference: "high-performance",
         stencil: false,
       }}
-      camera={{ position: [0, 0.42, 0], fov: 50, near: 0.05, far: 20 }}
+      camera={{ position: CAMERA_POSITION.toArray(), fov: 50, near: 0.05, far: 20 }}
       onCreated={({ gl }) => {
         gl.domElement.dataset.renderer = "webgl2"
       }}
     >
-      <OrbitControls makeDefault target={[0, 0.22, -0.62]} minDistance={0.25} maxDistance={4} enablePan={false} />
+      <OrbitControls makeDefault target={ORBIT_TARGET.toArray()} minDistance={0.25} maxDistance={4} enablePan={false} />
       <SceneContents onFocusPick={onFocusPick} />
       <LensEffect lensKey={lensKey} focus={focus} fNumber={fNumber} compareAt={compareAt} />
       <ReadyMarker onReady={onReady} />

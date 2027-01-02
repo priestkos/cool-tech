@@ -13,9 +13,10 @@ import { Slider } from "@/components/ui/slider"
 import { useCallback, useEffect, useState } from "react"
 import { BokehScene } from "./BokehScene"
 import { LENS_BY_KEY, LENS_ORDER, type LensKey, lensLabel, widestFNumber } from "./lens-catalog"
+import { defaultFocusForSubject } from "./scene-layout"
 
 const DEFAULT_LENS: LensKey = "zuiko"
-const DEFAULT_FOCUS = 0.565
+const DEFAULT_FOCUS = defaultFocusForSubject("cube")
 
 function sliderScalar(next: number | readonly number[], fallback: number): number {
   if (typeof next === "number" && Number.isFinite(next)) return next
@@ -104,7 +105,10 @@ export function UfoLensesLab() {
               fNumber={fNumber}
               compareAt={compareAt}
               wideOpen={wideOpen}
-              onFocus={setFocus}
+              onFocus={(value) => {
+                setFocus(value)
+                setPickedSubject(null)
+              }}
               onFNumber={setFNumber}
               onCompareAt={setCompareAt}
             />
