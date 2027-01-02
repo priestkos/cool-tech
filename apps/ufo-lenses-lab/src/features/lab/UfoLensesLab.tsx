@@ -14,12 +14,11 @@ import { useCallback, useEffect, useState } from "react"
 import { BokehScene } from "./BokehScene"
 import { LENS_BY_KEY, LENS_ORDER, type LensKey, lensLabel, widestFNumber } from "./lens-catalog"
 import { CAPTURE_FOCUS_DEPTHS, registerCaptureBridge } from "./capture-bridge"
-import { defaultFocusForSubject } from "./scene-layout"
+import { defaultFocusForSubject, focusSliderBounds } from "./scene-layout"
 
 const DEFAULT_LENS: LensKey = "zuiko"
 const DEFAULT_FOCUS = defaultFocusForSubject("cube")
-const SLIDER_FOCUS_MIN = 0.45
-const SLIDER_FOCUS_MAX = 1.65
+const { min: SLIDER_FOCUS_MIN, max: SLIDER_FOCUS_MAX } = focusSliderBounds()
 
 function sliderScalar(next: number | readonly number[], fallback: number): number {
   if (typeof next === "number" && Number.isFinite(next)) return next
@@ -34,12 +33,8 @@ export function UfoLensesLab() {
   const [compareAt, setCompareAt] = useState(0.5)
   const [pickedSubject, setPickedSubject] = useState<string | null>("cube")
   const [canvasReady, setCanvasReady] = useState(false)
-  const [focusSliderMin, setFocusSliderMin] = useState(() =>
-    Math.min(SLIDER_FOCUS_MIN, DEFAULT_FOCUS - 0.02),
-  )
-  const [focusSliderMax, setFocusSliderMax] = useState(() =>
-    Math.max(SLIDER_FOCUS_MAX, DEFAULT_FOCUS + 0.02),
-  )
+  const [focusSliderMin, setFocusSliderMin] = useState(() => SLIDER_FOCUS_MIN)
+  const [focusSliderMax, setFocusSliderMax] = useState(() => SLIDER_FOCUS_MAX)
 
   useEffect(() => {
     document.body.dataset.ready = canvasReady ? "true" : "false"

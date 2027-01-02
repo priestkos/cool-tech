@@ -41,3 +41,20 @@ export function viewAxisFromOrbitTarget(): Vector3 {
 export function defaultFocusForSubject(subject: keyof typeof SUBJECT_POSITIONS): number {
   return axialFocusMeters(CAMERA_POSITION, SUBJECT_POSITIONS[subject], viewAxisFromOrbitTarget())
 }
+
+const FOCUS_SLIDER_MARGIN = { near: 0.08, far: 0.12 } as const
+
+/** Axial focus range for the UI slider: all subjects, bokeh orbs, with margin. */
+export function focusSliderBounds(): { min: number; max: number } {
+  const axis = viewAxisFromOrbitTarget()
+  const depths = [
+    ...Object.values(SUBJECT_POSITIONS).map((p) => axialFocusMeters(CAMERA_POSITION, p, axis)),
+    ...BOKEH_ORBS.map((orb) => axialFocusMeters(CAMERA_POSITION, orb.position, axis)),
+  ]
+  const innerMin = Math.min(...depths)
+  const innerMax = Math.max(...depths)
+  return {
+    min: Math.max(0.05, innerMin - FOCUS_SLIDER_MARGIN.near),
+    max: innerMax + FOCUS_SLIDER_MARGIN.far,
+  }
+}

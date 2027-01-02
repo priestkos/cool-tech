@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { Vector3 } from "three"
 import { axialFocusMeters } from "./focus-math"
-import { defaultFocusForSubject } from "./scene-layout"
+import { defaultFocusForSubject, focusSliderBounds } from "./scene-layout"
 
 describe("axialFocusMeters", () => {
   test("projects depth along view axis", () => {
@@ -19,6 +19,17 @@ describe("axialFocusMeters", () => {
     expect(cubeFocus).toBeLessThan(torusFocus)
     expect(cubeFocus).toBeGreaterThan(1.4)
     expect(cubeFocus).toBeLessThan(1.85)
+  })
+
+  test("focus slider bounds cover subjects and background orbs", () => {
+    const { min, max } = focusSliderBounds()
+    const sphereFocus = defaultFocusForSubject("sphere")
+    const cubeFocus = defaultFocusForSubject("cube")
+    const torusFocus = defaultFocusForSubject("torus")
+    expect(min).toBeLessThanOrEqual(sphereFocus)
+    expect(max).toBeGreaterThanOrEqual(torusFocus)
+    expect(cubeFocus).toBeGreaterThanOrEqual(min)
+    expect(cubeFocus).toBeLessThanOrEqual(max)
   })
 
   test("clamps near focus", () => {
