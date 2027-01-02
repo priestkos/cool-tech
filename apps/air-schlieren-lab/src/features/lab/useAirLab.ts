@@ -145,14 +145,15 @@ export function useAirLab() {
       streamRef.current = stream
       engine.enterCamera()
       setMode("camera")
+      engine.setPaused(false)
       setPaused(false)
       video.srcObject = stream
       await video.play()
       if (gen !== cameraGenRef.current) return
-      pushStatus(
-        "Point the webcam at a dot screen (or this page’s mock dots on another display), then tap Calibrate still air.",
-        true,
-      )
+      const liveHint =
+        "Point the webcam at a dot screen (or this page’s mock dots on another display), then tap Calibrate still air."
+      engine.status = liveHint
+      pushStatus(liveHint, true)
     } catch (e) {
       if (gen !== cameraGenRef.current) return
       const name = e instanceof DOMException ? e.name : ""
@@ -193,9 +194,10 @@ export function useAirLab() {
   const togglePause = useCallback(() => {
     const engine = engineRef.current
     if (!engine) return
-    engine.paused = !engine.paused
+    engine.setPaused(!engine.paused)
     setPaused(engine.paused)
-    pinStatusRef.current = false
+    // Keep pinned live instructions while calibrating; mock status may still sit on engine.status.
+    if (mode !== "camera") pinStatusRef.current = false
     if (mode === "camera" && videoRef.current) {
       if (engine.paused) void videoRef.current.pause()
       else void videoRef.current.play().catch(() => undefined)

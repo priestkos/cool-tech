@@ -129,7 +129,12 @@ export class AirEngine {
 
   enterCamera() {
     this.mode = "camera"
+    this.paused = false
     this.bumpVersion()
+  }
+
+  setPaused(value: boolean) {
+    this.paused = value
   }
 
   setReference(image: ImageData) {
@@ -274,7 +279,7 @@ export class AirEngine {
   async tick(now: number) {
     if (this.busy) return
     if (this.mode === "mock") {
-      if (this.paused && this.result) {
+      if (this.paused) {
         this.render()
         return
       }
