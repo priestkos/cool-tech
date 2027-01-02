@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { bonesSceneFrameUrl } from '@/lib/bones-frame-url'
+import { stashPendingRecipe } from '@/lib/bones-recipe-bridge'
 import { sampleBonesPerf, type PerfPollState, type PerfSample } from '@/lib/perf-sample'
 import type { LabScene } from '@/lib/scenes'
 
@@ -18,6 +19,7 @@ export function BonesViewport({ scene, seed, recipeText, reloadKey, onPerf }: Pr
 
   useEffect(() => {
     perfPoll.current = { frames: 0, at: 0 }
+    stashPendingRecipe(scene.recipeEnv, recipeText, reloadKey)
     setFrameUrl(bonesSceneFrameUrl(scene, { seed, recipeText, reloadKey }))
   }, [scene, seed, recipeText, reloadKey])
 

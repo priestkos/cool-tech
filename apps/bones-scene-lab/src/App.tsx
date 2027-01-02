@@ -23,15 +23,18 @@ export default function App() {
 
   const pickScene = (id: SceneId) => {
     const next = sceneById(id)
+    const nextSeed = seedAfterReload(seedDraft)
     setSceneId(id)
     setDraftRecipe(next.defaultRecipe)
     setAppliedRecipe(next.defaultRecipe)
+    setAppliedSeed(nextSeed)
     setReloadKey((k) => k + 1)
     setPerf(null)
   }
 
   const applyRecipe = () => {
     setAppliedRecipe(draftRecipe)
+    setAppliedSeed(seedAfterReload(seedDraft))
     setReloadKey((k) => k + 1)
   }
 

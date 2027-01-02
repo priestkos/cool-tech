@@ -27,7 +27,7 @@ describe('bonesSceneFrameUrl', () => {
     )
     expect(url.pathname).toContain('town_demo/index.html')
     expect(url.searchParams.get('SEED')).toBe('7')
-    expect(url.searchParams.get('RECIPE')).toBe('alpine inn')
+    expect(url.searchParams.get('RECIPE')).toBeNull()
     expect(url.searchParams.get('BONES_PROFILE')).toBe('1')
     expect(url.searchParams.get('BONES_WORKER')).toBe('0')
     expect(url.searchParams.get('gpu')).toBe('software')
@@ -43,7 +43,7 @@ describe('bonesSceneFrameUrl', () => {
       }),
       'https://example.test/lab/',
     )
-    expect(url.searchParams.get('LAND')).toBe('icy fjord')
+    expect(url.searchParams.get('LAND')).toBeNull()
   })
 
   test('keeps multiline LAND recipes', () => {
@@ -57,6 +57,6 @@ describe('bonesSceneFrameUrl', () => {
       }),
       'https://example.test/lab/',
     )
-    expect(url.searchParams.get('LAND')).toBe(recipe)
+    expect(url.searchParams.get('LAND')).toBeNull()
   })
 })

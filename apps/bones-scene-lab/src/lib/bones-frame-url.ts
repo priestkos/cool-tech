@@ -15,9 +15,6 @@ export function bonesSceneFrameUrl(
   if (scene.extraEnv) {
     for (const [k, v] of Object.entries(scene.extraEnv)) q.set(k, v)
   }
-  if (scene.recipeEnv !== 'none' && opts.recipeText.trim()) {
-    q.set(scene.recipeEnv, opts.recipeText.trim())
-  }
   q.set('_r', String(opts.reloadKey))
   const origin = opts.pageHref ?? (typeof window !== 'undefined' ? window.location.href : 'http://localhost/')
   const base = new URL(`./scenes/${scene.bundle}/index.html`, origin)

@@ -39,4 +39,4 @@ Chromium flags for CI/software rendering live in `scripts/software-chromium-args
 - **Terrain** / **Foliage** — `LAND=` text on `terrain_demo` (foliage sets `PLANTS=1`)
 - **Sky** — `start_flight` rings and atmosphere (WASD + mouse)
 
-Recipe text is passed to the engine via iframe query + meta `bones-set` injection (see `src/lib/bones-frame-url.ts`).
+Recipe text is stashed in `sessionStorage` and injected as meta `bones-set` inside each scene `index.html` (see `src/lib/bones-recipe-bridge.ts`), so multiline `LAND` / `RECIPE` strings do not blow URL limits. Seeds and render flags still ride on the iframe query (`src/lib/bones-frame-url.ts`).

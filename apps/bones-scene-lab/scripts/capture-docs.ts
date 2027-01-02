@@ -79,10 +79,10 @@ try {
   await page.getByTestId('bones-lab-shell').waitFor({ timeout: 60_000 })
 
   await page.getByRole('button', { name: 'Town' }).click()
-  await waitForBonesSceneReady(page)
+  await waitForBonesSceneReady(page, { expectedSrcPart: 'town_demo' })
   await page.waitForTimeout(12000)
   await page
-    .locator('text=/[1-9]\\d*\\.\\d+ FPS|[1-9]\\d* frames/')
+    .locator('text=/\\d+\\.\\d+ FPS|\\d+ frames/')
     .first()
     .waitFor({ timeout: 360_000 })
     .catch(() => undefined)
@@ -104,15 +104,15 @@ try {
   const draft = page.locator('#recipe')
   await draft.fill('snowy alpine hamlet with a steeple')
   await page.getByRole('button', { name: /Apply recipe/i }).click()
-  await waitForBonesSceneReady(page)
+  await waitForBonesSceneReady(page, { expectedSrcPart: 'town_demo' })
 
   const seedInput = page.locator('input[type="number"]')
   await seedInput.fill('42')
   await page.getByRole('button', { name: 'Reload' }).click()
-  await waitForBonesSceneReady(page)
+  await waitForBonesSceneReady(page, { expectedSrcPart: 'town_demo' })
 
   await page.getByRole('button', { name: 'Terrain' }).click()
-  await waitForBonesSceneReady(page)
+  await waitForBonesSceneReady(page, { expectedSrcPart: 'terrain_demo' })
   await page.waitForTimeout(2500)
 
   const badge = await page

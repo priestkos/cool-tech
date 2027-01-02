@@ -1,15 +1,22 @@
 /** Wait until Bones iframe has left the loading splash and is drawing frames. */
 export async function waitForBonesSceneReady(
   page: import('playwright').Page,
-  opts?: { deadlineMs?: number; minFrames?: number },
+  opts?: { deadlineMs?: number; minFrames?: number; expectedSrcPart?: string },
 ): Promise<{ frames: number; splashGone: boolean }> {
   const deadline = Date.now() + (opts?.deadlineMs ?? 360_000)
   const minFrames = opts?.minFrames ?? 25
+  const expectedSrcPart = opts?.expectedSrcPart ?? ''
 
   while (Date.now() < deadline) {
-    const st = await page.evaluate((min) => {
-      const doc = document.querySelector('iframe')?.contentDocument
-      const win = document.querySelector('iframe')?.contentWindow as
+    const st = await page.evaluate(
+      ({ min, expected }) => {
+      const iframe = document.querySelector('iframe')
+      const src = iframe?.src ?? ''
+      if (expected && !src.includes(expected)) {
+        return { frames: 0, splashGone: false, ready: false, err: '' }
+      }
+      const doc = iframe?.contentDocument
+      const win = iframe?.contentWindow as
         | (Window & {
             bones?: {
               frames?: number
@@ -23,18 +30,11 @@ export async function waitForBonesSceneReady(
       const splash = doc?.getElementById('w')
       const splashGone = !splash || !splash.isConnected
       const frames = bones?.frames ?? 0
-      let fpsHint = 0
-      try {
-        const p = bones?.perf?.()
-        const gaps = (p?.frames ?? []).map((f) => f.gap ?? 0).filter((g) => g > 0)
-        if (gaps.length) fpsHint = 1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length)
-        else if (p?.info?.hz) fpsHint = p.info.hz
-      } catch {
-        /* ignore */
-      }
       const ready = splashGone && frames >= min
       return { frames, splashGone, ready, err: doc?.getElementById('m')?.textContent?.slice(0, 100) ?? '' }
-    }, minFrames)
+    },
+      { min: minFrames, expected: expectedSrcPart },
+    )
 
     if (/could not be loaded|GPU went away|no graphics/i.test(st.err)) {
       throw new Error(`Bones failed: ${st.err}`)

@@ -3,13 +3,21 @@
   const allow = new Set([
     'SEED', 'LAND', 'RECIPE', 'VIEW', 'PLANTS', 'WOODS', 'EYE', 'AIM', 'BONES_PROFILE', 'BONES_SIZE',
   ])
-  for (const [k, v] of new URLSearchParams(location.search)) {
-    if (!allow.has(k) || v === '') continue
+  const addMeta = (k, v) => {
+    if (!allow.has(k) || v === '') return
     const m = document.createElement('meta')
     m.name = 'bones-set'
     m.content = k + '=' + v
     document.head.appendChild(m)
   }
+  for (const [k, v] of new URLSearchParams(location.search)) addMeta(k, v)
+  try {
+    const raw = sessionStorage.getItem('bones-scene-lab:pending-recipe')
+    if (raw) {
+      const o = JSON.parse(raw)
+      if ((o.env === 'LAND' || o.env === 'RECIPE') && typeof o.text === 'string') addMeta(o.env, o.text)
+    }
+  } catch { /* ignore bad stash */ }
 })()
 </script><script>
 (() => {

@@ -82,23 +82,7 @@ export function sampleBonesPerf(
 
   const frames = payload.frames ?? []
   const gaps = frames.map((f) => f.gap ?? 0).filter((g) => g > 0)
-  const pageTimes = frames.map((f) => f.page ?? 0).filter((p) => p > 0)
   const gpuSamples = frames.map((f) => f.gpu).filter((g): g is number => g != null && g > 0)
-
-  if (gaps.length) {
-    frameMs = mean(gaps)
-    fps = 1000 / frameMs
-  } else if (pageTimes.length) {
-    frameMs = mean(pageTimes)
-    fps = 1000 / frameMs
-  } else if (payload.info?.hz && payload.info.hz > 0) {
-    fps = payload.info.hz
-    frameMs = 1000 / fps
-  } else if (frameCount != null && frameCount > 0) {
-    rendererLabel = `${rendererLabel} · ${frameCount} frames`
-  }
-
-  gpuMs = gpuSamples.length ? mean(gpuSamples) : null
 
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
   if (frameCount != null && poll && frameCount > poll.frames && poll.at > 0) {
@@ -111,6 +95,17 @@ export function sampleBonesPerf(
         frameMs = dt / df
       }
     }
+  }
+
+  if (!fps && gaps.length) {
+    frameMs = mean(gaps)
+    fps = 1000 / frameMs
+  }
+
+  gpuMs = gpuSamples.length ? mean(gpuSamples) : null
+
+  if (!fps && frameCount != null && frameCount > 0) {
+    rendererLabel = `${rendererLabel} · ${frameCount} frames`
   }
   if (poll && frameCount != null) {
     poll.frames = frameCount

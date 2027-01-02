@@ -13,6 +13,7 @@ describe('bones-set HTML patch', () => {
     expect(inject).not.toContain('bones-scene-lab bones-set')
     expect(script).toContain("replace(/m\\.name = 'bones-scene-lab bones-set'/g")
     expect(script).toContain('bones-scene-lab:bones-set-injector')
+    expect(script).toContain('bones-scene-lab:pending-recipe')
   })
 
   test('each scene index.html injects meta[name=bones-set]', () => {
