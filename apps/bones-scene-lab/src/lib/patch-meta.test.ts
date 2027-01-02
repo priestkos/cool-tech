@@ -13,15 +13,31 @@ describe('bones-set HTML patch', () => {
     expect(inject).not.toContain('bones-scene-lab bones-set')
     expect(script).toContain("replace(/m\\.name = 'bones-scene-lab bones-set'/g")
     expect(script).toContain('bones-scene-lab:bones-set-injector')
-    expect(script).toContain('bones-scene-lab:pending-recipe')
+    expect(script).toContain('bones-scene-lab:pending-recipe-env')
+    expect(script).not.toContain('JSON.parse')
   })
 
   test('each scene index.html injects meta[name=bones-set]', () => {
     for (const bundle of bundles) {
       const html = readFileSync(join(root, 'public/scenes', bundle, 'index.html'), 'utf8')
       expect(html).toContain('<!-- bones-scene-lab:bones-set-injector -->')
-      expect(html).toMatch(/m\.name = 'bones-set'/)
+      expect(html).toMatch(/m\.name = 'bones-set'|setAttribute\('content'/)
       expect(html).not.toContain("m.name = 'bones-scene-lab bones-set'")
+      expect(html).toContain('bones-scene-lab:pending-recipe-env')
+      expect((html.match(/bones-scene-lab:pending-recipe-env/g) ?? []).length).toBe(1)
+      expect(html).toContain('hostHref=new URL')
+      expect(html).not.toContain('JSON.parse')
+    }
+  })
+
+  test('vendor patches are present in webgl.js and host.js', () => {
+    for (const bundle of bundles) {
+      const webgl = readFileSync(join(root, 'public/scenes', bundle, 'webgl.js'), 'utf8')
+      expect(webgl).toContain('const insNl =')
+      expect(webgl).not.toMatch(/\.replace\('\\n', '\\n#define LAYERS/)
+      const host = readFileSync(join(root, 'public/scenes', bundle, 'host.js'), 'utf8')
+      expect(host).not.toContain('$-;=?-Z')
+      expect(host).toContain("[\\/?][A-Za-z0-9!$&'()*+,;=:@/?._~\\\\-]*")
     }
   })
 })

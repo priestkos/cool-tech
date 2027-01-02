@@ -30,7 +30,7 @@ First WASM compile after a cold load can take a few minutes on software GPU; use
 | `bun run smoke` | Headless preview smoke (software GPU) |
 | `bun run capture:docs` | Screenshot + walkthrough video for PR media |
 
-Chromium flags for CI/software rendering live in `scripts/software-chromium-args.ts` (ANGLE GL path). Headless smoke/capture open the shell with `?softwareGpu=1` so iframe URLs get Bones’ software path only in CI—not for normal visitors.
+Chromium flags for CI/software rendering live in `scripts/software-chromium-args.ts` (ANGLE GL path). Headless smoke/capture open the shell with `?gpu=software` so iframe URLs get Bones’ software path only in CI—not for normal visitors.
 
 ## Scenes
 

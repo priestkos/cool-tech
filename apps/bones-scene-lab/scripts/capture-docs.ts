@@ -117,7 +117,7 @@ try {
   await page.waitForTimeout(2500)
 
   const badge = await page
-    .getByTestId('bones-renderer-badge')
+    .getByTestId('renderer-badge')
     .textContent({ timeout: 15_000 })
     .catch(() => null)
   if (badge?.trim()) renderer = badge.trim()

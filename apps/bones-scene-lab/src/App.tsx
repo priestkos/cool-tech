@@ -131,7 +131,7 @@ export default function App() {
             <Badge variant="secondary">{scene.bundle}</Badge>
             {perf ? (
               <>
-                <Badge variant="outline" data-testid="bones-renderer-badge">
+                <Badge variant="outline" data-testid="renderer-badge">
                   {perf.rendererLabel}
                 </Badge>
                 <span className="text-muted-foreground">

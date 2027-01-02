@@ -1,7 +1,8 @@
 import { describe, expect, test, beforeEach } from 'bun:test'
 import {
-  PENDING_RECIPE_KEY,
-  readPendingRecipe,
+  PENDING_RECIPE_ENV_KEY,
+  PENDING_RECIPE_TEXT_KEY,
+  readPendingRecipeFromStorage,
   stashPendingRecipe,
 } from './bones-recipe-bridge'
 
@@ -26,19 +27,19 @@ describe('bones-recipe-bridge', () => {
     mockSessionStorage().clear()
   })
 
-  test('stashes and parses multiline LAND', () => {
+  test('stashes env and text without JSON blob', () => {
     stashPendingRecipe('LAND', 'line one\nline two', 3)
-    const raw = sessionStorage.getItem(PENDING_RECIPE_KEY)
-    expect(raw).not.toBeNull()
-    const parsed = readPendingRecipe(raw!)
+    expect(sessionStorage.getItem(PENDING_RECIPE_ENV_KEY)).toBe('LAND')
+    expect(sessionStorage.getItem(PENDING_RECIPE_TEXT_KEY)).toBe('line one\nline two')
+    const parsed = readPendingRecipeFromStorage((k) => sessionStorage.getItem(k))
     expect(parsed?.env).toBe('LAND')
-    expect(parsed?.text).toBe('line one\nline two')
     expect(parsed?.reloadKey).toBe(3)
   })
 
   test('clears stash when env is none', () => {
     stashPendingRecipe('RECIPE', 'inn', 1)
     stashPendingRecipe('none', 'x', 2)
-    expect(sessionStorage.getItem(PENDING_RECIPE_KEY)).toBeNull()
+    expect(sessionStorage.getItem(PENDING_RECIPE_ENV_KEY)).toBeNull()
+    expect(sessionStorage.getItem(PENDING_RECIPE_TEXT_KEY)).toBeNull()
   })
 })

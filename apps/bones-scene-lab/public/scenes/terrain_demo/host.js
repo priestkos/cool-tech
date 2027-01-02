@@ -1098,7 +1098,7 @@ const play = async (wasmUrl, canvas, stopped, page) => {
   }
 
 
-  const sites = new Map, SITE = /^(https:\/\/(\[[0-9a-f:.]+\]|[A-Za-z0-9.-]+)|http:\/\/(localhost|127\.0\.0\.1|\[::1\]))(:\d{1,5})?([\/?][!$-;=?-Z\[\]_a-z~]*)?$/, OURS = /^(host|content-length|transfer-encoding|connection|expect|upgrade|te|trailer|accept-encoding)$/i; let question = 0, minds = false // whether the game asks `away`
+  const sites = new Map, SITE = /^(https:\/\/(\[[0-9a-f:.]+\]|[A-Za-z0-9.-]+)|http:\/\/(localhost|127\.0\.0\.1|\[::1\]))(:\d{1,5})?([\/?][A-Za-z0-9!$&'()*+,;=:@/?._~\\-]*)?$/, OURS = /^(host|content-length|transfer-encoding|connection|expect|upgrade|te|trailer|accept-encoding)$/i; let question = 0, minds = false // whether the game asks `away`
   const shut = new Map, sock = h => socks[h], lined = s => { const h = keep(socks, s); unseen(); return h }; let pen = null, unseen = () => {}, came = unseen
   page.on.drop = (name, bytes) => { over.set(name, bytes); drops.push(name) }
   Object.assign(plat, {

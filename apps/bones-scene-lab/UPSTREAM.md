@@ -38,7 +38,21 @@ Scene mapping in the lab UI:
 
 ## Patches applied in this app (post-build)
 
-1. **`scripts/patch-scene-html.mjs`** — Injects a small boot script into each scene `index.html` that mirrors allowed query params (`SEED`, `LAND`, `RECIPE`, `PLANTS`, …) as `<meta name="bones-set">` tags so static hosting (non-localhost) matches upstream `host.js` behavior.
+Run `bun run postinstall` after copying Blood output (runs `scripts/patch-scene-html.mjs`, which also invokes `scripts/patch-scene-vendor.mjs`).
+
+### `scripts/patch-scene-html.mjs` (per-bundle `index.html`)
+
+- Injects `<!-- bones-scene-lab:bones-set-injector -->` boot script: copies allowed query params to `<meta name="bones-set">` via `setAttribute` (no string-built `<script>` bodies).
+- Reads lab shell stash keys `bones-scene-lab:pending-recipe-env` / `bones-scene-lab:pending-recipe-text` for multiline `LAND` / `RECIPE` (same-origin `sessionStorage`; no `JSON.parse` in inline script).
+- Removes legacy duplicate query→meta injector blocks left from earlier copies.
+
+### `scripts/patch-scene-vendor.mjs` (runtime bundles)
+
+| File | CodeQL rule | Change |
+| ---- | ----------- | ------ |
+| `webgl.js` | `js/incomplete-sanitization` | Add `insNl(s, ins)` using `indexOf('\n')` + `slice`; use it in `numbered` / `piled` instead of `.replace('\n', …)` (first newline only). |
+| `host.js` | `js/overly-large-range` | Replace `SITE` path class `[!$-;=?-Z…]` with explicit pchar-style class `[A-Za-z0-9!$&'()*+,;=:@/?._~\-]` (no accidental `$-;` / `?-Z` ranges). |
+| `index.html` | `js/bad-code-sanitization` | Rewrite WebGPU worker bootstrap: `hostHref` from `new URL(...)`, worker body built with `['…', JSON.stringify(hostHref), '…'].join('')` instead of a template literal inside `Blob(…)`. |
 
 No three.js or `MathUtils.generateUUID` patch applies: the browser host uses Bones WASM + WGSL, not vendored three.js.
 

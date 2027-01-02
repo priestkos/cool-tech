@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import './patch-scene-vendor.mjs'
 
 const root = join(import.meta.dirname, '..', 'public', 'scenes')
 const bundles = ['meadow', 'town_demo', 'terrain_demo', 'start_flight']
@@ -12,21 +13,32 @@ const inject = `<script>
     if (!allow.has(k) || v === '') return
     const m = document.createElement('meta')
     m.name = 'bones-set'
-    m.content = k + '=' + v
+    m.setAttribute('content', k + '=' + v)
     document.head.appendChild(m)
   }
   for (const [k, v] of new URLSearchParams(location.search)) addMeta(k, v)
-  try {
-    const raw = sessionStorage.getItem('bones-scene-lab:pending-recipe')
-    if (raw) {
-      const o = JSON.parse(raw)
-      if ((o.env === 'LAND' || o.env === 'RECIPE') && typeof o.text === 'string') addMeta(o.env, o.text)
-    }
-  } catch { /* ignore bad stash */ }
+  const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
+  const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
+  if ((env === 'LAND' || env === 'RECIPE') && text) addMeta(env, text)
 })()
 </script>`
 
 const MARKER = '<!-- bones-scene-lab:bones-set-injector -->'
+
+function removeLegacyDuplicateInjector(html) {
+  const anchor = html.indexOf('bones-scene-lab:pending-recipe-text')
+  if (anchor < 0) return html
+  const after = html.indexOf('</script>', anchor)
+  if (after < 0) return html
+  const dupStart = html.indexOf('<script>', after + 9)
+  const viewport = html.indexOf('<meta name="viewport"', after)
+  if (dupStart < 0 || dupStart >= viewport) return html
+  const dupEnd = html.indexOf('</script>', dupStart)
+  if (dupEnd < 0) return html
+  const dup = html.slice(dupStart, dupEnd + 9)
+  if (dup.includes('pending-recipe-env') || dup.includes('setAttribute')) return html
+  return html.slice(0, dupStart) + html.slice(dupEnd + 9)
+}
 
 for (const bundle of bundles) {
   const file = join(root, bundle, 'index.html')
@@ -44,6 +56,7 @@ for (const bundle of bundles) {
   if (html.includes("m.name = 'bones-scene-lab bones-set'")) {
     html = html.replace(/m\.name = 'bones-scene-lab bones-set'/g, "m.name = 'bones-set'")
   }
+  html = removeLegacyDuplicateInjector(html)
   writeFileSync(file, html)
   console.log('patched', bundle)
 }

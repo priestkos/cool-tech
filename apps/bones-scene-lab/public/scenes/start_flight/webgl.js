@@ -173,7 +173,7 @@ export async function open(canvas, plainly = false, timed = false) {
 
 
   const multi = gl.getExtension('WEBGL_multi_draw'), RUN = 64, run = { n: 0, counts: new Int32Array(RUN), from: new Int32Array(RUN), many: new Int32Array(RUN), first: new Uint32Array(RUN) }
-  const numbered = s => multi && s.includes('uint u_first;') ? s.replace('\n', '\n#extension GL_ANGLE_multi_draw : require\n').replace('uint u_first;', `uint u_first[${RUN}];`).replaceAll('+ u_first)', '+ u_first[gl_DrawID])') : s
+  const insNl = (s, ins) => { const i = s.indexOf('\n'); return i < 0 ? s : s.slice(0, i) + ins + s.slice(i + 1) }; const numbered = s => multi && s.includes('uint u_first;') ? insNl(s, '\n#extension GL_ANGLE_multi_draw : require\n').replace('uint u_first;', `uint u_first[${RUN}];`).replaceAll('+ u_first)', '+ u_first[gl_DrawID])') : s
 
   const link = (vs, fs, name) => { const p = gl.createProgram(), a = compile(G.VERTEX_SHADER, numbered(vs.glsl)), b = compile(G.FRAGMENT_SHADER, fs.glsl); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); return { p, a, b, vs, fs, name } }
 
@@ -183,7 +183,7 @@ export async function open(canvas, plainly = false, timed = false) {
     const shared = x => { let has = x.glsl; return { ...x, glsl: x.glsl.replace(TEXTURES, (own, kind, n) => { const m = !seen.has(n) && all.find(m => m[1] === kind && seen.has(m[2])); if (!m) return own; const more = has.includes(m[0]) ? '' : m[0]; has += more; return `${more}\n#define ${n} ${m[2]}\n` }) } }
     gl.deleteProgram(p); gl.deleteShader(a); gl.deleteShader(b); q.made = { ...link(shared(vs), shared(fs), name), again: true }; return true }
 
-  const piled = w => PILE && w.binds.some(l => l[0] === 'layers') ? { ...w, glsl: w.glsl.replace('\n', '\n#define LAYERS\n') } : w, PILE = Math.min(gl.getParameter(G.MAX_DRAW_BUFFERS), gl.getParameter(G.MAX_COLOR_ATTACHMENTS)) >= 8
+  const piled = w => PILE && w.binds.some(l => l[0] === 'layers') ? { ...w, glsl: insNl(w.glsl, '\n#define LAYERS\n') } : w, PILE = Math.min(gl.getParameter(G.MAX_DRAW_BUFFERS), gl.getParameter(G.MAX_COLOR_ATTACHMENTS)) >= 8
 
 
   const card = gl.getExtension('WEBGL_debug_renderer_info'), HLSL = /Direct3D/.test(card && gl.getParameter(card.UNMASKED_RENDERER_WEBGL)) || /[?&]BONES_HLSL=1/.test(globalThis.location?.search), same = new Map()

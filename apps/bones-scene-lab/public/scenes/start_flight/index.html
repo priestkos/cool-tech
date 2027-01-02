@@ -7,17 +7,13 @@
     if (!allow.has(k) || v === '') return
     const m = document.createElement('meta')
     m.name = 'bones-set'
-    m.content = k + '=' + v
+    m.setAttribute('content', k + '=' + v)
     document.head.appendChild(m)
   }
   for (const [k, v] of new URLSearchParams(location.search)) addMeta(k, v)
-  try {
-    const raw = sessionStorage.getItem('bones-scene-lab:pending-recipe')
-    if (raw) {
-      const o = JSON.parse(raw)
-      if ((o.env === 'LAND' || o.env === 'RECIPE') && typeof o.text === 'string') addMeta(o.env, o.text)
-    }
-  } catch { /* ignore bad stash */ }
+  const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
+  const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
+  if ((env === 'LAND' || env === 'RECIPE') && text) addMeta(env, text)
 })()
 </script><script>
 (() => {
@@ -37,7 +33,7 @@
 <script>/* No file waits for another: the game's is asked for beside host.js, which takes it from here. Not by a preload link, for with one Chrome never keeps the compiled game for the next visit. */
 {const url='./game.wasm?v=4400791f9716',got=fetch(url);got.catch(()=>{});window.bonesGame={url,got}}
 /* And the worker the game runs in is started here, where `hire` in host.js would want one: it asks for the graphics card at once. */
-if(navigator.gpu&&navigator.vendor!='Apple Computer, Inc.'&&'transferControlToOffscreen'in HTMLCanvasElement.prototype&&!/[?&](BONES_WORKER|BONES_GPU|gpu)=/.test(location.search))try{const src=URL.createObjectURL(new Blob([`const q=[];onmessage=e=>q.push(e);self.bonesCard=navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).catch(()=>null);import(${JSON.stringify(new URL('./host.js?v=4400791f9716',document.baseURI).href)}).then(m=>{m.serve();q.forEach(e=>onmessage(e))}).catch(e=>postMessage(['cannot',String(e)]))`],{type:'text/javascript'})),w=new Worker(src,{type:'module'}),q=[];w.onmessage=w.onerror=e=>{e.preventDefault();q.push(e)};window.bonesHand={w,src,q}}catch{}</script>
+if(navigator.gpu&&navigator.vendor!='Apple Computer, Inc.'&&'transferControlToOffscreen'in HTMLCanvasElement.prototype&&!/[?&](BONES_WORKER|BONES_GPU|gpu)=/.test(location.search))try{const hostHref=new URL('./host.js?v=4400791f9716',document.baseURI).href;const workerJs=['const q=[];onmessage=e=>q.push(e);','self.bonesCard=navigator.gpu?.requestAdapter({powerPreference:"high-performance"}).catch(()=>null);','import(',JSON.stringify(hostHref),').then(m=>{m.serve();q.forEach(e=>onmessage(e))}).catch(e=>postMessage(["cannot",String(e)]))'].join('');const src=URL.createObjectURL(new Blob([workerJs],{type:'text/javascript'})),w=new Worker(src,{type:'module'}),q=[];w.onmessage=w.onerror=e=>{e.preventDefault();q.push(e)};window.bonesHand={w,src,q}}catch{}</script>
 <style>html,body{margin:0;height:100%;background:#0b0b10;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}canvas{width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;outline:none}#m{position:fixed;inset:0;display:none;place-content:center;place-items:center;color:#ddd;font:16px system-ui;padding:24px;text-align:center;-webkit-user-select:text;user-select:text}#m::after{content:'\21bb';font-size:32px;margin-top:16px}
 /* A painted evening until the world is there, and a light that runs along its foot. It lets a hair of the canvas through from the start: a browser that first meets that when the evening fades makes a shader for it then, and the first pictures of the game stood still for 0.1 to 0.3 s (Chrome, M4). */
 #w{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:.996;transition:opacity .15s}#w canvas{width:100%;height:100%}#w i{position:absolute;left:0;bottom:0;width:20%;height:3px;background:#ffe2a8;animation:r 1.8s ease-in-out infinite}@keyframes r{from{transform:translateX(-100%)}to{transform:translateX(500%)}}</style>
