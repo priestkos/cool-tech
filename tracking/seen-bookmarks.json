@@ -2078,6 +2078,25 @@
         "cutoffUtc": "2026-12-30T05:35:00.000Z",
         "note": "Vendored gpu.js only; render/simulation ported from air.js at same commit. Demo slug air-schlieren-lab (apps/air-schlieren-lab); merged in PR #329 (6880613f) on Jan 2, 2027."
       }
+    },
+    {
+      "id": "ufo-lenses-lab",
+      "title": "UFO Lenses Lab (ufo-lenses v0.1.1)",
+      "url": "https://github.com/mesqme/ufo-lenses",
+      "date": "2027-01-02",
+      "sourceRefs": [
+        "https://github.com/mesqme/ufo-lenses",
+        "https://ufolenses.dev",
+        "https://www.npmjs.com/package/ufo-lenses/v/0.1.1",
+        "https://x.com/mesqme/status/2138303200704761898"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "npm-package",
+        "license": "MIT",
+        "version": "0.1.1",
+        "published": "2026-12-30T10:56:04.183Z",
+        "note": "Runtime uses npm ufo-lenses@0.1.1 with React Three Fiber; dependencies audited in lockfile-age-audit.json. Demo slug ufo-lenses-lab (apps/ufo-lenses-lab); merged in PR #331 (414aa4e3) on Jan 2, 2027."
+      }
     }
   ],
   "skipped": [
