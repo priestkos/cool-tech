@@ -1,0 +1,10 @@
+Wrote /agent/repos/cool-tech/apps/air-schlieren-lab/lockfile-age-audit.json (406 packages, all eligible)
+t": 406,
+  "ineligibleCount": 0,
+  "allEligible": true,
+  "ineligible": [],
+  "bunAudit": {
+    "exitCode": 0,
+    "output": "bun audit v1.4.3 (c6da4a4d3)\n\nNo vulnerabilities found (checked 361 packages) [103.00ms]"
+  }
+}

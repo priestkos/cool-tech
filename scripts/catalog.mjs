@@ -19,6 +19,11 @@ export const APP_CATALOG = Object.create(null)
 
 const entries = [
   [
+    "air-schlieren-lab",
+    "3D, Shaders & WebGPU",
+    "Run Air WebGPU schlieren on mock heat plumes or a live webcam with dot-screen tracking.",
+  ],
+  [
     "daedala-sim-lab",
     "3D, Shaders & WebGPU",
     "Step through vendored Daedala WebGPU growth, destruction, and erosion scene packs.",
