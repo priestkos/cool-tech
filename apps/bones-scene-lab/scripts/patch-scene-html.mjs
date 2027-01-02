@@ -36,11 +36,6 @@ const inject = `<script>
     ) {
       addMeta(env, text)
     }
-    sessionStorage.removeItem('bones-scene-lab:pending-recipe-env')
-    sessionStorage.removeItem('bones-scene-lab:pending-recipe-text')
-    sessionStorage.removeItem('bones-scene-lab:pending-recipe-reload')
-    sessionStorage.removeItem('bones-scene-lab:pending-recipe-bundle')
-    sessionStorage.removeItem('bones-scene-lab:lab-active')
   } catch { /* ignore storage errors */ }
 })()
 </script>`
