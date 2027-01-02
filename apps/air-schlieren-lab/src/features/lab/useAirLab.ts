@@ -11,6 +11,9 @@ export function useAirLab() {
   const engineRef = useRef<AirEngine | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef(0)
+  const optsRef = useRef({ gain: 100, dotScale: 3, colorMap: "gray" as ColorMapId })
+  const cameraGenRef = useRef(0)
+  const pinStatusRef = useRef(false)
 
   const [webGpu, setWebGpu] = useState<WebGpuState>("checking")
   const [mode, setMode] = useState<LabMode>("mock")
@@ -20,6 +23,11 @@ export function useAirLab() {
   const [dotScale, setDotScale] = useState(3)
   const [colorMap, setColorMap] = useState<ColorMapId>("gray")
   const [ready, setReady] = useState(false)
+
+  const pushStatus = useCallback((message: string, pin = false) => {
+    pinStatusRef.current = pin
+    setStatus(message)
+  }, [])
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop())
@@ -31,13 +39,10 @@ export function useAirLab() {
     }
   }, [])
 
-  const applyOpts = useCallback(() => {
+  useEffect(() => {
+    optsRef.current = { gain, dotScale, colorMap }
     engineRef.current?.setOptions({ gain, dotScale, colorMap })
   }, [gain, dotScale, colorMap])
-
-  useEffect(() => {
-    applyOpts()
-  }, [applyOpts])
 
   useEffect(() => {
     const field = fieldRef.current
@@ -46,27 +51,32 @@ export function useAirLab() {
 
     let cancelled = false
 
+    const startLoop = () => {
+      const loop = (now: number) => {
+        const eng = engineRef.current
+        if (eng) {
+          void eng.tick(now).then(() => {
+            if (!pinStatusRef.current) setStatus(eng.status)
+          })
+        }
+        rafRef.current = requestAnimationFrame(loop)
+      }
+      rafRef.current = requestAnimationFrame(loop)
+    }
+
     void (async () => {
+      const initialOpts = optsRef.current
       try {
         const tracker = await createTracker(640, 360)
         if (cancelled) return
         setWebGpu("ready")
-        const engine = new AirEngine(field, video, tracker, { gain, dotScale, colorMap })
+        const engine = new AirEngine(field, video, tracker, initialOpts)
         engineRef.current = engine
         engine.enterMock()
         setMode("mock")
+        pinStatusRef.current = false
         setStatus(engine.status)
-
-        const loop = (now: number) => {
-          const eng = engineRef.current
-          if (eng) {
-            void eng.tick(now).then(() => {
-              setStatus(eng.status)
-            })
-          }
-          rafRef.current = requestAnimationFrame(loop)
-        }
-        rafRef.current = requestAnimationFrame(loop)
+        startLoop()
         setReady(true)
         ;(window as Window & { __airSchlierenLab?: { ready: boolean } }).__airSchlierenLab = {
           ready: true,
@@ -74,17 +84,12 @@ export function useAirLab() {
       } catch {
         if (cancelled) return
         setWebGpu("unavailable")
-        const engine = new AirEngine(field, video, null, { gain, dotScale, colorMap })
+        const engine = new AirEngine(field, video, null, initialOpts)
         engineRef.current = engine
         engine.enterMock()
         setMode("mock")
-        setStatus("WebGPU unavailable — showing mock dot plume without GPU tracking.")
-        const loop = (now: number) => {
-          const eng = engineRef.current
-          if (eng) void eng.tick(now)
-          rafRef.current = requestAnimationFrame(loop)
-        }
-        rafRef.current = requestAnimationFrame(loop)
+        pushStatus("WebGPU unavailable — showing mock dot plume without GPU tracking.", true)
+        startLoop()
         setReady(true)
         ;(window as Window & { __airSchlierenLab?: { ready: boolean } }).__airSchlierenLab = {
           ready: true,
@@ -97,15 +102,17 @@ export function useAirLab() {
       cancelAnimationFrame(rafRef.current)
       stopCamera()
     }
-  }, [stopCamera])
+  }, [pushStatus, stopCamera])
 
   const enterMock = useCallback(() => {
+    cameraGenRef.current++
     stopCamera()
     const engine = engineRef.current
     if (!engine) return
     engine.enterMock()
     setMode("mock")
     setPaused(false)
+    pinStatusRef.current = false
     setStatus(engine.status)
   }, [stopCamera])
 
@@ -114,27 +121,40 @@ export function useAirLab() {
     const video = videoRef.current
     if (!engine || !video) return
     if (webGpu !== "ready") {
-      setStatus("WebGPU is required for live schlieren. Try Chrome or Edge over HTTPS or localhost.")
+      pushStatus("WebGPU is required for live schlieren. Try Chrome or Edge over HTTPS or localhost.", true)
       return
     }
-    setStatus("Allow camera access when your browser asks…")
+    const gen = ++cameraGenRef.current
+    pushStatus("Allow camera access when your browser asks…", true)
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error("Camera needs a secure context (https or localhost).")
       }
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: "environment" } },
+        video: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          facingMode: { ideal: "environment" },
+        },
       })
+      if (gen !== cameraGenRef.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       stopCamera()
       streamRef.current = stream
       engine.enterCamera()
       setMode("camera")
+      setPaused(false)
       video.srcObject = stream
       await video.play()
-      setStatus(
+      if (gen !== cameraGenRef.current) return
+      pushStatus(
         "Point the webcam at a dot screen (or this page’s mock dots on another display), then tap Calibrate still air.",
+        true,
       )
     } catch (e) {
+      if (gen !== cameraGenRef.current) return
       const name = e instanceof DOMException ? e.name : ""
       const messages: Record<string, string> = {
         NotAllowedError:
@@ -142,26 +162,40 @@ export function useAirLab() {
         NotFoundError: "No camera found.",
         NotReadableError: "Another app is using the camera.",
       }
-      setStatus(messages[name] ?? (e instanceof Error ? e.message : "Camera failed to start."))
-      enterMock()
+      const msg = messages[name] ?? (e instanceof Error ? e.message : "Camera failed to start.")
+      stopCamera()
+      engine.enterMock()
+      setMode("mock")
+      setPaused(false)
+      pushStatus(msg, true)
     }
-  }, [enterMock, stopCamera, webGpu])
+  }, [pushStatus, stopCamera, webGpu])
 
   const calibrateStillAir = useCallback(() => {
     const engine = engineRef.current
     const video = videoRef.current
     if (!engine || !video || mode !== "camera") return
+    if (video.readyState < 2 || video.videoWidth < 2) {
+      pushStatus("Wait for the camera picture to appear, then calibrate again.", true)
+      return
+    }
     const frame = engine.sampleVideoFrame()
+    if (!frame) {
+      pushStatus("Camera dimensions not ready yet. Try again in a moment.", true)
+      return
+    }
     engine.setReference(frame)
-    engine.status = "Calibrated. Warm air shows as light and dark bands."
-    setStatus(engine.status)
-  }, [mode])
+    const msg = "Calibrated. Warm air shows as light and dark bands."
+    engine.status = msg
+    pushStatus(msg, true)
+  }, [mode, pushStatus])
 
   const togglePause = useCallback(() => {
     const engine = engineRef.current
     if (!engine) return
     engine.paused = !engine.paused
     setPaused(engine.paused)
+    pinStatusRef.current = false
     if (mode === "camera" && videoRef.current) {
       if (engine.paused) void videoRef.current.pause()
       else void videoRef.current.play().catch(() => undefined)

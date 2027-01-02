@@ -116,10 +116,12 @@ export class AirEngine {
     this.frame = new ImageData(new Uint8ClampedArray(pixels), this.fieldWidth, this.fieldHeight)
     this.setReference(image)
     this.status = "Mock camera: simulated heat plume. Adjust sensitivity and color."
+    this.render()
   }
 
   enterMock() {
     this.mode = "mock"
+    this.paused = false
     this.bumpVersion()
     this.demoClock = 1300
     this.setupMockReference()
@@ -159,9 +161,10 @@ export class AirEngine {
     }
   }
 
-  sampleVideoFrame(): ImageData {
+  sampleVideoFrame(): ImageData | null {
     const w = this.video.videoWidth
     const h = this.video.videoHeight
+    if (w < 2 || h < 2) return null
     const fit = Math.min(this.fieldWidth / w, this.fieldHeight / h)
     this.camera.fillStyle = "#000"
     this.camera.fillRect(0, 0, this.fieldWidth, this.fieldHeight)
@@ -269,7 +272,7 @@ export class AirEngine {
   }
 
   async tick(now: number) {
-    if (!this.tracker || this.busy) return
+    if (this.busy) return
     if (this.mode === "mock") {
       if (this.paused && this.result) {
         this.render()
@@ -289,6 +292,11 @@ export class AirEngine {
 
     this.lastTick = now
     if (!this.reference) {
+      this.render()
+      return
+    }
+
+    if (!this.tracker) {
       this.render()
       return
     }
