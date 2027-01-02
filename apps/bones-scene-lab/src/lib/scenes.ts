@@ -35,7 +35,7 @@ export const LAB_SCENES: LabScene[] = [
     bundle: 'terrain_demo',
     recipeEnv: 'LAND',
     defaultRecipe: 'red desert canyon',
-    recipeHelp: 'Landscape words as LAND= or a multi-line terrain recipe file via the panel.',
+    recipeHelp: 'Multi-line terrain recipes are passed as a single LAND= value (URL + bones-set meta).',
   },
   {
     id: 'foliage',

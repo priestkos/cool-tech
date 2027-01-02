@@ -11,7 +11,8 @@ import type { PerfSample } from '@/lib/perf-sample'
 
 export default function App() {
   const [sceneId, setSceneId] = useState<SceneId>('meadow')
-  const [seed, setSeed] = useState(11)
+  const [seedDraft, setSeedDraft] = useState(11)
+  const [appliedSeed, setAppliedSeed] = useState(11)
   const [draftRecipe, setDraftRecipe] = useState(() => sceneById('meadow').defaultRecipe)
   const [appliedRecipe, setAppliedRecipe] = useState(draftRecipe)
   const [reloadKey, setReloadKey] = useState(0)
@@ -76,10 +77,17 @@ export default function App() {
               <Input
                 type="number"
                 min={0}
-                value={seed}
-                onChange={(e) => setSeed(Number(e.target.value) || 0)}
+                value={seedDraft}
+                onChange={(e) => setSeedDraft(Number(e.target.value) || 0)}
               />
-              <Button type="button" variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setAppliedSeed(seedDraft)
+                  setReloadKey((k) => k + 1)
+                }}
+              >
                 Reload
               </Button>
             </CardContent>
@@ -130,7 +138,7 @@ export default function App() {
             <CardContent className="size-full p-0">
               <BonesViewport
                 scene={scene}
-                seed={seed}
+                seed={appliedSeed}
                 recipeText={appliedRecipe}
                 reloadKey={reloadKey}
                 onPerf={onPerf}

@@ -18,14 +18,16 @@ const inject = `<script>
 })()
 </script>`
 
+const MARKER = '<!-- bones-scene-lab:bones-set-injector -->'
+
 for (const bundle of bundles) {
   const file = join(root, bundle, 'index.html')
   let html = readFileSync(file, 'utf8')
-  if (html.includes('bones-scene-lab bones-set')) continue
-  html = html.replace(
-    '<meta charset="utf-8">',
-    '<meta charset="utf-8">' + inject.replace('bones-set', 'bones-scene-lab bones-set'),
-  )
+  html = html.replace(/m\.name = 'bones-scene-lab bones-set'/g, "m.name = 'bones-set'")
+  if (html.includes(MARKER) && html.includes("m.name = 'bones-set'")) continue
+  if (!html.includes(MARKER)) {
+    html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">${MARKER}${inject}`)
+  }
   writeFileSync(file, html)
   console.log('patched', bundle)
 }

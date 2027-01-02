@@ -43,4 +43,18 @@ describe('bonesSceneFrameUrl', () => {
     )
     expect(url.searchParams.get('LAND')).toBe('icy fjord')
   })
+
+  test('keeps multiline LAND recipes', () => {
+    const recipe = 'alpine peaks\nsnow line at 2200m\nbirch groves in valleys'
+    const url = new URL(
+      bonesSceneFrameUrl(sceneById('terrain'), {
+        seed: 1,
+        recipeText: recipe,
+        reloadKey: 0,
+        pageHref: 'https://example.test/lab/',
+      }),
+      'https://example.test/lab/',
+    )
+    expect(url.searchParams.get('LAND')).toBe(recipe)
+  })
 })
