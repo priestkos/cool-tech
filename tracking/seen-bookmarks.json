@@ -2059,6 +2059,25 @@
         "gitCommit": "ee1648b944e248919d52c6f1dd9a33c84d07ef74",
         "note": "Blood-built browser bundles vendored under public/scenes/ (import graph only). Lab chrome uses npm deps audited in lockfile-age-audit.json. Demo slug bones-scene-lab (apps/bones-scene-lab); merged in PR #327 (b6c9d96a) on Jan 2, 2027."
       }
+    },
+    {
+      "id": "air-schlieren-lab",
+      "title": "Air Schlieren Lab (real Air WebGPU dot tracking)",
+      "url": "https://github.com/CyrisXD/Air",
+      "date": "2027-01-02",
+      "sourceRefs": [
+        "https://github.com/CyrisXD/Air",
+        "https://air.sudolabs.nz",
+        "https://x.com/sudo_overflow/status/2138150049863307558"
+      ],
+      "upstreamAgeAssessment": {
+        "mode": "real-code",
+        "license": "MIT",
+        "pinnedCommit": "ebbaf58492e1415486a7099f2a957d4de485ba9c",
+        "pinnedCommitCommitterUtc": "2026-12-30T05:31:38Z",
+        "cutoffUtc": "2026-12-30T05:35:00.000Z",
+        "note": "Vendored gpu.js only; render/simulation ported from air.js at same commit. Demo slug air-schlieren-lab (apps/air-schlieren-lab); merged in PR #329 (6880613f) on Jan 2, 2027."
+      }
     }
   ],
   "skipped": [
