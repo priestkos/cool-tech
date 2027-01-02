@@ -49,6 +49,11 @@ const entries = [
     "Author Gelatin procedural materials and switch WebGPU, WebGL, or software renderers.",
   ],
   [
+    "bones-scene-lab",
+    "3D, Shaders & WebGPU",
+    "Pick Blood-built Bones browser scenes, edit text recipes, scrub seed, read FPS.",
+  ],
+  [
     "glsl-studies-lab",
     "3D, Shaders & WebGPU",
     "Search the GLSL Studies shader catalog and render each study with StudyRenderer.",

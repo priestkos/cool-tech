@@ -1,0 +1,20 @@
+{
+  "id": "bones-scene-lab",
+  "title": "Bones Scene Lab (bones-games-engine v0.10.0)",
+  "url": "https://github.com/spacemandev-git/bones-games-engine",
+  "date": "2026-01-02",
+  "sourceRefs": [
+    "https://github.com/spacemandev-git/bones-games-engine",
+    "https://bloodandbones.dev",
+    "https://github.com/spacemandev-git/bones-games-engine/releases/tag/v0.10.0",
+    "https://x.com/spacemandev/status/2137288973651255436"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "real-code",
+    "license": "MIT",
+    "version": "v0.10.0",
+    "published": "2026-12-30T00:35:44Z",
+    "gitCommit": "ee1648b944e248919d52c6f1dd9a33c84d07ef74",
+    "note": "Blood-built browser bundles vendored under public/scenes/ (import graph only). Lab chrome uses npm deps audited in lockfile-age-audit.json."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "renderer": "Bones Scene Lab",
+  "luminance": 166.7831246375975,
+  "desktopShot": "/opt/cursor/artifacts/bones-scene-lab-demo.png",
+  "video": "/opt/cursor/artifacts/bones-scene-lab-walkthrough.webm",
+  "capturedAt": "2027-01-02T04:29:45.918Z",
+  "chromeArgs": [
+    "--enable-unsafe-webgpu",
+    "--ignore-gpu-blocklist",
+    "--enable-gpu",
+    "--use-gl=angle",
+    "--use-angle=gl",
+    "--enable-features=Vulkan"
+  ]
+}

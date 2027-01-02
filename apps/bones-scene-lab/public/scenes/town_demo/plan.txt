@@ -1,0 +1,18 @@
+style timber
+floor
+|kkkkkkkkkkbbbbbbbbbb|
+|kkkkkkkkkkbbbbbbbbbb|
+|kkkkkkkkkkbbbbbbbbbb|
+|kkkkkkkkkkbbbbbbbbbb|
+|hhhhhhhhhhhhhhh.....|
+|hhhhhhhhhhhhhhh.....|
+|hhhhhhhhhhhhhhh.....|
+|hhhhhhhhhhhhhhh.....|
+|hhhhhhhhhhhhhhh.....|
+room k kitchen
+room b bedroom
+room h tavern
+door h south
+door h k
+door h b
+roof gable
