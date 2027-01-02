@@ -15,6 +15,7 @@ describe('bones-set HTML patch', () => {
     expect(script).toContain('bones-scene-lab:bones-set-injector')
     expect(script).toContain('bones-scene-lab:pending-recipe-env')
     expect(script).not.toContain('JSON.parse')
+    expect(script).not.toMatch(/removeItem\('bones-scene-lab:pending-recipe/)
   })
 
   test('each scene index.html injects meta[name=bones-set]', () => {
