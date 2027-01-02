@@ -1,0 +1,19 @@
+{
+  "id": "ufo-lenses-lab",
+  "title": "UFO Lenses Lab (ufo-lenses v0.1.1)",
+  "url": "https://github.com/mesqme/ufo-lenses",
+  "date": "2027-01-02",
+  "sourceRefs": [
+    "https://github.com/mesqme/ufo-lenses",
+    "https://ufolenses.dev",
+    "https://www.npmjs.com/package/ufo-lenses/v/0.1.1",
+    "https://x.com/mesqme/status/2138303200704761898"
+  ],
+  "upstreamAgeAssessment": {
+    "mode": "npm-package",
+    "license": "MIT",
+    "version": "0.1.1",
+    "published": "2026-12-30T10:56:04.183Z",
+    "note": "Runtime uses npm ufo-lenses@0.1.1 with React Three Fiber; dependencies audited in lockfile-age-audit.json."
+  }
+}
