@@ -24,7 +24,9 @@ describe('bones-set HTML patch', () => {
       expect(html).toMatch(/m\.name = 'bones-set'|setAttribute\('content'/)
       expect(html).not.toContain("m.name = 'bones-scene-lab bones-set'")
       expect(html).toContain('bones-scene-lab:pending-recipe-env')
-      expect((html.match(/bones-scene-lab:pending-recipe-env/g) ?? []).length).toBe(1)
+      expect(html).toContain('bones-scene-lab:pending-recipe-bundle')
+      expect(html).toContain('bones-scene-lab:lab-active')
+      expect(html).toContain("sessionStorage.getItem('bones-scene-lab:lab-active')")
       expect(html).toContain('hostHref=new URL')
       expect(html).not.toContain('JSON.parse')
     }

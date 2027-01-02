@@ -20,7 +20,7 @@ export function BonesViewport({ scene, seed, recipeText, reloadKey, onPerf }: Pr
 
   useEffect(() => {
     perfPoll.current = { frames: 0, at: 0 }
-    stashPendingRecipe(scene.recipeEnv, recipeText, reloadKey)
+    stashPendingRecipe(scene.recipeEnv, recipeText, reloadKey, scene.bundle)
     setFrameUrl(
       bonesSceneFrameUrl(scene, {
         seed,

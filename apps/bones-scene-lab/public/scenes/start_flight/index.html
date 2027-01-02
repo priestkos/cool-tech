@@ -11,22 +11,31 @@
     document.head.appendChild(m)
   }
   for (const [k, v] of new URLSearchParams(location.search)) addMeta(k, v)
-  const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
-  const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
-  if ((env === 'LAND' || env === 'RECIPE') && text) addMeta(env, text)
-})()
-</script><script>
-(() => {
-  const allow = new Set([
-    'SEED', 'LAND', 'RECIPE', 'VIEW', 'PLANTS', 'WOODS', 'EYE', 'AIM', 'BONES_PROFILE', 'BONES_SIZE',
-  ])
-  for (const [k, v] of new URLSearchParams(location.search)) {
-    if (!allow.has(k) || v === '') continue
-    const m = document.createElement('meta')
-    m.name = 'bones-set'
-    m.content = k + '=' + v
-    document.head.appendChild(m)
-  }
+  try {
+    if (sessionStorage.getItem('bones-scene-lab:lab-active') !== '1') return
+    const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
+    const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
+    const stashReload = sessionStorage.getItem('bones-scene-lab:pending-recipe-reload')
+    const stashBundle = sessionStorage.getItem('bones-scene-lab:pending-recipe-bundle')
+    const pageReload = new URLSearchParams(location.search).get('_r')
+    const pathParts = location.pathname.split('/')
+    const pageBundle = pathParts.length >= 2 ? pathParts[pathParts.length - 2] : ''
+    if (
+      (env === 'LAND' || env === 'RECIPE') &&
+      text &&
+      stashBundle &&
+      stashBundle === pageBundle &&
+      stashReload != null &&
+      pageReload === stashReload
+    ) {
+      addMeta(env, text)
+    }
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-env')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-text')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-reload')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-bundle')
+    sessionStorage.removeItem('bones-scene-lab:lab-active')
+  } catch { /* ignore storage errors */ }
 })()
 </script><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><link rel="manifest" href="./web-app.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="data:,"><title>Bones</title>
 <link rel="modulepreload" href='./host.js?v=4400791f9716'>

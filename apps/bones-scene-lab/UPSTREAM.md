@@ -43,7 +43,7 @@ Run `bun run postinstall` after copying Blood output (runs `scripts/patch-scene-
 ### `scripts/patch-scene-html.mjs` (per-bundle `index.html`)
 
 - Injects `<!-- bones-scene-lab:bones-set-injector -->` boot script: copies allowed query params to `<meta name="bones-set">` via `setAttribute` (no string-built `<script>` bodies).
-- Reads lab shell stash keys `bones-scene-lab:pending-recipe-env` / `bones-scene-lab:pending-recipe-text` for multiline `LAND` / `RECIPE` (same-origin `sessionStorage`; no `JSON.parse` in inline script).
+- Reads lab shell stash keys (`pending-recipe-env`, `text`, `reload`, `bundle`, `lab-active`) for multiline `LAND` / `RECIPE` only when `lab-active`, bundle path segment, and iframe `_r` match; clears stash after the boot script runs.
 - Removes legacy duplicate query→meta injector blocks left from earlier copies.
 
 ### `scripts/patch-scene-vendor.mjs` (runtime bundles)

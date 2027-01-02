@@ -17,9 +17,31 @@ const inject = `<script>
     document.head.appendChild(m)
   }
   for (const [k, v] of new URLSearchParams(location.search)) addMeta(k, v)
-  const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
-  const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
-  if ((env === 'LAND' || env === 'RECIPE') && text) addMeta(env, text)
+  try {
+    if (sessionStorage.getItem('bones-scene-lab:lab-active') !== '1') return
+    const env = sessionStorage.getItem('bones-scene-lab:pending-recipe-env')
+    const text = sessionStorage.getItem('bones-scene-lab:pending-recipe-text')
+    const stashReload = sessionStorage.getItem('bones-scene-lab:pending-recipe-reload')
+    const stashBundle = sessionStorage.getItem('bones-scene-lab:pending-recipe-bundle')
+    const pageReload = new URLSearchParams(location.search).get('_r')
+    const pathParts = location.pathname.split('/')
+    const pageBundle = pathParts.length >= 2 ? pathParts[pathParts.length - 2] : ''
+    if (
+      (env === 'LAND' || env === 'RECIPE') &&
+      text &&
+      stashBundle &&
+      stashBundle === pageBundle &&
+      stashReload != null &&
+      pageReload === stashReload
+    ) {
+      addMeta(env, text)
+    }
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-env')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-text')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-reload')
+    sessionStorage.removeItem('bones-scene-lab:pending-recipe-bundle')
+    sessionStorage.removeItem('bones-scene-lab:lab-active')
+  } catch { /* ignore storage errors */ }
 })()
 </script>`
 
