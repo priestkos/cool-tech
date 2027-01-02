@@ -13,12 +13,13 @@ import { Slider } from "@/components/ui/slider"
 import { useCallback, useEffect, useState } from "react"
 import { BokehScene } from "./BokehScene"
 import { LENS_BY_KEY, LENS_ORDER, type LensKey, lensLabel, widestFNumber } from "./lens-catalog"
+import { CAPTURE_FOCUS_DEPTHS, registerCaptureBridge } from "./capture-bridge"
 import { defaultFocusForSubject } from "./scene-layout"
 
 const DEFAULT_LENS: LensKey = "zuiko"
 const DEFAULT_FOCUS = defaultFocusForSubject("cube")
-const SLIDER_FOCUS_MIN = 0.35
-const SLIDER_FOCUS_MAX = 1.05
+const SLIDER_FOCUS_MIN = 0.45
+const SLIDER_FOCUS_MAX = 1.65
 
 function sliderScalar(next: number | readonly number[], fallback: number): number {
   if (typeof next === "number" && Number.isFinite(next)) return next
@@ -58,11 +59,34 @@ export function UfoLensesLab() {
     setFocusSliderMax((prev) => Math.max(prev, metres))
   }, [])
 
+  useEffect(() => {
+    registerCaptureBridge({
+      setLensKey: (key) => onLensChange(key),
+      setFocus: (metres) => {
+        setFocus(metres)
+        setPickedSubject(null)
+        setFocusSliderMin((prev) => Math.min(prev, metres))
+        setFocusSliderMax((prev) => Math.max(prev, metres))
+      },
+      focusSubject: (subject) => {
+        const metres = CAPTURE_FOCUS_DEPTHS[subject]
+        setFocus(metres)
+        setPickedSubject(subject)
+        setFocusSliderMin((prev) => Math.min(prev, metres))
+        setFocusSliderMax((prev) => Math.max(prev, metres))
+      },
+      focusDepths: { ...CAPTURE_FOCUS_DEPTHS },
+    })
+  }, [onLensChange])
+
   const lens = LENS_BY_KEY[lensKey]
   const wideOpen = widestFNumber(lens)
 
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col lg:flex-row">
+    <div
+      data-testid="lab-shell"
+      className="bg-background text-foreground flex min-h-dvh flex-col lg:min-h-screen lg:flex-row"
+    >
       <section className="relative min-h-[52dvh] flex-1 lg:min-h-dvh" aria-label="3D viewport">
         <BokehScene
           lensKey={lensKey}
@@ -100,7 +124,7 @@ export function UfoLensesLab() {
                 <SelectTrigger id="lens-select" className="w-full">
                   <SelectValue placeholder="Choose a lens" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent side="left" align="start">
                   {LENS_ORDER.map((key) => (
                     <SelectItem key={key} value={key}>
                       {lensLabel(key)} (ƒ/{LENS_BY_KEY[key].fNumber})

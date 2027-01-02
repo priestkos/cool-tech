@@ -7,12 +7,12 @@ import { Color, type Vector3, Vector3 as Vec3 } from "three"
 import type { LensKey } from "./lens-catalog"
 import { LENS_BY_KEY } from "./lens-catalog"
 import { axialFocusMeters } from "./focus-math"
-import { CAMERA_POSITION, ORBIT_TARGET, SUBJECT_POSITIONS } from "./scene-layout"
+import { BOKEH_ORBS, CAMERA_POSITION, ORBIT_TARGET, SUBJECT_POSITIONS } from "./scene-layout"
 
 const SCENE_SUBJECTS = [
-  { id: "sphere", position: SUBJECT_POSITIONS.sphere, geometry: "sphere" as const, color: "#ff6b4a" },
-  { id: "cube", position: SUBJECT_POSITIONS.cube, geometry: "box" as const, color: "#5ec8ff" },
-  { id: "torus", position: SUBJECT_POSITIONS.torus, geometry: "torus" as const, color: "#c4f572" },
+  { id: "sphere", position: SUBJECT_POSITIONS.sphere, geometry: "sphere" as const, color: "#ff6b4a", scale: 0.07 },
+  { id: "cube", position: SUBJECT_POSITIONS.cube, geometry: "box" as const, color: "#5ec8ff", scale: 0.12 },
+  { id: "torus", position: SUBJECT_POSITIONS.torus, geometry: "torus" as const, color: "#9ee86a", scale: 1 },
 ] as const
 
 type BokehSceneProps = {
@@ -47,10 +47,11 @@ function LensEffect({
       focus={focus}
       fNumber={fNumber}
       compareAt={compareAt}
+      matchFov={false}
       quality="high"
-      grain={0.08}
+      grain={0.06}
       occlusion="single"
-      opticalFraming
+      opticalFraming={false}
     />
   )
 }
@@ -60,12 +61,14 @@ function ClickableSubject({
   position,
   color,
   geometry,
+  scale,
   onPick,
 }: {
   id: string
   position: Vector3
   color: string
   geometry: "sphere" | "box" | "torus"
+  scale: number
   onPick: (metres: number, subjectId: string) => void
 }) {
   const { camera } = useThree()
@@ -75,6 +78,7 @@ function ClickableSubject({
     <mesh
       position={position}
       name={id}
+      scale={geometry === "torus" ? scale : [scale, scale, scale]}
       onClick={(event) => {
         event.stopPropagation()
         const cam = camera as PerspectiveCamera
@@ -83,10 +87,10 @@ function ClickableSubject({
         onPick(metres, id)
       }}
     >
-      {geometry === "sphere" ? <sphereGeometry args={[0.11, 48, 48]} /> : null}
-      {geometry === "box" ? <boxGeometry args={[0.17, 0.17, 0.17]} /> : null}
-      {geometry === "torus" ? <torusGeometry args={[0.13, 0.045, 24, 56]} /> : null}
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.55} roughness={0.35} metalness={0.05} />
+      {geometry === "sphere" ? <sphereGeometry args={[1, 40, 40]} /> : null}
+      {geometry === "box" ? <boxGeometry args={[1, 1, 1]} /> : null}
+      {geometry === "torus" ? <torusGeometry args={[0.11, 0.038, 28, 48]} /> : null}
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.45} roughness={0.4} metalness={0.08} />
     </mesh>
   )
 }
@@ -94,30 +98,26 @@ function ClickableSubject({
 function SceneContents({ onFocusPick }: { onFocusPick: BokehSceneProps["onFocusPick"] }) {
   return (
     <>
-      <color attach="background" args={["#0b0d12"]} />
-      <fog attach="fog" args={["#0b0d12", 2.4, 6.5]} />
-      <ambientLight intensity={0.08} />
-      <pointLight position={[-0.8, 1.1, -0.35]} intensity={42} color={new Color("#ffd9a8")} distance={3} decay={2} />
-      <pointLight position={[0.9, 0.6, -0.7]} intensity={36} color={new Color("#9fd0ff")} distance={3.5} decay={2} />
-      <pointLight position={[0.1, 1.4, -1.1]} intensity={28} color={new Color("#ff98d8")} distance={4} decay={2} />
+      <color attach="background" args={["#080a0f"]} />
+      <fog attach="fog" args={["#080a0f", 3.2, 7.5]} />
+      <ambientLight intensity={0.06} />
+      <pointLight position={[-0.5, 0.9, 0.2]} intensity={18} color={new Color("#ffe7cc")} distance={5} decay={2} />
+      <pointLight position={[0.65, 0.55, -0.5]} intensity={14} color={new Color("#9fd0ff")} distance={5} decay={2} />
 
-      <mesh position={[0, -0.02, -1.05]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[6, 6]} />
-        <meshStandardMaterial color="#12151c" roughness={0.92} metalness={0.04} />
+      <mesh position={[0, -0.04, -0.95]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[8, 8]} />
+        <meshStandardMaterial color="#10141c" roughness={0.94} metalness={0.02} />
       </mesh>
 
-      {SCENE_SUBJECTS.map((subject) => (
-        <ClickableSubject key={subject.id} {...subject} onPick={onFocusPick} />
+      {BOKEH_ORBS.map((orb) => (
+        <mesh key={orb.id} position={orb.position}>
+          <sphereGeometry args={[orb.radius, 12, 12]} />
+          <meshBasicMaterial color={orb.color} toneMapped={false} />
+        </mesh>
       ))}
 
       {SCENE_SUBJECTS.map((subject) => (
-        <mesh
-          key={`${subject.id}-bokeh-orb`}
-          position={[subject.position.x, subject.position.y + 0.55, subject.position.z]}
-        >
-          <sphereGeometry args={[0.028, 16, 16]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
+        <ClickableSubject key={subject.id} {...subject} onPick={onFocusPick} />
       ))}
     </>
   )
@@ -134,12 +134,20 @@ export function BokehScene({ lensKey, focus, fNumber, compareAt, onFocusPick, on
         powerPreference: "high-performance",
         stencil: false,
       }}
-      camera={{ position: CAMERA_POSITION.toArray(), fov: 50, near: 0.05, far: 20 }}
+      camera={{ position: CAMERA_POSITION.toArray(), fov: 38, near: 0.08, far: 24 }}
       onCreated={({ gl }) => {
         gl.domElement.dataset.renderer = "webgl2"
       }}
     >
-      <OrbitControls makeDefault target={ORBIT_TARGET.toArray()} minDistance={0.25} maxDistance={4} enablePan={false} />
+      <OrbitControls
+        makeDefault
+        target={ORBIT_TARGET.toArray()}
+        minDistance={0.65}
+        maxDistance={2.2}
+        enablePan={false}
+        maxPolarAngle={Math.PI * 0.48}
+        minPolarAngle={Math.PI * 0.32}
+      />
       <SceneContents onFocusPick={onFocusPick} />
       <LensEffect lensKey={lensKey} focus={focus} fNumber={fNumber} compareAt={compareAt} />
       <ReadyMarker onReady={onReady} />

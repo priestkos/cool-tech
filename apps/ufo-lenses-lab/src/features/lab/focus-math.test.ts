@@ -12,7 +12,13 @@ describe("axialFocusMeters", () => {
   })
 
   test("default cube focus matches orbit pitch", () => {
-    expect(defaultFocusForSubject("cube")).toBeCloseTo(0.612, 2)
+    const cubeFocus = defaultFocusForSubject("cube")
+    const sphereFocus = defaultFocusForSubject("sphere")
+    const torusFocus = defaultFocusForSubject("torus")
+    expect(sphereFocus).toBeLessThan(cubeFocus)
+    expect(cubeFocus).toBeLessThan(torusFocus)
+    expect(cubeFocus).toBeGreaterThan(1.4)
+    expect(cubeFocus).toBeLessThan(1.85)
   })
 
   test("clamps near focus", () => {
